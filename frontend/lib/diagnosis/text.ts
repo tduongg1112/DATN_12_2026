@@ -1,8 +1,8 @@
-import type { StatusTone } from "@/components/ds/health-status"
+import type { Tone } from "@/components/ds/status-tag"
 import type { ResultType } from "@/lib/types/diagnosis"
 
 /**
- * Chữ giao diện của feature `diagnosis` (design/screens/diagnosis.md). Câu lấy từ specs
+ * Chữ giao diện của feature `diagnosis` (design_system/screens/diagnosis.md). Câu lấy từ specs
  * hoặc C4 được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 22/11 (OQ-40).
  */
 export const DIAGNOSIS_TEXT = {
@@ -102,12 +102,27 @@ export const DIAGNOSIS_TEXT = {
   GO_DIAGNOSE: "Chẩn đoán",
 } as const
 
-/** Hướng dẫn chụp ở S1 (FL DIAG-01). ✎ */
+/**
+ * Hướng dẫn chụp ở S1 (FL DIAG-01). Tiêu đề ✎ (duyệt 22/11). `description` là **chữ tạm**
+ * Claude soạn 26/11, Dương thay bản thật sau (`docs/_shared/real_data_needed.md` C6).
+ */
 export const CAPTURE_GUIDE = [
-  "Chụp một lá",
-  "Ảnh rõ nét",
-  "Đủ sáng",
-  "Nền đơn giản",
+  {
+    title: "Chụp một lá",
+    description: "Chỉ để một lá trong khung, lá chiếm phần lớn ảnh.",
+  },
+  {
+    title: "Ảnh rõ nét",
+    description: "Giữ máy yên và lấy nét vào chỗ bị bệnh.",
+  },
+  {
+    title: "Đủ sáng",
+    description: "Chụp nơi có ánh sáng tự nhiên, tránh bóng đổ.",
+  },
+  {
+    title: "Nền đơn giản",
+    description: "Đặt lá trên nền trơn, ít chi tiết.",
+  },
 ] as const
 
 /** Hướng dẫn chụp lại khi chưa chắc chắn (C4 12d, BR-17). ✎ */
@@ -117,17 +132,17 @@ export const RETAKE_TIPS = [
   "Chỉ chụp một lá",
 ] as const
 
-/** Dạng kết quả bằng cả màu lẫn chữ. Tông ✎ (OQ-40). */
+/** Dạng kết quả bằng cả màu lẫn chữ. Tông ✎ (OQ-40), tên tone theo DS 2.4 (DS2-07). */
 export const RESULT_STATUS_DISPLAY: Record<
   ResultType,
-  { label: string; tone: StatusTone }
+  { label: string; tone: Tone }
 > = {
-  DISEASE: { label: "Phát hiện bệnh", tone: "severe" },
-  HEALTHY: { label: "Cây khoẻ mạnh", tone: "healthy" },
-  UNCERTAIN: { label: "Chưa xác định", tone: "watch" },
+  DISEASE: { label: "Phát hiện bệnh", tone: "danger" },
+  HEALTHY: { label: "Cây khoẻ mạnh", tone: "success" },
+  UNCERTAIN: { label: "Chưa xác định", tone: "warning" },
 }
 
-/** Độ tin cậy: xác suất × 100, làm tròn đến số nguyên (design/screens/diagnosis.md S5). */
+/** Độ tin cậy: xác suất × 100, làm tròn đến số nguyên, không cách (DS 9.2). */
 export function formatPercent(probability: number): string {
   return `${Math.round(probability * 100)}%`
 }

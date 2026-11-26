@@ -27,8 +27,8 @@ export function FilterChip({
       data-slot="filter-chip"
       className={cn(
         "relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 type-body font-medium whitespace-nowrap text-fg-control outline-none",
-        "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover focus-visible:ring-focus-brand",
-        "aria-pressed:border-line-selected aria-pressed:bg-item-selected aria-pressed:text-fg-selected aria-pressed:hover:bg-item-selected-hover",
+        "transition-colors duration-[var(--dur-fast)] ease-standard enabled:hover:bg-item-hover focus-visible:ring-focus-brand",
+        "aria-pressed:border-line-selected aria-pressed:bg-item-selected aria-pressed:text-fg-selected aria-pressed:enabled:hover:bg-item-selected-hover",
         "disabled:cursor-not-allowed disabled:border-line-disabled disabled:text-fg-disabled",
         // Vùng chạm 44 trên mobile
         "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:-translate-1/2 md:after:hidden",
@@ -52,19 +52,22 @@ export interface ChipOption<T> {
 
 /**
  * Hàng chip chọn một giá trị (vd loại cây). Mobile cuộn ngang, không xuống dòng.
- * `label` là tên nhóm cho trình đọc màn hình.
+ * `label` là tên nhóm cho trình đọc màn hình. `disabled`: khoá cả hàng (chip đang chọn vẫn
+ * hiện là đang chọn), vd khi đang gửi đi.
  */
 export function FilterChipGroup<T extends string | number | null>({
   options,
   value,
   onChange,
   label,
+  disabled = false,
   className,
 }: {
   options: ChipOption<T>[]
   value: T
   onChange: (value: T) => void
   label: string
+  disabled?: boolean
   className?: string
 }) {
   return (
@@ -81,6 +84,7 @@ export function FilterChipGroup<T extends string | number | null>({
           key={String(option.value)}
           selected={option.value === value}
           count={option.count}
+          disabled={disabled}
           onClick={() => onChange(option.value)}
         >
           {option.label}

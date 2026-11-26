@@ -44,6 +44,7 @@ Lần build này nhập bằng seed. **Từ 25/11 đã có màn quản trị** (
 | C2 | Nén ảnh trước khi gửi | Cạnh dài 1600 px, JPEG 0.85 | `frontend/lib/device/image.ts` (TD-17) | D + AI | | Chờ AI xác nhận cùng A7 |
 | C3 | Tần suất job gửi nhắc | Mỗi 5 phút | `REMINDER_JOB_INTERVAL_MINUTES` (TD-28) | D | | Đã chốt cho bản build, đổi được |
 | C5 | Nội dung thông báo nhắc việc, tiêu đề lịch nhắc | Claude soạn (OQ-51) | `docs/my_plants/template_my_plants.md`, `plants/reminder-rules.ts` | Nhóm | | Đã duyệt cho bản build, sửa được |
+| C6 | Mô tả dưới 4 mục "Hướng dẫn chụp" ở màn chẩn đoán (FL DIAG-01: một lá, rõ nét, đủ sáng, nền đơn giản) | Claude soạn tạm 26/11 (U2 `diagnosis`), **không dùng cho demo** | `CAPTURE_GUIDE` trong `frontend/lib/diagnosis/text.ts`; `design_system/screens/diagnosis.md` S1 | D | | Chưa có |
 | C4 | Tài khoản ADMIN đầu tiên | Lấy từ `.env` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | D | (không ghi vào file này) | Dùng khi deploy |
 
 ## 4. Mẫu gửi lại (Excel hoặc CSV)
@@ -83,3 +84,4 @@ Lần build này nhập bằng seed. **Từ 25/11 đã có màn quản trị** (
 | 23/11/2026 | Tạo mới theo yêu cầu của Dương, sau `auth`, `disease_library`, `diagnosis`, `history` và tài liệu `my_plants` | Claude |
 | 24/11/2026 | `my_plants` đợt 2: B4, B7 đã nạp mẫu vào CSDL dev; C3 đổi tên khoá; thêm C5 | Claude |
 | 25/11/2026 | `catalog`: có màn quản trị để nhập dữ liệu thật (mục 2); A1 ghi danh sách nhãn của AI giả | Claude |
+| 26/11/2026 | U2 `diagnosis` (giao diện v2): thêm C6, mô tả hướng dẫn chụp tạm | Claude |

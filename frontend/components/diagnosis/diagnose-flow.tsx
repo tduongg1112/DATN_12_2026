@@ -3,8 +3,8 @@
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 
-import { CardStack } from "@/components/ds/card-stack"
 import { Button } from "@/components/ui/button"
+import { Card, CardFooter } from "@/components/ui/card"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
@@ -21,12 +21,13 @@ import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
 import { PLANTS_TEXT } from "@/lib/plants/text"
 import { diagnosisResultHref, parsePositiveId } from "@/lib/navigation"
 import type { CreateDiagnosisInput } from "@/lib/types/diagnosis"
+import { cn } from "@/lib/utils"
 
 import { AnalysisErrorPanel, AnalyzingPanel } from "./analysis-status"
 import { CameraView } from "./camera-view"
 import { CropPicker } from "./crop-picker"
 import { EditTools, ImageEditor } from "./image-editor"
-import { PickPhoto } from "./pick-photo"
+import { CaptureGuide, PhotoSource } from "./pick-photo"
 
 interface Photo {
   /** Ảnh đã chọn hoặc chụp, đã nén (TD-17). Gửi lên làm ảnh gốc. */
@@ -40,7 +41,7 @@ type Submission =
   /** `retryable`: lỗi tạm thời, gửi lại được đúng ảnh cũ (TD-26). */
   | { status: "error"; message: string; retryable: boolean }
 
-/** Lỗi do ảnh: chỉ còn cách chụp lại (design/screens/diagnosis.md S4). */
+/** Lỗi do ảnh: chỉ còn cách chụp lại (design_system/screens/diagnosis.md S4). */
 const IMAGE_ERROR_CODES = new Set([
   "AI_IMAGE_REJECTED",
   "INVALID_IMAGE_TYPE",
@@ -54,8 +55,11 @@ const CROP_ERROR_CODES = new Set(["VALIDATION_ERROR", "CROP_NOT_FOUND"])
  * loại cây → S4 đang phân tích → `/diagnose/result?id=`. Ảnh chỉ nằm trong bộ nhớ, tải lại
  * trang thì về S1. `?cropId=` chọn sẵn loại cây (OQ-05). `?plantId=` chẩn đoán từ hồ sơ
  * cây (BR-24): khoá loại cây theo cây, kết quả tự gắn vào cây; cây không mở được thì chẩn
- * đoán như thường. Đọc `useSearchParams` nên trang
- * phải bọc `<Suspense>`.
+ * đoán như thường. Đọc `useSearchParams` nên trang phải bọc `<Suspense>`.
+ *
+ * Bố cục (khuôn Tác vụ, DS 8; design_system/screens/diagnosis.md): lưới 8 + 4. Cột trái là
+ * card "Loại cây" (cố định từ S1 tới S4) rồi vùng làm việc (nguồn ảnh ở S1, card ảnh ở S3, S4);
+ * cột phải là "Hướng dẫn chụp". Dưới 1024 một cột; dưới 768 ở S1 hướng dẫn đứng trước hai nút.
  */
 export function DiagnoseFlow() {
   const router = useRouter()
@@ -85,6 +89,7 @@ export function DiagnoseFlow() {
   })
 
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const cropCardRef = React.useRef<HTMLDivElement>(null)
   const controllerRef = React.useRef<AbortController | null>(null)
   const uploadRef = React.useRef<CreateDiagnosisInput | null>(null)
 
@@ -127,6 +132,31 @@ export function DiagnoseFlow() {
     }
   }
 
+  /**
+   * Báo lỗi loại cây dưới hàng chip. Card nằm trên ảnh, có thể đã cuộn khỏi màn, nên cuộn tới
+   * card và focus chip đầu (Dương duyệt 26/11). Việc cuộn và focus chạy sau khi render, lúc
+   * hàng chip đã mở khoá (lỗi từ API đến khi chip còn đang khoá).
+   */
+  const [cropAlert, setCropAlert] = React.useState(0)
+  function showCropError(message: string) {
+    setCropError(message)
+    setCropAlert((n) => n + 1)
+  }
+  React.useEffect(() => {
+    const card = cropCardRef.current
+    if (cropAlert === 0 || !card) return
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+    card.scrollIntoView({
+      block: "start",
+      behavior: reduceMotion ? "auto" : "smooth",
+    })
+    card
+      .querySelector<HTMLButtonElement>('[data-slot="filter-chip"]')
+      ?.focus({ preventScroll: true })
+  }, [cropAlert])
+
   function handleFile(file: File) {
     const invalid = validateImageFile(file)
     if (invalid) {
@@ -162,8 +192,8 @@ export function DiagnoseFlow() {
       (error: unknown) => {
         if (controller.signal.aborted) return
         if (isApiError(error) && CROP_ERROR_CODES.has(error.code)) {
-          setCropError(fieldErrors(error).cropId ?? error.message)
           setSubmission({ status: "idle" })
+          showCropError(fieldErrors(error).cropId ?? error.message)
           crops.reload()
           return
         }
@@ -181,7 +211,7 @@ export function DiagnoseFlow() {
   async function submit() {
     if (!photo) return
     if (selectedCropId === null) {
-      setCropError(T.CROP_REQUIRED)
+      showCropError(T.CROP_REQUIRED)
       return
     }
     setCropError(null)
@@ -203,6 +233,8 @@ export function DiagnoseFlow() {
     }
     send()
   }
+
+  const idle = submission.status === "idle"
 
   function cancel() {
     controllerRef.current?.abort()
@@ -236,58 +268,59 @@ export function DiagnoseFlow() {
         />
       )}
 
-      {!photo ? (
-        <PickPhoto
-          onBrowse={openFilePicker}
-          onDropFile={handleFile}
-          onOpenCamera={() => setCameraOpen(true)}
-          error={pickError}
-          busy={preparing}
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
+          // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 40 + cách 16).
+          idle && photo && "max-md:pb-14"
+        )}
+      >
+        <CropPicker
+          ref={cropCardRef}
+          className="lg:col-span-8 lg:col-start-1 lg:row-start-1"
+          crops={plant ? [plant.crop] : waitingPlant ? undefined : crops.data}
+          note={plant ? PLANTS_TEXT.DIAGNOSE_FOR(plant.name) : null}
+          loadError={crops.error}
+          onReload={crops.reload}
+          value={selectedCropId}
+          onChange={(id) => {
+            setCropId(id)
+            setCropError(null)
+          }}
+          error={cropError}
+          disabled={!idle}
         />
-      ) : (
-        // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy trên dock.
-        <div className="grid gap-2 pb-[calc(var(--ctl-md)+var(--s-3))] lg:grid-cols-12 lg:items-start lg:gap-5 lg:pb-0">
-          <ImageEditor
-            image={photo.bitmap}
-            edit={edit}
-            onChange={setEdit}
-            disabled={submission.status !== "idle"}
-            className="lg:col-span-7 lg:max-w-[640px]"
+
+        {!photo ? (
+          <PhotoSource
+            className="max-md:order-last lg:col-span-8 lg:col-start-1 lg:row-start-2"
+            onBrowse={openFilePicker}
+            onDropFile={handleFile}
+            onOpenCamera={() => setCameraOpen(true)}
+            error={pickError}
+            busy={preparing}
           />
-          <div className="grid min-w-0 gap-2 lg:col-span-5 lg:gap-5">
+        ) : (
+          <Card className="min-w-0 lg:col-span-8 lg:col-start-1 lg:row-start-2">
+            {/* Cạnh tối đa 448: cả card và nút "Tiếp tục" nằm gọn trong màn 1440 × 960. */}
+            <ImageEditor
+              image={photo.bitmap}
+              edit={edit}
+              onChange={setEdit}
+              disabled={!idle}
+              className="mx-auto max-w-112"
+            />
             {submission.status === "idle" && (
               <>
-                <CardStack background="detail">
-                  <EditTools
-                    edit={edit}
-                    onChange={setEdit}
-                    image={photo.bitmap}
-                    onRetake={retake}
-                  />
-                  <CropPicker
-                    crops={
-                      plant
-                        ? [plant.crop]
-                        : waitingPlant
-                          ? undefined
-                          : crops.data
-                    }
-                    note={plant ? PLANTS_TEXT.DIAGNOSE_FOR(plant.name) : null}
-                    loadError={crops.error}
-                    onReload={crops.reload}
-                    value={selectedCropId}
-                    onChange={(id) => {
-                      setCropId(id)
-                      setCropError(null)
-                    }}
-                    error={cropError}
-                  />
-                </CardStack>
-                <div className="fixed inset-x-[var(--gutter-mobile)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 lg:static">
-                  <Button className="w-full" onClick={submit}>
-                    {T.CONTINUE}
-                  </Button>
-                </div>
+                <EditTools
+                  edit={edit}
+                  onChange={setEdit}
+                  image={photo.bitmap}
+                  onRetake={retake}
+                />
+                <CardFooter className="max-md:hidden">
+                  <Button onClick={submit}>{T.CONTINUE}</Button>
+                </CardFooter>
               </>
             )}
             {submission.status === "analyzing" && (
@@ -300,7 +333,18 @@ export function DiagnoseFlow() {
                 onRetake={retake}
               />
             )}
-          </div>
+          </Card>
+        )}
+
+        <CaptureGuide className="lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1" />
+      </div>
+
+      {/* Mobile: "Tiếp tục" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
+      {idle && photo && (
+        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+          <Button size="lg" className="w-full" onClick={submit}>
+            {T.CONTINUE}
+          </Button>
         </div>
       )}
     </>

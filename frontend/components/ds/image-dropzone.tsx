@@ -6,6 +6,8 @@ import { ImageUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+import { illustrationSrc, USE_ILLUSTRATIONS } from "./states/illustrations"
+
 interface ImageDropzoneProps {
   /** Mở hộp chọn tệp (input file do nơi dùng giữ). */
   onBrowse: () => void
@@ -22,8 +24,8 @@ interface ImageDropzoneProps {
 
 /**
  * Vùng tải ảnh (DS 7.17): viền nét đứt 1.5px `border-line`, bo 12, nền `surface-subtle`,
- * padding 32, căn giữa. Icon `ImageUp` 24, dòng chữ, nút Primary M, dòng gợi ý
- * `type-footnote`. Đang kéo ảnh vào: viền `border-line-brand`, nền `bg-brand-subtlest`.
+ * padding 32, căn giữa. Minh hoạ `upload.png` 80 (DS 5.2; tắt minh hoạ thì icon `ImageUp`
+ * 24), dòng chữ, nút Primary M, dòng gợi ý `type-footnote`. Đang kéo ảnh vào: viền `border-line-brand`, nền `bg-brand-subtlest`.
  * Lỗi: viền `border-line-danger`. Bấm vào đâu cũng mở hộp chọn tệp; bàn phím dùng nút.
  */
 export function ImageDropzone({
@@ -62,7 +64,18 @@ export function ImageDropzone({
           if (file && !disabled) onDropFile(file)
         }}
       >
-        <ImageUp aria-hidden className="size-6 text-icon-subtle" />
+        {USE_ILLUSTRATIONS ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={illustrationSrc("upload")}
+            alt=""
+            width={80}
+            height={80}
+            className="mb-2 h-auto w-20 select-none"
+          />
+        ) : (
+          <ImageUp aria-hidden className="size-6 text-icon-subtle" />
+        )}
         <p className="m-0 type-body text-fg">{title}</p>
         <Button
           type="button"

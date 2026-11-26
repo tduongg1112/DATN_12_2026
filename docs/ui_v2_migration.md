@@ -176,7 +176,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | U1 · Nền móng | Xong, chờ Dương xem | 26/11 | lint, typecheck, build qua; chụp `/dev/*` và `/login` ở 1440, 1024, 768, 390, 360 (mục 7). Đã chuyển thông báo và avatar lên góc trên phải vùng nội dung theo góp ý cùng ngày | xem mục 5 |
 | U2 · auth | Xong, chờ Dương xem | 26/11 | S1, S2 (khuôn Xác thực), S3, S4 (khuôn Biểu mẫu), 404, lỗi chung, không có quyền. DS2-17 đã chốt. Lint, typecheck, build qua; grep sạch; evidence ở `docs/auth/evidence/ui-v2/` (mục 9) | Không còn dùng wrapper nào. `TextField`, `PasswordField`, `FormError`, `PageSkeleton` giữ lâu dài |
 | U2 · disease_library | Xong, chờ Dương xem | 26/11 | S1 `/` (Tổng quan 7 + 5), S2 `/library` (lưới 4/3/2/1), S3 chi tiết (8 + 4). Lint, typecheck, build qua; grep sạch; evidence ở `docs/disease_library/evidence/ui-v2/` (mục 10) | Không còn dùng wrapper nào. `SeverityPill` vẽ bằng `StatusTag`, tone mới |
-| U2 · diagnosis | Chưa làm | | | |
+| U2 · diagnosis | Xong, chờ Dương xem | 26/11 | S1 → S4 `/diagnose` (Tác vụ 8 + 4, card "Loại cây" cố định đầu cột trái), S2 máy ảnh (Chụp ảnh), S5 kết quả (Chi tiết 7 + 5, hàng nút ở page header, DS2-10). Lint, typecheck, build qua; grep sạch; evidence ở `docs/diagnosis/evidence/ui-v2/` (mục 11) | Không còn dùng wrapper nào. `ProgressMeter` đã xoá. `result-cards` dùng chung với `history` S2 |
 | U2 · history | Chưa làm | | M7 | |
 | U2 · my_plants | Chưa làm | | M5 | |
 | U2 · catalog | Chưa làm | | M9: bỏ `catalog-nav` | |
@@ -199,7 +199,7 @@ Giữ để màn chưa chuyển chạy tiếp. Code mới không dùng các tên
 | `ds/select-field`: `SelectField` | `select` gốc, kiểu ô nhập DS | `ui/select` khi cần panel DS 7.4 |
 | `ds/switch`: `SwitchField` | `ui/switch` (40 × 22) | Giữ được; nhãn đã ở bên phải |
 | `ds/sheet`: `Sheet`; `ds/confirm-dialog`: `ConfirmDialog` | Modal 520/440, sheet đáy trên mobile | `ui/dialog`, `ui/alert-dialog`; giữ được nếu thấy gọn |
-| `ds/confidence-meter`: `ProgressMeter` | `ds/progress` chạy lặp | `Progress` |
+| ~~`ds/confidence-meter`: `ProgressMeter`~~ | — | **Đã xoá ở U2 `diagnosis`** (chỉ feature này dùng); dùng `Progress` |
 | `ds/states/skeleton`: `Skeleton`, `PageSkeleton` | `ui/skeleton` | `@/components/ui/skeleton`; `PageSkeleton` giữ |
 | `layout/page-shells`: prop `layout` của `UserPageShell` | Không còn tác dụng (mọi khuôn cùng nền canvas) | Bỏ prop ở U2 từng feature |
 | `styles/legacy.css`, `styles/components.css` | — | Xoá ở U3 |
@@ -243,6 +243,8 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
 | Nút đóng của modal, drawer, alert, toast | "Đóng" | Đã dùng ở `screens/diagnosis.md` |
 | Lối chuyển khu | "Khu quản trị" · "Khu người dùng" | Đã có ở bản cũ (BR-15) |
 | Tên sản phẩm | "Mambotanic" | Tên tạm (DS2-06) |
+| `diagnosis` S1, mô tả dưới 4 mục "Hướng dẫn chụp" | "Chỉ để một lá trong khung, lá chiếm phần lớn ảnh." · "Giữ máy yên và lấy nét vào chỗ bị bệnh." · "Chụp nơi có ánh sáng tự nhiên, tránh bóng đổ." · "Đặt lá trên nền trơn, ít chi tiết." | **Chữ tạm** (Dương 26/11: bổ sung bản thật sau), ghi ở `docs/_shared/real_data_needed.md` C6 |
+| `diagnosis` S3, tên nhóm công cụ (trình đọc màn hình) | "Chỉnh ảnh" | Câu đã duyệt 22/11, trước là tiêu đề card |
 
 ## 7. Kiểm tra U1 (26/11)
 
@@ -383,4 +385,49 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
 - **Bổ sung rule** (Dương duyệt 26/11, đã ghi vào `.claude/rules/frontend/ui-design-rules.md` mục 2):
   > Khối chứa hàng cuộn ngang (chip, tab, dải ảnh) đặt trong `grid` thì grid dùng `grid-cols-1` (hoặc khối con có `min-w-0`), để nội dung không xuống dòng không nới rộng trang. Kiểm bằng `document.documentElement.scrollWidth` ở 390 và 360.
   Lý do: `history`, `catalog`, `my_plants` đều có hàng chip lọc, rất dễ lặp lỗi này.
+
+## 11. U2 · diagnosis (26/11)
+
+- **Màn:** S1 chọn ảnh, S2 máy ảnh, S3 chỉnh ảnh, S4 đang phân tích (`/diagnose`), S5 kết quả (`/diagnose/result?id=`). Mô tả ở `design_system/screens/diagnosis.md`, mục cuối ghi 9 quyết định.
+- **Quyết định (Dương chốt 26/11):**
+  - Card "Loại cây" chuyển lên S1, cố định đầu cột trái tới S4.
+  - Công cụ S3: hàng nút "Xoay", "Chụp lại"; 3 thanh trượt luôn hiện.
+  - "Tiếp tục" ở footer card ảnh (mobile: dính đáy).
+  - Ảnh S5 khung vuông ở mọi bề rộng.
+  - Chưa làm "bấm để phóng to".
+  - Tag dạng kết quả đặt trên ảnh, không lặp trong card.
+  - Mô tả hướng dẫn chụp dùng chữ tạm (C6).
+  - Lỗi "Vui lòng chọn loại cây" cuộn tới card và focus chip đầu.
+  - `SaveToPlant` đổi nút sang Secondary Brand.
+- **Thay đổi ở phần dùng chung:**
+  - `ds/filter-chip.tsx`: `FilterChipGroup` thêm prop `disabled`. Hover chỉ áp khi chip còn bấm được.
+  - `ds/confidence-meter.tsx`: cỡ `lg` có nhãn và số `type-h4` ở trên, thanh ở dưới (DS 7.16). Cỡ `sm` giữ nguyên. Đã xoá `ProgressMeter`.
+  - `ds/result-status.tsx`: vẽ bằng `StatusTag`. `RESULT_STATUS_DISPLAY` đổi tên tone sang `danger`/`success`/`warning`, ánh xạ giữ nguyên (DS2-07). Dòng lịch sử, dòng thời gian cây và bộ lọc lịch sử thấy màu mới ngay, API không đổi.
+  - `ds/image-dropzone.tsx`: minh hoạ `upload.png` 80.
+  - `components/diagnosis/result-cards.tsx` dùng chung với `history` S2. Chi tiết lịch sử thấy ngay card mới: tên `type-h3`, "Các khả năng khác" trong card kết quả, "Hướng xử lý" đánh số.
+    - `ResultActions` (hàng nút cuối cột) chỉ còn `history` dùng. Đã đổi sang token mới; nút chính dính đáy dưới 768 thay vì dưới 1024, để không đè lên sidebar ở 768–1023.
+    - `ResultSkeleton` đã theo 7 + 5. Cột trái của `history` S2 (ảnh gốc/ảnh đã chỉnh, info row) còn kiểu cũ, chuyển ở U2 `history`.
+  - `components/plants/save-to-plant.tsx` (`my_plants`): chỉ đổi kiểu nút. Dòng "Đã lưu vào hồ sơ cây {tên}" còn class cũ (`type-body-sm`, `text-ink-accent`), chuyển ở U2 `my_plants`.
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build` qua (26 route tĩnh). Không có test runner (R3).
+  - Grep file của feature không còn class, token hay wrapper cũ. Còn 3 nhóm khớp nhưng không phải lỗi:
+    - `border-dashed` của vùng tải ảnh: DS 7.17 yêu cầu.
+    - `bg-neutral`: token Semantic, không phải bảng màu mặc định.
+    - `disabled={busy}` ở S1: lúc đang nén ảnh, không phải lúc chờ API.
+  - Chụp S1, S3, S5 ở 1440, 1280, 1024, 768, 390, 360; S2, S4 ở 1440 và 390. Không tràn ngang, không lỗi console.
+  - Ở 390 và 360, cuộn xuống đáy S3 và S5: nội dung cuối kết thúc ở 700px, nút dính đáy bắt đầu ở 720px, không bị che.
+  - Chụp bằng tài khoản thử và AI giả. Đã tạo 4 lượt chẩn đoán (id 514–517) để có đủ 3 dạng kết quả.
+  - S2 chụp bằng camera giả của Chrome; trạng thái từ chối quyền giả lập `NotAllowedError`.
+  - S4 giữ request bằng DevTools để chụp "Đang phân tích...", trạng thái quá 10 giây, rồi cắt kết nối để chụp lỗi BR-08.
+  - Lỗi loại cây từ API (400 `CROP_NOT_FOUND`) giả lập bằng cách chặn request.
+  - 24 ảnh 1440 và 390 ở `docs/diagnosis/evidence/ui-v2/`. Ảnh lá là hình vẽ giả.
+  - Ảnh 390 chụp cả trang nên dock và nút dính đáy hiện ở vị trí màn đầu tiên.
+- **Checklist DS mục 11:** đạt cả 13 dòng.
+- **Review (theo skill `review-code`):**
+  - **Quan trọng, đã sửa:** lỗi loại cây từ API (400) gọi `focus()` ngay sau `setState`, lúc hàng chip còn vô hiệu, nên focus không chuyển. Đã chuyển việc cuộn và focus vào `useEffect` chạy sau render. Đã kiểm lại cả hai đường (chưa chọn, API 400) ở 390 và 1440.
+  - **Nhỏ, đã sửa:** nút chụp (tròn, không chữ) thiếu tooltip.
+  - **Nhỏ, để lại:** S5 trên mobile, hai nút phụ ở page header xuống dòng và căn trái (DS 6.5). Nút chính có hai bản (page header từ 768, dính đáy dưới 768), bản ẩn dùng `display: none` nên không lọt vào cây trợ năng.
+- **Bổ sung rule** (Dương duyệt 26/11, đã ghi vào `.claude/rules/frontend/fe-coding-rules.md` mục 7):
+  > **Focus sau khi đổi state:** muốn focus hoặc cuộn tới phần tử mà state vừa đổi sẽ mở khoá, hiện ra hay thay nội dung thì làm trong `useEffect` chạy sau render, không gọi `focus()` ngay sau `setState` (lúc đó DOM còn là bản cũ, phần tử có thể đang `disabled` hoặc chưa có). Sai: `setLocked(false); chipRef.current?.focus()`. Đúng: `setLocked(false); setFocusRequest((n) => n + 1)` rồi `useEffect(() => { … .focus() }, [focusRequest])`.
+  Lý do: các form của `my_plants`, `catalog` và chế độ "Chọn" của `history` sẽ còn chuyển focus sau khi đổi state.
 

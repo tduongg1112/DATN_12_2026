@@ -67,7 +67,7 @@ export function SaveToPlant({
           </Link>
         </p>
       ) : (
-        <Button variant="secondary" onClick={() => setOpen(true)}>
+        <Button variant="secondary-brand" onClick={() => setOpen(true)}>
           {T.SAVE_TO_PLANT}
         </Button>
       )}
