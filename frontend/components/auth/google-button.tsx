@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button"
 import { accountsApi } from "@/lib/api/accounts"
 
-/** Logo chính thức của Google: ngoại lệ duy nhất về màu ngoài token (design/05 "Biểu mẫu"). */
+/** Logo chính thức của Google: ngoại lệ duy nhất về màu ngoài token (screens/auth.md S1). */
 function GoogleLogo() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 18 18" className="size-4.5" aria-hidden>
       <path
         fill="#4285F4"
         d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.87 2.68-6.62z"
@@ -27,13 +27,14 @@ function GoogleLogo() {
 
 /**
  * "Tiếp tục với Google" (BR-02): điều hướng toàn trang tới backend (A5), backend chuyển
- * sang Google rồi quay về /login (TD-22). Kiểu `.btn--neutral` có viền mảnh (design/05).
+ * sang Google rồi quay về /login (TD-22). Tertiary Gray L rộng hết (DS 8, 7.1).
  */
 export function GoogleButton({ next }: { next: string | null }) {
   return (
     <Button
-      variant="outline"
-      className="w-full border-hairline bg-surface"
+      variant="tertiary-gray"
+      size="lg"
+      className="w-full"
       nativeButton={false}
       render={<a href={accountsApi.googleLoginUrl(next)} />}
     >

@@ -6,10 +6,10 @@ import { ROUTES } from "@/lib/navigation"
 
 export const metadata: Metadata = { title: "Hồ sơ" }
 
-/** S4 Hồ sơ, khuôn "Chi tiết" (design/screens/auth.md). USER và ADMIN (OQ-22). */
+/** S4 Hồ sơ, khuôn "Biểu mẫu" (DS2-14; design_system/screens/auth.md). USER và ADMIN (OQ-22). */
 export default function Page() {
   return (
-    <UserPageShell layout="detail" title="Hồ sơ" backHref={ROUTES.home}>
+    <UserPageShell title="Hồ sơ" backHref={ROUTES.home}>
       <ProfileView />
     </UserPageShell>
   )

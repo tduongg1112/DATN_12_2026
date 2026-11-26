@@ -1,3 +1,4 @@
+import { AuthCardHeader } from "@/components/auth/auth-card"
 import { FormError, PasswordField, TextField } from "@/components/ds/field"
 import { FormShell } from "@/components/layout/page-shells"
 import { Button } from "@/components/ui/button"
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button"
 export default function FormShellPreview() {
   return (
     <FormShell>
-      <h1 className="m-0 mb-6 type-h3">Đăng nhập</h1>
+      <AuthCardHeader title="Đăng nhập" />
       <form className="grid gap-5">
         <TextField
           id="email"

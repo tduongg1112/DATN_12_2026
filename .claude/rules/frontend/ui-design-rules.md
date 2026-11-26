@@ -25,6 +25,7 @@ paths:
 - **Khoảng cách và bo góc:** chỉ thang DS 4.1 (`p-6`, `gap-4`…; không `p-7`, `gap-9`) và bảng DS 4.2. `rounded-xl` là **12**, `rounded-md` là 8, `rounded-sm` là 6; không dùng `rounded-lg` trong code tự viết.
 - **Control:** cỡ S/M/L = 24/32/40 (DS 4.3). Mobile (< 768) dùng L, vùng chạm ≥ 44.
 - **Một hành động chính:** mỗi màn (hoặc mỗi modal) tối đa **1 nút Primary**. Nút còn lại là Secondary Gray (huỷ, quay lại) hoặc Secondary Brand (hành động phụ cùng hướng). Ngoại lệ đã chốt: trạng thái rỗng của `my_plants` S1 có Primary + Secondary Gray (DS2-08).
+- **Nút gửi đang chờ API** dùng `loading={submitting}`, không dùng `disabled={submitting}` (DS 7.1: giữ màu và chữ, spinner thay icon trái, chặn bấm lặp). `disabled` chỉ dùng khi chưa được phép gửi. Sai: `<Button type="submit" disabled={submitting}>`. Đúng: `<Button type="submit" loading={submitting}>`. *(Thêm 26/11 sau review `auth` U2.)*
 - **Card** viền mảnh `border-line-subtlest`, bo 12, không bóng. Bóng chỉ cho lớp nổi (`shadow-overlay`) và card bấm được khi hover (`shadow-raised`).
 - **Trạng thái nghiệp vụ** luôn có cả màu lẫn chữ, dùng `StatusTag` theo tone (DS 2.4). **Giữ nguyên ánh xạ nhãn Dương chốt ngày 21/11** (và OQ-38, OQ-40), chỉ đổi tên tone (DS2-07):
 

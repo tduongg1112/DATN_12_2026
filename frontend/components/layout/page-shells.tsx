@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import { Logo } from "@/components/ds/logo"
 import { MobileDock } from "@/components/ds/mobile-dock"
 import { PageHeader } from "@/components/ds/page-header"
 import { useUnreadCount } from "@/hooks/use-unread-count"
@@ -18,7 +17,8 @@ import { useSidebarCollapsed } from "./sidebar-state"
 
 /**
  * Khuôn trang cũ (bản homai). DS v2 dùng chung nền `canvas` cho mọi khuôn (DS 6.6), nên
- * `layout` không còn đổi giao diện; giữ để trang chưa chuyển chạy tiếp. Xoá ở U3.
+ * `layout` không còn đổi giao diện; tuỳ chọn để trang chưa chuyển chạy tiếp, trang đã chuyển
+ * thì bỏ. Xoá ở U3.
  */
 export type UserLayout = "hero" | "list" | "detail"
 
@@ -86,7 +86,7 @@ export function UserPageShell({
   backBehavior,
   actions,
   children,
-}: ShellProps & { layout: UserLayout }) {
+}: ShellProps & { layout?: UserLayout }) {
   useRecordPageVisit()
   return (
     <AppFrame area="user">
@@ -123,13 +123,13 @@ export function AdminPageShell({
 }
 
 /**
- * Khuôn "Xác thực" (DS 6.6): nền `canvas`, logo phía trên, card 440 giữa màn, bo 16,
- * padding 32 (mobile 24).
+ * Khuôn "Xác thực" (DS 6.6, mục 8): nền `canvas`, card 440 giữa màn, viền mảnh, bo 16,
+ * padding 32 (mobile 24). Logo, tiêu đề và nội dung do từng màn vẽ trong card
+ * (design_system/screens/auth.md).
  */
 export function FormShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-canvas px-4 pt-[calc(32px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
-      <Logo />
+    <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 pt-[calc(32px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
       <div className="w-full max-w-110 rounded-2xl border border-line-subtlest bg-surface p-6 md:p-8">
         {children}
       </div>

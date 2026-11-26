@@ -36,7 +36,7 @@
 | # | Câu hỏi | Feature |
 |---|---|---|
 | M5 | Chi tiết cây: (a) một trang cuộn, lưới 8 + 4; hay (b) tabs gạch chân với nhãn đã chốt ("Dòng thời gian", "Lịch nhắc") | my_plants |
-| M6 | Đăng nhập: thứ tự (form trước rồi Google như DS, hay Google trước như screens); tiêu đề `type-h1` (DS 3.3) hay `type-h3` (DS §8) | auth |
+| M6 | **Đã chốt 26/11 (DS2-17):** nút Google trước, form sau; tiêu đề `type-h3` | auth |
 | M7 | Thanh chọn nhiều của lịch sử: trên bảng (DS 7.10) hay dính đáy (screens) | history |
 
 ### 1.3 Quy cách sidebar (DS2-02, thay cho DS 6.2 và 6.3)
@@ -174,7 +174,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 |---|---|---|---|---|
 | U0 · Rà soát, chốt kế hoạch | Xong | 26/11 | Tài liệu điều phối đã cập nhật | — |
 | U1 · Nền móng | Xong, chờ Dương xem | 26/11 | lint, typecheck, build qua; chụp `/dev/*` và `/login` ở 1440, 1024, 768, 390, 360 (mục 7). Đã chuyển thông báo và avatar lên góc trên phải vùng nội dung theo góp ý cùng ngày | xem mục 5 |
-| U2 · auth | Chưa làm | | M6 | |
+| U2 · auth | Xong, chờ Dương xem | 26/11 | S1, S2 (khuôn Xác thực), S3, S4 (khuôn Biểu mẫu), 404, lỗi chung, không có quyền. DS2-17 đã chốt. Lint, typecheck, build qua; grep sạch; evidence ở `docs/auth/evidence/ui-v2/` (mục 9) | Không còn dùng wrapper nào. `TextField`, `PasswordField`, `FormError`, `PageSkeleton` giữ lâu dài |
 | U2 · disease_library | Chưa làm | | | |
 | U2 · diagnosis | Chưa làm | | | |
 | U2 · history | Chưa làm | | M7 | |
@@ -208,7 +208,7 @@ Giữ để màn chưa chuyển chạy tiếp. Code mới không dùng các tên
 
 **Thành phần mới ở U1:**
 - `components/ui/`: `card`, `table`, `input`, `textarea`, `label`, `separator`, `field`, `select`, `switch`, `checkbox`, `radio-group`, `dialog`, `alert-dialog`, `sheet`, `tooltip`, `dropdown-menu`, `popover`, `tabs`, `skeleton`. Viết theo registry `base-nova` của shadcn (tải bằng `shadcn view`), chỉnh theo DS mục 7. **Không chạy `shadcn add`**, không thêm dependency.
-- `components/ds/`: `status-tag` (`StatusTag`, `Tag`, `CountBadge`, `Dot`), `filter-chip`, `segmented`, `info-row`, `kpi`, `page-header`, `icon-button`, `spinner`, `progress`, `alert`, `logo`, `mobile-dock`, `states/illustrations`.
+- `components/ds/`: `status-tag` (`StatusTag`, `Tag`, `CountBadge`, `Dot`), `breadcrumb`, `filter-chip`, `segmented`, `info-row`, `kpi`, `page-header`, `icon-button`, `spinner`, `progress`, `alert`, `logo`, `mobile-dock`, `states/illustrations`.
 - `components/layout/`: `sidebar`, `sidebar-state`, `nav-link`, `content-bar`, `mobile-bar`. `lib/brand.ts`.
 
 **Thay đổi ở component dùng chung mà màn cũ sẽ thấy ngay:**
@@ -261,8 +261,98 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - Bản production (`/login`): không có lỗi console.
   - Server dev đang chạy từ 22/11 vẫn trả SSR bản cũ cho `/dev/*`: HTML có `app-shell`, `dock dock--float`. React dựng lại phía client, nên log có lỗi hydration và cảnh báo `<script>` của `next-themes`.
   - Khởi động lại `next dev` thì hết. Cần kiểm lại sau khi khởi động lại.
-- **Chưa chụp:** các trang cần đăng nhập (R4 còn mở).
+- **Trang cần đăng nhập:** đã kiểm khu người dùng (mục 8). Khu quản trị chưa kiểm được khi đăng nhập vì tài khoản ADMIN nằm trong `backend/.env`.
 - **Còn dấu vết cũ ở phần dùng chung:** `app/not-found.tsx`, `app/error.tsx`, `lib/auth/require-auth.tsx` (`bg-page`, `--gutter-mobile`). Làm ở U2 `auth`.
 - **Số chỗ dùng class cũ sau U1** (cùng cách đếm ở 2.3):
   - Theo feature, không đổi: auth 24, disease_library 49, diagnosis 86, history 39, my_plants 105, catalog 104.
   - Thư mục dùng chung: số đếm còn lại chủ yếu là tên class trùng giữa bản cũ và DS v2 (`type-body`, `rounded-md`…), nay mang giá trị mới, cùng vài vai trò ARIA bị đếm nhầm. Không còn class BEM cũ.
+
+## 8. Rà soát lại U1 theo prompt (26/11)
+
+### 8.1 Từng mục của prompt
+
+| Mục prompt | Kết quả |
+|---|---|
+| 1. Token và CSS | Đạt. `tokens.css` theo 10.1 (thêm `--size-sidemenu-collapsed`, DS2-02); `globals.css` theo 10.2, khối `--color-*: initial` còn chú thích; `legacy.css` giữ token và utility cũ không trùng tên; tên trùng theo giá trị mới. `components.css` cũ import riêng (DS 10.2 và U3 đều nhắc file này) |
+| 2. Font và gốc trang | Đạt. Be Vietnam Pro 300–600, `latin` + `vietnamese`, `--font-be-vietnam`, `lang="vi"`, khoá light mode (`ThemeProvider` `forcedTheme="light"`) |
+| 3. Minh hoạ | Đạt. 14 ảnh ở `frontend/public/empty-states/` |
+| 4. `components/ui` | Đạt. Button 7 kiểu + Negative, `sm`/`md`/`lg`, `icon-sm`/`icon`/`icon-lg`, loading; đủ 16 component trong danh sách (thêm `label`, `separator`, `field`). Viết theo mã registry `base-nova` đã đọc qua `shadcn view` thay vì `shadcn add` (tránh `npm install` và tự sửa `globals.css`); không có dependency mới |
+| 5. `components/ds` | Đạt. `status-tag` dùng chung cho 4 file trạng thái (qua `StatusPill`, giữ ánh xạ nhãn); đủ 12 component trong danh sách; `notify()` giữ API; wrapper tạm ghi ở mục 5. **Bổ sung khi rà soát:** `breadcrumb` (DS 7.18, page header cần ở khu quản trị) |
+| 6. Khung app | Đạt theo quyết định đã duyệt: DS2-02 đổi top nav thành sidebar (`sidebar.tsx`, `content-bar.tsx`, `mobile-bar.tsx`), nên không có `top-nav.tsx`, `side-menu.tsx`. `mobile-dock.tsx` đặt ở `components/ds/` theo DS 10.4. `page-shells.tsx` giữ props. Menu quản trị tách ba mục con theo M9/DS2-12 (dời từ `catalog-nav`, không thêm chức năng mới) |
+| 7. `/dev/design-check` | Đạt sau bổ sung: thêm ma trận trạng thái nút (nghỉ, hover, nhấn, focus bàn phím, vô hiệu, đang xử lý) cho cả 10 kiểu, và mục page header + breadcrumb |
+| Lint, typecheck, test, build (static export) | Lint, typecheck, build qua. Frontend chưa có test runner (R3). **Static export:** build thử bản sao `frontend/` ở thư mục tạm với `output: "export"` (webpack, vì Turbopack không nhận `node_modules` liên kết) xuất đủ 26 route và 14 ảnh. `next.config.ts` của repo không đổi |
+| Đối chiếu design-check với DS, chụp 1440 và 390 | Đạt (bảng 8.2) |
+| Mở trang hiện có ở 1440, 1024, 768, 390 | Đạt cho khu người dùng (mục 8.3). Khu quản trị chỉ kiểm qua `/dev/shells/admin` |
+| Cập nhật tài liệu này | Đạt |
+
+**Sửa thêm khi rà soát:**
+- Nút đang xử lý giữ màu của kiểu, chặn bấm lặp bằng `aria-disabled` + chặn sự kiện, con trỏ `wait` (DS 7.1, 5.4). Trước đó nút được vẽ như vô hiệu.
+- `ConfirmDialog` dùng `loading` cho nút xác nhận.
+
+### 8.2 Đối chiếu `/dev/design-check` với DS
+
+| DS | Nội dung | Trên design-check | Kết quả |
+|---|---|---|---|
+| 2.3, 2.4 | Màu Semantic, tone trạng thái | Ô màu nền, chữ; 5 tone; 5 nhãn sức khoẻ | Khớp, ánh xạ nhãn theo DS2-07 |
+| 3.3 | Thang chữ | H0 → Code | Khớp cỡ, dòng, độ đậm |
+| 4.2, 4.3 | Bo góc, cỡ control | Nút S/M/L, icon S/M/L | Khớp 24/32/40; M là 40 dưới 768 |
+| 6.5, 7.18 | Page header, breadcrumb | Mục "Page header" | Khớp |
+| 7.1 | Nút | 10 kiểu × 3 cỡ, ma trận 6 trạng thái | Khớp |
+| 7.2, 7.3 | Ô nhập, select, ngày, tìm kiếm, checkbox, radio, switch | Mục "Biểu mẫu" | Khớp; switch 40 × 22 |
+| 7.4, 7.5 | Dropdown, tooltip | Mục "Lớp nổi" | Khớp (tooltip tối, 300 ms) |
+| 7.6, 7.7 | Tag, badge, chip, segmented, tabs | Mục "Tag, chip, tabs" | Khớp |
+| 7.8–7.10 | Card, info row, bảng, phân trang | Mục "Card, bảng" | Khớp |
+| 7.11 | Modal, alert dialog, drawer, sheet | Mục "Lớp nổi" | Khớp; dưới 768 thành sheet đáy |
+| 7.12–7.15 | Alert, toast, trạng thái rỗng, loading | Mục "Thông báo, trạng thái" | Khớp; toast dưới thanh trên 16 |
+| 7.16 | Thanh độ tin cậy | Mục "Thông báo, trạng thái" | Khớp |
+| 7.17 | Vùng tải ảnh | Mục "Biểu mẫu" | Khớp |
+| 5.2 | Minh hoạ | 14 ảnh | Khớp |
+| 7.19 | Biểu đồ | Chưa có | Làm khi build `dashboard` |
+
+### 8.3 Trang thật của khu người dùng
+
+- **Cách làm:**
+  - Đăng ký một tài khoản USER thử qua API của app, trên CSDL dev local: `ui-v2-check@mambotanic.test`, mật khẩu ngẫu nhiên lưu ngoài repo. **Xoá tài khoản này khi không cần.**
+  - Mở bằng Chrome qua DevTools Protocol ở 1440, 1024, 768, 390.
+- **Trang đã mở:** `/`, `/diagnose`, `/history`, `/plants`, `/plants/new`, `/library`, `/library/detail?id=1`, `/notifications`, `/profile`.
+- **Kết quả:**
+  - 36/36 lần mở không tràn ngang, không lỗi console.
+  - Sidebar hiện từ 768; dưới 768 là thanh trên + dock.
+  - Thanh trên có chuông và menu tài khoản.
+  - Phần nội dung bên trong vẫn là giao diện cũ (chuyển ở U2) nhưng không vỡ bố cục.
+- **Ghi nhận cho U2:**
+  - `/plants` rỗng có 2 nút Primary "Thêm cây": một ở page header, một ở trạng thái rỗng.
+  - Ô ngày của `/history` còn kiểu viên thuốc cũ.
+  - Chưa kiểm khi có dữ liệu thật (lịch sử, cây, thông báo).
+- **Lỗi hydration ở `/dev/design-check` trên server dev** (`next dev` chạy từ 22/11):
+  - HTML từ server vẫn có `field__label` cho `SelectField`, trong khi `components/ds/select-field.tsx` không còn class này. Server đang giữ bản SSR cũ.
+  - Khởi động lại `next dev` thì hết. Các trang thật không gặp lỗi này.
+
+## 9. U2 · auth (26/11)
+
+- **Màn:** S1 `/login`, S2 `/register`, S3 menu tài khoản, S4 `/profile`, cùng các màn dùng chung `app/not-found.tsx`, `app/error.tsx` và `lib/auth/require-auth.tsx` (màn chờ, màn không có quyền). Mô tả ở `design_system/screens/auth.md`.
+- **Quyết định (Dương chốt 26/11):**
+  - DS2-17: nút Google trước, tiêu đề `type-h3`.
+  - S4: "Đổi mật khẩu" là Secondary Gray.
+  - Ảnh đại diện S4 cỡ 48.
+  - Màn không có quyền dùng icon `ShieldAlert` (DS 5.2 dự phòng).
+  - Logo nằm trong card.
+- **Thay đổi ở phần dùng chung** (để feature này chạy đúng DS, ghi rõ theo prompt U2):
+  - `FormShell` chỉ còn khung card. Logo do màn tự vẽ, qua `components/auth/auth-card.tsx`.
+  - Prop `layout` của `UserPageShell` thành tuỳ chọn; trang đã chuyển bỏ prop này.
+- **Component mới trong feature:** `components/auth/auth-card.tsx` (`AuthCardHeader`, `LabeledDivider`, `AuthSwitchLine`). Không thêm component dùng chung.
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build`: qua (26 route tĩnh). Không có test runner (R3).
+  - Grep file của feature: không còn class, token hay wrapper cũ của DS 10.4. Mã màu thô chỉ còn 4 màu của logo Google (ngoại lệ đã ghi).
+  - Chụp bằng Chrome qua DevTools Protocol ở 1440, 1280, 1024, 768, 390, 360: không tràn ngang, không lỗi console.
+  - 16 ảnh 1440 và 390 ở `docs/auth/evidence/ui-v2/`, gồm cả lỗi Google, lỗi trường, menu tài khoản đang mở, 404, không có quyền.
+  - Ảnh 1440 chụp theo khung nhìn: chụp cả trang làm Chrome tạm đổi kích thước viewport và sidebar bắt đầu thu lại, chỉ là lỗi của cách chụp.
+- **Checklist DS mục 11:** đạt cả 13 dòng. "Trạng thái có cả màu lẫn chữ": `auth` không có tag trạng thái; lỗi chung là alert có icon và chữ.
+- **Review (theo skill `review-code`):**
+  - Không có lỗi mức Chặn hay Quan trọng.
+  - Ghi nhận nhỏ: `error.tsx` và `require-auth.tsx` cùng lặp lại lớp padding của khung trang (`px-4 pt-4 md:px-6 md:pt-6 lg:px-8`). Để nguyên vì hai chỗ nằm ngoài khung app.
+- **Bổ sung rule** (Dương duyệt 26/11, đã ghi vào `.claude/rules/frontend/ui-design-rules.md` mục 2):
+  > Nút gửi form đang chờ API dùng `loading={submitting}`, không dùng `disabled={submitting}` (DS 7.1: giữ màu và chữ, có spinner, chặn bấm lặp). `disabled` chỉ dùng khi chưa được phép gửi.
+  Lý do: các feature còn lại đều có form đang dùng `disabled={submitting}`, rất dễ chép lại khi chuyển.
+- **Tài khoản thử:** `ui-v2-check@mambotanic.test` (USER, CSDL dev local) dùng để chụp các màn cần đăng nhập. Xoá khi không cần.
+

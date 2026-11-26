@@ -3,11 +3,16 @@
 import * as React from "react"
 
 import { Avatar } from "@/components/ds/avatar"
-import { Card, CardStack } from "@/components/ds/card-stack"
 import { FormError, PasswordField, TextField } from "@/components/ds/field"
 import { ErrorState, PageSkeleton } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { accountsApi } from "@/lib/api/accounts"
 import { useAuth } from "@/lib/auth"
@@ -22,11 +27,13 @@ import {
 } from "@/lib/auth/validation"
 import { device, validateImageFile } from "@/lib/device"
 import type { UserProfile } from "@/lib/types/account"
-import { cn } from "@/lib/utils"
 
 const IMAGE_ERROR_CODES = new Set(["INVALID_IMAGE_TYPE", "IMAGE_TOO_LARGE"])
 
-/** S4 Hồ sơ (design/screens/auth.md; US-05; BR-16, BR-17). */
+/**
+ * S4 Hồ sơ (design_system/screens/auth.md; US-05; BR-16, BR-17). Khuôn Biểu mẫu (DS2-14):
+ * một cột tối đa 720, hai card xếp dọc cách nhau 24.
+ */
 export function ProfileView() {
   const { profile, profileStatus, reloadProfile } = useAuth()
 
@@ -41,30 +48,15 @@ export function ProfileView() {
   if (!profile) return <PageSkeleton label="Đang tải hồ sơ" />
 
   return (
-    <CardStack background="detail" className="lg:grid-cols-12 lg:items-start">
-      <ProfileInfoCard
-        key={`info-${profile.id}`}
-        profile={profile}
-        className="lg:col-span-7"
-      />
+    <div className="grid w-full max-w-(--size-form) gap-6">
+      <ProfileInfoCard key={`info-${profile.id}`} profile={profile} />
       {/* BR-17, OQ-27: tài khoản chỉ dùng Google thì không có mục đổi mật khẩu. */}
-      {profile.hasPassword && (
-        <ChangePasswordCard
-          key={`pw-${profile.id}`}
-          className="lg:col-span-5"
-        />
-      )}
-    </CardStack>
+      {profile.hasPassword && <ChangePasswordCard key={`pw-${profile.id}`} />}
+    </div>
   )
 }
 
-function ProfileInfoCard({
-  profile,
-  className,
-}: {
-  profile: UserProfile
-  className?: string
-}) {
+function ProfileInfoCard({ profile }: { profile: UserProfile }) {
   const { setProfile } = useAuth()
   const fileInput = React.useRef<HTMLInputElement>(null)
   const [fullName, setFullName] = React.useState(profile.fullName)
@@ -116,7 +108,7 @@ function ProfileInfoCard({
       setFullName(updated.fullName)
       setAvatar(null)
       setPreview(null)
-      notify(AUTH_TEXT.PROFILE_UPDATED)
+      notify(AUTH_TEXT.PROFILE_UPDATED, { tone: "success" })
     } catch (error) {
       if (isApiError(error) && IMAGE_ERROR_CODES.has(error.code)) {
         setErrors({ avatar: error.message })
@@ -133,16 +125,21 @@ function ProfileInfoCard({
   }
 
   return (
-    <Card className={cn(className)}>
-      <h2 className="m-0 mb-5 type-h3">Thông tin cá nhân</h2>
-      <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-        <div className="grid gap-2">
+    <Card>
+      <CardHeader>
+        <CardTitle>Thông tin cá nhân</CardTitle>
+      </CardHeader>
+      <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
+        <div className="grid gap-1">
           <div className="flex items-center gap-4">
-            <Avatar src={preview ?? profile.avatarUrl} size="lg" />
+            <Avatar
+              src={preview ?? profile.avatarUrl}
+              name={profile.fullName}
+              size={48}
+            />
             <Button
               type="button"
-              variant="secondary"
-              size="sm"
+              variant="secondary-gray"
               onClick={() => fileInput.current?.click()}
             >
               Đổi ảnh
@@ -158,7 +155,7 @@ function ProfileInfoCard({
             />
           </div>
           {errors.avatar && (
-            <p role="alert" className="m-0 text-severe type-caption">
+            <p role="alert" className="m-0 type-footnote text-fg-danger">
               {errors.avatar}
             </p>
           )}
@@ -172,16 +169,20 @@ function ProfileInfoCard({
           onChange={(e) => setFullName(e.target.value)}
           error={errors.fullName}
         />
-        <div className="grid gap-1.5">
-          <span className="field__label">Email</span>
-          <p className="m-0 break-all text-ink-secondary type-body">
-            {profile.email}
-          </p>
-        </div>
+        {/* Email chỉ để xem: ô chỉ đọc (DS 7.2). */}
+        <TextField
+          id="email"
+          label="Email"
+          type="email"
+          value={profile.email}
+          readOnly
+        />
         <FormError message={formError} />
-        <Button type="submit" className="mt-2 w-full" disabled={submitting}>
-          Lưu thay đổi
-        </Button>
+        <CardFooter className="mt-1">
+          <Button type="submit" className="w-full md:w-auto" loading={submitting}>
+            Lưu thay đổi
+          </Button>
+        </CardFooter>
       </form>
     </Card>
   )
@@ -196,7 +197,7 @@ const EMPTY_PASSWORDS: Record<PasswordFieldName, string> = {
   confirmNewPassword: "",
 }
 
-function ChangePasswordCard({ className }: { className?: string }) {
+function ChangePasswordCard() {
   const [values, setValues] = React.useState(EMPTY_PASSWORDS)
   const [errors, setErrors] = React.useState<FieldErrors<PasswordFieldName>>({})
   const [formError, setFormError] = React.useState<string | null>(null)
@@ -227,7 +228,7 @@ function ChangePasswordCard({ className }: { className?: string }) {
     try {
       await accountsApi.changePassword(values)
       setValues(EMPTY_PASSWORDS)
-      notify(AUTH_TEXT.PASSWORD_CHANGED)
+      notify(AUTH_TEXT.PASSWORD_CHANGED, { tone: "success" })
     } catch (error) {
       if (isApiError(error) && error.errors.length > 0) {
         // Gồm "Mật khẩu hiện tại không đúng" dưới ô mật khẩu hiện tại (OQ-33).
@@ -243,9 +244,11 @@ function ChangePasswordCard({ className }: { className?: string }) {
   }
 
   return (
-    <Card className={className}>
-      <h2 className="m-0 mb-5 type-h3">Đổi mật khẩu</h2>
-      <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Card>
+      <CardHeader>
+        <CardTitle>Đổi mật khẩu</CardTitle>
+      </CardHeader>
+      <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
         <PasswordField
           id="currentPassword"
           label="Mật khẩu hiện tại"
@@ -266,9 +269,17 @@ function ChangePasswordCard({ className }: { className?: string }) {
           {...bind("confirmNewPassword")}
         />
         <FormError message={formError} />
-        <Button type="submit" className="mt-2 w-full" disabled={submitting}>
-          Đổi mật khẩu
-        </Button>
+        {/* Một màn chỉ một Primary (DS mục 1): nút của card thứ hai là Secondary Gray. */}
+        <CardFooter className="mt-1">
+          <Button
+            type="submit"
+            variant="secondary-gray"
+            className="w-full md:w-auto"
+            loading={submitting}
+          >
+            Đổi mật khẩu
+          </Button>
+        </CardFooter>
       </form>
     </Card>
   )

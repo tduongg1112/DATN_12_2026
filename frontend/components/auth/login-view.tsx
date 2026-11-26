@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
 import { FormError, PasswordField, TextField } from "@/components/ds/field"
@@ -19,12 +18,16 @@ import {
 } from "@/lib/auth/validation"
 import { ROUTES } from "@/lib/navigation"
 
+import { AuthCardHeader, AuthSwitchLine, LabeledDivider } from "./auth-card"
 import { GoogleButton } from "./google-button"
 import { useAuthRedirect, withNext } from "./use-auth-redirect"
 
 type LoginField = "email" | "password"
 
-/** S1 Đăng nhập (design/screens/auth.md; US-02, US-03; BR-01, 02, 03, 07, 08, 09). */
+/**
+ * S1 Đăng nhập (design_system/screens/auth.md; US-02, US-03; BR-01, 02, 03, 07, 08, 09).
+ * Khuôn Xác thực (DS 6.6): logo, tiêu đề, nút Google, "hoặc", form, dòng sang đăng ký.
+ */
 export function LoginView() {
   const { ready, next } = useAuthRedirect()
   const searchParams = useSearchParams()
@@ -34,32 +37,18 @@ export function LoginView() {
 
   return (
     <>
-      <h1 className="m-0 mb-6 type-h1">Đăng nhập</h1>
-      <div className="grid gap-5">
+      <AuthCardHeader title="Đăng nhập" />
+      <div className="grid gap-6">
         <GoogleButton next={next} />
-        <div className="flex items-center gap-3 text-ink-secondary type-caption">
-          <span
-            aria-hidden
-            className="flex-1 border-t border-dashed border-line"
-          />
-          hoặc
-          <span
-            aria-hidden
-            className="flex-1 border-t border-dashed border-line"
-          />
-        </div>
+        <LabeledDivider>hoặc</LabeledDivider>
         <LoginForm
           initialError={googleFailed ? AUTH_TEXT.GOOGLE_FAILED : null}
         />
-        <p className="m-0 text-center text-ink-secondary type-body-sm">
-          Chưa có tài khoản?{" "}
-          <Link
-            href={withNext(ROUTES.register, next)}
-            className="font-medium text-ink underline underline-offset-4"
-          >
-            Tạo tài khoản
-          </Link>
-        </p>
+        <AuthSwitchLine
+          prompt="Chưa có tài khoản?"
+          linkLabel="Tạo tài khoản"
+          href={withNext(ROUTES.register, next)}
+        />
       </div>
     </>
   )
@@ -109,11 +98,12 @@ function LoginForm({ initialError }: { initialError: string | null }) {
   }
 
   return (
-    <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
       <TextField
         id="email"
         label="Email"
         type="email"
+        size="lg"
         inputMode="email"
         autoComplete="email"
         value={email}
@@ -123,13 +113,14 @@ function LoginForm({ initialError }: { initialError: string | null }) {
       <PasswordField
         id="password"
         label="Mật khẩu"
+        size="lg"
         autoComplete="current-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={errors.password}
       />
       <FormError message={formError} />
-      <Button type="submit" className="mt-2 w-full" disabled={submitting}>
+      <Button type="submit" size="lg" className="w-full" loading={submitting}>
         Đăng nhập
       </Button>
     </form>
