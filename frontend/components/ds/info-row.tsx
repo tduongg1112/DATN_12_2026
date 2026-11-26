@@ -17,16 +17,23 @@ export function InfoList({
 export function InfoRow({
   label,
   children,
+  stacked = false,
   className,
 }: {
   label: React.ReactNode
   children: React.ReactNode
+  /**
+   * Luôn đặt nhãn trên giá trị, ở mọi bề rộng. Dùng trong cột hẹp (cột phải 4/12 của màn
+   * chi tiết), nơi nhãn rộng 160 làm giá trị bị chật. Thêm ở U2 `disease_library`.
+   */
+  stacked?: boolean
   className?: string
 }) {
   return (
     <div
       className={cn(
-        "grid min-h-8 gap-0.5 py-1 md:grid-cols-[160px_minmax(0,1fr)] md:items-baseline md:gap-4",
+        "grid min-h-8 gap-0.5 py-1",
+        !stacked && "md:grid-cols-[160px_minmax(0,1fr)] md:items-baseline md:gap-4",
         className
       )}
     >

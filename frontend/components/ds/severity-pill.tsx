@@ -1,10 +1,11 @@
-import { StatusPill } from "@/components/ds/health-status"
 import { SEVERITY_DISPLAY } from "@/lib/library/text"
 import type { Severity } from "@/lib/types/domain"
 
+import { StatusTag } from "./status-tag"
+
 /**
- * Mức độ nguy hại của bệnh bằng cả màu lẫn chữ (disease_library specs mục 5; design/01).
- * Chữ và tông theo OQ-38.
+ * Mức độ nguy hại của bệnh bằng cả màu lẫn chữ (disease_library specs mục 5), vẽ bằng
+ * `StatusTag` (DS 7.6). Chữ và tông theo OQ-38, tên tone theo DS 2.4 (DS2-07).
  */
 export function SeverityPill({
   severity,
@@ -15,8 +16,8 @@ export function SeverityPill({
 }) {
   const { label, tone } = SEVERITY_DISPLAY[severity]
   return (
-    <StatusPill tone={tone} className={className}>
+    <StatusTag tone={tone} className={className}>
       {label}
-    </StatusPill>
+    </StatusTag>
   )
 }

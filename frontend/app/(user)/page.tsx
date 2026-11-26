@@ -6,12 +6,13 @@ import { HomeHighlights } from "@/components/library/home-highlights"
 export const metadata: Metadata = { title: "Trang chủ" }
 
 /**
- * Trang chủ, khuôn "Trung tâm" (nền sage). Chuyên mục "Bệnh cây hay gặp" của feature
- * disease_library (design/screens/disease_library.md S1).
+ * Trang chủ, khuôn "Tổng quan" (DS 8). Chuyên mục "Bệnh cây hay gặp" của feature
+ * disease_library (design_system/screens/disease_library.md S1); page header nằm trong
+ * chuyên mục để ẩn cùng khi chưa có bệnh công khai (BR-10).
  */
 export default function Page() {
   return (
-    <UserPageShell layout="hero">
+    <UserPageShell>
       <HomeHighlights />
     </UserPageShell>
   )

@@ -4,12 +4,13 @@ import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { SearchX } from "lucide-react"
 
-import { Card } from "@/components/ds/card-stack"
-import { FilterChips, type ChipOption } from "@/components/ds/filter-chips"
+import { FilterChipGroup, type ChipOption } from "@/components/ds/filter-chip"
 import { SearchField } from "@/components/ds/search-field"
-import { EmptyState, ErrorState, Skeleton } from "@/components/ds/states"
+import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { libraryApi } from "@/lib/api/library"
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils"
 
 import { DiseaseCard } from "./disease-card"
 
-/** Chờ 300 ms sau phím cuối mới tìm (design/screens/disease_library.md S2). */
+/** Chờ 300 ms sau phím cuối mới tìm (design_system/screens/disease_library.md S2). */
 const SEARCH_DEBOUNCE_MS = 300
 /** Cùng giới hạn với API (OQ-37). */
 const QUERY_MAX_LENGTH = 100
@@ -31,10 +32,15 @@ interface MorePages {
   page: number
 }
 
+/** Lưới thẻ (DS 8): 1 cột (mobile), 2 (768–1023), 3 (1024–1279), 4 (≥ 1280). */
+const GRID_CLASS =
+  "grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4"
+
 /**
- * S2 "Bệnh cây hay gặp" / Xem tất cả (US-02; BR-01, 05, 11). Bộ lọc nằm trên URL
- * (`?crop=&q=`) để quay lại từ trang chi tiết vẫn giữ. Đọc `useSearchParams` nên trang phải
- * bọc `<Suspense>`.
+ * S2 "Bệnh cây hay gặp" / Xem tất cả (US-02; BR-01, 05, 11). Khuôn Danh sách (DS 8):
+ * toolbar (ô tìm + chip loại cây) trên lưới thẻ có ảnh, "Xem thêm" cuối lưới. Bộ lọc nằm
+ * trên URL (`?crop=&q=`) để quay lại từ trang chi tiết vẫn giữ. Đọc `useSearchParams` nên
+ * trang phải bọc `<Suspense>`.
  */
 export function LibraryListView() {
   const router = useRouter()
@@ -107,7 +113,9 @@ export function LibraryListView() {
         ],
       })
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     } finally {
       setLoadingMore(false)
     }
@@ -132,6 +140,7 @@ export function LibraryListView() {
     content = (
       <Card>
         <EmptyState
+          illustration="search-empty"
           icon={SearchX}
           message={LIBRARY_TEXT.NO_MATCH}
           action={{
@@ -147,23 +156,22 @@ export function LibraryListView() {
         <ul
           aria-busy={firstPage.loading}
           className={cn(
-            "m-0 grid list-none gap-2 p-0 transition-opacity duration-[var(--dur-base)] sm:grid-cols-2 lg:grid-cols-3 lg:gap-5",
+            GRID_CLASS,
+            "m-0 list-none p-0 transition-opacity duration-[var(--dur-base)] ease-standard",
             firstPage.loading && "opacity-60"
           )}
         >
           {items.map((disease) => (
             <li key={disease.id} className="min-w-0">
-              <Card className="h-full lg:p-5">
-                <DiseaseCard disease={disease} variant="tile" />
-              </Card>
+              <DiseaseCard disease={disease} variant="tile" />
             </li>
           ))}
         </ul>
         {hasMore && (
           <Button
-            variant="secondary"
+            variant="secondary-gray"
             className="justify-self-center"
-            disabled={loadingMore}
+            loading={loadingMore}
             onClick={handleLoadMore}
           >
             {LIBRARY_TEXT.LOAD_MORE}
@@ -174,17 +182,19 @@ export function LibraryListView() {
   }
 
   return (
-    <div className="grid gap-3 lg:gap-5">
-      <div className="grid gap-3 lg:flex lg:items-center lg:gap-5">
+    // `grid-cols-1` (= minmax(0, 1fr)): hàng chip không xuống dòng không được nới rộng trang.
+    <div className="grid grid-cols-1 gap-4 lg:gap-6">
+      {/* Toolbar (DS 7.2, 7.7): ô tìm rộng 320 (mobile rộng hết), chip cuộn ngang trên mobile. */}
+      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4">
         <SearchField
           value={text}
           onChange={handleTextChange}
           label={LIBRARY_TEXT.SEARCH_LABEL}
           clearLabel={LIBRARY_TEXT.CLEAR_SEARCH}
           maxLength={QUERY_MAX_LENGTH}
-          className="lg:w-[480px] lg:flex-none"
+          className="md:flex-none"
         />
-        <FilterChips
+        <FilterChipGroup
           options={chipOptions}
           value={cropId}
           onChange={(next) => applyFilter({ cropId: next, q: text })}
@@ -197,23 +207,17 @@ export function LibraryListView() {
   )
 }
 
-/** Khung chờ đúng hình lưới thẻ (design/07). */
+/** Khung chờ đúng hình lưới thẻ có ảnh (DS 7.15). */
 export function LibraryListSkeleton() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
-    >
+    <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">Đang tải</span>
       {[0, 1, 2, 3].map((i) => (
-        <Card key={i} className="flex gap-4 sm:grid lg:p-5">
-          <Skeleton className="size-21 shrink-0 rounded-md sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-xl" />
-          <div className="grid flex-1 content-start gap-2">
-            <Skeleton className="h-5 w-3/4 rounded-full" />
-            <Skeleton className="h-4 w-1/2 rounded-full" />
-            <Skeleton className="h-4 w-full rounded-full" />
-          </div>
+        <Card key={i} className="gap-3 p-4 md:p-4">
+          <Skeleton className="aspect-video rounded-md" />
+          <Skeleton className="h-5 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-4 w-full" />
         </Card>
       ))}
     </div>

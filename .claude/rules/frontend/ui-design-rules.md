@@ -26,6 +26,7 @@ paths:
 - **Control:** cỡ S/M/L = 24/32/40 (DS 4.3). Mobile (< 768) dùng L, vùng chạm ≥ 44.
 - **Một hành động chính:** mỗi màn (hoặc mỗi modal) tối đa **1 nút Primary**. Nút còn lại là Secondary Gray (huỷ, quay lại) hoặc Secondary Brand (hành động phụ cùng hướng). Ngoại lệ đã chốt: trạng thái rỗng của `my_plants` S1 có Primary + Secondary Gray (DS2-08).
 - **Nút gửi đang chờ API** dùng `loading={submitting}`, không dùng `disabled={submitting}` (DS 7.1: giữ màu và chữ, spinner thay icon trái, chặn bấm lặp). `disabled` chỉ dùng khi chưa được phép gửi. Sai: `<Button type="submit" disabled={submitting}>`. Đúng: `<Button type="submit" loading={submitting}>`. *(Thêm 26/11 sau review `auth` U2.)*
+- **Hàng cuộn ngang trong `grid`:** khối chứa hàng cuộn ngang (chip, tab, dải ảnh) đặt trong `grid` thì grid dùng `grid-cols-1` (= `minmax(0, 1fr)`) hoặc khối con có `min-w-0`, để nội dung không xuống dòng không nới rộng trang. Sai: `<div className="grid gap-4"><div className="flex flex-col">…chip…</div></div>`. Đúng: `<div className="grid grid-cols-1 gap-4"><div className="flex min-w-0 flex-col">…</div></div>`. Kiểm bằng `document.documentElement.scrollWidth` ở 390 và 360. *(Thêm 26/11 sau review `disease_library` U2.)*
 - **Card** viền mảnh `border-line-subtlest`, bo 12, không bóng. Bóng chỉ cho lớp nổi (`shadow-overlay`) và card bấm được khi hover (`shadow-raised`).
 - **Trạng thái nghiệp vụ** luôn có cả màu lẫn chữ, dùng `StatusTag` theo tone (DS 2.4). **Giữ nguyên ánh xạ nhãn Dương chốt ngày 21/11** (và OQ-38, OQ-40), chỉ đổi tên tone (DS2-07):
 

@@ -1,75 +1,83 @@
 # Design — Xem bệnh cây hay gặp (`disease_library`)
 
-> **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test) · Theo design system `../design/` (xem `code/design_overview.md`).
-> **Nơi đặt (TD-11):** `design/screens/disease_library.md`, ngoài git. Nguồn nghiệp vụ: `code/docs/disease_library/specs_disease_library.md`. API: `code/docs/disease_library/api_disease_library.md`.
+> **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), chờ Dương duyệt.** Danh sách màn, câu chữ và hành vi không đổi.
+> **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/disease_library.md`. Nguồn nghiệp vụ: `docs/disease_library/specs_disease_library.md`. API: `docs/disease_library/api_disease_library.md`.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 22/11 (OQ-37, OQ-38). Chữ không đánh dấu lấy từ specs hoặc `data_model.md`.
-> **Ưu tiên máy tính (OQ-39, chốt 22/11):** bố cục desktop là bản chính của lần build này, hoàn thiện và kiểm tra kỹ ở 1440. Ở 390 chỉ cần không vỡ, không tràn ngang; tối ưu cho điện thoại làm sau.
+> **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 
 ## Danh sách màn hình
 
-| # | Màn hình | Route | Khuôn trang (design/06) | Vai trò | Phục vụ (US/BR) |
+| # | Màn hình | Route | Khuôn trang (DS 6.6) | Vai trò | Phục vụ (US/BR) |
 |---|---|---|---|---|---|
-| S1 | Trang chủ, chuyên mục "Bệnh cây hay gặp" | `/` | Trung tâm (nền sage) | USER, ADMIN | US-01 · BR-02, 03, 04, 08, 10 |
+| S1 | Trang chủ, chuyên mục "Bệnh cây hay gặp" | `/` | Tổng quan | USER, ADMIN | US-01 · BR-02, 03, 04, 08, 10 |
 | S2 | Bệnh cây hay gặp ("Xem tất cả") | `/library` | Danh sách | USER, ADMIN | US-02 · BR-01, 05, 11 |
 | S3 | Chi tiết bệnh | `/library/detail?id=<id>` | Chi tiết | USER, ADMIN | US-03, US-04 · BR-06, 07, 09 |
 
-S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-coding-rules mục 3). Trang chi tiết này dùng chung với kết quả chẩn đoán ("Xem chi tiết bệnh", `diagnosis` BR-21) và lịch sử.
+S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-coding-rules mục 3). Trang chi tiết dùng chung với kết quả chẩn đoán ("Xem chi tiết bệnh", `diagnosis` BR-21), lịch sử, và màn "Xem trước" của `catalog` (OQ-58: xem trước giống hệt người dùng thấy, nên đổi theo).
 
-**Thành phần mới:**
+**Thành phần:**
 
-| Thành phần | Đặt ở | Class (design/05) | Ghi chú |
-|---|---|---|---|
-| `SearchField` | `components/ds/` | `.field__input` dạng viên thuốc 52 + icon `search` đầu ô | `type="search"`, `inputmode="search"`, `enterkeyhint="search"`. Nhãn ẩn cho trình đọc màn hình ✎ "Tìm theo tên bệnh" (ô tìm kiếm không nằm trong form nên dùng `aria-label` thay nhãn hiện). Có chữ thì hiện nút xoá tròn, `aria-label` ✎ "Xoá nội dung tìm kiếm" |
-| `FilterChips` | `components/ds/` | `.chips`, `.chip` | Chọn một, `aria-pressed`. Mobile cuộn ngang, không xuống dòng (design/05) |
-| `CoverImage` | `components/ds/` | `.photo-card` | Thẻ `img` (không dùng `next/image`, fe-coding-rules mục 3). Không có ảnh thì hiện khối `--neutral-200` với icon `leaf` ở giữa. `alt` là tên bệnh |
-| `SeverityPill` | `components/ds/` | `.status` | Mức độ nguy hại bằng cả màu lẫn chữ (specs mục 5). Bảng màu ✎ ở dưới |
-| `DiseaseCard` | `components/library/` | `.card`, `.photo-card`, `.tag` | 3 kiểu: `feature` (ảnh lớn), `row` (ảnh nhỏ 84 × 84 bo 16 bên trái), `tile` (ảnh 4:3 phía trên). Cả thẻ là một liên kết tới S3 |
+| Thành phần | Nơi | Ghi chú |
+|---|---|---|
+| `PageHeader` | `ds/page-header.tsx` | S1 vẽ trong nội dung (ẩn cùng chuyên mục khi rỗng, BR-10); S2, S3 qua `UserPageShell` |
+| `Card` | `ui/card.tsx` | Card viền mảnh bo 12 (DS 7.8). Card bấm được: hover `shadow-raised`, viền `border-line-subtle` |
+| `CoverImage` | `ds/cover-image.tsx` | Thẻ `img` (fe-coding-rules mục 3); nền chờ `bg-skeleton`; không có ảnh thì minh hoạ `image-missing` (ô lớn) hoặc icon `Leaf` (ô nhỏ), nền `surface-sunken` (DS 5.3). `alt` là tên bệnh |
+| `SeverityPill` | `ds/severity-pill.tsx` | Mức độ nguy hại bằng `StatusTag` (DS 7.6), cả màu lẫn chữ. Bảng tone ở dưới |
+| `Tag` `highlight` | `ds/status-tag.tsx` | Nhãn "Đang phổ biến" (BR-04): nền `bg-highlight`, chữ `text-fg`, không viết hoa toàn bộ. Một màn chỉ có loại tag nổi bật này |
+| `DiseaseCard` | `components/library/` | 3 kiểu: `feature`, `tile` (thẻ có ảnh, DS 7.8) và `row` (mục danh sách, DS 7.10). Liên kết nằm ở tên bệnh và phủ cả thẻ (cả thẻ bấm được, trình đọc màn hình chỉ đọc tên bệnh) |
+| `SearchField` | `ds/search-field.tsx` | Ô tìm DS 7.2: icon `Search` 16 đầu ô, nút xoá `X` có tooltip. Nhãn ẩn ✎ "Tìm theo tên bệnh"; nút xoá ✎ "Xoá nội dung tìm kiếm" |
+| `FilterChipGroup` | `ds/filter-chip.tsx` | Chip lọc chọn một (DS 7.7), `aria-pressed`, tên nhóm "Lọc theo loại cây". Mobile cuộn ngang |
+| `InfoList`, `InfoRow` | `ds/info-row.tsx` | Hàng thông tin ở S3 (DS 7.9) |
+| `EmptyState`, `ErrorState`, `Skeleton` | `ds/states/`, `ui/skeleton.tsx` | Minh hoạ theo DS 5.2 |
 
-**Mức độ nguy hại ✎:** chữ theo specs (Thấp, Trung bình, Cao). Màu chọn theo cột "Dùng khi" của design/01:
+**Mức độ nguy hại ✎** (chữ OQ-38; tone giữ ánh xạ đã duyệt, đổi tên theo DS2-07):
 
-| `severity` | Chữ trên viên | Tông |
+| `severity` | Chữ | Tone |
 |---|---|---|
 | `LOW` | "Nguy hại thấp" | `info` |
-| `MEDIUM` | "Nguy hại trung bình" | `watch` |
-| `HIGH` | "Nguy hại cao" | `severe` |
+| `MEDIUM` | "Nguy hại trung bình" | `warning` |
+| `HIGH` | "Nguy hại cao" | `danger` |
 
 **Nhóm tác nhân** (data_model mục 1): `FUNGUS` "Nấm", `BACTERIA` "Vi khuẩn", `VIRUS` "Virus", `PEST` "Côn trùng, nhện hại", `PHYSIOLOGICAL` "Sinh lý".
 
-**Nhãn "Đang phổ biến"** (BR-04): `.tag` (nền oliu, chữ `overline`) đè góc trên trái ảnh. Bệnh nổi bật không có nhãn riêng, vì specs chỉ quy định thứ tự.
+**Thẻ bệnh (`DiseaseCard`):**
+
+| Kiểu | Dùng ở | Cấu tạo |
+|---|---|---|
+| `feature` | S1, thẻ đầu | Card bấm được, padding 16. Ảnh 16:9 bo 8, tag "Đang phổ biến" ở góc trái trên ảnh cách mép 12. Dưới ảnh, cách nhau 8: `SeverityPill`, tên `type-h4`, loại cây `type-footnote text-fg-subtlest`, mô tả ngắn `type-body text-fg-subtle` tối đa 3 dòng |
+| `tile` | S2 | Thẻ có ảnh DS 7.8: card bấm được, padding 16; ảnh 16:9 bo 8 (tag "Đang phổ biến" góc trái trên); tên `type-title` tối đa 2 dòng; loại cây `type-footnote text-fg-subtlest`; mô tả `type-body text-fg-subtle` tối đa 2 dòng; `SeverityPill` cuối thẻ |
+| `row` | S1 (cột phải), S3 (bệnh liên quan) | Mục danh sách DS 7.10: ảnh 1:1 56 bo 8 bên trái; tên `type-title` tối đa 2 dòng; dòng meta: loại cây `type-footnote text-fg-subtlest` + tag "Đang phổ biến" nếu có; mô tả `type-body text-fg-subtle` tối đa 2 dòng. Cả mục bấm được: hover `bg-item-hover`, bo 8, lề âm để không lệch hàng. Các mục cách nhau bằng đường liền 1px `border-line-subtlest` (không nét đứt) |
 
 ---
 
 ## S1. Trang chủ
 
 - **Mục đích:** chuyên mục "Bệnh cây hay gặp" dạng tin nổi bật (US-01).
-- **Bố cục mobile:** nền sage, có dock. Thứ tự:
-  1. Thanh đầu trang như hiện có: avatar (menu tài khoản) bên trái; ADMIN có nút "Khu quản trị" bên phải.
-  2. Hàng tiêu đề: "Bệnh cây hay gặp" (`type-h2`) bên trái, liên kết "Xem tất cả" (`btn--ghost` kèm `arrow-right`) bên phải, tới `/library`.
-  3. Card đầu (`notch`): `DiseaseCard` kiểu `feature` cho bệnh thứ nhất. Gồm ảnh bìa 16:10, tên bệnh `type-h3`, dòng phụ là tên loại cây, mô tả ngắn tối đa 3 dòng, `SeverityPill`.
-  4. Card thứ hai (nối `seam`): các bệnh còn lại (tối đa 5, tổng 6 ✎ OQ-37), mỗi bệnh một `DiseaseCard` kiểu `row`, ngăn bằng đường đứt nét. Dòng phụ: tên loại cây. Mô tả tối đa 2 dòng.
-- **Bố cục desktop (≥1024):** lưới 12 cột, bỏ `seam`. Card `feature` 7 cột, card danh sách 5 cột, khoảng cách 20.
-- **Không có action pill.** Theo design/05, action pill dành cho "một việc cần làm ngay". Để dành cho nhắc việc của `my_plants`, không dùng làm nút quảng bá chẩn đoán (dock đã có "Chẩn đoán").
+- **Bố cục desktop (khuôn Tổng quan, DS 8):**
+  - Page header: tiêu đề "Bệnh cây hay gặp" `type-h3`; bên phải link "Xem tất cả" (nút Link, kèm `ArrowRight` 16) tới `/library`.
+  - Lưới 12 cột, khoảng cách 24: trái 7 cột là `DiseaseCard` kiểu `feature` cho bệnh thứ nhất; phải 5 cột là một card chứa các bệnh còn lại (tối đa 5, tổng 6 ✎ OQ-37) dạng `row`.
+- **Bố cục mobile (< 768):** một cột, khoảng cách 16: page header (link "Xem tất cả" xuống dòng dưới tiêu đề, DS 6.5), thẻ `feature`, card danh sách. Có dock; nội dung chừa 88 ở đáy.
+- **Không có action pill** (đã bỏ trong DS v2).
 - **Dữ liệu:** L2 `GET /diseases?page=1&pageSize=6`.
 - **Trạng thái:**
 
   | Trạng thái | Thể hiện | Câu |
   |---|---|---|
-  | Đang tải | `Skeleton` đúng hình card `feature` và 3 hàng `row` | — |
-  | Rỗng (`total = 0`) | Ẩn chuyên mục (BR-10). Trang còn trống nên hiện `EmptyState` icon `book-open` kèm nút tới `/diagnose` ✎ | ✎ "Thư viện bệnh đang được cập nhật." · nút "Chẩn đoán bằng hình ảnh" |
-  | Lỗi tải | `ErrorState` trong khung card, nút "Thử lại" | `message` của lỗi |
-  | Mất mạng | `OfflineBanner` (đã có); dữ liệu đã tải vẫn hiện | "Đang ngoại tuyến." |
+  | Đang tải | Skeleton đúng hình: dòng tiêu đề, thẻ `feature` (ảnh 16:9 + 3 dòng) và 3 mục `row` | — |
+  | Rỗng (`total = 0`) | Ẩn chuyên mục (cả page header, BR-10). Trang còn trống nên hiện `EmptyState` trong card: minh hoạ `library-empty.png` 120, nút Primary tới `/diagnose` ✎ | ✎ "Thư viện bệnh đang được cập nhật." · nút "Chẩn đoán bằng hình ảnh" |
+  | Lỗi tải | `ErrorState` (minh hoạ `error.png` 80), nút Secondary Gray "Thử lại" | `message` của lỗi |
+  | Mất mạng | `OfflineBanner` (alert `warning` đầu màn); dữ liệu đã tải vẫn hiện | "Đang ngoại tuyến." |
 
 ## S2. Bệnh cây hay gặp ("Xem tất cả")
 
 - **Mục đích:** xem mọi bệnh công khai, lọc theo loại cây, tìm theo tên (US-02).
-- **Bố cục mobile:** nền `#F7F7F7`, có dock. Thứ tự:
-  1. Thanh đầu trang: avatar bên trái, tiêu đề "Bệnh cây hay gặp".
-  2. `SearchField`.
-  3. `FilterChips`: "Tất cả" + loại cây từ L1 theo thứ tự trả về (Lúa, Ngô, Cà chua, Ớt, Khoai tây, BR-05).
-  4. Danh sách `DiseaseCard`: dưới 640 dùng kiểu `row`, mỗi bệnh một card. Từ 640 dùng kiểu `tile`, lưới 2 cột (tablet) và 3 cột (desktop).
-  5. Còn trang sau thì có nút phụ ✎ "Xem thêm" (`Button` `secondary`) cuối danh sách để tải tiếp. Không dùng phân trang số, vì kiểu đó dành cho bảng quản trị (design/05).
-- **Bố cục desktop:** ô tìm kiếm rộng tối đa 480 nằm cùng hàng với chip. Chip giữ nguyên, không đổi thành sidebar (design/06).
-- **Hành vi:**
+- **Bố cục desktop (khuôn Danh sách, DS 8):**
+  - Page header: tiêu đề "Bệnh cây hay gặp".
+  - Toolbar nằm trên lưới, không đặt trong card: `SearchField` rộng 320, cạnh đó là hàng chip "Tất cả" + loại cây từ L1 theo thứ tự trả về (Lúa, Ngô, Cà chua, Ớt, Khoai tây, BR-05).
+  - Lưới thẻ `tile`: 4 cột (≥ 1280), 3 cột (1024–1279), 2 cột (768–1023), khoảng cách 24 (tablet 16).
+  - Còn trang sau thì có nút ✎ "Xem thêm" Secondary Gray, căn giữa cuối lưới (DS 7.10, OQ-37). Không dùng phân trang số.
+- **Bố cục mobile (< 768):** ô tìm rộng hết; chip cuộn ngang; lưới 1 cột thẻ `tile`; khoảng cách 16. Có dock.
+- **Hành vi** (không đổi):
   - Gõ tìm: chờ 300 ms sau phím cuối mới gọi L2 ✎. Đổi chip thì gọi ngay. Mỗi lần đổi bộ lọc thì về trang 1.
   - Bộ lọc ghi lên URL (`/library?crop=<id>&q=<chữ>`) ✎, để quay lại từ S3 vẫn giữ bộ lọc.
   - Bấm thẻ thì sang S3.
@@ -77,32 +85,35 @@ S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-codin
 
   | Trạng thái | Thể hiện | Câu |
   |---|---|---|
-  | Đang tải lần đầu | `Skeleton` 4 thẻ đúng kiểu theo bề rộng | — |
-  | Đang tải lại do đổi bộ lọc | Giữ danh sách cũ, làm mờ nhẹ; ô tìm và chip vẫn dùng được | — |
-  | Đang tải thêm | Nút "Xem thêm" bị khoá | — |
-  | Không có kết quả (`total = 0`) | `EmptyState` icon `search-x`, nút tới `/diagnose` (BR-11) | "Không tìm thấy bệnh phù hợp" · nút "Chẩn đoán bằng hình ảnh" |
-  | Lỗi tải | `ErrorState` thay chỗ danh sách, giữ ô tìm và chip | `message` của lỗi |
+  | Đang tải lần đầu | Skeleton 4 thẻ `tile` trong lưới | — |
+  | Đang tải lại do đổi bộ lọc | Giữ lưới cũ, làm mờ nhẹ; ô tìm và chip vẫn dùng được | — |
+  | Đang tải thêm | Nút "Xem thêm" ở trạng thái đang xử lý (DS 7.1) | — |
+  | Không có kết quả (`total = 0`) | `EmptyState` trong card: minh hoạ `search-empty.png` 120, nút Primary tới `/diagnose` (BR-11) | "Không tìm thấy bệnh phù hợp" · nút "Chẩn đoán bằng hình ảnh" |
+  | Lỗi tải | `ErrorState` thay chỗ lưới, giữ ô tìm và chip | `message` của lỗi |
+  | Lỗi khi tải thêm | Toast `danger` (không tự ẩn, DS 7.13) | `message` của lỗi |
   | Mất mạng | `OfflineBanner` | "Đang ngoại tuyến." |
 
 ## S3. Chi tiết bệnh
 
 - **Mục đích:** đọc thông tin một bệnh (US-03), rồi chuyển sang chẩn đoán (US-04).
-- **Bố cục mobile:** khuôn Chi tiết, nền `--neutral-150`, có dock. Thanh đầu trang: nút quay lại + tiêu đề ✎ "Thông tin bệnh". Cụm card nối `seam`:
-  1. `CoverImage` 4:3 trong `.photo-card`, `SeverityPill` đè góc dưới trái. Có từ 2 ảnh trở lên thì thêm dải ảnh nhỏ cuộn ngang dưới ảnh bìa, bấm để đổi ảnh lớn ✎.
-  2. Card `notch`: tên bệnh `type-h2`; dòng "Tác nhân gây bệnh" + `pathogen` (ẩn nếu `null`); các hàng thông tin "Loại cây", "Nhóm tác nhân", "Mức độ nguy hại"; mô tả ngắn.
-  3. Card cho từng mục, tiêu đề `type-h3` theo BR-06: "Triệu chứng nhận biết", "Nguyên nhân và điều kiện phát sinh", "Biện pháp phòng ngừa", "Biện pháp xử lý". Mục có giá trị `null` thì ẩn. Văn bản giữ xuống dòng (`white-space: pre-line`).
-  4. Card "Các bệnh liên quan" (BR-07): `DiseaseCard` kiểu `row`. Không có bệnh liên quan thì ẩn card.
-  5. Lưu ý dạng `type-caption`, `text-ink-secondary`: "Nội dung chỉ mang tính tham khảo." (BR-06).
-  6. Nút chính "Chẩn đoán cây của bạn" (BR-09) mở `/diagnose?cropId=<loại cây của bệnh>` ✎. Chọn loại cây giờ là bắt buộc (OQ-05 đổi 22/11), nên chọn sẵn để người dùng đỡ một bước; vẫn đổi được ở màn chẩn đoán. Nút dính đáy, nằm ngay trên dock (design/06: Chi tiết có nút chính cố định đáy) và không bị dock che.
-- **Bố cục desktop:** lưới 12 cột. Cột trái 8: ảnh, card tên và các mục nội dung. Cột phải 4, dính khi cuộn: card thông tin (loại cây, nhóm tác nhân, mức độ nguy hại), nút "Chẩn đoán cây của bạn", card "Các bệnh liên quan". Bỏ `seam`.
-- **Nút quay lại:** mở từ trong app thì quay về trang trước (trang chủ, danh sách, kết quả chẩn đoán…). Mở thẳng bằng đường dẫn thì về `/library` ✎.
+- **Page header:** nút quay lại (Tertiary Gray, tooltip "Quay lại") + tiêu đề ✎ "Thông tin bệnh". Mở từ trong app thì quay về trang trước; mở thẳng bằng đường dẫn thì về `/library` ✎.
+- **Bố cục desktop (khuôn Chi tiết, DS 8, DS2-09):** lưới 12 cột, khoảng cách 24.
+  - **Cột trái 8:**
+    1. Ảnh 16:9 bo 12, `SeverityPill` ở góc trái dưới ảnh (tag có nền riêng, DS 5.3). Có từ 2 ảnh trở lên thì thêm dải ảnh nhỏ 1:1 64 bo 8 dưới ảnh, bấm để đổi ảnh lớn ✎; ảnh đang chọn có viền 2px `border-line-selected`.
+    2. Card tên: tên bệnh `type-h3`; dòng "Tác nhân gây bệnh: <tên>" `type-body text-fg-subtle`, tên tác nhân in nghiêng (ẩn nếu `null`); mô tả ngắn `type-body`.
+    3. Card nội dung: các mục theo BR-06 ("Triệu chứng nhận biết", "Nguyên nhân và điều kiện phát sinh", "Biện pháp phòng ngừa", "Biện pháp xử lý"), mỗi mục là tiêu đề `type-h4` + đoạn văn `type-body` giữ xuống dòng; các mục cách nhau 24, không kẻ đường chia. Mục `null` thì ẩn.
+    4. Lưu ý `type-footnote text-fg-subtlest`: "Nội dung chỉ mang tính tham khảo." (BR-06).
+  - **Cột phải 4, dính khi cuộn** (cách thanh trên 24):
+    1. Card thông tin: `InfoRow` "Loại cây", "Nhóm tác nhân", "Mức độ nguy hại" (`SeverityPill`); dưới cùng nút Primary L rộng hết "Chẩn đoán cây của bạn" (BR-09) mở `/diagnose?cropId=<loại cây của bệnh>` ✎. Đây là nút Primary duy nhất của màn.
+    2. Card "Các bệnh liên quan" (BR-07, tiêu đề card `type-title`): các bệnh dạng `row`. Không có thì ẩn card.
+- **Bố cục mobile (< 768):** một cột: ảnh, card tên (kèm các `InfoRow` ngay dưới mô tả), card nội dung, card bệnh liên quan, lưu ý. Nút "Chẩn đoán cây của bạn" Primary L dính đáy ngay trên dock (cách đáy 84 + safe-area), nội dung chừa chỗ để nút không che chữ.
 - **Dữ liệu:** L3 `GET /diseases/:id`. `id` trên URL thiếu hoặc không phải số thì coi như không tìm thấy, không gọi API.
 - **Trạng thái:**
 
   | Trạng thái | Thể hiện | Câu |
   |---|---|---|
-  | Đang tải | `Skeleton` ảnh 4:3 + card tên + 2 card nội dung | — |
-  | Không tìm thấy (404, bệnh bị ẩn) | `EmptyState` icon `book-open`, nút tới `/library` ✎ | "Không tìm thấy dữ liệu" (OQ-29) · nút "Xem tất cả" |
+  | Đang tải | Skeleton đúng hình: ảnh 16:9, card tên, card nội dung; cột phải card thông tin | — |
+  | Không tìm thấy (404, bệnh bị ẩn) | `EmptyState` trong card: minh hoạ `not-found.png` 120, nút Secondary Gray tới `/library` ✎ | "Không tìm thấy dữ liệu" (OQ-29) · nút "Xem tất cả" |
   | Lỗi tải khác | `ErrorState`, nút "Thử lại" | `message` của lỗi |
   | Mất mạng | `OfflineBanner` | "Đang ngoại tuyến." |
   | Rỗng | Không áp dụng (bệnh công khai luôn có triệu chứng và cách xử lý) | — |
@@ -124,13 +135,32 @@ Kết quả chẩn đoán, lịch sử ── "Xem chi tiết bệnh" ──► 
 
 "Nguy hại thấp", "Nguy hại trung bình", "Nguy hại cao" · "Thông tin bệnh" (tiêu đề S3) · "Tìm theo tên bệnh" (nhãn ẩn của ô tìm) · "Xoá nội dung tìm kiếm" · "Xem thêm" · "Thư viện bệnh đang được cập nhật." (S1 rỗng) · nút "Xem tất cả" ở S3 khi không tìm thấy · "Chẩn đoán cây của bạn" chọn sẵn loại cây của bệnh (`?cropId=`).
 
-## Ghi chú khi code (22/11)
+## Ghi chú khi code
 
-- **Nút quay lại S3:** `UserPageShell` có thêm `backBehavior="history"`. App đếm số trang đã mở từ lần tải trang gần nhất (`lib/navigation-history.ts`): có trang trước thì lùi lịch sử (giữ bộ lọc và vị trí cuộn của S2), mở thẳng thì về `/library`.
-- **Nút "Chẩn đoán cây của bạn" trên mobile:** `position: fixed` ngay trên dock (cách đáy 84 + safe-area), nội dung chừa chỗ phía dưới. Desktop nằm trong cột phải, dính khi cuộn.
+- **Nút quay lại S3:** `UserPageShell` với `backBehavior="history"`. App đếm số trang đã mở từ lần tải trang gần nhất (`lib/navigation-history.ts`): có trang trước thì lùi lịch sử (giữ bộ lọc và vị trí cuộn của S2), mở thẳng thì về `/library`.
 - **Tải dữ liệu:** hook `useApiRequest` (`frontend/hooks/use-api-request.ts`) huỷ request cũ khi đổi bộ lọc và giữ danh sách cũ (làm mờ) trong lúc tải lại.
-- **Chữ phát sinh khi code, chỉ dành cho trình đọc màn hình** (chờ Dương xem, ghi ở OQ-38): tên nhóm chip "Lọc theo loại cây"; nút ảnh nhỏ dùng chú thích ảnh, không có chú thích thì "<tên bệnh> – ảnh n".
+- **Chữ chỉ dành cho trình đọc màn hình** (ghi ở OQ-38): tên nhóm chip "Lọc theo loại cây"; nút ảnh nhỏ dùng chú thích ảnh, không có chú thích thì "<tên bệnh> – ảnh n".
+- **Màn "Xem trước" của `catalog`** dựng bằng `DiseaseDetailContent` ở chế độ `preview` (nút và liên kết không bấm được, nút chính không dính đáy), nên tự theo bố cục mới.
 
-## Checklist (design/README)
+## Checklist (DS mục 11)
 
-Áp cho S1, S2, S3: chỉ dùng token; tối đa một vùng oliu lớn (nhãn "Đang phổ biến" là `.tag` nhỏ); một nút đen mỗi khu vực (S3 chỉ có "Chẩn đoán cây của bạn"); mức độ nguy hại có cả màu lẫn chữ; không tràn ngang ở 360 (hàng chip cuộn ngang); nút chỉ có icon có `aria-label`; `:focus-visible` rõ; nút dính đáy S3 không bị dock che; chụp 390 và 1440 làm evidence.
+Áp cho S1, S2, S3:
+
+- Chỉ dùng token Semantic.
+- Tối đa 1 nút Primary mỗi màn: S1 chỉ có Primary ở trạng thái rỗng; S2 chỉ ở trạng thái không có kết quả; S3 là "Chẩn đoán cây của bạn".
+- Tối đa 1 loại tag nổi bật ("Đang phổ biến").
+- Card viền mảnh, không bóng ở trạng thái nghỉ.
+- Mức độ nguy hại có cả màu lẫn chữ.
+- Icon button có `aria-label` và tooltip.
+- Có đủ loading, rỗng, lỗi, mất mạng.
+- Không vỡ ở 1440, 1280, 1024, 768, 390, 360 (hàng chip cuộn ngang).
+- Nút dính đáy S3 và nút cuối trang không bị dock che.
+- Chụp 1440 và 390 vào `docs/disease_library/evidence/ui-v2/`.
+
+## Quyết định khi chuyển sang DS v2 (Dương chốt 26/11)
+
+1. **"Không tìm thấy dữ liệu" ở S3:** minh hoạ `not-found.png`.
+2. **Nút ở trạng thái rỗng và không có kết quả** (S1, S2, "Chẩn đoán bằng hình ảnh"): Primary, vì là hành động duy nhất còn lại của màn.
+3. **Mục nội dung S3:** gộp vào một card, tách mục bằng khoảng trắng.
+4. **Thẻ ở S2 trên mobile:** thẻ có ảnh 16:9, lưới 1 cột (DS 8).
+5. **`specs_disease_library.md` mục 5** còn tả khuôn "Trung tâm (nền sage)" theo design/06 cũ. Bố cục theo DS (DS2-09); specs giữ nguyên.

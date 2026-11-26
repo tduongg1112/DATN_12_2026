@@ -175,7 +175,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | U0 · Rà soát, chốt kế hoạch | Xong | 26/11 | Tài liệu điều phối đã cập nhật | — |
 | U1 · Nền móng | Xong, chờ Dương xem | 26/11 | lint, typecheck, build qua; chụp `/dev/*` và `/login` ở 1440, 1024, 768, 390, 360 (mục 7). Đã chuyển thông báo và avatar lên góc trên phải vùng nội dung theo góp ý cùng ngày | xem mục 5 |
 | U2 · auth | Xong, chờ Dương xem | 26/11 | S1, S2 (khuôn Xác thực), S3, S4 (khuôn Biểu mẫu), 404, lỗi chung, không có quyền. DS2-17 đã chốt. Lint, typecheck, build qua; grep sạch; evidence ở `docs/auth/evidence/ui-v2/` (mục 9) | Không còn dùng wrapper nào. `TextField`, `PasswordField`, `FormError`, `PageSkeleton` giữ lâu dài |
-| U2 · disease_library | Chưa làm | | | |
+| U2 · disease_library | Xong, chờ Dương xem | 26/11 | S1 `/` (Tổng quan 7 + 5), S2 `/library` (lưới 4/3/2/1), S3 chi tiết (8 + 4). Lint, typecheck, build qua; grep sạch; evidence ở `docs/disease_library/evidence/ui-v2/` (mục 10) | Không còn dùng wrapper nào. `SeverityPill` vẽ bằng `StatusTag`, tone mới |
 | U2 · diagnosis | Chưa làm | | | |
 | U2 · history | Chưa làm | | M7 | |
 | U2 · my_plants | Chưa làm | | M5 | |
@@ -355,4 +355,32 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   > Nút gửi form đang chờ API dùng `loading={submitting}`, không dùng `disabled={submitting}` (DS 7.1: giữ màu và chữ, có spinner, chặn bấm lặp). `disabled` chỉ dùng khi chưa được phép gửi.
   Lý do: các feature còn lại đều có form đang dùng `disabled={submitting}`, rất dễ chép lại khi chuyển.
 - **Tài khoản thử:** `ui-v2-check@mambotanic.test` (USER, CSDL dev local) dùng để chụp các màn cần đăng nhập. Xoá khi không cần.
+
+## 10. U2 · disease_library (26/11)
+
+- **Màn:** S1 trang chủ `/`, S2 `/library`, S3 `/library/detail?id=`. Mô tả ở `design_system/screens/disease_library.md`.
+- **Quyết định (Dương chốt 26/11):**
+  - S3 "Không tìm thấy dữ liệu" dùng `not-found.png`.
+  - Nút "Chẩn đoán bằng hình ảnh" ở trạng thái rỗng và không có kết quả là Primary.
+  - Mục nội dung S3 gộp một card.
+  - S2 trên mobile dùng thẻ có ảnh, 1 cột.
+  - Specs mục 5 giữ nguyên (DS2-09).
+- **Thay đổi ở phần dùng chung:**
+  - `ds/info-row.tsx` thêm prop `stacked` (nhãn luôn nằm trên giá trị) cho cột hẹp 4/12.
+  - `SeverityPill` (thuộc feature này) vẽ bằng `StatusTag`; `SEVERITY_DISPLAY` đổi tên tone sang `info`/`warning`/`danger`, ánh xạ giữ nguyên (DS2-07). `diagnosis`, `history`, `my_plants` dùng `SeverityPill` thấy màu mới ngay, API không đổi.
+  - Màn "Xem trước" của `catalog` dùng `DiseaseDetailContent` nên theo bố cục mới (OQ-58).
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build`: qua. Không có test runner (R3).
+  - Grep file của feature: không còn class, token, wrapper cũ; không có mã màu thô; không có nút chờ API dùng `disabled`.
+  - Chụp ở 1440, 1280, 1024, 768, 390, 360: không lỗi console.
+  - Lần chụp đầu phát hiện `/library` **tràn ngang dưới 768** (453/390): toolbar `flex-col` trong grid không giới hạn bề rộng tối thiểu, hàng chip không xuống dòng làm nở trang. Đã sửa bằng `grid-cols-1` (minmax(0,1fr)) + `min-w-0`; chụp lại không còn tràn.
+  - 12 ảnh 1440 và 390 ở `docs/disease_library/evidence/ui-v2/`, gồm cả lọc theo loại cây, không có kết quả, không tìm thấy.
+  - Dữ liệu seed chưa có ảnh bệnh nên ô ảnh hiện phương án dự phòng (`image-missing`, icon lá).
+- **Checklist DS mục 11:** đạt cả 13 dòng.
+- **Review (theo skill `review-code`):**
+  - Không có lỗi mức Chặn hay Quan trọng.
+  - Ghi nhận nhỏ: S3 vẽ nút "Chẩn đoán cây của bạn" ở 3 chỗ (cột phải ≥ 1024, card tên 768–1023, dính đáy < 768); mỗi bề rộng chỉ hiện một nút, các nút ẩn bằng `display: none` nên không lọt vào cây trợ năng.
+- **Bổ sung rule** (Dương duyệt 26/11, đã ghi vào `.claude/rules/frontend/ui-design-rules.md` mục 2):
+  > Khối chứa hàng cuộn ngang (chip, tab, dải ảnh) đặt trong `grid` thì grid dùng `grid-cols-1` (hoặc khối con có `min-w-0`), để nội dung không xuống dòng không nới rộng trang. Kiểm bằng `document.documentElement.scrollWidth` ở 390 và 360.
+  Lý do: `history`, `catalog`, `my_plants` đều có hàng chip lọc, rất dễ lặp lỗi này.
 

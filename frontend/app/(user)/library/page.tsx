@@ -11,12 +11,12 @@ import { LIBRARY_TEXT } from "@/lib/library/text"
 export const metadata: Metadata = { title: LIBRARY_TEXT.SECTION_TITLE }
 
 /**
- * S2 "Bệnh cây hay gặp" (Xem tất cả), khuôn "Danh sách" (design/screens/disease_library.md).
+ * S2 "Bệnh cây hay gặp" (Xem tất cả), khuôn "Danh sách" (design_system/screens/disease_library.md).
  * Bộ lọc đọc từ `?crop=&q=` nên bọc Suspense (Next 16).
  */
 export default function Page() {
   return (
-    <UserPageShell layout="list" title={LIBRARY_TEXT.SECTION_TITLE}>
+    <UserPageShell title={LIBRARY_TEXT.SECTION_TITLE}>
       <Suspense fallback={<LibraryListSkeleton />}>
         <LibraryListView />
       </Suspense>

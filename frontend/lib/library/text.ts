@@ -1,7 +1,8 @@
+import type { Tone } from "@/components/ds/status-tag"
 import type { PathogenGroup, Severity } from "@/lib/types/domain"
 
 /**
- * Chữ giao diện của feature `disease_library` (design/screens/disease_library.md).
+ * Chữ giao diện của feature `disease_library` (design_system/screens/disease_library.md).
  * Câu lấy từ specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt
  * 22/11 (OQ-38).
  */
@@ -55,14 +56,14 @@ export const PATHOGEN_GROUP_LABEL: Record<PathogenGroup, string> = {
   PHYSIOLOGICAL: "Sinh lý",
 }
 
-/** Mức độ nguy hại bằng cả màu lẫn chữ (specs mục 5). Chữ và tông ✎ (OQ-38). */
-export const SEVERITY_DISPLAY: Record<
-  Severity,
-  { label: string; tone: "info" | "watch" | "severe" }
-> = {
+/**
+ * Mức độ nguy hại bằng cả màu lẫn chữ (specs mục 5). Chữ và tông ✎ (OQ-38); tên tone theo
+ * DS 2.4, giữ ánh xạ đã duyệt (DS2-07).
+ */
+export const SEVERITY_DISPLAY: Record<Severity, { label: string; tone: Tone }> = {
   LOW: { label: "Nguy hại thấp", tone: "info" },
-  MEDIUM: { label: "Nguy hại trung bình", tone: "watch" },
-  HIGH: { label: "Nguy hại cao", tone: "severe" },
+  MEDIUM: { label: "Nguy hại trung bình", tone: "warning" },
+  HIGH: { label: "Nguy hại cao", tone: "danger" },
 }
 
 /** OQ-37: trang chủ 6 thẻ; "Xem tất cả" 20 thẻ mỗi trang. */

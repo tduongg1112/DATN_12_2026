@@ -5,11 +5,13 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { BookOpen } from "lucide-react"
 
-import { Card, CardStack } from "@/components/ds/card-stack"
 import { CoverImage } from "@/components/ds/cover-image"
+import { InfoList, InfoRow } from "@/components/ds/info-row"
 import { SeverityPill } from "@/components/ds/severity-pill"
-import { EmptyState, ErrorState, Skeleton } from "@/components/ds/states"
+import { EmptyState, ErrorState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
+import { Card, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { libraryApi } from "@/lib/api/library"
 import {
@@ -43,9 +45,10 @@ export function DiseaseDetailView() {
     return (
       <Card>
         <EmptyState
+          illustration="not-found"
           icon={BookOpen}
           message={LIBRARY_TEXT.NOT_FOUND}
-          action={{ label: LIBRARY_TEXT.SEE_ALL, href: ROUTES.library }}
+          secondaryAction={{ label: LIBRARY_TEXT.SEE_ALL, href: ROUTES.library }}
         />
       </Card>
     )
@@ -59,6 +62,10 @@ export function DiseaseDetailView() {
  * Phần hiển thị của trang chi tiết bệnh. Dùng chung cho trang của người dùng và trang xem
  * trước của quản trị (catalog BR-07, OQ-58), nên xem trước đúng như người dùng sẽ thấy.
  * `preview`: nút và liên kết không bấm được, nút chính không dính đáy.
+ *
+ * Bố cục (DS 8, design_system/screens/disease_library.md S3): lưới 8 + 4; cột phải dính khi
+ * cuộn. Dưới 1024: một cột, hàng thông tin nằm trong card tên; dưới 768 nút chính dính đáy
+ * ngay trên dock.
  */
 export function DiseaseDetailContent({
   disease,
@@ -67,7 +74,7 @@ export function DiseaseDetailContent({
   disease: DiseaseDetail
   preview?: boolean
 }) {
-  // Mục có giá trị null thì ẩn (design/screens/disease_library.md S3).
+  // Mục có giá trị null thì ẩn (BR-06).
   const sections: { title: string; text: string | null }[] = [
     { title: DETAIL_SECTIONS.SYMPTOMS, text: disease.symptoms },
     { title: DETAIL_SECTIONS.CAUSES, text: disease.causes },
@@ -78,84 +85,104 @@ export function DiseaseDetailContent({
   const hasRelated = disease.related.length > 0
 
   return (
-    // Mobile: chừa chỗ cho nút "Chẩn đoán cây của bạn" dính đáy.
     <div
       className={cn(
-        "grid gap-2 lg:grid-cols-12 lg:items-start lg:gap-5 lg:pb-0",
-        !preview && "pb-[calc(var(--ctl-md)+var(--s-3))]"
+        "grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
+        // Mobile: chừa chỗ cho nút "Chẩn đoán cây của bạn" dính đáy (cao 40 + cách 16).
+        !preview && "pb-14 md:pb-0"
       )}
     >
-      <div className="grid min-w-0 gap-2 lg:col-span-8 lg:gap-5">
+      <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">
         <Gallery disease={disease} />
-        <CardStack background="detail">
-          <Card>
-            <h2 className="m-0 type-h2">{disease.name}</h2>
+        <Card>
+          <div className="grid gap-1">
+            <h2 className="m-0 type-h3 text-fg">{disease.name}</h2>
             {disease.pathogen && (
-              <p className="m-0 mt-1 text-ink-secondary type-body-sm">
+              <p className="m-0 type-body text-fg-subtle">
                 {DETAIL_SECTIONS.PATHOGEN}: <i>{disease.pathogen}</i>
               </p>
             )}
-            {disease.summary && (
-              <p className="m-0 mt-4 type-body">{disease.summary}</p>
-            )}
-            <InfoRows disease={disease} className="mt-5 lg:hidden" />
-          </Card>
-          {visibleSections.map((section) => (
-            <Card key={section.title}>
-              <h3 className="m-0 mb-3 type-h3">{section.title}</h3>
-              <p className="m-0 whitespace-pre-line type-body">
-                {section.text}
-              </p>
-            </Card>
-          ))}
-          {hasRelated && (
-            <RelatedCard
-              items={disease.related}
-              inert={preview}
-              className="lg:hidden"
+          </div>
+          {disease.summary && (
+            <p className="m-0 type-body text-fg">{disease.summary}</p>
+          )}
+          <div className="grid gap-4 lg:hidden">
+            <DiseaseInfo disease={disease} />
+            <DiagnoseButton
+              disease={disease}
+              preview={preview}
+              className={preview ? undefined : "hidden md:flex"}
             />
-          )}
-        </CardStack>
-        <p className="m-0 px-2 text-ink-secondary type-caption">
-          {LIBRARY_TEXT.DISCLAIMER}
-        </p>
-      </div>
-
-      <aside className="contents lg:sticky lg:top-5 lg:col-span-4 lg:grid lg:gap-5">
-        <Card className="hidden lg:block">
-          <InfoRows disease={disease} />
+          </div>
         </Card>
-        {/* BR-09. Mobile: dính đáy ngay trên dock, không bị dock che (design/06). */}
-        <div
-          inert={preview}
-          className={cn(
-            "lg:static",
-            preview
-              ? "static"
-              : "fixed inset-x-[var(--gutter-mobile)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10"
-          )}
-        >
-          <Button
-            className="w-full"
-            nativeButton={false}
-            render={<Link href={diagnoseHref(disease.crop.id)} />}
-          >
-            {LIBRARY_TEXT.DIAGNOSE_YOUR_PLANT}
-          </Button>
-        </div>
+        {visibleSections.length > 0 && (
+          // Các mục BR-06 gộp một card, tách bằng khoảng trắng (DS mục 1; Dương chốt 26/11).
+          <Card className="gap-6">
+            {visibleSections.map((section) => (
+              <section key={section.title} className="grid gap-2">
+                <h3 className="m-0 type-h4 text-fg">{section.title}</h3>
+                <p className="m-0 type-body whitespace-pre-line text-fg">
+                  {section.text}
+                </p>
+              </section>
+            ))}
+          </Card>
+        )}
         {hasRelated && (
           <RelatedCard
             items={disease.related}
             inert={preview}
-            className="hidden lg:block"
+            className="lg:hidden"
           />
         )}
+        <p className="m-0 type-footnote text-fg-subtlest">
+          {LIBRARY_TEXT.DISCLAIMER}
+        </p>
+      </div>
+
+      <aside className="hidden lg:sticky lg:top-20 lg:col-span-4 lg:grid lg:gap-6">
+        <Card>
+          <DiseaseInfo disease={disease} stacked />
+          <DiagnoseButton disease={disease} preview={preview} />
+        </Card>
+        {hasRelated && <RelatedCard items={disease.related} inert={preview} />}
       </aside>
+
+      {/* BR-09. Dưới 768: dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
+      {!preview && (
+        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+          <DiagnoseButton disease={disease} />
+        </div>
+      )}
     </div>
   )
 }
 
-/** Ảnh bìa và dải ảnh nhỏ khi có từ 2 ảnh (BR-06, BR-08). */
+/** "Chẩn đoán cây của bạn" (BR-09): Primary L rộng hết, chọn sẵn loại cây của bệnh (OQ-05). */
+function DiagnoseButton({
+  disease,
+  preview = false,
+  className,
+}: {
+  disease: DiseaseDetail
+  preview?: boolean
+  className?: string
+}) {
+  return (
+    <div inert={preview} className={cn("flex", className)}>
+      <Button
+        size="lg"
+        className="w-full"
+        nativeButton={false}
+        render={<Link href={diagnoseHref(disease.crop.id)} />}
+      >
+        {LIBRARY_TEXT.DIAGNOSE_YOUR_PLANT}
+      </Button>
+    </div>
+  )
+}
+
+/** Ảnh 16:9 và dải ảnh nhỏ 64 khi có từ 2 ảnh (BR-06, BR-08). */
 function Gallery({ disease }: { disease: DiseaseDetail }) {
   const [index, setIndex] = React.useState(0)
   const current = disease.images[index] ?? null
@@ -166,14 +193,16 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
         src={current?.url ?? null}
         alt={current?.caption ?? disease.name}
         iconSize={56}
-        className="aspect-[4/3] lg:aspect-[16/9]"
+        className="aspect-video"
       >
-        <div className="photo-card__overlay">
-          <SeverityPill severity={disease.severity} />
-        </div>
+        {/* Đặt trên ảnh chỉ tag có nền riêng (DS 5.3). */}
+        <SeverityPill
+          severity={disease.severity}
+          className="absolute bottom-3 left-3"
+        />
       </CoverImage>
       {disease.images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="flex gap-2 overflow-x-auto p-0.5">
           {disease.images.map((image, i) => (
             <button
               key={image.url}
@@ -182,8 +211,9 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
               aria-label={image.caption ?? `${disease.name} – ảnh ${i + 1}`}
               onClick={() => setIndex(i)}
               className={cn(
-                "shrink-0 rounded-md border-2 border-transparent",
-                i === index && "border-inverse"
+                "shrink-0 cursor-pointer rounded-md border-2 border-transparent outline-none",
+                "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-brand",
+                "aria-pressed:border-line-selected"
               )}
             >
               <CoverImage
@@ -200,41 +230,30 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
   )
 }
 
-/** Loại cây, nhóm tác nhân, mức độ nguy hại (BR-06). */
-function InfoRows({
+/** Loại cây, nhóm tác nhân, mức độ nguy hại (BR-06) dạng `InfoRow` (DS 7.9). */
+function DiseaseInfo({
   disease,
-  className,
+  stacked = false,
 }: {
   disease: DiseaseDetail
-  className?: string
+  stacked?: boolean
 }) {
-  const rows: { term: string; value: React.ReactNode }[] = [
-    { term: DETAIL_SECTIONS.CROP, value: disease.crop.name },
-    {
-      term: DETAIL_SECTIONS.PATHOGEN_GROUP,
-      value: PATHOGEN_GROUP_LABEL[disease.pathogenGroup],
-    },
-    {
-      term: DETAIL_SECTIONS.SEVERITY,
-      value: <SeverityPill severity={disease.severity} />,
-    },
-  ]
   return (
-    <dl className={cn("m-0 grid", className)}>
-      {rows.map((row) => (
-        <div
-          key={row.term}
-          className="flex items-center justify-between gap-3 border-t border-dashed border-line py-3 first:border-0 first:pt-0 last:pb-0"
-        >
-          <dt className="text-ink-secondary type-body-sm">{row.term}</dt>
-          <dd className="m-0 text-right type-title">{row.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <InfoList>
+      <InfoRow label={DETAIL_SECTIONS.CROP} stacked={stacked}>
+        {disease.crop.name}
+      </InfoRow>
+      <InfoRow label={DETAIL_SECTIONS.PATHOGEN_GROUP} stacked={stacked}>
+        {PATHOGEN_GROUP_LABEL[disease.pathogenGroup]}
+      </InfoRow>
+      <InfoRow label={DETAIL_SECTIONS.SEVERITY} stacked={stacked}>
+        <SeverityPill severity={disease.severity} />
+      </InfoRow>
+    </InfoList>
   )
 }
 
-/** "Các bệnh liên quan" (BR-07). */
+/** "Các bệnh liên quan" (BR-07): mục danh sách có ảnh 1:1 56, cách nhau bằng đường liền. */
 function RelatedCard({
   items,
   inert,
@@ -246,12 +265,14 @@ function RelatedCard({
 }) {
   return (
     <Card className={className} inert={inert}>
-      <h3 className="m-0 mb-4 type-h3">{DETAIL_SECTIONS.RELATED}</h3>
+      <CardHeader>
+        <CardTitle as="h3">{DETAIL_SECTIONS.RELATED}</CardTitle>
+      </CardHeader>
       <ul className="m-0 grid list-none p-0">
         {items.map((item) => (
           <li
             key={item.id}
-            className="border-t border-dashed border-line py-4 first:border-0 first:pt-0 last:pb-0"
+            className="border-t border-line-subtlest py-2 first:border-t-0 first:pt-0 last:pb-0"
           >
             <DiseaseCard disease={item} variant="row" />
           </li>
@@ -261,30 +282,31 @@ function RelatedCard({
   )
 }
 
-/** Khung chờ: ảnh, card tên và 2 card nội dung (design/07). */
+/** Khung chờ đúng hình: ảnh, card tên, card nội dung; cột phải card thông tin (DS 7.15). */
 export function DiseaseDetailSkeleton() {
   return (
     <div
       role="status"
       aria-live="polite"
-      className="grid gap-2 lg:grid-cols-12 lg:items-start lg:gap-5"
+      className="grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
       <span className="sr-only">Đang tải</span>
-      <div className="grid gap-2 lg:col-span-8 lg:gap-5">
-        <Skeleton className="aspect-[4/3] rounded-xl lg:aspect-[16/9]" />
-        <Card className="grid gap-3">
-          <Skeleton className="h-8 w-2/3 rounded-full" />
-          <Skeleton className="h-5 w-full rounded-full" />
+      <div className="grid gap-4 lg:col-span-8 lg:gap-6">
+        <Skeleton className="aspect-video rounded-xl" />
+        <Card className="gap-3">
+          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-5 w-full" />
         </Card>
-        <Card className="grid gap-3">
-          <Skeleton className="h-6 w-1/3 rounded-full" />
-          <Skeleton className="h-20 rounded-md" />
+        <Card className="gap-3">
+          <Skeleton className="h-7 w-1/3" />
+          <Skeleton className="h-20" />
         </Card>
       </div>
-      <Card className="hidden gap-3 lg:col-span-4 lg:grid">
-        <Skeleton className="h-6 w-full rounded-full" />
-        <Skeleton className="h-6 w-full rounded-full" />
-        <Skeleton className="h-6 w-2/3 rounded-full" />
+      <Card className="hidden gap-3 lg:col-span-4 lg:flex">
+        <Skeleton className="h-6 w-full" />
+        <Skeleton className="h-6 w-full" />
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-10 w-full" />
       </Card>
     </div>
   )
