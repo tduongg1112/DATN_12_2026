@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 
 import { Alert } from "@/components/ds/alert"
+import { Breadcrumb } from "@/components/ds/breadcrumb"
 import { ConfidenceMeter } from "@/components/ds/confidence-meter"
 import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { HealthStatus } from "@/components/ds/health-status"
@@ -22,6 +23,7 @@ import { ImageDropzone } from "@/components/ds/image-dropzone"
 import { InfoList, InfoRow } from "@/components/ds/info-row"
 import { Kpi } from "@/components/ds/kpi"
 import { Logo, LogoMark } from "@/components/ds/logo"
+import { PageHeader } from "@/components/ds/page-header"
 import { Pagination } from "@/components/ds/pagination"
 import { Progress } from "@/components/ds/progress"
 import { SearchField } from "@/components/ds/search-field"
@@ -41,7 +43,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
+import { Button, type ButtonProps } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -216,6 +218,34 @@ const BUTTON_VARIANTS = [
   "tertiary-negative",
 ] as const
 
+type Variant = (typeof BUTTON_VARIANTS)[number]
+
+/*
+ * Ép trạng thái để xem tĩnh (DS 7.1): hover, nhấn, focus bàn phím. Lớp chép đúng token của
+ * `components/ui/button.tsx`; `!` để vòng focus thắng bóng nút như khi tương tác thật.
+ */
+const FORCED_STATE: Record<Variant, { hover: string; pressed: string; focus: string }> = {
+  primary: { hover: "bg-brand-bold-hover", pressed: "bg-brand-bold-pressed ring-focus-brand!", focus: "ring-focus-brand!" },
+  "secondary-brand": { hover: "bg-brand-subtle-hover", pressed: "bg-brand-subtle-pressed ring-focus-brand!", focus: "ring-focus-brand!" },
+  "secondary-gray": { hover: "bg-neutral-hover", pressed: "bg-neutral-pressed ring-focus-neutral!", focus: "ring-focus-neutral!" },
+  "tertiary-brand": { hover: "border-line-brand-hover text-fg-brand-hover", pressed: "ring-focus-brand!", focus: "ring-focus-brand!" },
+  "tertiary-gray": { hover: "bg-neutral", pressed: "bg-neutral-hover ring-focus-neutral!", focus: "ring-focus-neutral!" },
+  text: { hover: "bg-neutral-subtle-hover", pressed: "bg-neutral-subtle-pressed", focus: "ring-focus-neutral!" },
+  link: { hover: "bg-neutral-subtle-hover text-fg-brand-hover", pressed: "bg-neutral-subtle-pressed", focus: "ring-focus-brand!" },
+  "primary-negative": { hover: "bg-danger-bold-hover", pressed: "bg-danger-bold-pressed ring-focus-danger!", focus: "ring-focus-danger!" },
+  "secondary-negative": { hover: "bg-danger-subtle-hover", pressed: "bg-danger-subtle-pressed ring-focus-danger!", focus: "ring-focus-danger!" },
+  "tertiary-negative": { hover: "border-line-danger-hover", pressed: "ring-focus-danger!", focus: "ring-focus-danger!" },
+}
+
+const STATE_COLUMNS: { label: string; props: (v: Variant) => Partial<ButtonProps> }[] = [
+  { label: "Nghỉ", props: () => ({}) },
+  { label: "Hover", props: (v) => ({ className: FORCED_STATE[v].hover }) },
+  { label: "Nhấn", props: (v) => ({ className: FORCED_STATE[v].pressed }) },
+  { label: "Focus bàn phím", props: (v) => ({ className: FORCED_STATE[v].focus }) },
+  { label: "Vô hiệu", props: () => ({ disabled: true }) },
+  { label: "Đang xử lý", props: () => ({ loading: true }) },
+]
+
 const TONES: Tone[] = ["success", "warning", "danger", "info", "neutral"]
 const HEALTH: HealthStatusValue[] = [
   "NOT_DIAGNOSED",
@@ -263,6 +293,7 @@ const NAV = [
   ["type", "Chữ"],
   ["brand", "Logo"],
   ["buttons", "Nút"],
+  ["layout", "Page header"],
   ["forms", "Biểu mẫu"],
   ["overlays", "Lớp nổi"],
   ["tags", "Tag, chip, tabs"],
@@ -425,6 +456,34 @@ export default function DesignCheckPage() {
               </tbody>
             </table>
           </Card>
+          <Card className="overflow-x-auto">
+            <CardTitle>Trạng thái (cỡ M)</CardTitle>
+            <table className="w-full min-w-[860px] border-collapse">
+              <thead>
+                <tr className="text-left type-footnote text-fg-subtlest">
+                  <th className="pb-2 font-medium">Kiểu</th>
+                  {STATE_COLUMNS.map((c) => (
+                    <th key={c.label} className="pb-2 font-medium">{c.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {BUTTON_VARIANTS.map((variant) => (
+                  <tr key={variant} className="border-t border-line-subtlest">
+                    <td className="py-3 pr-4 type-code text-fg-subtle">{variant}</td>
+                    {STATE_COLUMNS.map((c) => (
+                      <td key={c.label} className="py-3 pr-4">
+                        <Button variant={variant} {...c.props(variant)}>
+                          <Plus aria-hidden />
+                          Lưu
+                        </Button>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
           <Card className="flex-row flex-wrap items-center gap-3">
             <Button loading>Đang lưu</Button>
             <Button variant="secondary-gray" loading>
@@ -438,6 +497,33 @@ export default function DesignCheckPage() {
               Xem tất cả
               <ArrowRight aria-hidden />
             </Button>
+          </Card>
+        </Section>
+
+        <Section id="layout" title="Page header, breadcrumb" ds="6.5, 7.18">
+          <Card className="block">
+            <PageHeader
+              className="mb-0 md:mb-0"
+              breadcrumb={
+                <Breadcrumb
+                  label="Breadcrumb mẫu"
+                  items={[
+                    { label: "Danh mục", href: "/dev/design-check#layout" },
+                    { label: "Danh mục bệnh", href: "/dev/design-check#layout" },
+                    { label: "Bệnh mốc sương" },
+                  ]}
+                />
+              }
+              title="Bệnh mốc sương"
+              description="Mô tả trang một câu, type-body text-fg-subtle."
+              backHref="/dev"
+              actions={
+                <>
+                  <Button variant="secondary-gray">Xem trước</Button>
+                  <Button>Lưu</Button>
+                </>
+              }
+            />
           </Card>
         </Section>
 

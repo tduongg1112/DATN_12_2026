@@ -40,7 +40,8 @@ const buttonVariants = cva(
   [
     "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border border-transparent whitespace-nowrap outline-none select-none",
     "transition-[background-color,border-color,color,box-shadow] duration-[var(--dur-fast)] ease-standard",
-    "disabled:cursor-not-allowed aria-disabled:cursor-not-allowed aria-busy:cursor-wait",
+    // DS 5.4: vô hiệu `not-allowed`; đang xử lý và chặn thao tác `wait`.
+    "disabled:not-aria-busy:cursor-not-allowed aria-disabled:not-aria-busy:cursor-not-allowed aria-busy:cursor-wait",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     // Đang xử lý: spinner thay icon trái (DS 7.1).
     "[&>[data-slot=spinner]+svg]:hidden",
@@ -98,7 +99,7 @@ function Button({
   variant,
   size,
   loading = false,
-  disabled,
+  onClick,
   children,
   ...props
 }: ButtonProps) {
@@ -106,8 +107,10 @@ function Button({
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
-      disabled={disabled || loading}
       aria-busy={loading || undefined}
+      aria-disabled={loading || props["aria-disabled"] || undefined}
+      // Đang xử lý: giữ màu của kiểu (không vẽ như vô hiệu), chặn bấm lặp và chặn gửi form.
+      onClick={loading ? (event) => event.preventDefault() : onClick}
       {...props}
     >
       {loading && <Spinner size={16} tone="current" />}
