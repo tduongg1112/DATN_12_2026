@@ -48,7 +48,7 @@ Mọi quan hệ hợp thành nằm gọn trong một mô-đun. Giữa các mô-�
 | Tailwind CSS | ^4 (`@tailwindcss/postcss`) | Cấu hình trong CSS, không có `tailwind.config` |
 | shadcn/ui | ^4.23.0, style `base-nova` | Xây trên `@base-ui/react` ^1.9.0, **không phải Radix** |
 | Icon | lucide-react ^1.65.0 | Nét 1.5px theo design system |
-| Theme | next-themes ^0.4.6 | Phải khoá về light mode (design/08 bước 3) |
+| Theme | next-themes ^0.4.6 | Phải khoá về light mode (DS v2 chỉ có light) |
 | Tiện ích | class-variance-authority, cn, tw-animate-css | `lib/utils.ts` re-export `cn` |
 | Chất lượng code | TypeScript ^5, ESLint ^9 + eslint-config-next, Prettier + prettier-plugin-tailwindcss | Script: `dev`, `build`, `start`, `lint`, `typecheck`, `format` |
 
@@ -136,7 +136,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 | Git | Monorepo `code/` với nhánh `main` và remote `origin`. Xem lịch sử bằng `git log`. Bản sao `.git` cũ của hai repo riêng được lưu ở `../git-backup-20261108/` |
 | Commit | Conventional Commits. Phát triển trên nhánh `tduong-dev`, merge vào `main` sau bước 11; không bắt buộc nhánh riêng cho feature (Dương chốt 21/11) |
 | Biến môi trường | `.env` bị ignore ở cả gốc lẫn `backend/`. Mẫu ở `backend/.env.example`. Backend kiểm tra biến khi khởi động (`src/config/env.validation.ts`): thiếu hoặc sai thì dừng và nêu tên khoá. Migration và seed chỉ cần `DB_*` (seed cần thêm `ADMIN_*`) |
-| Tài liệu ngoài git | `../design/`, gồm mô tả màn hình ở `../design/screens/<feature>.md` (TD-11) và nguồn SRS ở thư mục cha |
+| Tài liệu thiết kế | Design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` và mô tả màn hình `design_system/screens/<feature>.md` nằm trong git (DS2-05, 26/11); `design_system/ref/` không vào git. Bản cũ `../design/` chỉ để tra lịch sử. Nguồn SRS vẫn ở thư mục cha, ngoài git |
 
 ## 8. Bộ quy tắc bắt buộc (`.claude/rules/`)
 
@@ -145,7 +145,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 | `backend/be-coding-rules.md` | `backend/**` | Cấu trúc mô-đun NestJS, ESM, config, auth, validation, transaction, gọi AI service, job |
 | `backend/database-rules.md` | entity, migration, seed, `docs/**/database_design_*.md` | Đặt tên, kiểu dữ liệu, khoá, xoá mềm, ON DELETE, migration |
 | `frontend/fe-coding-rules.md` | `frontend/**` | Next.js 16, cấu trúc thư mục, lớp gọi API, lớp dịch vụ thiết bị, xử lý ảnh |
-| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system `../design/` và mô tả màn hình ở `../design/screens/` (đọc tường minh vì nằm ngoài repo) |
+| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` và mô tả màn hình ở `design_system/screens/`; checklist theo DS mục 11, 12 |
 | `tester/testing-rules.md` | `docs/**/test_*.md`, file test | Mẫu test case, độ phủ, evidence, test report |
 
 Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. Vì vậy các skill `/feature-dev`, `/gen-docs`, `/run-tests` luôn yêu cầu đọc rule tương ứng ngay từ đầu.
@@ -181,12 +181,13 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | F6 | `lib/device/`: `CameraService` + bản web (`getUserMedia`), nén ảnh (cạnh dài 1600px, JPEG 0.85, đề xuất), kiểm tra JPG/PNG ≤ 10 MB | design/06 |
 | F7 | Trang `/dev/*` (`app/dev/**/page.dev.tsx`) chỉ có khi `next dev` nhờ `pageExtensions` theo phase trong `next.config.ts`; bản build production không chứa chúng. Dùng để xem thành phần và khung trang không cần đăng nhập | |
 | F8 | ~~Next.js 16.4.3 báo có lỗ hổng bảo mật đã công bố~~ Đã nâng lên 16.4.6 (commit `ff029cb`) | |
+| F9 | 26/11: chuyển giao diện sang design system web v2. F1, F2 là hiện trạng của bản homai cũ. Tiến độ, wrapper tạm và kết quả kiểm tra ở `docs/ui_v2_migration.md` | DS2-01 → DS2-18 |
 
 **Tài liệu:**
 
 | # | Hiện trạng | Ảnh hưởng |
 |---|---|---|
-| H2 | `../design/08-nextjs-shadcn.md` ghi "frontend repo git riêng" | Đã lỗi thời: `code/` hiện là monorepo. `design/` vẫn nằm ngoài git |
+| H2 | `../design/08-nextjs-shadcn.md` ghi "frontend repo git riêng" | Đã lỗi thời: `code/` hiện là monorepo. Từ 26/11 `../design/` là bản cũ, design system hiện hành ở `design_system/` trong git |
 
 ## 10. Quyết định kỹ thuật (TechLead)
 
@@ -205,7 +206,7 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | TD-24 | Ngoại lệ thứ hai của ranh giới mô-đun: truy vấn "Đang phổ biến" đặt trong `catalog`, chỉ đọc `diagnoses`, `diagnosis_predictions` qua `DataSource` | Đã chốt 22/11 | disease_library |
 | TD-09 | Bỏ `@nestjs/observe` | Đã áp dụng 21/11 | — |
 | TD-10 | Công cụ test UI end-to-end | Hoãn tới bước 10 | — |
-| TD-11 | Mô tả màn hình đặt ở `../design/screens/` (ngoài git) | Đã chốt | Bước 6 (`/gen-docs` và các skill đã cập nhật 21/11) |
+| TD-11 | Mô tả màn hình đặt ở `design_system/screens/` (trong git). Đổi 26/11 theo DS2-05; trước đó ở `../design/screens/` | Đã chốt | Bước 6 (`/gen-docs` và các skill cập nhật 26/11) |
 | TD-12 | Access token trong bộ nhớ; refresh token trong cookie httpOnly, SameSite=Lax, path `/api/v1/auth` | Đã chốt | — |
 | TD-13 | Google OAuth làm ngay trong `auth` | Đã chốt | — |
 | TD-14 | Cột ảnh `*_url` lưu khoá đối tượng; ảnh ngoài (ảnh Google) lưu URL `https://…`; đổi ra URL qua `StorageService.resolveUrl`, nên đổi sang S3 hoặc Cloudinary không phải sửa dữ liệu | Đã chốt 21/11 | — |
