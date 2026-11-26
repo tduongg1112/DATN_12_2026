@@ -17,7 +17,8 @@ code/
 ├── CLAUDE.md                 ← file này (= INSTRUCTION.md)
 ├── project_overview.md       ← Business context: mục tiêu, vai trò, UC, quy tắc chung, nguồn tài liệu
 ├── technical_overview.md     ← Technical context: kiến trúc, stack, hợp đồng AI service, quyết định kỹ thuật
-├── design_overview.md        ← Design context: trỏ tới design system ở ../design/ (mô tả màn hình: ../design/screens/, TD-11)
+├── design_overview.md        ← Design context: ánh xạ các mục framework sang design system web v2
+├── design_system/            ← DESIGN_SYSTEM_WEB.md (nguồn sự thật giao diện), screens/ (mô tả màn hình), assets/; ref/ không vào git
 ├── .claude/
 │   ├── rules/                ← Quy tắc bắt buộc, tự nạp theo đường dẫn file đang làm (frontmatter `paths`)
 │   │   ├── backend/          be-coding-rules.md, database-rules.md
@@ -33,7 +34,7 @@ code/
 └── frontend/                 Next.js 16 + Tailwind v4 + shadcn/ui (có AGENTS.md riêng, phải đọc)
 ```
 
-Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4, tài liệu Class/ERD, Function List, sơ đồ, design system. Danh sách và thứ tự ưu tiên ở `project_overview.md` mục 9. Lần đầu đọc file ngoài repo, Claude Code sẽ hỏi xác nhận, hãy đồng ý.
+Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4, tài liệu Class/ERD, Function List, sơ đồ. Design system cũ `../design/` (bản homai, mobile) chỉ còn để tra lịch sử; gặp đường dẫn `../design/…` trong tài liệu cũ thì đọc bản tương ứng trong `design_system/`. Danh sách và thứ tự ưu tiên ở `project_overview.md` mục 9. Lần đầu đọc file ngoài repo, Claude Code sẽ hỏi xác nhận, hãy đồng ý.
 
 ## 3. Đọc gì, khi nào
 
@@ -42,7 +43,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 | Đầu phiên | Chạy `/load-context [feature]` |
 | Làm một feature | Toàn bộ `docs/<feature>/`, rồi `docs/_shared/data_model.md` nếu đụng CSDL |
 | Viết code backend | `.claude/rules/backend/*` (tự nạp khi đọc file trong `backend/`) |
-| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `../design/README.md`, `../design/screens/<feature>.md` |
+| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `design_system/DESIGN_SYSTEM_WEB.md`, `design_system/screens/<feature>.md`; trong đợt chuyển giao diện thêm `docs/ui_v2_migration.md` |
 | Gặp chỗ chưa rõ | `docs/_shared/open_questions.md` |
 
 ## 4. Luật cứng, áp dụng mọi phiên
@@ -54,7 +55,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 5. **Tài liệu đi cùng code.** Nếu đổi API, schema hoặc luồng, cập nhật file tương ứng trong `docs/<feature>/` ngay trong cùng lượt.
 6. **"Xong" nghĩa là đã kiểm chứng.** Phải chạy build, lint, typecheck và test liên quan, sau đó báo rõ lệnh nào đã chạy và kết quả ra sao. Chưa chạy thì không được báo xong.
 7. **Bảo mật.** Không đọc, in hay commit `.env`. Khoá cấu hình mới ghi vào `.env.example`. Không hard-code secret, mật khẩu, token.
-8. **Giao diện** theo design system `../design/`. Gặp mâu thuẫn với thói quen mặc định thì design system thắng.
+8. **Giao diện** theo `design_system/DESIGN_SYSTEM_WEB.md` (design system web v2); mô tả màn hình ở `design_system/screens/<feature>.md`. `../design/` là bản cũ, chỉ để tra lịch sử. Gặp mâu thuẫn với thói quen mặc định thì design system thắng.
 9. **Không tự sửa** `.claude/`, `CLAUDE.md` và 3 file overview. Muốn sửa thì đề xuất trong bước `/review-code`, Dương duyệt mới sửa.
 10. **Ngôn ngữ.** Tài liệu, chú thích nghiệp vụ và chữ trên giao diện viết bằng tiếng Việt có dấu. Tên biến, hàm, bảng, cột, endpoint viết bằng tiếng Anh.
 
@@ -67,7 +68,7 @@ Quy trình đầy đủ, vai trò và RACI: `docs/README.md`. **Đang ở chế 
 | 0. Nạp ngữ cảnh (`/init`) | `/load-context [feature]` | Báo trạng thái, câu hỏi mở, bước tiếp theo |
 | 3–4. Đọc SRS, chuẩn bị specs | `/read-docs <feature>` | `specs_<feature>.md` (DRAFT) |
 | 5. Verify specs | `/cross-check <feature> specs` | Báo cáo kiểm tra độc lập. Dương duyệt thì chuyển sang `VERIFIED` |
-| 6. AI sinh tài liệu kỹ thuật | `/gen-docs <feature>` | api_, database_design_, test_case_, test_plan_; màn hình ở `../design/screens/<feature>.md` |
+| 6. AI sinh tài liệu kỹ thuật | `/gen-docs <feature>` | api_, database_design_, test_case_, test_plan_; màn hình ở `design_system/screens/<feature>.md` |
 | 7. Review tài liệu | `/cross-check <feature> docs` | Dương duyệt thì chuyển sang `REVIEWED` |
 | 8. Phát triển BE + FE | `/feature-dev <feature>` | Lên kế hoạch, Dương OK, rồi mới code, build và test |
 | 9. Review code, cập nhật rules | `/review-code <feature>` | Danh sách lỗi và đề xuất sửa rules |

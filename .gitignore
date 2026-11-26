@@ -13,6 +13,9 @@ desktop.ini
 *.swo
 *~
 
+# ---- Tài liệu nội bộ của công ty, không đưa vào git (DS2-04) ----
+design_system/ref/
+
 # ---- Biến môi trường (phòng tuyến chung cho mọi service) ----
 # Mỗi service còn .gitignore riêng, đây là lớp bảo vệ bổ sung
 .env
