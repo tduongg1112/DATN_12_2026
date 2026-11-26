@@ -37,7 +37,7 @@
 |---|---|---|
 | M5 | Chi tiết cây: (a) một trang cuộn, lưới 8 + 4; hay (b) tabs gạch chân với nhãn đã chốt ("Dòng thời gian", "Lịch nhắc") | my_plants |
 | M6 | **Đã chốt 26/11 (DS2-17):** nút Google trước, form sau; tiêu đề `type-h3` | auth |
-| M7 | Thanh chọn nhiều của lịch sử: trên bảng (DS 7.10) hay dính đáy (screens) | history |
+| M7 | **Đã chốt 26/11 (DS2-18):** từ 768 trên bảng (DS 7.10), dưới 768 dính đáy trên dock | history |
 
 ### 1.3 Quy cách sidebar (DS2-02, thay cho DS 6.2 và 6.3)
 
@@ -177,7 +177,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | U2 · auth | Xong, chờ Dương xem | 26/11 | S1, S2 (khuôn Xác thực), S3, S4 (khuôn Biểu mẫu), 404, lỗi chung, không có quyền. DS2-17 đã chốt. Lint, typecheck, build qua; grep sạch; evidence ở `docs/auth/evidence/ui-v2/` (mục 9) | Không còn dùng wrapper nào. `TextField`, `PasswordField`, `FormError`, `PageSkeleton` giữ lâu dài |
 | U2 · disease_library | Xong, chờ Dương xem | 26/11 | S1 `/` (Tổng quan 7 + 5), S2 `/library` (lưới 4/3/2/1), S3 chi tiết (8 + 4). Lint, typecheck, build qua; grep sạch; evidence ở `docs/disease_library/evidence/ui-v2/` (mục 10) | Không còn dùng wrapper nào. `SeverityPill` vẽ bằng `StatusTag`, tone mới |
 | U2 · diagnosis | Xong, chờ Dương xem | 26/11 | S1 → S4 `/diagnose` (Tác vụ 8 + 4, card "Loại cây" cố định đầu cột trái), S2 máy ảnh (Chụp ảnh), S5 kết quả (Chi tiết 7 + 5, hàng nút ở page header, DS2-10). Lint, typecheck, build qua; grep sạch; evidence ở `docs/diagnosis/evidence/ui-v2/` (mục 11) | Không còn dùng wrapper nào. `ProgressMeter` đã xoá. `result-cards` dùng chung với `history` S2 |
-| U2 · history | Chưa làm | | M7 | |
+| U2 · history | Xong, chờ Dương xem | 26/11 | S1 `/history` (Danh sách: một card chứa toolbar và bảng từ 1024, danh sách thẻ dưới 1024; chọn nhiều theo DS2-18), S2 chi tiết (Chi tiết 7 + 5, hàng nút ở page header), S3 xác nhận xoá. Lint, typecheck, build qua; grep sạch; evidence ở `docs/history/evidence/ui-v2/` (mục 12) | Không còn dùng wrapper nào. `ResultActions` đã xoá |
 | U2 · my_plants | Chưa làm | | M5 | |
 | U2 · catalog | Chưa làm | | M9: bỏ `catalog-nav` | |
 | U2 · dashboard | Chưa làm | | Chỉ sửa screens | |
@@ -430,4 +430,36 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
 - **Bổ sung rule** (Dương duyệt 26/11, đã ghi vào `.claude/rules/frontend/fe-coding-rules.md` mục 7):
   > **Focus sau khi đổi state:** muốn focus hoặc cuộn tới phần tử mà state vừa đổi sẽ mở khoá, hiện ra hay thay nội dung thì làm trong `useEffect` chạy sau render, không gọi `focus()` ngay sau `setState` (lúc đó DOM còn là bản cũ, phần tử có thể đang `disabled` hoặc chưa có). Sai: `setLocked(false); chipRef.current?.focus()`. Đúng: `setLocked(false); setFocusRequest((n) => n + 1)` rồi `useEffect(() => { … .focus() }, [focusRequest])`.
   Lý do: các form của `my_plants`, `catalog` và chế độ "Chọn" của `history` sẽ còn chuyển focus sau khi đổi state.
+
+## 12. U2 · history (26/11)
+
+- **Màn:** S1 `/history`, S2 `/history/detail?id=`, S3 hộp thoại xác nhận xoá. Mô tả ở `design_system/screens/history.md`, mục cuối ghi 7 quyết định.
+- **Quyết định (Dương chốt 26/11):**
+  - Thanh chọn nhiều (DS2-18, M7): từ 768 là hàng trong card ngay trên bảng, dính khi cuộn; dưới 768 dính đáy trên dock. Đã ghi vào DS mục 13.
+  - Tiêu đề cột mới "Kết quả", "Trạng thái" (✎). `SeverityPill` đặt cạnh `ResultStatus`.
+  - Bảng từ 1024, dưới 1024 là danh sách thẻ.
+  - S2: card thông tin đầu cột phải; đổi ảnh bằng `Segmented`.
+  - "Xoá bộ lọc" là Primary.
+  - `ui/table` thêm prop `framed`.
+- **Thay đổi ở phần dùng chung:**
+  - `ui/table.tsx`: prop `framed` (mặc định `true`). `false` thì bảng nằm sát mép card, không lồng hai lớp viền.
+  - `components/diagnosis/result-cards.tsx`: xoá `ResultActions` (không còn nơi dùng; cả `diagnosis` S5 và `history` S2 đều đưa hàng nút lên page header).
+  - `lib/history/dates.ts`: thêm `formatInfoDateTime` (`dd/MM/yyyy HH:mm` cho info row, DS 9.2).
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build` qua (26 route tĩnh). Không có test runner (R3).
+  - Grep file của feature không còn class, token hay wrapper cũ. Còn một khớp nhưng không phải lỗi: `bg-neutral` (token Semantic) trong `result-cards.tsx`.
+  - Chụp S1 và S2 ở 1440, 1280, 1024, 768, 390, 360; chế độ chọn nhiều ở 1440, 768, 390, 360. Không tràn ngang, không lỗi console.
+  - Ở 390 và 360, cuộn xuống đáy: S2 nội dung cuối 700px, nút dính đáy 720px; S1 khi đang chọn, mục cuối 660px, thanh chọn nhiều 694px. Không bị che.
+  - Luồng xoá thật trên tài khoản thử: xoá 1 mục → toast "Đã xoá 1 lần tra cứu" kèm "Hoàn tác" → bấm "Hoàn tác" → danh sách về đủ 4 mục, toast "Đã khôi phục 1 lần tra cứu".
+  - Trạng thái "Bạn chưa thực hiện chẩn đoán nào" và lỗi tải giả lập bằng cách chặn response của H1 (không tạo hay xoá dữ liệu).
+  - 24 ảnh 1440 và 390 ở `docs/history/evidence/ui-v2/`. Dữ liệu thử chỉ có lượt trong ngày nên chỉ thấy nhóm "Hôm nay".
+- **Checklist DS mục 11:** đạt cả 13 dòng.
+- **Review (theo skill `review-code`):**
+  - **Nhỏ, đã sửa:** hai nút của thanh chọn nhiều trên mobile là cỡ S (24), trái DS 4.3. Đã nâng lên L (40) dưới 768, giữ S từ 768.
+  - **Nhỏ, để lại:**
+    - Toast "Đã xoá…" (góc trên phải, DS 7.13) che nút "Chọn" ở page header trong 5 giây.
+    - Bảng và danh sách thẻ cùng có trong DOM, bản không dùng ẩn bằng `display: none` nên không lọt vào cây trợ năng.
+- **Bổ sung rule** (Dương duyệt 26/11, đã ghi vào `.claude/rules/frontend/ui-design-rules.md` mục 2, dòng **Control**):
+  > `Button size="sm"` (24) chỉ dùng từ 768 trở lên: dưới 768 phải nâng lên L bằng lớp `max-md:` (`max-md:h-10 max-md:px-4 max-md:type-title`), hoặc dùng `size="md"` (tự là L dưới 768, M từ 768). Sai: `<Button size="sm">Xoá</Button>` trong thanh thao tác hiện trên mobile. Đúng: `<Button size="sm" className="max-md:h-10 max-md:px-4 max-md:type-title">`.
+  Lý do: `catalog` (toolbar, bảng quản trị) và `my_plants` (thẻ cây, nhắc việc) còn nhiều nút S.
 

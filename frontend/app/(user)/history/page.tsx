@@ -11,15 +11,15 @@ import { HISTORY_TEXT } from "@/lib/history/text"
 export const metadata: Metadata = { title: HISTORY_TEXT.PAGE_TITLE }
 
 /**
- * S1 Lịch sử tra cứu `/history` (UC03), khuôn "Danh sách" (design/screens/history.md).
- * Bộ lọc nằm trên URL, đọc bằng `useSearchParams` nên bọc `<Suspense>`. Khung trang do
- * `HistoryListView` dựng để đặt nút "Chọn" lên thanh đầu trang.
+ * S1 Lịch sử tra cứu `/history` (UC03), khuôn Danh sách (DS 6.6; design_system/screens/
+ * history.md). Bộ lọc nằm trên URL, đọc bằng `useSearchParams` nên bọc `<Suspense>`. Khung
+ * trang do `HistoryListView` dựng để đặt nút "Chọn" lên page header.
  */
 export default function Page() {
   return (
     <Suspense
       fallback={
-        <UserPageShell layout="list" title={HISTORY_TEXT.PAGE_TITLE}>
+        <UserPageShell title={HISTORY_TEXT.PAGE_TITLE}>
           <HistoryListSkeleton />
         </UserPageShell>
       }

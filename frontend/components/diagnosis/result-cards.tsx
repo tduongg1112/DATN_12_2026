@@ -181,32 +181,6 @@ export function ResultLinkButton({
   )
 }
 
-/**
- * Hàng nút cuối cột kết quả, **chỉ còn chi tiết lịch sử dùng** cho tới U2 `history` (màn kết
- * quả chẩn đoán đã đưa nút lên page header, DS2-10). Dưới 768 nút chính dính đáy ngay trên
- * dock, không bị dock che.
- */
-export function ResultActions({
-  primary,
-  secondary,
-}: {
-  primary: ResultLink | null
-  secondary: ResultLink | null
-}) {
-  return (
-    <div className="grid gap-3 md:flex md:flex-wrap md:gap-2">
-      {primary && (
-        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:static">
-          <ResultLinkButton link={primary} className="w-full md:w-auto" />
-        </div>
-      )}
-      {secondary && (
-        <ResultLinkButton link={secondary} variant="secondary-gray" />
-      )}
-    </div>
-  )
-}
-
 /** Danh sách dự đoán: tên bệnh hoặc "Cây khoẻ mạnh" bên trái, phần trăm bên phải. */
 function PredictionList({ items }: { items: DiagnosisPrediction[] }) {
   return (

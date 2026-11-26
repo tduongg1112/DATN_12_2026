@@ -2,18 +2,24 @@
 
 import * as React from "react"
 
-import { FilterChips, type ChipOption } from "@/components/ds/filter-chips"
+import { FilterChipGroup, type ChipOption } from "@/components/ds/filter-chip"
 import { SearchField } from "@/components/ds/search-field"
+import { Segmented, type SegmentOption } from "@/components/ds/segmented"
+import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { RESULT_STATUS_DISPLAY } from "@/lib/diagnosis/text"
 import { HISTORY_TEXT as T } from "@/lib/history/text"
 import type { ResultType } from "@/lib/types/diagnosis"
 import type { CropSummary } from "@/lib/types/library"
+import { cn } from "@/lib/utils"
 
 /** Cùng giới hạn với API (H1). */
 const QUERY_MAX_LENGTH = 100
+/** `Segmented` không nhận `null`: "Tất cả" dùng giá trị riêng. */
+const ALL_RESULTS = "ALL"
+type ResultOption = ResultType | typeof ALL_RESULTS
 
-const RESULT_OPTIONS: ChipOption<ResultType | null>[] = [
-  { value: null, label: T.ALL },
+const RESULT_OPTIONS: SegmentOption<ResultOption>[] = [
+  { value: ALL_RESULTS, label: T.ALL },
   ...(["DISEASE", "HEALTHY", "UNCERTAIN"] as const).map((value) => ({
     value,
     label: RESULT_STATUS_DISPLAY[value].label,
@@ -33,11 +39,13 @@ interface HistoryFiltersProps {
   onDateChange: (range: { fromDate: string; toDate: string }) => void
   /** Câu lỗi khi ngày bắt đầu sau ngày kết thúc. */
   dateError: string | null
+  className?: string
 }
 
 /**
- * Hàng lọc của S1 (BR-03; design/screens/history.md): ô tìm + chip loại cây; chip dạng kết
- * quả + hai ô ngày (OQ-42).
+ * Toolbar của S1 (BR-03; design_system/screens/history.md, DS 8): hàng 1 là ô tìm 320 và
+ * chip loại cây; hàng 2 là segmented dạng kết quả và khoảng ngày (OQ-42). Hàng chip và
+ * segmented cuộn ngang khi không đủ chỗ (rule "hàng cuộn ngang trong grid").
  */
 export function HistoryFilters(props: HistoryFiltersProps) {
   const dateErrorId = React.useId()
@@ -47,17 +55,17 @@ export function HistoryFilters(props: HistoryFiltersProps) {
   ]
 
   return (
-    <div className="grid gap-3 lg:gap-4">
-      <div className="grid gap-3 lg:flex lg:items-center lg:gap-5">
+    <div className={cn("grid grid-cols-1 gap-4", props.className)}>
+      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4">
         <SearchField
           value={props.text}
           onChange={props.onTextChange}
           label={T.SEARCH_LABEL}
           clearLabel={T.CLEAR_SEARCH}
           maxLength={QUERY_MAX_LENGTH}
-          className="lg:w-[480px] lg:flex-none"
+          className="md:flex-none"
         />
-        <FilterChips
+        <FilterChipGroup
           options={cropOptions}
           value={props.cropId}
           onChange={props.onCropChange}
@@ -65,16 +73,18 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           className="min-w-0"
         />
       </div>
-      <div className="grid gap-3 lg:flex lg:items-end lg:justify-between lg:gap-5">
-        <FilterChips
+      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-4">
+        <Segmented<ResultOption>
           options={RESULT_OPTIONS}
-          value={props.resultType}
-          onChange={props.onResultTypeChange}
+          value={props.resultType ?? ALL_RESULTS}
+          onChange={(value) =>
+            props.onResultTypeChange(value === ALL_RESULTS ? null : value)
+          }
           label={T.RESULT_FILTER_LABEL}
           className="min-w-0"
         />
-        <div className="grid gap-1">
-          <div className="grid grid-cols-2 gap-2 lg:flex">
+        <div className="grid min-w-0 gap-1">
+          <div className="grid grid-cols-2 gap-2 md:flex md:gap-4">
             <DateField
               label={T.FROM_DATE}
               value={props.fromDate}
@@ -100,7 +110,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
             <p
               id={dateErrorId}
               role="alert"
-              className="m-0 px-2 text-severe type-body-sm"
+              className="m-0 type-footnote text-fg-danger"
             >
               {props.dateError}
             </p>
@@ -111,7 +121,10 @@ export function HistoryFilters(props: HistoryFiltersProps) {
   )
 }
 
-/** Ô ngày `input type="date"` (design/05 `.field`), nền trắng vì đặt trên nền xám. */
+/**
+ * Ô ngày `input type="date"` theo kiểu ô nhập DS 7.2 (OQ-42). Từ 768 nhãn nằm bên trái ô,
+ * cách 8, ô rộng 160; dưới 768 nhãn nằm trên ô, ô cỡ L.
+ */
 function DateField({
   label,
   value,
@@ -131,8 +144,11 @@ function DateField({
 }) {
   const id = React.useId()
   return (
-    <div className={invalid ? "field field--error" : "field"}>
-      <label htmlFor={id} className="field__label px-2">
+    <div className="grid min-w-0 gap-1 md:flex md:items-center md:gap-2">
+      <label
+        htmlFor={id}
+        className="type-body font-medium whitespace-nowrap text-fg-subtle"
+      >
         {label}
       </label>
       <input
@@ -144,7 +160,7 @@ function DateField({
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
-        className="field__input min-w-0 bg-surface lg:w-[180px]"
+        className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS.md, "md:w-40")}
       />
     </div>
   )

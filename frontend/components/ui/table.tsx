@@ -7,11 +7,24 @@ import { cn } from "cn"
  * `bg-item-hover`, đang chọn (`data-state="selected"`) `bg-item-selected`.
  * Bảng rộng hơn khung thì cuộn ngang trong khung. Cột số: thêm `text-right tabular-nums`.
  */
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  framed = true,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /**
+   * Có khung viền bo 12 (mặc định). `false`: bảng nằm sát mép card chứa nó (toolbar và bảng
+   * cùng một card, DS 6.6 khuôn Danh sách), không lồng hai lớp viền.
+   */
+  framed?: boolean
+}) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-hidden rounded-xl border border-line-subtlest bg-surface"
+      className={cn(
+        "relative w-full bg-surface",
+        framed && "overflow-hidden rounded-xl border border-line-subtlest"
+      )}
     >
       <div className="w-full overflow-x-auto">
         <table

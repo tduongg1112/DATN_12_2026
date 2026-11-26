@@ -61,3 +61,11 @@ export function isDateRangeValid(
   const to = parseDateInput(toDate)
   return !from || !to || from <= to
 }
+
+const pad = (n: number) => String(n).padStart(2, "0")
+
+/** Ngày giờ trong info row: `dd/MM/yyyy HH:mm`, giờ máy người dùng (DS 9.2). */
+export function formatInfoDateTime(iso: string): string {
+  const d = new Date(iso)
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}

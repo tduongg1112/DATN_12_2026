@@ -1,7 +1,7 @@
 import type { HistoryGroup } from "./dates"
 
 /**
- * Chữ giao diện của feature `history` (design/screens/history.md). Câu lấy từ C4 UC03 hoặc
+ * Chữ giao diện của feature `history` (design_system/screens/history.md). Câu lấy từ C4 UC03 hoặc
  * specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 23/11 (OQ-44).
  */
 export const HISTORY_TEXT = {
@@ -32,6 +32,10 @@ export const HISTORY_TEXT = {
   DATE_RANGE_INVALID: "Ngày bắt đầu phải trước ngày kết thúc",
   /** ✎ */
   LOAD_MORE: "Xem thêm",
+  /** ✎ tiêu đề cột bảng (U2, Dương duyệt 26/11) */
+  COL_RESULT: "Kết quả",
+  /** ✎ tiêu đề cột bảng (U2, Dương duyệt 26/11) */
+  COL_STATUS: "Trạng thái",
   /** ✎ nhãn nút icon */
   DELETE_ONE: "Xoá lần tra cứu",
   /** ✎ */
