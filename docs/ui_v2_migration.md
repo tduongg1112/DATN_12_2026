@@ -57,7 +57,7 @@
 
 | # | Chốt |
 |---|---|
-| R1 | **Chưa trả lời.** Các file ngoài danh sách được sửa ở U0 vẫn trỏ `../design/`: `.claude/rules/frontend/fe-coding-rules.md`, `technical_overview.md`, `project_overview.md`, `docs/README.md`, `docs/_templates/design_template.md`, `docs/_shared/open_questions.md` (TD-11), skill `gen-docs`, `cross-check`, `feature-dev`, `review-code`. `CLAUDE.md` đã ghi rõ chỗ mới, nên các phiên sau theo `CLAUDE.md` khi gặp đường dẫn cũ |
+| R1 | **Đã sửa 26/11** (Dương cho phép): `fe-coding-rules.md`, `technical_overview.md`, `project_overview.md`, `docs/README.md`, `docs/build_prompts.md` (prompt build feature), `docs/_templates/design_template.md`, `docs/_shared/open_questions.md` (TD-11 và ghi chú đầu file), skill `gen-docs`, `cross-check`, `feature-dev`, `review-code` đều trỏ sang `design_system/`. Nhãn nguồn `design/xx` của các quyết định cũ giữ nguyên để truy vết |
 | R2 | `frontend/CLAUDE.md` chỉ ghi đường dẫn DS, không nạp tự động (`@`) để tiết kiệm ngữ cảnh |
 | R3 | Kiểm tra frontend bằng `npm run lint`, `typecheck`, `build`. Frontend chưa có test runner, `next.config.ts` chưa bật `output: "export"` |
 | R4 | Chụp màn: trang không cần đăng nhập (`/dev/*`, `/login`) chụp bằng Chrome có sẵn trên máy qua DevTools Protocol (giả lập đúng bề rộng, kể cả < 500), không thêm thư viện. Trang của feature cần đăng nhập: **chưa chốt** cách chụp |
@@ -173,7 +173,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | Giai đoạn / feature | Trạng thái | Phiên | Ghi chú | Wrapper tạm còn giữ |
 |---|---|---|---|---|
 | U0 · Rà soát, chốt kế hoạch | Xong | 26/11 | Tài liệu điều phối đã cập nhật | — |
-| U1 · Nền móng | Xong, chờ Dương xem | 26/11 | lint, typecheck, build qua; chụp `/dev/*` và `/login` ở 1440, 1024, 768, 390, 360 (mục 7) | xem mục 5 |
+| U1 · Nền móng | Xong, chờ Dương xem | 26/11 | lint, typecheck, build qua; chụp `/dev/*` và `/login` ở 1440, 1024, 768, 390, 360 (mục 7). Đã chuyển thông báo và avatar lên góc trên phải vùng nội dung theo góp ý cùng ngày | xem mục 5 |
 | U2 · auth | Chưa làm | | M6 | |
 | U2 · disease_library | Chưa làm | | | |
 | U2 · diagnosis | Chưa làm | | | |
@@ -209,10 +209,10 @@ Giữ để màn chưa chuyển chạy tiếp. Code mới không dùng các tên
 **Thành phần mới ở U1:**
 - `components/ui/`: `card`, `table`, `input`, `textarea`, `label`, `separator`, `field`, `select`, `switch`, `checkbox`, `radio-group`, `dialog`, `alert-dialog`, `sheet`, `tooltip`, `dropdown-menu`, `popover`, `tabs`, `skeleton`. Viết theo registry `base-nova` của shadcn (tải bằng `shadcn view`), chỉnh theo DS mục 7. **Không chạy `shadcn add`**, không thêm dependency.
 - `components/ds/`: `status-tag` (`StatusTag`, `Tag`, `CountBadge`, `Dot`), `filter-chip`, `segmented`, `info-row`, `kpi`, `page-header`, `icon-button`, `spinner`, `progress`, `alert`, `logo`, `mobile-dock`, `states/illustrations`.
-- `components/layout/`: `sidebar`, `sidebar-state`, `nav-link`, `mobile-bar`. `lib/brand.ts`.
+- `components/layout/`: `sidebar`, `sidebar-state`, `nav-link`, `content-bar`, `mobile-bar`. `lib/brand.ts`.
 
 **Thay đổi ở component dùng chung mà màn cũ sẽ thấy ngay:**
-- Khung app: sidebar trái và page header thay thanh đầu trang cũ.
+- Khung app: sidebar trái (điều hướng, lối chuyển khu, nút thu/mở), thanh trên vùng nội dung có chuông và menu tài khoản ở góc phải, page header nằm dưới thanh này. Tất cả thay thanh đầu trang cũ.
 - Màu trạng thái theo tone mới.
 - Nút cao 32/40 thay cho 52.
 - Card bo 12 có viền.
@@ -257,7 +257,7 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - `/login` (bản production): 1440, 390, 360.
   - Không tràn ngang ở mọi bề rộng đã chụp.
   - Modal mở ở 1440 là hộp 520 giữa màn; ở 390 là sheet đáy.
-- **Lỗi console:**
+- **Lỗi console** (lần chụp đầu; sau khi server dev nạp lại code thì lần chụp sau không còn lỗi hydration):
   - Bản production (`/login`): không có lỗi console.
   - Server dev đang chạy từ 22/11 vẫn trả SSR bản cũ cho `/dev/*`: HTML có `app-shell`, `dock dock--float`. React dựng lại phía client, nên log có lỗi hydration và cảnh báo `<script>` của `next-themes`.
   - Khởi động lại `next dev` thì hết. Cần kiểm lại sau khi khởi động lại.

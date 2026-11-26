@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Upload, X } from "lucide-react"
+import { ImageUp, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
 import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
 import { cn } from "@/lib/utils"
+
+import { IconButton } from "./icon-button"
 
 interface ImagePickerProps {
   label: string
@@ -22,8 +24,9 @@ interface ImagePickerProps {
 }
 
 /**
- * Chọn một ảnh JPG/PNG ≤ 10 MB (design/screens/my_plants.md `ImagePicker`): `.dropzone` thu
- * nhỏ, ảnh xem trước. Ảnh được nén trước khi gửi (TD-17). Sai định dạng thì báo câu BR-04.
+ * Chọn một ảnh JPG/PNG ≤ 10 MB (design_system/screens/my_plants.md `ImagePicker`): vùng tải
+ * ảnh thu nhỏ theo DS 7.17, ảnh xem trước 96 bo 8. Ảnh được nén trước khi gửi (TD-17).
+ * Sai định dạng thì báo câu BR-04.
  */
 export function ImagePicker({
   label,
@@ -69,46 +72,46 @@ export function ImagePicker({
   }
 
   return (
-    <div className={cn("grid gap-2", className)}>
-      <span id={labelId} className="field__label">
+    <div className={cn("grid gap-1", className)}>
+      <span id={labelId} className="type-body font-medium text-fg-subtle">
         {label}
       </span>
       <div className="flex items-center gap-4">
         {shown && (
-          <div className="relative size-24 shrink-0 overflow-hidden rounded-md bg-surface-sunken">
+          <div className="relative size-24 shrink-0 overflow-hidden rounded-md bg-skeleton">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={shown} alt="" className="size-full object-cover" />
             {value && (
-              <button
-                type="button"
-                className="icon-btn icon-btn--sm absolute top-1 right-1 size-8 bg-surface"
-                aria-label={removeLabel}
+              <IconButton
+                label={removeLabel}
+                variant="tertiary-gray"
+                size="icon-sm"
+                className="absolute top-1 right-1"
                 onClick={() => onChange(null)}
                 disabled={disabled}
               >
-                <X size={16} aria-hidden />
-              </button>
+                <X aria-hidden />
+              </IconButton>
             )}
           </div>
         )}
         <div
           className={cn(
-            "dropzone flex-1 justify-items-start gap-2 p-4 text-left",
+            "grid flex-1 cursor-pointer justify-items-start gap-2 rounded-xl border-[1.5px] border-dashed border-line bg-surface-subtle p-4 text-left",
             (disabled || busy) && "pointer-events-none opacity-60"
           )}
           onClick={() => inputRef.current?.click()}
         >
           <Button
             type="button"
-            variant="secondary"
-            size="sm"
+            variant="secondary-gray"
             disabled={disabled || busy}
             aria-describedby={error ? `${labelId} ${errorId}` : labelId}
           >
-            <Upload aria-hidden />
+            <ImageUp aria-hidden />
             {DIAGNOSIS_TEXT.UPLOAD}
           </Button>
-          <p className="m-0 text-ink-secondary type-caption">
+          <p className="m-0 type-footnote text-fg-subtlest">
             {DIAGNOSIS_TEXT.FILE_RULES}
           </p>
         </div>
@@ -125,7 +128,7 @@ export function ImagePicker({
         }}
       />
       {error && (
-        <p id={errorId} role="alert" className="m-0 text-severe type-body-sm">
+        <p id={errorId} role="alert" className="m-0 type-footnote text-fg-danger">
           {error}
         </p>
       )}

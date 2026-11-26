@@ -3,11 +3,16 @@
 import * as React from "react"
 import { Eye, EyeOff } from "lucide-react"
 
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+
+import { Alert } from "./alert"
+import { IconButton } from "./icon-button"
 
 interface TextFieldProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "id"
+  "id" | "size"
 > {
   id: string
   label: string
@@ -17,11 +22,14 @@ interface TextFieldProps extends Omit<
   help?: string
   /** Phần tử đặt ở cuối ô (vd nút hiện mật khẩu). */
   trailing?: React.ReactNode
+  /** `lg`: luôn cao 40 (biểu mẫu đăng nhập, DS 7.2). Mặc định 40 trên mobile, 32 từ 768. */
+  size?: keyof typeof FIELD_SIZE_CLASS
 }
 
 /**
- * Ô nhập (design/05 "Biểu mẫu"): nhãn luôn nằm trên ô, lỗi dưới ô, viên thuốc 52.
- * Có `aria-invalid`, `aria-describedby` cho trình đọc màn hình.
+ * Ô nhập có nhãn (DS 7.2): nhãn trên ô, cách 4; dòng gợi ý hoặc lỗi dưới ô, cách 4.
+ * Có `aria-invalid`, `aria-describedby` cho trình đọc màn hình. Giữ API cũ để nơi dùng chạy
+ * tiếp; bên trong dùng `ui/field` và lớp ô nhập của `ui/input`.
  */
 export function TextField({
   id,
@@ -29,40 +37,43 @@ export function TextField({
   error,
   help,
   trailing,
+  size = "md",
+  required,
   className,
   ...input
 }: TextFieldProps) {
   const message = error ?? help
   const helpId = message ? `${id}-help` : undefined
   return (
-    <div className={cn("field", error && "field--error", className)}>
-      <label className="field__label" htmlFor={id}>
+    <Field invalid={Boolean(error)} className={className}>
+      <FieldLabel htmlFor={id} required={required}>
         {label}
-      </label>
+      </FieldLabel>
       <div className="relative">
         <input
           id={id}
-          className={cn("field__input", trailing && "pr-14")}
+          required={required}
+          className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS[size], trailing && "pr-11")}
           aria-invalid={error ? true : undefined}
           aria-describedby={helpId}
           {...input}
         />
         {trailing && (
-          <span className="absolute top-1/2 right-1 -translate-y-1/2">
+          <span className="absolute top-1/2 right-1 flex -translate-y-1/2">
             {trailing}
           </span>
         )}
       </div>
-      {message && (
-        <p id={helpId} className="field__help m-0">
-          {message}
-        </p>
+      {error ? (
+        <FieldError id={helpId}>{error}</FieldError>
+      ) : (
+        help && <FieldDescription id={helpId}>{help}</FieldDescription>
       )}
-    </div>
+    </Field>
   )
 }
 
-/** Ô mật khẩu có nút `eye` ở cuối ô (design/05). */
+/** Ô mật khẩu có nút `Eye` / `EyeOff` ở cuối ô, có `aria-label` (DS 7.2). */
 export function PasswordField(
   props: Omit<TextFieldProps, "type" | "trailing">
 ) {
@@ -73,29 +84,28 @@ export function PasswordField(
       {...props}
       type={visible ? "text" : "password"}
       trailing={
-        <button
-          type="button"
-          className="icon-btn icon-btn--sm bg-transparent"
-          aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+        <IconButton
+          label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          size="icon"
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
         >
-          <Icon size={20} aria-hidden />
-        </button>
+          <Icon aria-hidden />
+        </IconButton>
       }
     />
   )
 }
 
-/** Lỗi chung của form (không gắn với trường nào), vd sai email hoặc mật khẩu (BR-07). */
+/**
+ * Lỗi chung của form (không gắn với trường nào), vd sai email hoặc mật khẩu (BR-07):
+ * alert `danger` gọn (DS 7.12).
+ */
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p
-      role="alert"
-      className="m-0 rounded-md bg-severe-bg px-4 py-3 text-severe type-body-sm"
-    >
+    <Alert tone="danger" role="alert" compact>
       {message}
-    </p>
+    </Alert>
   )
 }

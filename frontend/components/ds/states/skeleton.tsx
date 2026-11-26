@@ -1,18 +1,22 @@
+import { Skeleton as UiSkeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
-/** Khối chờ đúng hình nội dung (design/07). Không dùng vòng quay toàn màn. */
+/**
+ * Khối chờ đúng hình nội dung (DS 7.15). Giữ đường dẫn cũ để nơi dùng chạy tiếp; code mới
+ * import `@/components/ui/skeleton`. Không dùng spinner che cả màn.
+ */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("skeleton", className)} aria-hidden />
+  return <UiSkeleton className={className} />
 }
 
 /** Khung chờ chung cho một trang: tiêu đề và vài card. */
 export function PageSkeleton({ label = "Đang tải" }: { label?: string }) {
   return (
-    <div role="status" aria-live="polite" className="grid gap-2 lg:gap-5">
+    <div role="status" aria-live="polite" className="grid gap-4 lg:gap-6">
       <span className="sr-only">{label}</span>
-      <Skeleton className="h-8 w-1/2 max-w-80 rounded-full" />
-      <Skeleton className="h-40 rounded-xl" />
-      <Skeleton className="h-28 rounded-xl" />
+      <UiSkeleton className="h-8 w-1/2 max-w-80" />
+      <UiSkeleton className={cn("h-40 rounded-xl")} />
+      <UiSkeleton className="h-28 rounded-xl" />
     </div>
   )
 }

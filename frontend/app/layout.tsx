@@ -5,7 +5,7 @@ import "./globals.css"
 import { Providers } from "@/components/providers"
 import { cn } from "@/lib/utils"
 
-// design/02: font duy nhất, có bộ vietnamese. next/font tự host, không cần gói thêm.
+// DS 3.1 (DS2-01): font duy nhất, có bộ vietnamese. next/font tự host, không cần gói thêm.
 const beVietnam = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["300", "400", "500", "600"],
@@ -22,12 +22,13 @@ export const metadata: Metadata = {
     "Chẩn đoán bệnh trên lá cây qua hình ảnh, theo dõi và chăm sóc cây trồng.",
 }
 
-// design/06: viewport-fit=cover cho safe-area; theme-color = --bg-hero (#E1E3D7).
+// viewport-fit=cover cho safe-area. theme-color = --surface-inverse (#282828), cùng màu
+// sidebar và thanh trên mobile (docs/ui_v2_migration.md R5). Metadata không đọc được biến CSS.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#E1E3D7",
+  themeColor: "#282828",
 }
 
 export default function RootLayout({

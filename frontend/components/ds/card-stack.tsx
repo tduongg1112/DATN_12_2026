@@ -1,81 +1,63 @@
 import * as React from "react"
 
+import { Card as UiCard } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
+
+/**
+ * **Wrapper tạm** (docs/ui_v2_migration.md mục 5). DS v2 bỏ `seam` và `notch` của bản
+ * homai; `Card` ở đây vẽ theo `ui/card` (DS 7.8). Code mới import `@/components/ui/card`.
+ * Xoá ở U3.
+ */
 
 type CardVariant = "default" | "muted" | "inverse" | "accent" | "pill"
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Kiểu cũ; DS v2 chỉ còn card trắng viền mảnh. Giữ để không gãy nơi dùng. */
   variant?: CardVariant
-  /** Vết lõm ở mép trên, dùng cho card đầu cụm (design/03). */
+  /** Bỏ qua: DS v2 không còn vết lõm. */
   notch?: boolean
 }
 
-/** Card (design/05): bo 32, padding 20, desktop 32, không viền, không bóng. */
+const VARIANT_CLASS: Record<CardVariant, string | undefined> = {
+  default: undefined,
+  muted: "bg-surface-subtle",
+  inverse: "border-transparent bg-surface-inverse text-fg-inverse",
+  accent: "border-transparent bg-highlight",
+  pill: "rounded-full",
+}
+
+/**
+ * Card cũ mặc định là khối chặn (`display: block` + nơi dùng tự thêm `grid`, `flex`), nên
+ * bỏ `flex flex-col gap-4` của `ui/card` để không đổi bố cục bên trong.
+ */
 export function Card({
   variant = "default",
-  notch = false,
+  notch,
   className,
   ...props
 }: CardProps) {
+  void notch // DS v2 không còn vết lõm; nhận prop để không lọt xuống thẻ div.
   return (
-    <div
-      className={cn(
-        "card",
-        variant !== "default" && `card--${variant}`,
-        variant !== "pill" && "lg:p-8",
-        notch && "card--notch",
-        className
-      )}
+    <UiCard
+      className={cn("block flex-row gap-0", VARIANT_CLASS[variant], className)}
       {...props}
     />
   )
 }
 
-/** Màu nền phía sau cụm card. Seam và notch phải "khoét" đúng màu này. */
+/** Giữ để không gãy kiểu dữ liệu của nơi dùng; DS v2 không còn seam. */
 export type SeamBackground = "page" | "hero" | "detail"
-
-const SEAM_BG: Record<SeamBackground, string> = {
-  page: "var(--bg-page)",
-  hero: "var(--bg-hero)",
-  detail: "var(--neutral-150)",
-}
 
 interface CardStackProps {
   children: React.ReactNode
-  /** Nền phía sau cụm card (khuôn trang). */
+  /** Bỏ qua: DS v2 không còn seam phải "khoét" theo nền. */
   background?: SeamBackground
-  /** Thêm notch cho card đầu tiên. Mặc định có. */
+  /** Bỏ qua. */
   notch?: boolean
   className?: string
 }
 
-/**
- * Cụm card xếp dọc nối bằng `seam`, card đầu có `notch` (design/03, luật cứng 9).
- * Desktop (≥1024): bỏ seam, dùng khoảng cách 20px.
- */
-export function CardStack({
-  children,
-  background = "page",
-  notch = true,
-  className,
-}: CardStackProps) {
-  const items = React.Children.toArray(children).filter(React.isValidElement)
-
-  return (
-    <div
-      className={cn("stack lg:gap-[var(--gap-card-desktop)]", className)}
-      style={{ "--seam-bg": SEAM_BG[background] } as React.CSSProperties}
-    >
-      {items.map((child, index) => (
-        <React.Fragment key={child.key ?? index}>
-          {index > 0 && <div className="seam lg:hidden" aria-hidden />}
-          {index === 0 && notch
-            ? React.cloneElement(child as React.ReactElement<CardProps>, {
-                notch: true,
-              })
-            : child}
-        </React.Fragment>
-      ))}
-    </div>
-  )
+/** Cụm card xếp dọc, cách nhau 16 (≥ 1024: 24) theo DS 6.4. */
+export function CardStack({ children, className }: CardStackProps) {
+  return <div className={cn("grid gap-4 lg:gap-6", className)}>{children}</div>
 }

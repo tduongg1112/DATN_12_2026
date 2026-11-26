@@ -1,0 +1,190 @@
+"use client"
+
+import * as React from "react"
+import { usePathname } from "next/navigation"
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
+
+import { LogoMark } from "@/components/ds/logo"
+import { Tag } from "@/components/ds/status-tag"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useAuth } from "@/lib/auth"
+import { PRODUCT_NAME } from "@/lib/brand"
+import {
+  ADMIN_NAV,
+  AREA_SWITCH,
+  isNavActive,
+  USER_NAV,
+  type NavGroup,
+} from "@/lib/navigation"
+import { cn } from "@/lib/utils"
+
+import { SidebarLink } from "./nav-link"
+
+export type AppArea = "user" | "admin"
+
+/** ✎ Chữ Claude soạn cho sidebar (DS2-02), Dương duyệt 26/11 (docs/ui_v2_migration.md mục 6). */
+const SIDEBAR_TEXT = {
+  COLLAPSE: "Thu gọn thanh bên",
+  EXPAND: "Mở rộng thanh bên",
+  /** DS 6.3: tag cạnh logo ở khu quản trị. */
+  ADMIN_TAG: "Quản trị",
+  USER_NAV_LABEL: "Điều hướng chính",
+  ADMIN_NAV_LABEL: "Điều hướng quản trị",
+}
+
+export const NAV_GROUPS: Record<AppArea, NavGroup[]> = {
+  user: [{ items: USER_NAV }],
+  admin: ADMIN_NAV,
+}
+
+/** Đầu sidebar: ô logo + tên sản phẩm; khu quản trị thêm tag "Quản trị". */
+function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
+  return (
+    <div
+      className={cn(
+        "flex h-14 shrink-0 items-center gap-2",
+        collapsed ? "justify-center px-0" : "px-4"
+      )}
+    >
+      <LogoMark />
+      {!collapsed && (
+        <>
+          <span className="min-w-0 truncate type-title text-fg-inverse">{PRODUCT_NAME}</span>
+          {area === "admin" && <Tag variant="highlight">{SIDEBAR_TEXT.ADMIN_TAG}</Tag>}
+        </>
+      )}
+      {collapsed && <span className="sr-only">{PRODUCT_NAME}</span>}
+    </div>
+  )
+}
+
+/** Các nhóm mục điều hướng; dùng chung cho sidebar và drawer trên mobile. */
+export function NavGroups({
+  area,
+  collapsed,
+}: {
+  area: AppArea
+  collapsed: boolean
+}) {
+  const pathname = usePathname()
+  return (
+    <nav
+      aria-label={area === "user" ? SIDEBAR_TEXT.USER_NAV_LABEL : SIDEBAR_TEXT.ADMIN_NAV_LABEL}
+      className="grid content-start gap-0.5"
+    >
+      {NAV_GROUPS[area].map((group, index) => (
+        <div
+          key={group.label ?? index}
+          role={group.label ? "group" : undefined}
+          aria-label={group.label}
+          className="grid gap-0.5"
+        >
+          {group.label &&
+            (collapsed ? (
+              <div aria-hidden className="mx-2.5 my-3 h-px bg-surface-inverse-hover" />
+            ) : (
+              <p
+                aria-hidden
+                className="m-0 px-2.5 pt-4 pb-1 type-footnote font-medium text-fg-inverse-subtle"
+              >
+                {group.label}
+              </p>
+            ))}
+          {group.items.map((item) => (
+            <SidebarLink
+              key={item.href + item.label}
+              href={item.href}
+              label={item.label}
+              icon={item.icon}
+              active={isNavActive(item, pathname)}
+              collapsed={collapsed}
+            />
+          ))}
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+/**
+ * Lối chuyển khu ở cuối sidebar, chỉ ADMIN (OQ-22). Thông báo và menu tài khoản nằm ở góc trên
+ * phải vùng nội dung (Dương chốt 26/11), không nằm trong sidebar.
+ */
+export function AreaSwitchLink({
+  area,
+  collapsed,
+}: {
+  area: AppArea
+  collapsed: boolean
+}) {
+  const { user } = useAuth()
+  // Trang dev (`/dev/shells/*`) dùng khung trang mà không đăng nhập: không có lối chuyển khu.
+  if (user?.role !== "ADMIN") return null
+  const areaSwitch = area === "user" ? AREA_SWITCH.toAdmin : AREA_SWITCH.toUser
+  return (
+    <SidebarLink
+      href={areaSwitch.href}
+      label={areaSwitch.label}
+      icon={areaSwitch.icon}
+      active={false}
+      collapsed={collapsed}
+    />
+  )
+}
+
+/**
+ * Sidebar trái (DS2-02, quy cách ở docs/ui_v2_migration.md 1.3): nền `surface-inverse`, dính,
+ * cao hết màn. Rộng 240 khi mở, 64 khi thu. Gồm logo, điều hướng, lối chuyển khu (ADMIN) và nút
+ * thu/mở. Chỉ hiện từ 768; dưới 768 dùng thanh trên + dock.
+ */
+export function AppSidebar({
+  area,
+  collapsed,
+  onToggle,
+}: {
+  area: AppArea
+  collapsed: boolean
+  onToggle: () => void
+}) {
+  const toggleLabel = collapsed ? SIDEBAR_TEXT.EXPAND : SIDEBAR_TEXT.COLLAPSE
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+  return (
+    <aside
+      data-collapsed={collapsed || undefined}
+      className={cn(
+        "sticky top-0 z-[var(--z-topnav)] hidden h-dvh shrink-0 flex-col bg-surface-inverse md:flex",
+        "transition-[width] duration-[var(--dur-base)] ease-standard",
+        collapsed ? "w-(--size-sidemenu-collapsed)" : "w-(--size-sidemenu)"
+      )}
+    >
+      <Brand area={area} collapsed={collapsed} />
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-2">
+        <NavGroups area={area} collapsed={collapsed} />
+      </div>
+      <div className="grid gap-0.5 px-3 pt-2 pb-3">
+        <div aria-hidden className="mx-2.5 mb-2 h-px bg-surface-inverse-hover" />
+        <AreaSwitchLink area={area} collapsed={collapsed} />
+        <Tooltip disabled={!collapsed}>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-label={toggleLabel}
+                aria-expanded={!collapsed}
+                onClick={onToggle}
+                className={cn(
+                  "flex h-10 min-w-0 cursor-pointer items-center gap-3 rounded-md px-2.5 type-body font-medium text-fg-inverse-subtle outline-none",
+                  "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse"
+                )}
+              />
+            }
+          >
+            <ToggleIcon aria-hidden className="size-5 shrink-0" />
+            {!collapsed && <span className="truncate">{toggleLabel}</span>}
+          </TooltipTrigger>
+          <TooltipContent side="right">{toggleLabel}</TooltipContent>
+        </Tooltip>
+      </div>
+    </aside>
+  )
+}

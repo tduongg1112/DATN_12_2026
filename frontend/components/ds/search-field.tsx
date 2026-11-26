@@ -2,7 +2,10 @@
 
 import { Search, X } from "lucide-react"
 
+import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+
+import { IconButton } from "./icon-button"
 
 interface SearchFieldProps {
   value: string
@@ -16,9 +19,9 @@ interface SearchFieldProps {
 }
 
 /**
- * Ô tìm kiếm viên thuốc 52 (design/05 "Biểu mẫu", `.field__input`) có icon `search` đầu ô.
- * Ô đứng riêng, không nằm trong form nên dùng `aria-label` thay nhãn hiện
- * (design/screens/disease_library.md). Đặt trên nền xám nên đổi nền ô thành trắng.
+ * Ô tìm kiếm (DS 7.2): icon `Search` 16 ở đầu, nút xoá `X` hiện khi có chữ. Trong toolbar
+ * rộng 320 (mobile: rộng hết) do nơi dùng đặt qua `className`. Nơi dùng chờ 300 ms sau phím
+ * cuối mới tìm. Ô đứng riêng nên dùng `aria-label` thay nhãn hiện.
  */
 export function SearchField({
   value,
@@ -29,11 +32,10 @@ export function SearchField({
   className,
 }: SearchFieldProps) {
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative w-full md:w-80", className)}>
       <Search
-        size={20}
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-ink-secondary"
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-icon-subtle"
       />
       <input
         type="search"
@@ -45,17 +47,21 @@ export function SearchField({
         maxLength={maxLength}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="field__input bg-surface pr-14 pl-12 [&::-webkit-search-cancel-button]:appearance-none"
+        className={cn(
+          FIELD_CONTROL_CLASS,
+          FIELD_SIZE_CLASS.md,
+          "pr-10 pl-9 [&::-webkit-search-cancel-button]:appearance-none"
+        )}
       />
       {value && (
-        <button
-          type="button"
-          className="icon-btn icon-btn--sm absolute top-1/2 right-1 -translate-y-1/2 bg-transparent"
-          aria-label={clearLabel}
+        <IconButton
+          label={clearLabel}
+          size="icon-sm"
+          className="absolute top-1/2 right-2 -translate-y-1/2"
           onClick={() => onChange("")}
         >
-          <X size={20} aria-hidden />
-        </button>
+          <X aria-hidden />
+        </IconButton>
       )}
     </div>
   )

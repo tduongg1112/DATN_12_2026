@@ -1,37 +1,41 @@
 "use client"
 
-import Link from "next/link"
 import { Bell } from "lucide-react"
 
-import { useUnreadCount } from "@/hooks/use-unread-count"
-import { useAuth } from "@/lib/auth"
+import { IconButton } from "@/components/ds/icon-button"
+import { CountBadge } from "@/components/ds/status-tag"
 import { ROUTES } from "@/lib/navigation"
 import { NOTIFICATIONS_TEXT as T } from "@/lib/notifications"
+import { cn } from "@/lib/utils"
+
+import { INVERSE_ICON_BUTTON } from "./nav-link"
 
 /**
- * Chuông thông báo (my_plants BR-19; design/screens/my_plants.md S6): nút tròn `bell`, có
- * chưa đọc thì chấm số nền `severe`, tối đa "99+". Mở trang thông báo.
+ * Chuông thông báo (my_plants BR-19; design_system/screens/my_plants.md S6): mở trang thông
+ * báo; có chưa đọc thì badge đếm `bg-indicator-danger`, tối đa "99+" (DS 7.6). Số chưa đọc
+ * do khung trang tải một lần (`useUnreadCount`) rồi truyền xuống.
+ * - `default`: góc trên phải vùng nội dung (≥ 768, Dương chốt 26/11), nền sáng.
+ * - `inverse`: thanh trên nền tối của mobile.
  */
-export function NotificationBell() {
-  // Trang dev (`/dev/shells/*`) dùng chung khung trang mà không đăng nhập: không hiện chuông.
-  const { user } = useAuth()
-  const count = useUnreadCount(user !== null && user !== undefined)
-  if (!user) return null
+export function NotificationButton({
+  count,
+  tone = "default",
+}: {
+  count: number
+  tone?: "default" | "inverse"
+}) {
   return (
-    <Link
-      href={ROUTES.notifications}
-      className="icon-btn relative"
-      aria-label={T.BELL(count)}
-    >
-      <Bell size={24} aria-hidden />
-      {count > 0 && (
-        <span
-          aria-hidden
-          className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--status-severe-solid)] px-1 leading-none text-[var(--text-inverse)] type-caption"
-        >
-          {count > 99 ? "99+" : count}
-        </span>
-      )}
-    </Link>
+    <span className="relative inline-flex shrink-0">
+      <IconButton
+        label={T.BELL(count)}
+        href={ROUTES.notifications}
+        size="icon-lg"
+        className={cn(tone === "inverse" ? INVERSE_ICON_BUTTON : "text-icon")}
+        tooltipSide="bottom"
+      >
+        <Bell aria-hidden />
+      </IconButton>
+      <CountBadge count={count} className="pointer-events-none absolute top-0.5 right-0.5" />
+    </span>
   )
 }

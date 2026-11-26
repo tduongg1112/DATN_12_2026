@@ -1,61 +1,74 @@
 "use client"
 
 import Link from "next/link"
-import { Menu } from "@base-ui/react/menu"
-import { LogOut, UserRound } from "lucide-react"
+import { ChevronDown, LogOut, UserRound } from "lucide-react"
 
 import { Avatar } from "@/components/ds/avatar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/lib/auth"
 import { ROUTES } from "@/lib/navigation"
+import { cn } from "@/lib/utils"
 
-const ITEM =
-  "flex min-h-[var(--ctl-sm)] cursor-pointer items-center gap-3 rounded-full px-4 type-body outline-none select-none data-highlighted:bg-surface-sunken"
+const ACCOUNT_LABEL = "Tài khoản"
 
 /**
- * S3 Menu ảnh đại diện (design/screens/auth.md; BR-12, US-05). Bấm avatar → "Hồ sơ",
- * "Đăng xuất". Đăng xuất: thu hồi phiên rồi về màn đăng nhập (RequireAuth chuyển trang).
+ * S3 Menu ảnh đại diện (design_system/screens/auth.md; BR-12, US-05): "Hồ sơ", "Đăng xuất".
+ * Đăng xuất: thu hồi phiên rồi về màn đăng nhập (RequireAuth chuyển trang).
+ * - `topbar`: góc trên phải vùng nội dung (≥ 768, Dương chốt 26/11): avatar 32 + tên
+ *   `type-body font-medium` (từ 1024) + `ChevronDown` 16 (DS 6.2).
+ * - `bar`: avatar 32 trên thanh trên nền tối của mobile.
+ * Panel theo DS 7.4 (dropdown menu).
  */
-export function UserMenu() {
+export function UserMenu({ placement }: { placement: "topbar" | "bar" }) {
   const { profile, signOut } = useAuth()
+  const topbar = placement === "topbar"
 
   return (
-    <Menu.Root>
-      <Menu.Trigger className="shrink-0 rounded-full" aria-label="Tài khoản">
-        <Avatar src={profile?.avatarUrl} />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner
-          side="bottom"
-          align="start"
-          sideOffset={8}
-          collisionPadding={10}
-          className="z-[var(--z-sheet)] outline-none"
-        >
-          <Menu.Popup className="w-72 max-w-[calc(100vw-2*var(--gutter-mobile))] origin-[var(--transform-origin)] rounded-lg bg-surface p-2 shadow-float transition-[opacity,transform] duration-[var(--dur-fast)] ease-[var(--ease-standard)] outline-none data-ending-style:opacity-0 data-starting-style:scale-[.98] data-starting-style:opacity-0">
-            {profile && (
-              <div className="px-4 pt-2 pb-3">
-                <p className="m-0 truncate type-title">{profile.fullName}</p>
-                <p className="m-0 truncate text-ink-secondary type-caption">
-                  {profile.email}
-                </p>
-              </div>
-            )}
-            <Menu.Separator className="mx-2 mb-1 border-t border-dashed border-line" />
-            <Menu.LinkItem
-              className={ITEM}
-              closeOnClick
-              render={<Link href={ROUTES.profile} />}
-            >
-              <UserRound size={20} aria-hidden />
-              Hồ sơ
-            </Menu.LinkItem>
-            <Menu.Item className={ITEM} onClick={() => void signOut()}>
-              <LogOut size={20} aria-hidden />
-              Đăng xuất
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={ACCOUNT_LABEL}
+        className={cn(
+          "flex min-w-0 shrink-0 cursor-pointer items-center gap-2 rounded-md outline-none",
+          "transition-colors duration-[var(--dur-fast)] ease-standard",
+          topbar
+            ? "h-10 px-1 hover:bg-item-hover focus-visible:ring-focus-brand data-popup-open:bg-item-hover lg:pr-2"
+            : "size-11 justify-center hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse data-popup-open:bg-surface-inverse-hover"
+        )}
+      >
+        <Avatar src={profile?.avatarUrl} name={profile?.fullName} size={32} />
+        {topbar && (
+          <>
+            <span className="hidden max-w-40 truncate type-body font-medium text-fg lg:block">
+              {profile?.fullName}
+            </span>
+            <ChevronDown aria-hidden className="size-4 shrink-0 text-icon-subtle" />
+          </>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="bottom" align="end" className="w-72">
+        {profile && (
+          <div className="px-2 pt-1.5 pb-2">
+            <p className="m-0 truncate type-body font-medium text-fg">{profile.fullName}</p>
+            <p className="m-0 truncate type-footnote text-fg-subtlest">{profile.email}</p>
+          </div>
+        )}
+        {profile && <DropdownMenuSeparator />}
+        <DropdownMenuLinkItem closeOnClick render={<Link href={ROUTES.profile} />}>
+          <UserRound aria-hidden />
+          Hồ sơ
+        </DropdownMenuLinkItem>
+        <DropdownMenuItem onClick={() => void signOut()}>
+          <LogOut aria-hidden />
+          Đăng xuất
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

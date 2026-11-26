@@ -2,25 +2,17 @@
 
 import { Suspense } from "react"
 import { useSearchParams } from "next/navigation"
-import { Leaf } from "lucide-react"
+import { Leaf, Plus } from "lucide-react"
 
-import {
-  Card,
-  CardStack,
-  type SeamBackground,
-} from "@/components/ds/card-stack"
 import { HealthStatus } from "@/components/ds/health-status"
 import { UserPageShell, type UserLayout } from "@/components/layout/page-shells"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 
 const TITLES: Record<UserLayout, string | undefined> = {
-  hero: undefined,
+  hero: "Bệnh cây hay gặp",
   list: "Cây trồng của tôi",
   detail: "Luống cà chua",
-}
-const SEAM: Record<UserLayout, SeamBackground> = {
-  hero: "hero",
-  list: "page",
-  detail: "detail",
 }
 
 function Preview() {
@@ -32,31 +24,42 @@ function Preview() {
       layout={layout}
       title={TITLES[layout]}
       backHref={layout === "detail" ? "/dev" : undefined}
+      actions={
+        layout === "list" ? (
+          <Button>
+            <Plus aria-hidden />
+            Thêm cây
+          </Button>
+        ) : undefined
+      }
     >
-      <CardStack background={SEAM[layout]}>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {Array.from({ length: 6 }, (_, i) => (
-          <Card key={i} className="flex items-center gap-3">
-            <span className="icon-tile" aria-hidden>
-              <Leaf size={24} />
+          <Card key={i} className="flex-row items-center gap-3">
+            <span
+              aria-hidden
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-subtlest text-icon-brand"
+            >
+              <Leaf className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="m-0 type-title">Cây mẫu số {i + 1}</p>
-              <p className="m-0 text-ink-secondary type-caption">
+              <p className="m-0 type-footnote text-fg-subtlest">
                 Chẩn đoán gần nhất: hôm nay
               </p>
             </div>
             <HealthStatus status={i % 2 ? "HEALTHY" : "DISEASED"} />
           </Card>
         ))}
-      </CardStack>
-      <p className="mt-5 text-ink-secondary type-body-sm">
+      </div>
+      <p className="mt-6 type-body text-fg-subtle">
         Dòng cuối trang: phải nhìn thấy, không bị dock che.
       </p>
     </UserPageShell>
   )
 }
 
-/** Khung USER không qua RequireAuth, chỉ để xem bố cục khi dev. */
+/** Khung khu người dùng không qua RequireAuth, chỉ để xem bố cục khi dev. */
 export default function UserShellPreview() {
   return (
     <Suspense>

@@ -1,248 +1,157 @@
-/* ==========================================================================
-   globals.css — bản thay thế cho code/frontend/app/globals.css.
-   Cần chép tokens.css và components.css vào code/frontend/styles/ trước.
-   Xem các bước tại design/08-nextjs-shadcn.md.
-   ========================================================================== */
+/* Design system Web v2 — globals.css (DS 10.2), Tailwind v4 + shadcn.
+   Đang chuyển giao diện (docs/ui_v2_migration.md): legacy.css và components.css chỉ để màn
+   chưa chuyển vẫn chạy; xoá ở U3. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/tokens.css";
+@import "../styles/legacy.css";
 @import "../styles/components.css" layer(components);
 
-/* V1 chỉ có light mode. Giữ variant để class dark: trong component shadcn vẫn biên dịch được. */
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *));   /* chỉ để class dark: của shadcn biên dịch được; v2 chỉ có light */
+
+/* Tắt bảng màu mặc định của Tailwind: chỉ dùng token. Giữ white/black cho component shadcn.
+   Bật khối này ở bước dọn dẹp (U3), sau khi đã thay hết class màu mặc định và class cũ.
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+}
+*/
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
+  --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-bold: 600;
 
-  /* Màu shadcn */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  /* Chữ → text-fg-* */
+  --color-fg: var(--text-default); --color-fg-strong: var(--text-strong); --color-fg-control: var(--text-control);
+  --color-fg-subtle: var(--text-subtle); --color-fg-subtlest: var(--text-subtlest); --color-fg-placeholder: var(--text-placeholder);
+  --color-fg-disabled: var(--text-disabled); --color-fg-inverse: var(--text-inverse); --color-fg-inverse-subtle: var(--text-inverse-subtle);
+  --color-fg-brand: var(--text-brand); --color-fg-brand-hover: var(--text-brand-hover); --color-fg-selected: var(--text-selected);
+  --color-fg-danger: var(--text-danger); --color-fg-success: var(--text-success); --color-fg-warning: var(--text-warning); --color-fg-info: var(--text-info);
+  /* Icon → text-icon-* */
+  --color-icon: var(--icon-default); --color-icon-subtle: var(--icon-subtle); --color-icon-disabled: var(--icon-disabled);
+  --color-icon-inverse: var(--icon-inverse); --color-icon-brand: var(--icon-brand); --color-icon-success: var(--icon-success);
+  --color-icon-warning: var(--icon-warning); --color-icon-danger: var(--icon-danger); --color-icon-info: var(--icon-info);
+  /* Surface → bg-surface-*, bg-canvas */
+  --color-surface: var(--surface-default); --color-surface-subtle: var(--surface-subtle); --color-surface-sunken: var(--surface-sunken);
+  --color-canvas: var(--surface-canvas); --color-surface-overlay: var(--surface-overlay);
+  --color-surface-inverse: var(--surface-inverse); --color-surface-inverse-hover: var(--surface-inverse-hover);
+  /* Nền hành động → bg-<tên> */
+  --color-brand-bold: var(--bg-brand-bold); --color-brand-bold-hover: var(--bg-brand-bold-hover);
+  --color-brand-bold-pressed: var(--bg-brand-bold-pressed); --color-brand-bold-disabled: var(--bg-brand-bold-disabled);
+  --color-brand-subtle: var(--bg-brand-subtle); --color-brand-subtle-hover: var(--bg-brand-subtle-hover);
+  --color-brand-subtle-pressed: var(--bg-brand-subtle-pressed); --color-brand-subtlest: var(--bg-brand-subtlest);
+  --color-highlight: var(--bg-highlight);
+  --color-neutral: var(--bg-neutral); --color-neutral-hover: var(--bg-neutral-hover); --color-neutral-pressed: var(--bg-neutral-pressed);
+  --color-neutral-subtle-hover: var(--bg-neutral-subtle-hover); --color-neutral-subtle-pressed: var(--bg-neutral-subtle-pressed);
+  --color-danger-bold: var(--bg-danger-bold); --color-danger-bold-hover: var(--bg-danger-bold-hover); --color-danger-bold-pressed: var(--bg-danger-bold-pressed);
+  --color-danger-subtle: var(--bg-danger-subtle); --color-danger-subtle-hover: var(--bg-danger-subtle-hover); --color-danger-subtle-pressed: var(--bg-danger-subtle-pressed);
+  --color-disabled: var(--bg-disabled); --color-field: var(--bg-field); --color-field-disabled: var(--bg-field-disabled);
+  --color-item-hover: var(--bg-item-hover); --color-item-selected: var(--bg-item-selected); --color-item-selected-hover: var(--bg-item-selected-hover);
+  --color-control-off: var(--bg-control-off); --color-control-off-hover: var(--bg-control-off-hover);
+  --color-control-on: var(--bg-control-on); --color-control-on-hover: var(--bg-control-on-hover);
+  /* Nền trạng thái */
+  --color-success-subtlest: var(--bg-success-subtlest); --color-warning-subtlest: var(--bg-warning-subtlest);
+  --color-danger-subtlest: var(--bg-danger-subtlest); --color-info-subtlest: var(--bg-info-subtlest); --color-neutral-subtlest: var(--bg-neutral-subtlest);
+  --color-indicator-success: var(--bg-indicator-success); --color-indicator-warning: var(--bg-indicator-warning);
+  --color-indicator-danger: var(--bg-indicator-danger); --color-indicator-info: var(--bg-indicator-info);
+  --color-indicator-neutral: var(--bg-indicator-neutral); --color-skeleton: var(--bg-skeleton);
+  /* Viền → border-line-* */
+  --color-line: var(--border-default); --color-line-subtle: var(--border-subtle); --color-line-subtlest: var(--border-subtlest);
+  --color-line-strong: var(--border-strong); --color-line-brand: var(--border-brand); --color-line-brand-hover: var(--border-brand-hover);
+  --color-line-focus: var(--border-focus); --color-line-selected: var(--border-selected); --color-line-danger: var(--border-danger);
+  --color-line-danger-hover: var(--border-danger-hover); --color-line-disabled: var(--border-disabled);
+  /* Biểu đồ */
+  --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5); --color-chart-6: var(--chart-6);
 
-  /* Màu của design system */
-  --color-page: var(--bg-page);
-  --color-hero: var(--bg-hero);
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-surface-sunken: var(--surface-sunken);
-  --color-inverse: var(--surface-inverse);
-  --color-inverse-2: var(--surface-inverse-2);
-  --color-ink: var(--text-primary);
-  --color-ink-secondary: var(--text-secondary);
-  --color-ink-tertiary: var(--text-tertiary);
-  --color-ink-accent: var(--text-accent);
-  --color-olive: var(--olive-400);
-  --color-olive-soft: var(--olive-50);
-  --color-hazel: var(--hazel-400);
-  --color-hazel-soft: var(--hazel-50);
-  --color-sage: var(--sage-200);
-  --color-hairline: var(--line-hairline);
-  --color-line: var(--line-default);
-  --color-healthy: var(--status-healthy-fg);
-  --color-healthy-bg: var(--status-healthy-bg);
-  --color-watch: var(--status-watch-fg);
-  --color-watch-bg: var(--status-watch-bg);
-  --color-severe: var(--status-severe-fg);
-  --color-severe-bg: var(--status-severe-bg);
+  /* Biến của shadcn (component trong components/ui dùng) */
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar); --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary); --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent); --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border); --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Bán kính cố định theo design system, thay cho thang tính từ --radius của shadcn */
-  --radius-xs: var(--r-xs);
-  --radius-sm: var(--r-sm);
-  --radius-md: var(--r-md);
-  --radius-lg: var(--r-lg);
-  --radius-xl: var(--r-xl);
-  --radius-2xl: var(--r-xl);
-  --radius-3xl: var(--r-xl);
-  --radius-4xl: var(--r-xl);
+  /* Bo góc: rounded-xs/sm/md/xl/2xl. lg, 3xl, 4xl chỉ để component shadcn biên dịch được */
+  --radius-xs: var(--radius-xs-v); --radius-sm: var(--radius-sm-v); --radius-md: var(--radius-md-v);
+  --radius-lg: var(--radius-md-v); --radius-xl: var(--radius-xl-v); --radius-2xl: var(--radius-xxl-v);
+  --radius-3xl: var(--radius-xxl-v); --radius-4xl: var(--radius-xxl-v);
+
+  /* Bóng: shadow-raised, shadow-overlay; xs/sm/md/lg của shadcn trỏ về đây */
+  --shadow-raised: var(--elevation-raised); --shadow-overlay: var(--elevation-overlay);
+  --shadow-btn-primary: var(--elevation-button-primary); --shadow-btn: var(--elevation-button-default);
+  --shadow-xs: var(--elevation-button-default); --shadow-sm: var(--elevation-raised);
+  --shadow-md: var(--elevation-raised); --shadow-lg: var(--elevation-overlay); --shadow-xl: var(--elevation-overlay);
+
+  --ease-standard: var(--easing-standard);
 }
 
-/* Nối biến của shadcn vào token, để mọi component shadcn tự theo phong cách. */
+/* Bổ sung U1 (DS 7.15 không ghi tên keyframe): skeleton nhấp nháy 1.4s, thanh tiến trình
+   chạy lặp, spinner 0.8s/vòng. Dùng cùng motion-reduce:animate-none. */
+@theme {
+  --animate-skeleton: ds-skeleton 1.4s ease-in-out infinite alternate;
+  --animate-progress: ds-progress 1.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+  --animate-spinner: spin 0.8s linear infinite;
+
+  @keyframes ds-skeleton {
+    from { opacity: 1; }
+    to { opacity: 0.5; }
+  }
+  @keyframes ds-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(340%); }
+  }
+}
+
 :root {
-  --background: var(--bg-page);
-  --foreground: var(--text-primary);
-  --card: var(--surface);
-  --card-foreground: var(--text-primary);
-  --popover: var(--surface);
-  --popover-foreground: var(--text-primary);
-  --primary: var(--neutral-900);
-  --primary-foreground: var(--neutral-0);
-  --secondary: var(--neutral-200);
-  --secondary-foreground: var(--neutral-900);
-  --muted: var(--neutral-100);
-  --muted-foreground: var(--text-secondary);
-  --accent: var(--neutral-200);
-  --accent-foreground: var(--neutral-900);
-  --destructive: var(--red-500);
-  --border: var(--line-hairline);
-  --input: var(--neutral-200);
-  --ring: var(--focus-ring);
-  --radius: var(--r-lg);
-  --chart-1: var(--neutral-900);
-  --chart-2: var(--olive-400);
-  --chart-3: var(--hazel-400);
-  --chart-4: var(--neutral-300);
-  --chart-5: var(--olive-700);
-  --sidebar: var(--neutral-900);
-  --sidebar-foreground: var(--neutral-0);
-  --sidebar-primary: var(--neutral-0);
-  --sidebar-primary-foreground: var(--neutral-900);
-  --sidebar-accent: var(--neutral-800);
-  --sidebar-accent-foreground: var(--neutral-0);
-  --sidebar-border: var(--neutral-800);
-  --sidebar-ring: var(--olive-400);
+  --background: var(--surface-canvas); --foreground: var(--text-default);
+  --card: var(--surface-default); --card-foreground: var(--text-default);
+  --popover: var(--surface-overlay); --popover-foreground: var(--text-default);
+  --primary: var(--bg-brand-bold); --primary-foreground: var(--text-inverse);
+  --secondary: var(--bg-neutral); --secondary-foreground: var(--text-control);
+  --muted: var(--surface-sunken); --muted-foreground: var(--text-subtlest);
+  --accent: var(--bg-item-hover); --accent-foreground: var(--text-default);
+  --destructive: var(--bg-danger-bold);
+  --border: var(--border-subtlest); --input: var(--border-default); --ring: var(--border-focus);
+  --radius: 8px;   /* --chart-1…6 đã có trong tokens.css */
+  --sidebar: var(--surface-default); --sidebar-foreground: var(--text-control);
+  --sidebar-primary: var(--bg-brand-bold); --sidebar-primary-foreground: var(--text-inverse);
+  --sidebar-accent: var(--bg-item-selected); --sidebar-accent-foreground: var(--text-selected);
+  --sidebar-border: var(--border-subtlest); --sidebar-ring: var(--border-focus);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
-  /* Lucide mặc định nét 2px, thu về 1.5px cho mọi icon */
-  svg.lucide {
-    stroke-width: 1.5;
-  }
+  * { @apply border-border; }
+  html { @apply font-sans; }
+  body { @apply bg-canvas text-fg type-body antialiased; }
+  svg.lucide { stroke-width: 1.5; }
+  :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 }
 
-/* Lớp tiện ích theo thang chữ và hoạ tiết */
-@utility type-display {
-  font: var(--type-display);
-  letter-spacing: var(--tracking-tight);
-  text-wrap: balance;
-}
-@utility type-h1 {
-  font: var(--type-h1);
-  letter-spacing: var(--tracking-tight);
-  text-wrap: balance;
-}
-@utility type-h2 {
-  font: var(--type-h2);
-  text-wrap: balance;
-}
-@utility type-h3 {
-  font: var(--type-h3);
-}
-@utility type-title {
-  font: var(--type-title);
-}
-@utility type-body-lg {
-  font: var(--type-body-lg);
-}
-@utility type-body {
-  font: var(--type-body);
-}
-@utility type-body-sm {
-  font: var(--type-body-sm);
-}
-@utility type-caption {
-  font: var(--type-caption);
-}
-@utility type-label {
-  font: var(--type-label);
-}
-@utility type-overline {
-  font: var(--type-overline);
-  letter-spacing: var(--tracking-overline);
-  text-transform: uppercase;
-}
-@utility type-num-xl {
-  font: var(--type-num-xl);
-  font-variant-numeric: tabular-nums;
-}
-@utility type-num-lg {
-  font: var(--type-num-lg);
-  font-variant-numeric: tabular-nums;
-}
-@utility type-num-md {
-  font: var(--type-num-md);
-  font-variant-numeric: tabular-nums;
-}
-@utility type-num-sm {
-  font: var(--type-num-sm);
-  font-variant-numeric: tabular-nums;
-}
-@utility type-unit {
-  font: var(--type-unit);
-  color: var(--text-secondary);
-}
+/* Thang chữ */
+@utility type-h0 { font-size: 46px; line-height: 54px; font-weight: 300; }
+@utility type-h1 { font-size: 38px; line-height: 46px; font-weight: 500; text-wrap: balance; }
+@utility type-h2 { font-size: 30px; line-height: 40px; font-weight: 400; }
+@utility type-h3 { font-size: 24px; line-height: 32px; font-weight: 500; text-wrap: balance; }
+@utility type-h4 { font-size: 20px; line-height: 28px; font-weight: 500; text-wrap: balance; }
+@utility type-title { font-size: 16px; line-height: 24px; font-weight: 500; }
+@utility type-body { font-size: 14px; line-height: 22px; font-weight: 400; }
+@utility type-footnote { font-size: 12px; line-height: 18px; font-weight: 400; }
+@utility type-code { font-family: var(--font-family-mono); font-size: 14px; line-height: 22px; }
+@utility type-badge { font-size: 10px; line-height: 14px; font-weight: 500; }
 
-@utility bg-stripe-olive {
-  background: var(--stripe-olive);
-}
-@utility bg-stripe-bar {
-  background: var(--stripe-bar);
-}
-@utility bg-stripe-soft {
-  background: var(--stripe-soft);
-}
-@utility bg-stripe-dark {
-  background: var(--stripe-dark);
-}
-
-@utility shadow-float {
-  box-shadow: var(--shadow-float);
-}
-@utility shadow-sheet {
-  box-shadow: var(--shadow-sheet);
-}
-
-/* Thước đang phân tích ảnh (design/07): sọc chạy chậm, chỉ animate transform.
-   Chu kỳ ngang của --stripe-olive (135°, 32px) là 32·√2 px nên vòng lặp liền mạch. */
-@layer components {
-  .meter--running {
-    --stripe-period: 45.255px;
-  }
-  .meter--running::before {
-    display: none;
-  }
-  .meter__run {
-    position: absolute;
-    inset: 0 0 0 calc(-1 * var(--stripe-period));
-    background: var(--stripe-olive);
-    animation: meter-run 1.6s linear infinite;
-  }
-  @keyframes meter-run {
-    to {
-      transform: translateX(var(--stripe-period));
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .meter__run {
-      animation: none;
-    }
-  }
-}
+/* Vòng focus và hoạ tiết */
+@utility ring-focus-brand { box-shadow: var(--focus-brand); }
+@utility ring-focus-danger { box-shadow: var(--focus-danger); }
+@utility ring-focus-neutral { box-shadow: var(--focus-neutral); }
+@utility ring-focus-inverse { box-shadow: var(--focus-inverse); }
+@utility bg-stripe-brand { background: var(--stripe-brand); }

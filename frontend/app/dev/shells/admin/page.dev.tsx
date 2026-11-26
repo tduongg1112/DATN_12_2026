@@ -1,63 +1,60 @@
-import { Activity, Users } from "lucide-react"
-
-import { Card } from "@/components/ds/card-stack"
-import { StatRow } from "@/components/ds/stat-row"
+import { Kpi } from "@/components/ds/kpi"
 import { AdminPageShell } from "@/components/layout/page-shells"
+import { Card } from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
-/** Khung ADMIN không qua RequireAuth, chỉ để xem bố cục khi dev. */
+const ROWS = [
+  ["Bệnh mốc sương", "Cà chua", 312],
+  ["Bệnh gỉ sắt", "Ngô", 208],
+  ["Bệnh đạo ôn", "Lúa", 97],
+] as const
+
+/** Khung khu quản trị không qua RequireAuth, chỉ để xem bố cục khi dev. */
 export default function AdminShellPreview() {
   return (
     <AdminPageShell title="Dashboard">
-      <div className="grid gap-2 lg:grid-cols-12 lg:gap-5">
-        <Card className="lg:col-span-8">
-          <StatRow
-            icon={Activity}
-            title="Số lượt chẩn đoán"
-            sub="30 ngày gần nhất"
-            value={1284}
-            unit="lượt"
-          />
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <Card>
+          <Kpi label="Số lượt chẩn đoán" value="1.284" unit="lượt" />
         </Card>
-        <Card className="lg:col-span-4">
-          <StatRow
-            icon={Users}
-            title="Người dùng mới"
-            sub="So với kỳ trước"
-            value={42}
-            unit="người"
-            tone="neutral"
-          />
+        <Card>
+          <Kpi label="Người dùng mới" value="42" unit="người" />
         </Card>
-        <Card className="lg:col-span-12">
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Bệnh</th>
-                  <th>Loại cây</th>
-                  <th className="text-right">Số lượt</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Bệnh mốc sương</td>
-                  <td>Cà chua</td>
-                  <td className="text-right">312</td>
-                </tr>
-                <tr>
-                  <td>Bệnh gỉ sắt</td>
-                  <td>Ngô</td>
-                  <td className="text-right">208</td>
-                </tr>
-                <tr>
-                  <td>Bệnh tiêm lửa</td>
-                  <td>Lúa</td>
-                  <td className="text-right">97</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <Card>
+          <Kpi label="Tỷ lệ chưa xác định" value="8%" />
         </Card>
+        <Card>
+          <Kpi label="Bệnh công khai" value="18" unit="bệnh" />
+        </Card>
+      </div>
+      <div className="mt-4 lg:mt-6">
+        <Table>
+          <TableCaption>Bệnh gặp nhiều nhất</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Bệnh</TableHead>
+              <TableHead>Loại cây</TableHead>
+              <TableHead className="text-right">Số lượt</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {ROWS.map(([name, crop, count]) => (
+              <TableRow key={name}>
+                <TableCell>{name}</TableCell>
+                <TableCell className="text-fg-subtle">{crop}</TableCell>
+                <TableCell className="text-right tabular-nums">{count}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </div>
     </AdminPageShell>
   )

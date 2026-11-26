@@ -1,21 +1,27 @@
 import { cn } from "@/lib/utils"
 
+import { Progress } from "./progress"
+
 /**
- * Thước độ tin cậy (design/05 `.meter`): sọc chéo, độ dài theo xác suất, luôn có số `%`
- * đi kèm.
+ * Thanh độ tin cậy (DS 7.16): cao 8, bo full, rãnh `bg-neutral`, phần đầy là sọc chéo
+ * `bg-stripe-brand` (chỗ duy nhất còn dùng sọc). Luôn có số `%` đi kèm: `type-h4` ở trang
+ * kết quả (`size="lg"`), `type-body font-medium` trong danh sách (`size="sm"`).
+ * `role="meter"` cùng `aria-valuenow`.
  */
 export function ConfidenceMeter({
   value,
   label,
+  size = "lg",
   className,
 }: {
   /** Xác suất 0–1. */
   value: number
   /** Tên cho trình đọc màn hình, vd "Độ tin cậy". */
   label: string
+  size?: "lg" | "sm"
   className?: string
 }) {
-  const percent = Math.round(value * 100)
+  const percent = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <div
@@ -25,10 +31,20 @@ export function ConfidenceMeter({
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-valuetext={`${percent}%`}
-        className="meter min-w-0 flex-1"
-        style={{ "--value": value } as React.CSSProperties}
-      />
-      <span className="w-14 shrink-0 text-right type-num-md" aria-hidden>
+        className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral"
+      >
+        <span
+          className="absolute inset-y-0 left-0 rounded-full bg-stripe-brand"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <span
+        aria-hidden
+        className={cn(
+          "shrink-0 text-right text-fg tabular-nums",
+          size === "lg" ? "min-w-14 type-h4" : "min-w-10 type-body font-medium"
+        )}
+      >
         {percent}%
       </span>
     </div>
@@ -36,8 +52,8 @@ export function ConfidenceMeter({
 }
 
 /**
- * Thước sọc chạy chậm khi chưa biết tiến độ (design/07 "Trạng thái phân tích ảnh"): không
- * hiện phần trăm giả. Người dùng bật giảm chuyển động thì sọc đứng yên.
+ * Đang phân tích ảnh: thanh tiến trình chạy lặp (DS 7.15, DS §8 "Chỉnh ảnh, đang phân
+ * tích"), không hiện phần trăm giả. Giữ tên cũ để màn chưa chuyển vẫn dùng được.
  */
 export function ProgressMeter({
   label,
@@ -46,13 +62,5 @@ export function ProgressMeter({
   label: string
   className?: string
 }) {
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      className={cn("meter meter--running", className)}
-    >
-      <span className="meter__run" aria-hidden />
-    </div>
-  )
+  return <Progress label={label} className={className} />
 }

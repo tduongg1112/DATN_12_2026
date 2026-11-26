@@ -1,5 +1,6 @@
 "use client"
 
+import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 
 interface SwitchFieldProps {
@@ -12,7 +13,10 @@ interface SwitchFieldProps {
   className?: string
 }
 
-/** Bật tắt (design/05 `.switch`, oliu khi bật) kèm nhãn và dòng gợi ý. */
+/**
+ * Bật tắt kèm nhãn và dòng gợi ý. Dùng `ui/switch` (DS 7.3: luôn 40 × 22). Giữ API cũ để
+ * nơi dùng chạy tiếp. DS 7.3 đặt nhãn bên phải công tắc, cả nhãn bấm được.
+ */
 export function SwitchField({
   id,
   label,
@@ -24,26 +28,24 @@ export function SwitchField({
 }: SwitchFieldProps) {
   const helpId = help ? `${id}-help` : undefined
   return (
-    <div className={cn("grid gap-2", className)}>
-      <div className="flex items-center justify-between gap-4">
-        <label htmlFor={id} className="field__label cursor-pointer">
-          {label}
-        </label>
-        <span className="switch">
-          <input
-            id={id}
-            type="checkbox"
-            role="switch"
-            checked={checked}
-            disabled={disabled}
-            aria-describedby={helpId}
-            onChange={(e) => onChange(e.target.checked)}
-          />
-          <span className="switch__track" aria-hidden />
-        </span>
-      </div>
+    <div className={cn("grid gap-1", className)}>
+      <label
+        className={cn(
+          "inline-flex w-fit cursor-pointer items-center gap-2 type-body text-fg",
+          disabled && "cursor-not-allowed text-fg-disabled"
+        )}
+      >
+        <Switch
+          id={id}
+          checked={checked}
+          disabled={disabled}
+          aria-describedby={helpId}
+          onCheckedChange={(next) => onChange(next)}
+        />
+        {label}
+      </label>
       {help && (
-        <p id={helpId} className="m-0 text-ink-secondary type-caption">
+        <p id={helpId} className="m-0 pl-12 type-footnote text-fg-subtlest">
           {help}
         </p>
       )}

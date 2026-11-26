@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Dialog } from "@base-ui/react/dialog"
 
+import { OVERLAY_CLASS, popupClass, SheetHandle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 interface SheetProps {
@@ -23,9 +24,11 @@ interface SheetProps {
 }
 
 /**
- * Khung hộp thoại chung (design/05 "Hộp thoại"): mobile là `.sheet` trượt từ đáy, desktop
- * là card giữa màn rộng tối đa 440 (giá trị của `.dialog`, viết bằng tiện ích để dùng được
- * tiền tố `lg:`). Giữ tiêu điểm bên trong; `Esc` hoặc bấm nền phủ thì đóng.
+ * Khung hộp thoại dùng chung, vẽ theo DS 7.11: từ 768 là modal giữa màn (nhập liệu 520,
+ * xác nhận 440), dưới 768 là sheet đáy có thanh nắm. Tiêu đề `type-title` (xác nhận:
+ * `text-fg-strong`), mô tả `type-body text-fg-subtle`, các khối cách 24, footer căn phải.
+ * Giữ tiêu điểm bên trong; `Esc` hoặc bấm nền mờ thì đóng. Giữ API cũ; code mới có thể dùng
+ * thẳng `@/components/ui/dialog` hoặc `@/components/ui/alert-dialog`.
  */
 export function Sheet({
   open,
@@ -39,6 +42,7 @@ export function Sheet({
   busy = false,
   className,
 }: SheetProps) {
+  const alert = role === "alertdialog"
   return (
     <Dialog.Root
       open={open}
@@ -47,27 +51,31 @@ export function Sheet({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[var(--z-sheet)] bg-[color-mix(in_srgb,var(--neutral-900)_40%,transparent)] transition-opacity duration-[var(--dur-base)] data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop className={OVERLAY_CLASS} />
         <Dialog.Popup
           role={role}
           initialFocus={initialFocus}
-          className={cn(
-            "sheet fixed inset-x-0 bottom-0 z-[var(--z-sheet)] max-h-[90dvh] overflow-y-auto transition-[transform,opacity] duration-[var(--dur-base)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:w-[min(440px,calc(100vw-2*var(--gutter-mobile)))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-xl lg:p-8 lg:shadow-none lg:data-ending-style:-translate-y-1/2 lg:data-ending-style:opacity-0 lg:data-starting-style:-translate-y-1/2 lg:data-starting-style:opacity-0",
-            className
-          )}
+          className={cn(popupClass(alert ? "alert" : "form"), className)}
         >
-          <Dialog.Title className="m-0 type-h3">{title}</Dialog.Title>
-          {description && (
-            <Dialog.Description
-              render={<div />}
-              className="mt-3 grid gap-2 text-ink-secondary type-body"
+          <SheetHandle />
+          <div className="grid gap-2">
+            <Dialog.Title
+              className={cn("m-0 type-title", alert ? "text-fg-strong" : "text-fg")}
             >
-              {description}
-            </Dialog.Description>
-          )}
-          {children && <div className="mt-5 grid gap-4">{children}</div>}
+              {title}
+            </Dialog.Title>
+            {description && (
+              <Dialog.Description
+                render={<div />}
+                className="grid gap-2 type-body text-fg-subtle"
+              >
+                {description}
+              </Dialog.Description>
+            )}
+          </div>
+          {children && <div className="grid min-w-0 gap-4">{children}</div>}
           {footer && (
-            <div className="mt-6 grid gap-2 sm:flex sm:justify-end">
+            <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
               {footer}
             </div>
           )}

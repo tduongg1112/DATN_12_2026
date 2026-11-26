@@ -14,15 +14,15 @@ interface ConfirmDialogProps {
   confirmLabel: string
   cancelLabel: string
   onConfirm: () => void
-  /** "destructive" (mặc định, `.btn--danger`) cho xoá; "default" cho xác nhận thường. */
+  /** "destructive" (mặc định, Primary Negative) cho xoá; "default" (Primary) cho xác nhận thường. */
   confirmVariant?: "destructive" | "default"
   /** Đang thực hiện: khoá hai nút, không cho đóng. */
   busy?: boolean
 }
 
 /**
- * Hộp thoại xác nhận (design/05 "Hộp thoại"), dựng trên `Sheet`. Tiêu điểm vào nút huỷ khi
- * mở để tránh bấm nhầm.
+ * Hộp thoại xác nhận (DS 7.11 "Alert dialog"), dựng trên `Sheet`: Secondary Gray "Huỷ" +
+ * Primary hoặc Primary Negative. Tiêu điểm vào nút huỷ khi mở để tránh bấm nhầm.
  */
 export function ConfirmDialog({
   open,
@@ -50,13 +50,17 @@ export function ConfirmDialog({
         <>
           <Button
             ref={cancelRef}
-            variant="secondary"
+            variant="secondary-gray"
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
             {cancelLabel}
           </Button>
-          <Button variant={confirmVariant} disabled={busy} onClick={onConfirm}>
+          <Button
+            variant={confirmVariant === "destructive" ? "primary-negative" : "primary"}
+            loading={busy}
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </Button>
         </>

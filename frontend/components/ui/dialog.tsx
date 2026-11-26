@@ -1,0 +1,167 @@
+"use client"
+
+import * as React from "react"
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { X } from "lucide-react"
+import { cn } from "cn"
+
+import { Button } from "./button"
+
+/**
+ * Modal (DS 7.11), dựng trên `@base-ui/react/dialog`.
+ * - Từ 768: hộp giữa màn, bo 16, padding 24, các khối cách 24. `size`: `form` 520 (nhập
+ *   liệu), `content` 880 (nội dung), `alert` 440 (xác nhận, xem `alert-dialog.tsx`).
+ * - Dưới 768: sheet rộng hết, bo 16 ở 2 góc trên, padding 16 + safe-area, có thanh nắm.
+ * - Nền mờ `overlay-backdrop`; mở thì focus vào phần tử đầu, Esc trả focus (base-ui).
+ */
+export const OVERLAY_CLASS = cn(
+  "fixed inset-0 z-[var(--z-modal)] bg-[var(--overlay-backdrop)]",
+  "transition-opacity duration-[var(--dur-slow)] ease-standard data-ending-style:opacity-0 data-starting-style:opacity-0"
+)
+
+const POPUP_SIZE = {
+  form: "md:w-[min(520px,calc(100vw-48px))]",
+  content: "md:w-[min(880px,calc(100vw-48px))]",
+  alert: "md:w-[min(440px,calc(100vw-48px))]",
+} as const
+
+export type PopupSize = keyof typeof POPUP_SIZE
+
+/** Lớp chung cho popup modal và alert dialog (sheet trên mobile, hộp giữa màn từ 768). */
+export function popupClass(size: PopupSize) {
+  return cn(
+    "fixed z-[var(--z-modal)] grid gap-6 bg-surface-overlay text-fg shadow-overlay outline-none",
+    // Mobile: sheet đáy
+    "inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-2xl p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))]",
+    "transition-[translate,opacity,scale] duration-[var(--dur-slow)] ease-standard",
+    "data-starting-style:translate-y-full data-ending-style:translate-y-full",
+    // Từ 768: hộp giữa màn
+    "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[calc(100dvh-48px)] md:-translate-1/2 md:rounded-2xl md:p-6",
+    "md:data-starting-style:-translate-y-1/2 md:data-starting-style:scale-98 md:data-starting-style:opacity-0",
+    "md:data-ending-style:-translate-y-1/2 md:data-ending-style:scale-98 md:data-ending-style:opacity-0",
+    POPUP_SIZE[size]
+  )
+}
+
+/** Thanh nắm 32 × 4 của sheet mobile. */
+export function SheetHandle() {
+  return (
+    <div
+      aria-hidden
+      className="mx-auto -mb-2 h-1 w-8 shrink-0 rounded-full bg-line md:hidden"
+    />
+  )
+}
+
+function Dialog(props: DialogPrimitive.Root.Props) {
+  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+}
+
+function DialogTrigger(props: DialogPrimitive.Trigger.Props) {
+  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
+}
+
+function DialogClose(props: DialogPrimitive.Close.Props) {
+  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
+}
+
+function DialogContent({
+  className,
+  children,
+  size = "form",
+  showCloseButton = true,
+  closeLabel = "Đóng",
+  ...props
+}: DialogPrimitive.Popup.Props & {
+  size?: Exclude<PopupSize, "alert">
+  showCloseButton?: boolean
+  /** `aria-label` của nút đóng `X`. */
+  closeLabel?: string
+}) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Backdrop className={OVERLAY_CLASS} />
+      <DialogPrimitive.Popup
+        data-slot="dialog-content"
+        className={cn(popupClass(size), className)}
+        {...props}
+      >
+        <SheetHandle />
+        {children}
+        {showCloseButton && (
+          <DialogPrimitive.Close
+            render={
+              <Button
+                variant="text"
+                size="icon"
+                className="absolute top-3 right-3 md:top-5 md:right-5"
+              />
+            }
+            aria-label={closeLabel}
+          >
+            <X aria-hidden />
+          </DialogPrimitive.Close>
+        )}
+      </DialogPrimitive.Popup>
+    </DialogPrimitive.Portal>
+  )
+}
+
+/** Header: tiêu đề `type-title` + mô tả một câu. Không kẻ viền dưới. */
+function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-header"
+      className={cn("grid gap-1 pr-10", className)}
+      {...props}
+    />
+  )
+}
+
+/** Footer: hành động căn phải (mobile xếp dọc, nút chính ở dưới cùng). Không kẻ viền trên. */
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-footer"
+      className={cn(
+        "flex flex-col-reverse gap-2 md:flex-row md:justify-end",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+  return (
+    <DialogPrimitive.Title
+      data-slot="dialog-title"
+      className={cn("m-0 type-title text-fg", className)}
+      {...props}
+    />
+  )
+}
+
+function DialogDescription({
+  className,
+  ...props
+}: DialogPrimitive.Description.Props) {
+  return (
+    <DialogPrimitive.Description
+      data-slot="dialog-description"
+      className={cn("m-0 type-body text-fg-subtle", className)}
+      {...props}
+    />
+  )
+}
+
+export {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+}
