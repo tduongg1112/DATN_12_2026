@@ -3,16 +3,26 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Bell, Droplets, Sprout, Stethoscope } from "lucide-react"
+import { ArrowRight, Bell, Droplets, Sprout, Stethoscope } from "lucide-react"
 
-import { Card } from "@/components/ds/card-stack"
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { CoverImage } from "@/components/ds/cover-image"
 import { HealthStatus } from "@/components/ds/health-status"
+import { InfoList, InfoRow } from "@/components/ds/info-row"
+import { PageHeader } from "@/components/ds/page-header"
 import { SeverityPill } from "@/components/ds/severity-pill"
-import { EmptyState, ErrorState, Skeleton } from "@/components/ds/states"
+import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
+import { NumberedList } from "@/components/diagnosis/result-cards"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardHeader,
+  CardHeading,
+  CardTitle,
+} from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
@@ -34,11 +44,11 @@ import type { PlantDetail, ReminderView } from "@/lib/types/plants"
 
 import { CareNoteSheet, StatusSheet } from "./plant-sheets"
 import { PlantFollowUps, RecheckSheet } from "./reminder-sheets"
-import { PlantTimeline } from "./plant-timeline"
+import { IconTile, PlantTimeline } from "./plant-timeline"
 
 /**
  * S3 Chi tiết cây `/plants/detail?id=` (US-03 → 08; BR-05 → 09, 11). Đọc `useSearchParams`
- * nên trang phải bọc `<Suspense>`.
+ * nên trang phải bọc `<Suspense>`. Page header vẽ trong nội dung vì tiêu đề là tên cây.
  */
 export function PlantDetailView() {
   const searchParams = useSearchParams()
@@ -57,21 +67,35 @@ export function PlantDetailView() {
     request.error?.status === 400
   ) {
     return (
-      <Card>
-        <EmptyState
-          icon={Sprout}
-          message={DIAGNOSIS_TEXT.NOT_FOUND}
-          action={{ label: T.BACK_TO_PLANTS, href: ROUTES.plants }}
-        />
-      </Card>
+      <>
+        <PlantDetailHeader />
+        <Card>
+          <EmptyState
+            illustration="not-found"
+            icon={Sprout}
+            message={DIAGNOSIS_TEXT.NOT_FOUND}
+            secondaryAction={{ label: T.BACK_TO_PLANTS, href: ROUTES.plants }}
+          />
+        </Card>
+      </>
     )
   }
   if (request.error) {
     return (
-      <ErrorState message={request.error.message} onRetry={request.reload} />
+      <>
+        <PlantDetailHeader />
+        <ErrorState message={request.error.message} onRetry={request.reload} />
+      </>
     )
   }
-  if (!data) return <PlantDetailSkeleton />
+  if (!data) {
+    return (
+      <>
+        <PlantDetailHeader />
+        <PlantDetailSkeleton />
+      </>
+    )
+  }
   return (
     <DetailContent
       key={data.id}
@@ -107,10 +131,12 @@ function DetailContent({
     setDeleting(true)
     try {
       await plantsApi.remove(plant.id)
-      notify(T.DELETED)
+      notify(T.DELETED, { tone: "success" })
       router.replace(ROUTES.plants)
     } catch (e) {
-      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
       setDeleting(false)
       setSheet(null)
     }
@@ -135,133 +161,141 @@ function DetailContent({
   const treatment = textLines(disease?.treatment ?? null)
 
   return (
-    // Mobile: chừa chỗ cho nút "Chẩn đoán lại" dính đáy trên dock.
-    <div className="grid gap-2 pb-[calc(var(--ctl-md)+var(--s-3))] lg:grid-cols-12 lg:items-start lg:gap-5 lg:pb-0">
-      <div className="grid gap-2 lg:sticky lg:top-5 lg:col-span-5 lg:gap-5">
-        <CoverImage
-          src={plant.avatarUrl}
-          alt={T.PLANT_PHOTO(plant.name)}
-          iconSize={56}
-          className="aspect-[4/5] max-h-[520px]"
-        >
-          <div className="photo-card__overlay">
-            <HealthStatus status={plant.healthStatus} />
-          </div>
-        </CoverImage>
-        <Card>
-          <dl className="m-0 grid">
-            {info.map((row) => (
-              <div
-                key={row.term}
-                className="flex items-center justify-between gap-3 border-t border-dashed border-line py-3 first:border-0 first:pt-0 last:pb-0"
-              >
-                <dt className="text-ink-secondary type-body-sm">{row.term}</dt>
-                <dd className="m-0 min-w-0 text-right type-title">
-                  {row.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
-        <Card className="grid gap-2">
-          <div className="fixed inset-x-[var(--gutter-mobile)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 lg:static">
+    <>
+      <PlantDetailHeader
+        plant={plant}
+        actions={
+          <>
             <Button
-              className="w-full"
+              variant="tertiary-gray"
+              nativeButton={false}
+              render={<Link href={plantEditHref(plant.id)} />}
+            >
+              {T.EDIT}
+            </Button>
+            <Button
+              className="max-md:hidden"
               nativeButton={false}
               render={<Link href={diagnosePlantHref(plant.id)} />}
             >
               {T.DIAGNOSE_AGAIN}
             </Button>
+          </>
+        }
+      />
+
+      {/* Mobile: chừa chỗ cho nút "Chẩn đoán lại" dính đáy (cao 40 + cách 16). */}
+      <div className="grid grid-cols-1 gap-4 max-md:pb-14 lg:grid-cols-12 lg:items-start lg:gap-6">
+        {/* Card thông tin: cột phải 4 (≥ 1024), đầu trang dưới 1024. */}
+        <Card className="min-w-0 lg:col-span-4 lg:col-start-9 lg:row-start-1">
+          <div className="grid gap-4 md:max-lg:grid-cols-2 md:max-lg:gap-6">
+            <CoverImage
+              src={plant.avatarUrl}
+              alt={T.PLANT_PHOTO(plant.name)}
+              iconSize={48}
+              className="aspect-[4/3] rounded-md"
+            />
+            <InfoList>
+              {info.map((row) => (
+                <InfoRow key={row.term} label={row.term} stacked>
+                  {row.value}
+                </InfoRow>
+              ))}
+            </InfoList>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid gap-2 md:max-lg:grid-cols-2">
             {plant.allowedStatusChanges.length > 0 && (
               <Button
-                variant="secondary"
-                size="sm"
+                variant="secondary-gray"
                 onClick={() => setSheet("status")}
               >
                 {T.UPDATE_STATUS}
               </Button>
             )}
             <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setSheet("note")}
-            >
-              {T.ADD_NOTE}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
+              variant="secondary-gray"
               onClick={() => setSheet("recheck")}
             >
               {T.REMIND_ME}
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              nativeButton={false}
-              render={<Link href={plantEditHref(plant.id)} />}
-            >
-              {T.EDIT}
-            </Button>
           </div>
           <Button
-            variant="ghost"
-            size="sm"
-            className="justify-self-start text-severe hover:text-severe"
+            variant="tertiary-negative"
+            className="w-full md:max-lg:w-auto md:max-lg:justify-self-start"
             onClick={() => setSheet("delete")}
           >
             {T.DELETE}
           </Button>
         </Card>
+
+        <div className="grid min-w-0 gap-4 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:gap-6">
+          {disease && (
+            <Card>
+              <CardHeader>
+                <CardHeading>
+                  <CardTitle>{T.CURRENT_DISEASE}</CardTitle>
+                </CardHeading>
+                {disease.detailAvailable && (
+                  <CardAction>
+                    <Button
+                      variant="link"
+                      nativeButton={false}
+                      render={<Link href={diseaseDetailHref(disease.id)} />}
+                    >
+                      {T.VIEW_DISEASE}
+                      <ArrowRight className="size-4" aria-hidden />
+                    </Button>
+                  </CardAction>
+                )}
+              </CardHeader>
+              <div className="grid justify-items-start gap-2">
+                <h3 className="m-0 type-h4 text-fg">{disease.name}</h3>
+                <SeverityPill severity={disease.severity} />
+              </div>
+              {treatment.length > 0 && (
+                <section className="grid gap-2">
+                  <h3 className="m-0 type-body font-medium text-fg">
+                    {T.TREATMENT}
+                  </h3>
+                  <NumberedList items={treatment} />
+                </section>
+              )}
+            </Card>
+          )}
+          {plant.reminders.length > 0 && (
+            <RemindersCard reminders={plant.reminders} />
+          )}
+          <Card>
+            <CardHeader>
+              <CardHeading>
+                <CardTitle>{T.TIMELINE}</CardTitle>
+              </CardHeading>
+              <CardAction>
+                <Button
+                  variant="secondary-gray"
+                  size="sm"
+                  className="max-md:h-10 max-md:px-4 max-md:type-title"
+                  onClick={() => setSheet("note")}
+                >
+                  {T.ADD_NOTE}
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <PlantTimeline plant={plant} />
+          </Card>
+        </div>
       </div>
 
-      <div className="grid min-w-0 gap-2 lg:col-span-7 lg:gap-5">
-        {disease && (
-          <Card notch className="grid gap-4">
-            <div className="grid gap-2">
-              <p className="m-0 text-ink-secondary type-body-sm">
-                {T.CURRENT_DISEASE}
-              </p>
-              <h2 className="m-0 type-h3">{disease.name}</h2>
-              <SeverityPill
-                severity={disease.severity}
-                className="justify-self-start"
-              />
-            </div>
-            {treatment.length > 0 && (
-              <div className="grid gap-2">
-                <h3 className="m-0 type-title">{T.TREATMENT}</h3>
-                <ol className="list">
-                  {treatment.map((line, i) => (
-                    <li key={i} className="list-row py-3">
-                      <span className="list-row__index">{i + 1}</span>
-                      <span className="list-row__main">{line}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-            {disease.detailAvailable && (
-              <Button
-                variant="link"
-                className="justify-self-start px-0"
-                nativeButton={false}
-                render={<Link href={diseaseDetailHref(disease.id)} />}
-              >
-                {T.VIEW_DISEASE}
-              </Button>
-            )}
-          </Card>
-        )}
-        {plant.reminders.length > 0 && (
-          <RemindersCard reminders={plant.reminders} notch={!disease} />
-        )}
-        <Card notch={!disease && plant.reminders.length === 0}>
-          <h3 className="m-0 mb-4 type-h3">{T.TIMELINE}</h3>
-          <PlantTimeline plant={plant} />
-        </Card>
+      {/* Dưới 768: "Chẩn đoán lại" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
+      <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+        <Button
+          size="lg"
+          className="w-full"
+          nativeButton={false}
+          render={<Link href={diagnosePlantHref(plant.id)} />}
+        >
+          {T.DIAGNOSE_AGAIN}
+        </Button>
       </div>
 
       <StatusSheet
@@ -298,7 +332,7 @@ function DetailContent({
         onConfirm={remove}
         busy={deleting}
       />
-    </div>
+    </>
   )
 }
 
@@ -309,66 +343,93 @@ const REMINDER_ICONS = {
   OTHER: Bell,
 } as const
 
-/** Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem. */
-function RemindersCard({
-  reminders,
-  notch,
+/**
+ * Page header của S3: nút quay lại (về trang trước trong app; mở thẳng thì về `/plants`),
+ * tiêu đề là tên cây kèm tình trạng (DS 8), hàng nút khi đã có dữ liệu.
+ */
+export function PlantDetailHeader({
+  plant,
+  actions,
 }: {
-  reminders: ReminderView[]
-  notch: boolean
+  plant?: PlantDetail
+  actions?: React.ReactNode
 }) {
   return (
-    <Card notch={notch}>
-      <h3 className="m-0 mb-3 type-h3">{T.REMINDERS}</h3>
-      <ul className="m-0 grid list-none p-0">
-        {reminders.map((r) => {
-          const Icon = REMINDER_ICONS[r.type]
-          return (
-            <li
-              key={r.id}
-              className="flex items-center gap-3 border-t border-dashed border-line py-3 first:border-0 first:pt-0 last:pb-0"
-            >
-              <span
-                className="icon-tile icon-tile--neutral size-10 shrink-0"
-                aria-hidden
-              >
-                <Icon size={18} />
+    <PageHeader
+      title={
+        plant ? (
+          <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+            {plant.name}
+            <HealthStatus status={plant.healthStatus} />
+          </span>
+        ) : undefined
+      }
+      backHref={ROUTES.plants}
+      backBehavior="history"
+      actions={actions}
+    />
+  )
+}
+
+/**
+ * Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem. Mỗi hàng là icon trong ô tròn 40, tiêu
+ * đề và dòng "Lần tới" (nhắc lặp thêm "mỗi {n} ngày").
+ */
+function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
+  return (
+    <Card>
+      <CardTitle>{T.REMINDERS}</CardTitle>
+      <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">
+        {reminders.map((r) => (
+          <li key={r.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            <IconTile icon={REMINDER_ICONS[r.type]} />
+            <span className="grid min-w-0 gap-0.5">
+              <span className="type-body font-medium text-fg">{r.title}</span>
+              <span className="type-footnote text-fg-subtlest">
+                {[
+                  T.NEXT_AT(formatDiagnosisTime(r.nextRemindAt)),
+                  r.repeatDays ? T.EVERY(r.repeatDays) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
-              <span className="grid min-w-0 gap-0.5">
-                <span className="type-title">
-                  {r.title}
-                  {r.repeatDays ? ` · ${T.EVERY(r.repeatDays)}` : ""}
-                </span>
-                <span className="text-ink-secondary type-caption">
-                  {T.NEXT_AT(formatDiagnosisTime(r.nextRemindAt))}
-                </span>
-              </span>
-            </li>
-          )
-        })}
+            </span>
+          </li>
+        ))}
       </ul>
     </Card>
   )
 }
 
-/** Khung chờ: ảnh và 2 card. */
+/** Khung chờ đúng hình (DS 7.15): cột trái 2 card, cột phải card ảnh và thông tin. */
 export function PlantDetailSkeleton() {
   return (
     <div
       role="status"
       aria-live="polite"
-      className="grid gap-2 lg:grid-cols-12 lg:items-start lg:gap-5"
+      className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
       <span className="sr-only">Đang tải</span>
-      <Skeleton className="aspect-[4/5] max-h-[520px] rounded-xl lg:col-span-5" />
-      <div className="grid gap-2 lg:col-span-7 lg:gap-5">
-        <Card className="grid gap-3">
-          <Skeleton className="h-6 w-1/3 rounded-full" />
-          <Skeleton className="h-20 rounded-md" />
+      <Card
+        className="gap-3 lg:col-span-4 lg:col-start-9 lg:row-start-1"
+        aria-hidden
+      >
+        <Skeleton className="aspect-[4/3] rounded-md" />
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-10 w-full md:h-8" />
+      </Card>
+      <div
+        className="grid gap-4 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:gap-6"
+        aria-hidden
+      >
+        <Card className="gap-3">
+          <Skeleton className="h-6 w-1/3" />
+          <Skeleton className="h-20" />
         </Card>
-        <Card className="grid gap-3">
-          <Skeleton className="h-6 w-1/4 rounded-full" />
-          <Skeleton className="h-16 rounded-md" />
+        <Card className="gap-3">
+          <Skeleton className="h-6 w-1/4" />
+          <Skeleton className="h-16" />
         </Card>
       </div>
     </div>

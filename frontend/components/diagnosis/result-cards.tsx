@@ -214,7 +214,7 @@ function BulletList({ items }: { items: readonly string[] }) {
  * Danh sách đánh số (DS 8, "Hướng xử lý"): số trong ô tròn 24 nền `bg-neutral`, các mục cách
  * nhau bằng đường liền `border-line-subtlest`.
  */
-function NumberedList({ items }: { items: string[] }) {
+export function NumberedList({ items }: { items: string[] }) {
   return (
     <ol className="m-0 grid list-none p-0">
       {items.map((line, i) => (

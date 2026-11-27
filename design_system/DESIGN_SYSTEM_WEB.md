@@ -1220,7 +1220,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | DS2-13 | Chấm chưa đọc ở thông báo | `bg-indicator-info` | Theo mục 8 | Đã chốt (26/11) |
 | DS2-14 | `/profile` dùng khuôn nào | Biểu mẫu | Biểu mẫu 720, có nút quay lại | Đã chốt (26/11) |
 | DS2-15 | Bố cục `/diagnose` và thư viện | Mục 8 | Theo mục 8; riêng mobile `/diagnose` giữ "Chụp ảnh" là nút chính | Đã chốt (26/11) |
-| DS2-16 | Chi tiết cây: một trang cuộn 8 + 4 hay tabs gạch chân | Tabs | — | Chưa chốt (U2 `my_plants`) |
+| DS2-16 | Chi tiết cây: một trang cuộn 8 + 4 hay tabs gạch chân | Tabs | Một trang cuộn 8 + 4, không tabs: trái "Bệnh đang mắc", "Lịch nhắc", "Dòng thời gian"; phải card ảnh, thông tin và nút phụ. Mục 8 "Chi tiết cây" vì vậy không dùng tabs | Đã chốt (26/11) |
 | DS2-17 | Đăng nhập: thứ tự form và nút Google; tiêu đề `type-h1` (3.3) hay `type-h3` (mục 8) | Form trước, `type-h3` | Nút Google trước, form sau (BR-02, C4 UC01 bước 2); tiêu đề đăng nhập, đăng ký `type-h3` | Đã chốt (26/11) |
 | DS2-18 | Thanh chọn nhiều của lịch sử: trên bảng hay dính đáy | Trên bảng | Từ 768: hàng trong card ngay trên bảng (7.10), dính khi cuộn. Dưới 768: dính đáy ngay trên dock (dễ bấm bằng ngón cái) | Đã chốt (26/11) |
 

@@ -3,8 +3,8 @@
 import * as React from "react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
-import { FormError } from "@/components/ds/field"
-import { FilterChips } from "@/components/ds/filter-chips"
+import { FormError, TextareaField, TextField } from "@/components/ds/field"
+import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { ImagePicker } from "@/components/ds/image-picker"
 import { Sheet } from "@/components/ds/sheet"
 import { notify } from "@/components/ds/toast"
@@ -17,7 +17,6 @@ import {
   todayInput,
 } from "@/lib/plants/text"
 import type { ManualStatus, PlantDetail } from "@/lib/types/plants"
-import { cn } from "@/lib/utils"
 
 function messageOf(error: unknown): string {
   return isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
@@ -45,7 +44,7 @@ export function StatusSheet({
     setError(null)
     try {
       const updated = await plantsApi.changeStatus(plant.id, status)
-      notify(T.STATUS_SAVED)
+      notify(T.STATUS_SAVED, { tone: "success" })
       onSaved(updated)
       onOpenChange(false)
       setStatus(null)
@@ -65,19 +64,19 @@ export function StatusSheet({
       footer={
         <>
           <Button
-            variant="secondary"
+            variant="secondary-gray"
             disabled={saving}
             onClick={() => onOpenChange(false)}
           >
             {T.CANCEL}
           </Button>
-          <Button disabled={!status || saving} onClick={save}>
+          <Button disabled={!status} loading={saving} onClick={save}>
             {T.SAVE}
           </Button>
         </>
       }
     >
-      <FilterChips<ManualStatus | null>
+      <FilterChipGroup<ManualStatus | null>
         label={T.UPDATE_STATUS}
         options={plant.allowedStatusChanges.map((s) => ({
           value: s,
@@ -130,7 +129,7 @@ export function CareNoteSheet({
     setFormError(null)
     try {
       await plantsApi.addLog(plantId, { content, actionDate, image })
-      notify(T.NOTE_ADDED)
+      notify(T.NOTE_ADDED, { tone: "success" })
       reset()
       onSaved()
       onOpenChange(false)
@@ -151,59 +150,41 @@ export function CareNoteSheet({
       footer={
         <>
           <Button
-            variant="secondary"
+            variant="secondary-gray"
             disabled={saving}
             onClick={() => onOpenChange(false)}
           >
             {T.CANCEL}
           </Button>
-          <Button disabled={saving} onClick={save}>
+          <Button loading={saving} onClick={save}>
             {T.SAVE}
           </Button>
         </>
       }
     >
-      <div className={cn("field", errors.content && "field--error")}>
-        <label htmlFor="note-content" className="field__label">
-          {T.NOTE_CONTENT}
-        </label>
-        <textarea
-          id="note-content"
-          rows={4}
-          maxLength={1000}
-          value={content}
-          placeholder={T.NOTE_PLACEHOLDER}
-          aria-invalid={errors.content ? true : undefined}
-          aria-describedby={errors.content ? "note-content-help" : undefined}
-          onChange={(e) => {
-            setContent(e.target.value)
-            setErrors((x) => ({ ...x, content: "" }))
-          }}
-          className="field__input min-h-28 rounded-lg py-3"
-        />
-        {errors.content && (
-          <p id="note-content-help" className="field__help m-0">
-            {errors.content}
-          </p>
-        )}
-      </div>
-      <div className={cn("field", errors.actionDate && "field--error")}>
-        <label htmlFor="note-date" className="field__label">
-          {T.NOTE_DATE}
-        </label>
-        <input
-          id="note-date"
-          type="date"
-          value={actionDate}
-          max={today}
-          aria-invalid={errors.actionDate ? true : undefined}
-          onChange={(e) => setActionDate(e.target.value)}
-          className="field__input"
-        />
-        {errors.actionDate && (
-          <p className="field__help m-0">{errors.actionDate}</p>
-        )}
-      </div>
+      <TextareaField
+        id="note-content"
+        label={T.NOTE_CONTENT}
+        rows={4}
+        maxLength={1000}
+        value={content}
+        placeholder={T.NOTE_PLACEHOLDER}
+        error={errors.content || undefined}
+        onChange={(e) => {
+          setContent(e.target.value)
+          setErrors((x) => ({ ...x, content: "" }))
+        }}
+      />
+      <TextField
+        id="note-date"
+        type="date"
+        label={T.NOTE_DATE}
+        value={actionDate}
+        max={today}
+        error={errors.actionDate || undefined}
+        onChange={(e) => setActionDate(e.target.value)}
+        className="md:max-w-50"
+      />
       <ImagePicker
         label={T.NOTE_IMAGE}
         value={image}
@@ -237,11 +218,11 @@ export function RecoveredDialog({
     setSaving(true)
     try {
       const updated = await plantsApi.changeStatus(plant.id, "RECOVERED")
-      notify(T.STATUS_SAVED)
+      notify(T.STATUS_SAVED, { tone: "success" })
       onRecovered?.(updated)
       onOpenChange(false)
     } catch (e) {
-      notify(messageOf(e))
+      notify(messageOf(e), { tone: "danger" })
     } finally {
       setSaving(false)
     }

@@ -2,15 +2,16 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Check, TriangleAlert } from "lucide-react"
+import { Check } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
+import { Alert } from "@/components/ds/alert"
 import { FormError } from "@/components/ds/field"
 import { HealthStatus } from "@/components/ds/health-status"
 import { Sheet } from "@/components/ds/sheet"
-import { Skeleton } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
@@ -50,22 +51,22 @@ export function SaveToPlant({
   function handleLinked(link: PlantLink) {
     setLinked({ id: link.plant.id, name: link.plant.name })
     setOpen(false)
-    notify(T.SAVED_TO_PLANT)
+    notify(T.SAVED_TO_PLANT, { tone: "success" })
     setFollowUp((prev) => ({ key: (prev?.key ?? 0) + 1, link }))
   }
 
   return (
     <>
       {linked ? (
-        <p className="m-0 flex items-center gap-2 px-2 type-body-sm">
-          <Check size={18} aria-hidden className="text-ink-accent" />
-          <Link
-            href={plantDetailHref(linked.id)}
-            className="underline underline-offset-4"
-          >
-            {T.SAVED_TO_PLANT_NAMED(linked.name)}
-          </Link>
-        </p>
+        // Lượt đã gắn cây: nút Link sang hồ sơ cây, icon tích màu success.
+        <Button
+          variant="link"
+          nativeButton={false}
+          render={<Link href={plantDetailHref(linked.id)} />}
+        >
+          <Check aria-hidden className="text-icon-success" />
+          {T.SAVED_TO_PLANT_NAMED(linked.name)}
+        </Button>
       ) : (
         <Button variant="secondary-brand" onClick={() => setOpen(true)}>
           {T.SAVE_TO_PLANT}
@@ -150,9 +151,11 @@ function PickPlantSheet({
     }
   }
 
+  const hasPlants = plants !== null && plants.length > 0
+  // Chưa có cây nào thì "Tạo cây mới" là hành động duy nhất, dùng Primary.
   const createLink = (
     <Button
-      variant="secondary"
+      variant={hasPlants ? "secondary-gray" : "primary"}
       nativeButton={false}
       render={<Link href={plantNewHref(result.id)} />}
     >
@@ -167,10 +170,10 @@ function PickPlantSheet({
       title={T.SAVE_TO_PLANT}
       busy={saving}
       footer={
-        plants && plants.length > 0 ? (
+        hasPlants ? (
           <>
             {createLink}
-            <Button disabled={selected === null || saving} onClick={save}>
+            <Button disabled={selected === null} loading={saving} onClick={save}>
               {T.SAVE}
             </Button>
           </>
@@ -181,61 +184,66 @@ function PickPlantSheet({
     >
       {plants === null ? (
         <div className="grid gap-2" aria-hidden>
-          <Skeleton className="h-16 rounded-md" />
-          <Skeleton className="h-16 rounded-md" />
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-14 rounded-md" />
+          ))}
         </div>
       ) : plants.length === 0 ? (
-        <p className="m-0 text-ink-secondary type-body">{T.NO_PLANTS}</p>
+        <p className="m-0 type-body text-fg-subtle">{T.NO_PLANTS}</p>
       ) : (
         <div
           role="radiogroup"
           aria-label={T.SAVE_TO_PLANT}
-          className="grid gap-1"
+          className="grid gap-2"
         >
           {plants.map((plant) => {
             const checked = plant.id === selected
             const mismatch = checked && plant.crop.id !== result.crop.id
             return (
-              <div key={plant.id} className="grid gap-1">
+              <div key={plant.id} className="grid gap-2">
+                {/* Hàng chọn một: card đang chọn viền `border-line-selected`, nền
+                    `bg-brand-subtlest` (DS 7.8). */}
                 <button
                   type="button"
                   role="radio"
                   aria-checked={checked}
                   onClick={() => setSelected(plant.id)}
                   className={cn(
-                    "flex items-center gap-3 rounded-md border-2 border-transparent p-2 text-left outline-none hover:bg-surface-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-                    checked && "border-inverse"
+                    "flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-line-subtlest bg-surface p-2 text-left outline-none",
+                    "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover focus-visible:ring-focus-brand",
+                    checked &&
+                      "border-line-selected bg-brand-subtlest hover:bg-brand-subtlest"
                   )}
                 >
                   <CoverImage
                     src={plant.avatarUrl}
                     alt=""
-                    iconSize={18}
-                    className="size-12 shrink-0 rounded-md"
+                    iconSize={20}
+                    className="size-10 shrink-0 rounded-md"
                   />
-                  <span className="grid min-w-0 flex-1 gap-1">
-                    <span className="truncate type-title">{plant.name}</span>
-                    <span className="text-ink-secondary type-caption">
+                  <span className="grid min-w-0 flex-1">
+                    <span className="truncate type-body font-medium text-fg">
+                      {plant.name}
+                    </span>
+                    <span className="type-footnote text-fg-subtlest">
                       {plant.crop.name}
                     </span>
                   </span>
                   <HealthStatus status={plant.healthStatus} />
                 </button>
                 {mismatch && (
-                  <p className="m-0 flex items-start gap-2 px-2 text-ink-secondary type-body-sm">
-                    <TriangleAlert size={18} aria-hidden className="shrink-0" />
+                  <Alert tone="warning" compact>
                     {T.CROP_MISMATCH(plant.crop.name, result.crop.name)}
-                  </p>
+                  </Alert>
                 )}
               </div>
             )
           })}
           {plants.length < total && (
             <Button
-              variant="ghost"
-              size="sm"
+              variant="secondary-gray"
               className="justify-self-center"
-              disabled={loadingMore}
+              loading={loadingMore}
               onClick={loadMore}
             >
               {T.LOAD_MORE}

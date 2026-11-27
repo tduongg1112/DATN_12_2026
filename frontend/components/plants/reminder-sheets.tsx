@@ -3,10 +3,12 @@
 import * as React from "react"
 
 import { FormError } from "@/components/ds/field"
-import { FilterChips } from "@/components/ds/filter-chips"
+import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { Sheet } from "@/components/ds/sheet"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
 import { PLANTS_TEXT as T } from "@/lib/plants/text"
@@ -43,7 +45,7 @@ export function RecheckSheet({
     setError(null)
     try {
       await plantsApi.createRecheck(plantId, days)
-      notify(T.RECHECK_SET)
+      notify(T.RECHECK_SET, { tone: "success" })
       setDays(null)
       onSaved()
       onOpenChange(false)
@@ -63,19 +65,19 @@ export function RecheckSheet({
       footer={
         <>
           <Button
-            variant="secondary"
+            variant="secondary-gray"
             disabled={saving}
             onClick={() => onOpenChange(false)}
           >
             {T.CANCEL}
           </Button>
-          <Button disabled={days === null || saving} onClick={save}>
+          <Button disabled={days === null} loading={saving} onClick={save}>
             {T.SET_REMINDER}
           </Button>
         </>
       }
     >
-      <FilterChips<number | null>
+      <FilterChipGroup<number | null>
         label={T.REMIND_ME}
         options={RECHECK_DAYS.map((d) => ({
           value: d,
@@ -118,7 +120,7 @@ export function SuggestionsSheet({
     setError(null)
     try {
       await plantsApi.createSuggested(plantId, [...chosen])
-      notify(T.REMINDERS_CREATED)
+      notify(T.REMINDERS_CREATED, { tone: "success" })
       onCreated?.()
       onOpenChange(false)
     } catch (e) {
@@ -137,28 +139,26 @@ export function SuggestionsSheet({
       footer={
         <>
           <Button
-            variant="secondary"
+            variant="secondary-gray"
             disabled={saving}
             onClick={() => onOpenChange(false)}
           >
             {T.SKIP}
           </Button>
-          <Button disabled={chosen.size === 0 || saving} onClick={save}>
+          <Button disabled={chosen.size === 0} loading={saving} onClick={save}>
             {T.CREATE_REMINDERS}
           </Button>
         </>
       }
     >
-      <ul className="m-0 grid list-none gap-2 p-0">
-        {suggestions.map((s) => {
-          const id = `suggestion-${s.type}`
-          return (
-            <li key={s.type} className="flex items-center gap-3">
-              <input
-                id={id}
-                type="checkbox"
+      {/* Mỗi gợi ý là checkbox 16, nhãn bên phải cách 8, cả nhãn bấm được (DS 7.3). */}
+      <ul className="m-0 grid list-none gap-3 p-0">
+        {suggestions.map((s) => (
+          <li key={s.type}>
+            <Label className="flex cursor-pointer items-center gap-2 type-body font-normal text-fg">
+              <Checkbox
                 checked={chosen.has(s.type)}
-                onChange={() =>
+                onCheckedChange={() =>
                   setChosen((prev) => {
                     const next = new Set(prev)
                     if (next.has(s.type)) next.delete(s.type)
@@ -166,14 +166,11 @@ export function SuggestionsSheet({
                     return next
                   })
                 }
-                className="size-5 shrink-0 cursor-pointer accent-[var(--olive-400)]"
               />
-              <label htmlFor={id} className="cursor-pointer type-body">
-                {T.SUGGEST[s.type](s.days)}
-              </label>
-            </li>
-          )
-        })}
+              {T.SUGGEST[s.type](s.days)}
+            </Label>
+          </li>
+        ))}
       </ul>
       <FormError message={error} />
     </Sheet>
@@ -181,7 +178,7 @@ export function SuggestionsSheet({
 }
 
 /**
- * Các câu hỏi sau khi gắn lượt vào cây hoặc tạo cây (design/screens/my_plants.md): H6 "Cây đã
+ * Các câu hỏi sau khi gắn lượt vào cây hoặc tạo cây (design_system/screens/my_plants.md): H6 "Cây đã
  * khỏi bệnh?" trước, rồi H5 "Gợi ý lịch nhắc". Gắn `key` mới cho mỗi lần lưu.
  */
 export function PlantFollowUps({

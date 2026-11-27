@@ -35,7 +35,7 @@
 
 | # | Câu hỏi | Feature |
 |---|---|---|
-| M5 | Chi tiết cây: (a) một trang cuộn, lưới 8 + 4; hay (b) tabs gạch chân với nhãn đã chốt ("Dòng thời gian", "Lịch nhắc") | my_plants |
+| M5 | **Đã chốt 26/11 (DS2-16):** một trang cuộn, lưới 8 + 4, không dùng tabs | my_plants |
 | M6 | **Đã chốt 26/11 (DS2-17):** nút Google trước, form sau; tiêu đề `type-h3` | auth |
 | M7 | **Đã chốt 26/11 (DS2-18):** từ 768 trên bảng (DS 7.10), dưới 768 dính đáy trên dock | history |
 
@@ -178,7 +178,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | U2 · disease_library | Xong, chờ Dương xem | 26/11 | S1 `/` (Tổng quan 7 + 5), S2 `/library` (lưới 4/3/2/1), S3 chi tiết (8 + 4). Lint, typecheck, build qua; grep sạch; evidence ở `docs/disease_library/evidence/ui-v2/` (mục 10) | Không còn dùng wrapper nào. `SeverityPill` vẽ bằng `StatusTag`, tone mới |
 | U2 · diagnosis | Xong, chờ Dương xem | 26/11 | S1 → S4 `/diagnose` (Tác vụ 8 + 4, card "Loại cây" cố định đầu cột trái), S2 máy ảnh (Chụp ảnh), S5 kết quả (Chi tiết 7 + 5, hàng nút ở page header, DS2-10). Lint, typecheck, build qua; grep sạch; evidence ở `docs/diagnosis/evidence/ui-v2/` (mục 11) | Không còn dùng wrapper nào. `ProgressMeter` đã xoá. `result-cards` dùng chung với `history` S2 |
 | U2 · history | Xong, chờ Dương xem | 26/11 | S1 `/history` (Danh sách: một card chứa toolbar và bảng từ 1024, danh sách thẻ dưới 1024; chọn nhiều theo DS2-18), S2 chi tiết (Chi tiết 7 + 5, hàng nút ở page header), S3 xác nhận xoá. Lint, typecheck, build qua; grep sạch; evidence ở `docs/history/evidence/ui-v2/` (mục 12) | Không còn dùng wrapper nào. `ResultActions` đã xoá |
-| U2 · my_plants | Chưa làm | | M5 | |
+| U2 · my_plants | Xong, chờ Dương xem | 26/11 | S1 `/plants` (lưới thẻ có ảnh 3/2/1), S2, S4 (Biểu mẫu 720), S3 chi tiết (một trang 8 + 4, DS2-16), H1–H6, S5 lưu vào cây, S6 thông báo. Lint, typecheck, build qua; grep sạch; evidence ở `docs/my_plants/evidence/ui-v2/` (mục 13) | Không còn dùng wrapper nào. `card-stack`, `filter-chips`, `stat-row`, `StatusPill` chỉ còn `catalog` dùng |
 | U2 · catalog | Chưa làm | | M9: bỏ `catalog-nav` | |
 | U2 · dashboard | Chưa làm | | Chỉ sửa screens | |
 | U3 · Dọn dẹp | Chưa làm | | | |
@@ -463,3 +463,47 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   > `Button size="sm"` (24) chỉ dùng từ 768 trở lên: dưới 768 phải nâng lên L bằng lớp `max-md:` (`max-md:h-10 max-md:px-4 max-md:type-title`), hoặc dùng `size="md"` (tự là L dưới 768, M từ 768). Sai: `<Button size="sm">Xoá</Button>` trong thanh thao tác hiện trên mobile. Đúng: `<Button size="sm" className="max-md:h-10 max-md:px-4 max-md:type-title">`.
   Lý do: `catalog` (toolbar, bảng quản trị) và `my_plants` (thẻ cây, nhắc việc) còn nhiều nút S.
 
+## 13. U2 · my_plants (26/11)
+
+- **Màn:**
+  - S1 `/plants`, S2 `/plants/new`, S3 `/plants/detail?id=`, S4 `/plants/edit?id=`.
+  - S5 modal "Lưu vào cây trồng của tôi" (trên kết quả chẩn đoán và chi tiết lịch sử).
+  - S6 `/notifications`; H1 → H6 trên S3.
+  - Mô tả ở `design_system/screens/my_plants.md`, mục cuối ghi 6 quyết định.
+- **Quyết định (Dương chốt 26/11):**
+  - Chi tiết cây (DS2-16, M5) là một trang cuộn 8 + 4, không dùng tabs. Đã ghi vào DS mục 13.
+  - Thẻ cây giữ "loại cây · Chẩn đoán gần nhất" (P1 không có dữ liệu nhắc việc, không đổi API).
+  - Vị trí nút S3:
+    - Page header: "Chỉnh sửa" (Tertiary Gray) + "Chẩn đoán lại" (Primary).
+    - "Thêm ghi chú" ở header card "Dòng thời gian".
+    - Card bên phải: "Cập nhật tình trạng", "Nhắc tôi kiểm tra lại" (Secondary Gray) và "Xoá cây" (Tertiary Negative).
+  - S1 khi chưa có cây: ẩn "Thêm cây" trên page header.
+  - Thông báo: "Đánh dấu tất cả đã đọc" là nút Text ở header card.
+  - Thêm `TextareaField`.
+- **Thay đổi ở phần dùng chung:**
+  - `ds/field.tsx`: thêm `TextareaField` (nhãn, ô, lỗi hoặc gợi ý, bộ đếm `FieldCounter` khi có `maxLength`).
+  - `components/diagnosis/result-cards.tsx`: export `NumberedList` để card "Bệnh đang mắc" dùng lại cho "Hướng xử lý".
+  - `components/plants/plant-timeline.tsx`: export `IconTile` (icon 20 trong ô tròn 40) dùng cho dòng thời gian và "Lịch nhắc".
+  - `save-to-plant.tsx`: dòng "Đã lưu vào hồ sơ cây {tên}" là nút Link có icon tích; `diagnosis` S5 và `history` S2 thấy ngay.
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build` qua (26 route tĩnh). Không có test runner (R3).
+  - Grep file của feature không còn class, token hay wrapper cũ. Còn các khớp nhưng không phải lỗi:
+    - Viền nét đứt của `ImagePicker`: DS 7.17.
+    - `bg-neutral-subtlest`: token Semantic.
+    - `disabled={saving}` ở nút "Huỷ"/"Bỏ qua" và `ImagePicker` khi đang gửi; nút gửi đều dùng `loading`.
+  - Chụp S1, S2, S3, S6 ở 1440, 1280, 1024, 768, 390, 360; H1–H4, S5 ở 1440 và 390. Không tràn ngang, không lỗi console.
+  - Ở 390 và 360, cuộn xuống đáy S1, S3: nội dung cuối 700px, nút dính đáy 720px. S2: 756px, dock 772px. Không bị che.
+  - **Dữ liệu thử** (tài khoản thử, CSDL dev), tạo bằng API:
+    - 3 cây: "Cà chua sau nhà", "Cà chua ban công", "Lúa ruộng trên".
+    - Gắn lượt 517 (bệnh) và 514 (khoẻ) vào hai cây cà chua.
+    - Một ghi chú và một nhắc kiểm tra lại 7 ngày.
+  - Trạng thái rỗng của S1 và S6, danh sách thông báo: giả lập bằng cách chặn response. Tài khoản thử chưa có thông báo thật.
+  - H1 (xoá cây) chỉ mở hộp thoại, không xoá. S5 chỉ chọn cây khác loại để hiện cảnh báo, không lưu.
+  - 33 ảnh ở `docs/my_plants/evidence/ui-v2/`.
+- **Checklist DS mục 11:** đạt cả 13 dòng.
+- **Review (theo skill `review-code`):**
+  - **Nhỏ, đã sửa (có từ trước U2):** S2/S4 thiếu tên gọi hoặc loại cây thì câu "Vui lòng nhập tên gọi và chọn loại cây" hiện 3 lần (dưới ô tên, dưới hàng chip, alert chung), lệch mô tả màn ("một dòng lỗi trên nút Lưu"). Nay ô thiếu chỉ viền đỏ, câu hiện một lần ở alert chung.
+  - **Nhỏ, để lại:**
+    - Trong danh sách thông báo và lịch sử dạng thẻ, đường kẻ giữa các mục dài hơn phần chữ 8px mỗi bên, do lề âm của vùng hover (DS 7.10).
+    - Ảnh 390 chụp cả trang nên ảnh nhỏ cuối trang (lazy load) có thể chưa hiện.
+- **Không đề xuất rule mới:** lỗi trên không có khả năng lặp lại ở feature khác.

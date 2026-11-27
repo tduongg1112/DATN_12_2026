@@ -4,22 +4,30 @@ import * as React from "react"
 import Link from "next/link"
 import { Sprout } from "lucide-react"
 
-import { Card } from "@/components/ds/card-stack"
-import { EmptyState, ErrorState, Skeleton } from "@/components/ds/states"
+import { PageHeader } from "@/components/ds/page-header"
+import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
 import { plantNewHref, ROUTES } from "@/lib/navigation"
 import { PLANTS_PAGE_SIZE, PLANTS_TEXT as T } from "@/lib/plants/text"
 import type { PlantCard as PlantCardData } from "@/lib/types/plants"
+import { cn } from "@/lib/utils"
 
 import { PlantCard } from "./plant-card"
 
+/** Lưới thẻ cây: 1 cột (mobile), 2 (768–1023), 3 (≥ 1024) (DS 8). */
+const GRID_CLASS =
+  "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+
 /**
  * S1 Cây trồng của tôi (US-01; BR-01, 04, 12; OQ-45): lưới thẻ, 10 cây mỗi lần, "Xem thêm".
- * Thứ tự do API sắp ("Đang có bệnh" → "Đang điều trị" → còn lại).
+ * Thứ tự do API sắp ("Đang có bệnh" → "Đang điều trị" → còn lại). Tự vẽ page header vì nút
+ * "Thêm cây" ẩn khi chưa có cây (trạng thái rỗng đã có Primary "Thêm cây", DS2-08).
  */
 export function PlantsListView() {
   const firstPage = useApiRequest("plants|1", (signal) =>
@@ -51,25 +59,32 @@ export function PlantsListView() {
         ],
       })
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     } finally {
       setLoadingMore(false)
     }
   }
 
+  const empty = firstPage.data !== undefined && total === 0
+  const hasList = items.length > 0
+
+  let content: React.ReactNode
   if (firstPage.error) {
-    return (
+    content = (
       <ErrorState
         message={firstPage.error.message}
         onRetry={firstPage.reload}
       />
     )
-  }
-  if (!firstPage.data) return <PlantsListSkeleton />
-  if (total === 0) {
-    return (
+  } else if (!firstPage.data) {
+    content = <PlantsListSkeleton />
+  } else if (empty) {
+    content = (
       <Card>
         <EmptyState
+          illustration="plants-empty"
           icon={Sprout}
           message={T.EMPTY}
           action={{ label: T.ADD, href: plantNewHref() }}
@@ -77,71 +92,75 @@ export function PlantsListView() {
         />
       </Card>
     )
+  } else {
+    content = (
+      // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 40 + cách 16).
+      <div className="grid grid-cols-1 gap-4 max-md:pb-14 lg:gap-6">
+        <ul className={cn(GRID_CLASS, "m-0 list-none p-0")}>
+          {items.map((plant) => (
+            <li key={plant.id} className="min-w-0">
+              <PlantCard plant={plant} />
+            </li>
+          ))}
+        </ul>
+        {hasMore && (
+          <Button
+            variant="secondary-gray"
+            className="justify-self-center"
+            loading={loadingMore}
+            onClick={loadMore}
+          >
+            {T.LOAD_MORE}
+          </Button>
+        )}
+      </div>
+    )
   }
 
   return (
-    // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy trên dock.
-    <div className="grid gap-3 pb-[calc(var(--ctl-md)+var(--s-3))] lg:gap-5 lg:pb-0">
-      <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        {items.map((plant) => (
-          <li key={plant.id} className="min-w-0">
-            <PlantCard plant={plant} />
-          </li>
-        ))}
-      </ul>
-      {hasMore && (
-        <Button
-          variant="secondary"
-          className="justify-self-center"
-          disabled={loadingMore}
-          onClick={loadMore}
-        >
-          {T.LOAD_MORE}
-        </Button>
+    <>
+      <PageHeader
+        title={T.PAGE_TITLE}
+        actions={
+          empty ? null : (
+            <Button
+              className="max-md:hidden"
+              nativeButton={false}
+              render={<Link href={plantNewHref()} />}
+            >
+              {T.ADD}
+            </Button>
+          )
+        }
+      />
+      {content}
+      {/* Dưới 768: "Thêm cây" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
+      {hasList && (
+        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+          <Button
+            size="lg"
+            className="w-full"
+            nativeButton={false}
+            render={<Link href={plantNewHref()} />}
+          >
+            {T.ADD}
+          </Button>
+        </div>
       )}
-      <div className="fixed inset-x-[var(--gutter-mobile)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 lg:hidden">
-        <Button
-          className="w-full"
-          nativeButton={false}
-          render={<Link href={plantNewHref()} />}
-        >
-          {T.ADD}
-        </Button>
-      </div>
-    </div>
+    </>
   )
 }
 
-/** Nút "Thêm cây" trên thanh đầu trang (desktop; mobile dùng nút dính đáy). */
-export function AddPlantAction() {
-  return (
-    <Button
-      size="sm"
-      className="hidden lg:inline-flex"
-      nativeButton={false}
-      render={<Link href={plantNewHref()} />}
-    >
-      {T.ADD}
-    </Button>
-  )
-}
-
-/** Khung chờ: 3 thẻ (design/07). */
+/** Khung chờ đúng hình (DS 7.15): 3 thẻ có ảnh 16:9. */
 export function PlantsListSkeleton() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
-    >
+    <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">Đang tải</span>
       {[0, 1, 2].map((i) => (
-        <Card key={i} className="flex items-center gap-4 lg:p-5">
-          <Skeleton className="h-[104px] w-[84px] shrink-0 rounded-md" />
-          <div className="grid flex-1 gap-2">
-            <Skeleton className="h-6 w-24 rounded-full" />
-            <Skeleton className="h-5 w-2/3 rounded-full" />
-          </div>
+        <Card key={i} className="gap-3 p-4 md:p-4" aria-hidden>
+          <Skeleton className="aspect-video rounded-md" />
+          <Skeleton className="h-5 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
         </Card>
       ))}
     </div>

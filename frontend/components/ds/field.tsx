@@ -3,8 +3,15 @@
 import * as React from "react"
 import { Eye, EyeOff } from "lucide-react"
 
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldCounter,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 
 import { Alert } from "./alert"
@@ -68,6 +75,68 @@ export function TextField({
         <FieldError id={helpId}>{error}</FieldError>
       ) : (
         help && <FieldDescription id={helpId}>{help}</FieldDescription>
+      )}
+    </Field>
+  )
+}
+
+interface TextareaFieldProps extends Omit<
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "id" | "value"
+> {
+  id: string
+  label: string
+  value: string
+  /** Lỗi hiển thị ngay dưới ô. Có lỗi thì thay dòng gợi ý. */
+  error?: string
+  /** Dòng gợi ý dưới ô khi không có lỗi. */
+  help?: string
+}
+
+/**
+ * Ô nhập nhiều dòng có nhãn (DS 7.2): nhãn trên ô, cách 4; dưới ô là dòng gợi ý hoặc lỗi
+ * bên trái và bộ đếm ký tự `type-footnote` ở góc phải khi có `maxLength`.
+ */
+export function TextareaField({
+  id,
+  label,
+  value,
+  error,
+  help,
+  required,
+  maxLength,
+  className,
+  ...textarea
+}: TextareaFieldProps) {
+  const message = error ?? help
+  const helpId = message ? `${id}-help` : undefined
+  return (
+    <Field invalid={Boolean(error)} className={className}>
+      <FieldLabel htmlFor={id} required={required}>
+        {label}
+      </FieldLabel>
+      <Textarea
+        id={id}
+        value={value}
+        required={required}
+        maxLength={maxLength}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={helpId}
+        {...textarea}
+      />
+      {(message || maxLength !== undefined) && (
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            {error ? (
+              <FieldError id={helpId}>{error}</FieldError>
+            ) : (
+              help && <FieldDescription id={helpId}>{help}</FieldDescription>
+            )}
+          </div>
+          {maxLength !== undefined && (
+            <FieldCounter value={value.length} max={maxLength} />
+          )}
+        </div>
       )}
     </Field>
   )
