@@ -1223,6 +1223,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | DS2-16 | Chi tiết cây: một trang cuộn 8 + 4 hay tabs gạch chân | Tabs | Một trang cuộn 8 + 4, không tabs: trái "Bệnh đang mắc", "Lịch nhắc", "Dòng thời gian"; phải card ảnh, thông tin và nút phụ. Mục 8 "Chi tiết cây" vì vậy không dùng tabs | Đã chốt (26/11) |
 | DS2-17 | Đăng nhập: thứ tự form và nút Google; tiêu đề `type-h1` (3.3) hay `type-h3` (mục 8) | Form trước, `type-h3` | Nút Google trước, form sau (BR-02, C4 UC01 bước 2); tiêu đề đăng nhập, đăng ký `type-h3` | Đã chốt (26/11) |
 | DS2-18 | Thanh chọn nhiều của lịch sử: trên bảng hay dính đáy | Trên bảng | Từ 768: hàng trong card ngay trên bảng (7.10), dính khi cuộn. Dưới 768: dính đáy ngay trên dock (dễ bấm bằng ngón cái) | Đã chốt (26/11) |
+| DS2-19 | Lọc theo loại cây khi có quá 6 lựa chọn (BR-14 nay 7 loại cây, cộng "Tất cả" là 8; mục 7.7 bảo chuyển sang Select) | Select | Chip "Tất cả" + chip sổ "Chọn loại cây" (cùng kiểu chip lọc, thêm `ChevronDown` 16) mở panel 7.4 liệt kê các loại cây. Đã chọn thì chip sổ hiện tên loại cây, tô như chip đang chọn; bấm "Tất cả" để bỏ lọc. Thành phần `FilterChipSelect` (`components/ds/filter-chip.tsx`). Áp trước cho `catalog` S1 (U2) | Đã chốt (27/11) |
 
 ## 14. Nguồn
 

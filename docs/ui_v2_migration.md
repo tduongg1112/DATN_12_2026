@@ -30,6 +30,7 @@
 | M10 | Chấm chưa đọc của thông báo: DS `info`, screens oliu | Theo DS (`bg-indicator-info`) |
 | M11 | `/profile`: DS khuôn Biểu mẫu, screens khuôn Chi tiết | Theo DS: Biểu mẫu 720, có nút quay lại |
 | M12 | Lưới: chẩn đoán 8 + 4, thư viện 4/3/2/1 cột | Bố cục theo DS. Riêng mobile của `/diagnose` giữ "Chụp ảnh" là nút chính như screens |
+| M13 | BR-14 nay 7 loại cây: bộ lọc loại cây có 8 lựa chọn, quá ngưỡng 6 chip của DS 7.7 | **Dương chốt 27/11 (DS2-19):** chip "Tất cả" + chip sổ "Chọn loại cây" mở dropdown (`FilterChipSelect`). Áp ở `catalog` S1. Các màn người dùng còn hàng chip loại cây (`history`, `disease_library`, `diagnosis`, `my_plants`) chưa đổi, xem mục 15 |
 
 **Còn mở, chốt ở phiên U2 của feature tương ứng:**
 
@@ -179,7 +180,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | U2 · diagnosis | Xong, chờ Dương xem | 26/11 | S1 → S4 `/diagnose` (Tác vụ 8 + 4, card "Loại cây" cố định đầu cột trái), S2 máy ảnh (Chụp ảnh), S5 kết quả (Chi tiết 7 + 5, hàng nút ở page header, DS2-10). Lint, typecheck, build qua; grep sạch; evidence ở `docs/diagnosis/evidence/ui-v2/` (mục 11) | Không còn dùng wrapper nào. `ProgressMeter` đã xoá. `result-cards` dùng chung với `history` S2 |
 | U2 · history | Xong, chờ Dương xem | 26/11 | S1 `/history` (Danh sách: một card chứa toolbar và bảng từ 1024, danh sách thẻ dưới 1024; chọn nhiều theo DS2-18), S2 chi tiết (Chi tiết 7 + 5, hàng nút ở page header), S3 xác nhận xoá. Lint, typecheck, build qua; grep sạch; evidence ở `docs/history/evidence/ui-v2/` (mục 12) | Không còn dùng wrapper nào. `ResultActions` đã xoá |
 | U2 · my_plants | Xong, chờ Dương xem | 26/11 | S1 `/plants` (lưới thẻ có ảnh 3/2/1), S2, S4 (Biểu mẫu 720), S3 chi tiết (một trang 8 + 4, DS2-16), H1–H6, S5 lưu vào cây, S6 thông báo. Lint, typecheck, build qua; grep sạch; evidence ở `docs/my_plants/evidence/ui-v2/` (mục 13) | Không còn dùng wrapper nào. `card-stack`, `filter-chips`, `stat-row`, `StatusPill` chỉ còn `catalog` dùng |
-| U2 · catalog | Chưa làm | | M9: bỏ `catalog-nav` | |
+| U2 · catalog | Xong, chờ Dương xem | 27/11 | S1, S4, S6 (Danh sách trong khung quản trị, bảng `ui/table`), S2 (8 + 4, DS2-11), S3 xem trước, S5 (Biểu mẫu 720). Bỏ `catalog-nav` (M9). Lint, typecheck, build qua; grep sạch; evidence ở `docs/catalog/evidence/ui-v2/`, chụp bằng dữ liệu giả lập vì chưa có tài khoản ADMIN (mục 14) | Không còn dùng wrapper nào. Sau feature này `card-stack`, `filter-chips`, `stat-row`, `admin-table`, `StatusPill` không còn nơi dùng |
 | U2 · dashboard | Chưa làm | | Chỉ sửa screens | |
 | U3 · Dọn dẹp | Chưa làm | | | |
 
@@ -205,6 +206,8 @@ Giữ để màn chưa chuyển chạy tiếp. Code mới không dùng các tên
 | `styles/legacy.css`, `styles/components.css` | — | Xoá ở U3 |
 
 **Đã xoá ở U1** (không còn nơi dùng): `components/ds/dock.tsx`, `components/layout/app-topbar.tsx`.
+
+**Không còn nơi dùng sau U2 `catalog` (27/11), U3 xoá:** `ds/card-stack`, `ds/filter-chips`, `ds/stat-row`, `ds/admin-table`, `StatusPill` và kiểu `StatusTone` của `ds/health-status` (chỉ còn trong chính file đó).
 
 **Thành phần mới ở U1:**
 - `components/ui/`: `card`, `table`, `input`, `textarea`, `label`, `separator`, `field`, `select`, `switch`, `checkbox`, `radio-group`, `dialog`, `alert-dialog`, `sheet`, `tooltip`, `dropdown-menu`, `popover`, `tabs`, `skeleton`. Viết theo registry `base-nova` của shadcn (tải bằng `shadcn view`), chỉnh theo DS mục 7. **Không chạy `shadcn add`**, không thêm dependency.
@@ -507,3 +510,50 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
     - Trong danh sách thông báo và lịch sử dạng thẻ, đường kẻ giữa các mục dài hơn phần chữ 8px mỗi bên, do lề âm của vùng hover (DS 7.10).
     - Ảnh 390 chụp cả trang nên ảnh nhỏ cuối trang (lazy load) có thể chưa hiện.
 - **Không đề xuất rule mới:** lỗi trên không có khả năng lặp lại ở feature khác.
+
+## 14. U2 · catalog (27/11)
+
+- **Màn** (mô tả ở `design_system/screens/catalog.md`, mục cuối ghi quyết định Q1–Q4):
+  - S1 `/admin/catalog`, S4 `/admin/catalog/crops`, S6 `/admin/catalog/labels`;
+  - S2 `/admin/catalog/diseases/new|edit`, S3 xem trước;
+  - S5 `/admin/catalog/crops/new|edit`.
+- **Quyết định (Dương chốt 27/11):**
+  - Lọc loại cây ở S1: chip "Tất cả" + chip sổ "Chọn loại cây" (DS2-19, M13).
+  - Hiện "Hiển thị {a}–{b} trên {tổng}" bên trái phân trang (DS 7.10).
+  - S4 gộp ảnh vào cột "Tên".
+  - S6 lọc "Chưa gán" mà rỗng: minh hoạ `done`, câu ✎ "Mọi mã lớp đã được gán."
+- **Chỉnh khi code, chờ Dương xác nhận:**
+  - Đo bề rộng bảng: S1 rộng 1043, tràn từ 1280 trở xuống, cột nút bị khuất. S4 tràn ở 768–1023.
+  - S1, S4 dùng bảng từ 1024, dưới đó là danh sách thẻ (như `history`).
+  - S1 bỏ cột "Loại cây" riêng: loại cây thành dòng phụ dưới tên bệnh (như cột "Kết quả" của `history`).
+  - S1 cắt mã lớp một dòng ở 192 (mã thật dài tới 39 ký tự, vd `Ca_chua___Tomato yellow leaf curl virus`); mã đầy đủ ở `title`, ở S2 và S6.
+  - S6 giữ bảng từ 768.
+  - Nhóm chip bắt buộc chưa chọn ở S2: viền các chip đổi `border-line-danger`. Trước đó chỉ ô nhập có viền đỏ, nhóm chip không có dấu hiệu nào.
+- **Thay đổi ở phần dùng chung:**
+  - `ds/filter-chip.tsx`: thêm `FilterChipSelect` (DS2-19). Chip sổ dựng trên `@base-ui/react/select` và dùng `SelectContent`, `SelectItem` của `ui/select`; không thêm dependency.
+  - `ds/publish-status.tsx`: `PublishStatusTag`, `CropStatusTag` vẽ bằng `StatusTag`, tone mới (`lib/catalog/text.ts`: `success`, `warning`, `info`).
+  - `app/admin/page.tsx` (trang tạm Dashboard): `ui/card` + minh hoạ `maintenance`.
+- **Xoá:** `components/catalog/catalog-nav.tsx`, `form-fields.tsx` (thay bằng `ui/field` và `TextareaField`), `header-actions.tsx` (nút đưa vào page header của từng view). **Thêm:** `components/catalog/list-parts.tsx` (liên kết phủ dòng, mục danh sách thẻ, khung chờ dùng chung cho S1, S4, S6).
+- **Sửa lỗi có từ trước:** câu "Vui lòng nhập đầy đủ thông tin bắt buộc" hiện cả dưới từng trường lẫn trên nút "Lưu" ở S2, S5; nay chỉ hiện một lần (như `my_plants`).
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build` qua (26 route tĩnh). Không có test runner (R3).
+  - Grep file của feature không còn class, token hay wrapper cũ. Còn các khớp nhưng không phải lỗi:
+    - Viền nét đứt của ô tải ảnh: DS 7.17.
+    - `disabled={saving|busy}` ở nút không phải nút gửi (Huỷ, Xem trước, switch, ImagePicker). Nút gửi và nút "Ẩn"/"Hiện" dùng `loading`.
+  - Chụp S1, S2 (thêm, sửa), S4, S5 (sửa), S6 ở 1440, 1280, 1024, 768, 390, 360, kèm các trạng thái ở 1440 và 390:
+    - S1: panel chọn loại cây, đã lọc, không ra kết quả, rỗng, lỗi, đang tải, trang 2, drawer menu.
+    - S2: form thiếu trường, bệnh nháp, bệnh đang ẩn, không tìm thấy, đang tải, hộp thoại xoá.
+    - S3: bệnh công khai và bệnh nháp. S4: hộp thoại ẩn loại cây. S5: thêm, form thiếu trường.
+    - S6: lọc "Chưa gán", mọi mã đã gán, lỗi M1, hộp thoại cập nhật theo mô hình.
+    - Trang tạm `/admin`, trạng thái không có quyền (USER).
+  - Kết quả: không tràn ngang, không có nút bị card cắt, không lỗi console.
+  - S2 ở 390 và 360: nội dung cuối kết thúc ở 740px, nút "Lưu" dính đáy bắt đầu ở 788px, không bị che.
+  - 50 ảnh ở `docs/catalog/evidence/ui-v2/`.
+- **Cách chụp (R4, Dương 27/11: tạm bỏ qua tài khoản ADMIN, Dương tự cấu hình sau):** dùng Chrome DevTools Protocol, không thêm thư viện.
+  - Đăng nhập tài khoản thử USER.
+  - Chặn response `/auth/refresh` để giao diện nhận token có `role: ADMIN` (giao diện chỉ đọc payload). Mọi request thật vẫn gửi token gốc.
+  - Trả dữ liệu giả cho `/admin/*`, dựng từ dữ liệu thật của API công khai: 7 loại cây, 26 bệnh, ảnh, nội dung chi tiết.
+  - Trạng thái Nháp, Ẩn, mã lớp chưa gán, nhãn "không còn trong mô hình" và ảnh minh hoạ thứ 2–3 (ảnh bìa của bệnh cùng loại cây) là giá trị gán thêm để có đủ trạng thái.
+  - Không ghi gì vào CSDL. Chụp lại bằng tài khoản ADMIN thật khi có.
+  - CSDL dev đã được seed lại từ phiên khác nên tài khoản thử cũ không còn; đã đăng ký lại cùng email.
+- **Checklist DS mục 11:** đạt cả 13 dòng.

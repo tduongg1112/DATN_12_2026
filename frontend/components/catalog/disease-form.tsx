@@ -3,15 +3,29 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
-import { Card } from "@/components/ds/card-stack"
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
-import { FormError, TextField } from "@/components/ds/field"
-import { FilterChips } from "@/components/ds/filter-chips"
-import { PublishStatusPill } from "@/components/ds/publish-status"
-import { Skeleton } from "@/components/ds/states"
+import { FormError, TextareaField, TextField } from "@/components/ds/field"
+import { FilterChipGroup } from "@/components/ds/filter-chip"
+import { PublishStatusTag } from "@/components/ds/publish-status"
+import { Segmented } from "@/components/ds/segmented"
 import { SwitchField } from "@/components/ds/switch"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardHeading,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+} from "@/components/ui/field"
+import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
@@ -30,10 +44,10 @@ import type {
   GalleryImage,
 } from "@/lib/types/catalog"
 import type { PathogenGroup, Severity } from "@/lib/types/domain"
+import { cn } from "@/lib/utils"
 
 import { ClassCodeField } from "./class-code-field"
 import { DiseasePreview, type PreviewSource } from "./disease-preview"
-import { ChipField, TextAreaField } from "./form-fields"
 import { ImageGallery } from "./image-gallery"
 
 type Mode =
@@ -52,6 +66,8 @@ const CONTENT_FIELDS = [
 ] as const
 /** BR-06: bắt buộc khi công khai. */
 const PUBLISH_FIELDS = ["summary", "symptoms", "treatment"] as const
+/** Chip trong form xuống dòng ở mọi bề rộng để thấy hết lựa chọn (screens S2). */
+const WRAP_CHIPS = "flex-wrap overflow-visible py-0"
 
 function valuesFrom(d: AdminDisease | null, classCode = ""): DiseaseFormValues {
   return {
@@ -84,8 +100,10 @@ function revokeNew(images: GalleryImage[]) {
 }
 
 /**
- * S2 Thêm bệnh · Sửa bệnh (US-02, 03, 05, 07; BR-02 → 06, 09, 10; OQ-53 → 58). Thiếu trường
- * bắt buộc thì đánh dấu từng trường và báo câu C4 6.1 trên nút "Lưu".
+ * S2 Thêm bệnh · Sửa bệnh (US-02, 03, 05, 07; BR-02 → 06, 09, 10; OQ-53 → 58;
+ * design_system/screens/catalog.md, DS2-11): lưới 8 + 4, trái ba card nhóm trường, phải card
+ * "Xuất bản" dính khi cuộn. Dưới 768 nút "Lưu" dính đáy. Thiếu trường bắt buộc thì chỉ đánh
+ * dấu trường và báo câu C4 6.1 một lần trên nhóm nút.
  */
 export function DiseaseForm({ mode }: { mode: Mode }) {
   const router = useRouter()
@@ -129,6 +147,15 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     setErrors((e) => ({ ...e, [key]: undefined }))
   }
 
+  /**
+   * Thiếu trường bắt buộc (C4 6.1): chỉ đánh dấu trường (viền đỏ, `aria-invalid`), câu báo
+   * lỗi hiện một lần ở `FormError` trên nhóm nút. Lỗi khác (từ API, khoảng số) hiện dưới
+   * đúng trường.
+   */
+  const fieldMessage = (name: string) =>
+    errors[name] === T.REQUIRED ? undefined : errors[name]
+  const invalid = (name: string) => (errors[name] ? true : undefined)
+
   /** Trường cơ bản (luôn bắt buộc); dùng cả cho "Xem trước". */
   function basicErrors(): Errors {
     const next: Errors = {}
@@ -137,6 +164,12 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     if (!values.pathogenGroup) next.pathogenGroup = T.REQUIRED
     if (!values.severity) next.severity = T.REQUIRED
     return next
+  }
+
+  function scrollToField(name: string) {
+    document
+      .getElementById(`disease-${name}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" })
   }
 
   function validate(): boolean {
@@ -149,11 +182,9 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     setErrors(next)
     const missing = Object.values(next).some((m) => m === T.REQUIRED)
     setFormError(missing ? T.REQUIRED : null)
-    if (Object.keys(next).length > 0) {
-      const first = Object.keys(next)[0]
-      document
-        .getElementById(`disease-${first}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" })
+    const first = Object.keys(next)[0]
+    if (first) {
+      scrollToField(first)
       return false
     }
     return true
@@ -167,7 +198,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     try {
       if (disease === null) {
         const created = await catalogApi.createDisease(values)
-        notify(T.DISEASE_ADDED)
+        notify(T.DISEASE_ADDED, { tone: "success" })
         router.replace(diseaseEditHref(created.id))
         return
       }
@@ -176,7 +207,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         values,
         statusEditable
       )
-      notify(T.UPDATED)
+      notify(T.UPDATED, { tone: "success" })
       revokeNew(values.images)
       setDisease(updated)
       setValues(valuesFrom(updated))
@@ -202,9 +233,13 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     try {
       const updated = await catalogApi.setDiseaseStatus(disease.id, next)
       setDisease(updated)
-      notify(next === "HIDDEN" ? T.DISEASE_HIDDEN : T.DISEASE_SHOWN)
+      notify(next === "HIDDEN" ? T.DISEASE_HIDDEN : T.DISEASE_SHOWN, {
+        tone: "success",
+      })
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     } finally {
       setStatusBusy(false)
     }
@@ -215,20 +250,24 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     setDeleting(true)
     try {
       await catalogApi.removeDisease(disease.id)
-      notify(T.DISEASE_DELETED)
+      notify(T.DISEASE_DELETED, { tone: "success" })
       router.replace(ROUTES.catalog)
     } catch (error) {
       setDeleteOpen(false)
       setDeleting(false)
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     }
   }
 
   function openPreview() {
     const next = basicErrors()
-    if (Object.keys(next).length > 0) {
+    const first = Object.keys(next)[0]
+    if (first) {
       setErrors((e) => ({ ...e, ...next }))
       setFormError(T.REQUIRED)
+      scrollToField(first)
       return
     }
     setPreviewOpen(true)
@@ -263,134 +302,156 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     <form
       noValidate
       onSubmit={submit}
-      className="grid gap-2 pb-[calc(var(--ctl-md)+var(--s-3))] lg:grid-cols-12 lg:items-start lg:gap-5 lg:pb-0"
+      className="grid grid-cols-1 gap-4 max-md:pb-14 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
-      <div className="grid min-w-0 gap-2 lg:col-span-8 lg:gap-5">
-        <Card notch className="grid gap-5">
-          <h2 className="m-0 type-h3">{T.GROUP_GENERAL}</h2>
-          <ChipField
-            id="disease-cropId"
-            label={T.CROP}
-            error={errors.cropId}
-            help={cropLocked ? T.CROP_LOCKED : undefined}
-          >
-            {crops.data ? (
-              <FilterChips<number | null>
-                label={T.CROP}
-                options={crops.data
-                  .filter((c) => !cropLocked || c.id === values.cropId)
-                  .map((c) => ({
-                    value: c.id,
-                    label:
-                      c.status === "HIDDEN"
-                        ? `${c.name} ${T.CROP_HIDDEN_SUFFIX}`
-                        : c.name,
-                  }))}
-                value={values.cropId}
-                onChange={(id) => !cropLocked && set("cropId", id)}
-                className="flex-wrap"
-              />
-            ) : (
-              <Skeleton className="h-[46px] w-full rounded-full" />
-            )}
-          </ChipField>
-          <TextField
-            id="disease-name"
-            label={T.NAME}
-            value={values.name}
-            maxLength={LIMITS.diseaseName}
-            autoComplete="off"
-            error={errors.name}
-            onChange={(e) => set("name", e.target.value)}
-          />
-          <TextField
-            id="disease-pathogen"
-            label={T.PATHOGEN}
-            value={values.pathogen}
-            maxLength={LIMITS.pathogen}
-            autoComplete="off"
-            placeholder={T.PATHOGEN_HINT}
-            error={errors.pathogen}
-            onChange={(e) => set("pathogen", e.target.value)}
-          />
-          <ChipField
-            id="disease-pathogenGroup"
-            label={T.PATHOGEN_GROUP}
-            error={errors.pathogenGroup}
-          >
-            <FilterChips<PathogenGroup | null>
+      <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">
+        <Card className="min-w-0">
+          <CardHeader>
+            <CardTitle>{T.GROUP_GENERAL}</CardTitle>
+          </CardHeader>
+          <FieldGroup>
+            <ChipField
+              id="disease-cropId"
+              label={T.CROP}
+              required
+              invalid={invalid("cropId")}
+              error={fieldMessage("cropId")}
+              help={cropLocked ? T.CROP_LOCKED : undefined}
+            >
+              {crops.data ? (
+                <FilterChipGroup<number | null>
+                  label={T.CROP}
+                  options={crops.data
+                    .filter((c) => !cropLocked || c.id === values.cropId)
+                    .map((c) => ({
+                      value: c.id,
+                      label:
+                        c.status === "HIDDEN"
+                          ? `${c.name} ${T.CROP_HIDDEN_SUFFIX}`
+                          : c.name,
+                    }))}
+                  value={values.cropId}
+                  onChange={(id) => set("cropId", id)}
+                  disabled={cropLocked}
+                  className={WRAP_CHIPS}
+                />
+              ) : (
+                <div className="flex gap-2" aria-hidden>
+                  {[0, 1, 2].map((i) => (
+                    <Skeleton key={i} className="h-8 w-24 rounded-full" />
+                  ))}
+                </div>
+              )}
+            </ChipField>
+            <TextField
+              id="disease-name"
+              label={T.NAME}
+              required
+              value={values.name}
+              maxLength={LIMITS.diseaseName}
+              autoComplete="off"
+              error={fieldMessage("name")}
+              aria-invalid={invalid("name")}
+              onChange={(e) => set("name", e.target.value)}
+            />
+            <TextField
+              id="disease-pathogen"
+              label={T.PATHOGEN}
+              value={values.pathogen}
+              maxLength={LIMITS.pathogen}
+              autoComplete="off"
+              placeholder={T.PATHOGEN_HINT}
+              error={errors.pathogen}
+              onChange={(e) => set("pathogen", e.target.value)}
+            />
+            <ChipField
+              id="disease-pathogenGroup"
               label={T.PATHOGEN_GROUP}
-              options={PATHOGEN_GROUPS.map((g) => ({
-                value: g,
-                label: PATHOGEN_GROUP_LABEL[g],
-              }))}
-              value={values.pathogenGroup}
-              onChange={(g) => set("pathogenGroup", g)}
-              className="flex-wrap"
-            />
-          </ChipField>
-          <ChipField
-            id="disease-severity"
-            label={T.SEVERITY}
-            error={errors.severity}
-          >
-            <FilterChips<Severity | null>
+              required
+              invalid={invalid("pathogenGroup")}
+              error={fieldMessage("pathogenGroup")}
+            >
+              <FilterChipGroup<PathogenGroup | null>
+                label={T.PATHOGEN_GROUP}
+                options={PATHOGEN_GROUPS.map((g) => ({
+                  value: g,
+                  label: PATHOGEN_GROUP_LABEL[g],
+                }))}
+                value={values.pathogenGroup}
+                onChange={(g) => set("pathogenGroup", g)}
+                className={WRAP_CHIPS}
+              />
+            </ChipField>
+            <ChipField
+              id="disease-severity"
               label={T.SEVERITY}
-              options={SEVERITIES.map((s) => ({
-                value: s,
-                label: SEVERITY_CHOICE[s],
-              }))}
-              value={values.severity}
-              onChange={(s) => set("severity", s)}
-              className="flex-wrap"
+              required
+              invalid={invalid("severity")}
+              error={fieldMessage("severity")}
+            >
+              <FilterChipGroup<Severity | null>
+                label={T.SEVERITY}
+                options={SEVERITIES.map((s) => ({
+                  value: s,
+                  label: SEVERITY_CHOICE[s],
+                }))}
+                value={values.severity}
+                onChange={(s) => set("severity", s)}
+                className={WRAP_CHIPS}
+              />
+            </ChipField>
+            <ClassCodeField
+              id="disease-classCode"
+              label={T.CLASS_CODE}
+              value={values.classCode}
+              current={disease?.classCode ?? null}
+              error={errors.classCode}
+              disabled={busy}
+              onChange={(code) => set("classCode", code)}
             />
-          </ChipField>
-          <ClassCodeField
-            id="disease-classCode"
-            label={T.CLASS_CODE}
-            value={values.classCode}
-            current={disease?.classCode ?? null}
-            error={errors.classCode}
-            disabled={busy}
-            onChange={(code) => set("classCode", code)}
-          />
+          </FieldGroup>
         </Card>
 
-        <Card className="grid gap-5">
-          <div className="grid gap-1">
-            <h2 className="m-0 type-h3">{T.GROUP_CONTENT}</h2>
-            <p className="m-0 text-ink-secondary type-caption">
-              {T.CONTENT_HINT}
-            </p>
-          </div>
-          <TextAreaField
-            id="disease-summary"
-            label={T.SUMMARY}
-            value={values.summary}
-            maxLength={LIMITS.summary}
-            rows={3}
-            counter
-            error={errors.summary}
-            onChange={(v) => set("summary", v)}
-          />
-          {CONTENT_FIELDS.map(([key, label]) => (
-            <TextAreaField
-              key={key}
-              id={`disease-${key}`}
-              label={label}
-              value={values[key]}
-              maxLength={LIMITS.content}
-              rows={5}
-              error={errors[key]}
-              onChange={(v) => set(key, v)}
+        <Card className="min-w-0">
+          <CardHeader>
+            <CardHeading>
+              <CardTitle>{T.GROUP_CONTENT}</CardTitle>
+              <CardDescription>{T.CONTENT_HINT}</CardDescription>
+            </CardHeading>
+          </CardHeader>
+          <FieldGroup>
+            <TextareaField
+              id="disease-summary"
+              label={T.SUMMARY}
+              value={values.summary}
+              maxLength={LIMITS.summary}
+              rows={3}
+              error={fieldMessage("summary")}
+              aria-invalid={invalid("summary")}
+              onChange={(e) => set("summary", e.target.value)}
             />
-          ))}
+            {CONTENT_FIELDS.map(([key, label]) => (
+              <TextareaField
+                key={key}
+                id={`disease-${key}`}
+                label={label}
+                value={values[key]}
+                maxLength={LIMITS.content}
+                rows={5}
+                error={fieldMessage(key)}
+                aria-invalid={invalid(key)}
+                onChange={(e) => set(key, e.target.value)}
+              />
+            ))}
+          </FieldGroup>
         </Card>
 
-        <Card className="grid gap-4">
-          <h2 id="disease-images" className="m-0 type-h3">
-            {T.GROUP_IMAGES}
-          </h2>
+        <Card className="min-w-0">
+          <CardHeader>
+            <CardTitle id="disease-images" className="scroll-mt-20">
+              {T.GROUP_IMAGES}
+            </CardTitle>
+          </CardHeader>
           <ImageGallery
             images={values.images}
             onChange={(images) => set("images", images)}
@@ -400,96 +461,123 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         </Card>
       </div>
 
-      <aside className="grid gap-2 lg:sticky lg:top-5 lg:col-span-4 lg:gap-5">
-        <Card className="grid gap-5">
-          <h2 className="m-0 type-h3">{T.GROUP_PUBLISH}</h2>
-          {statusEditable ? (
-            <ChipField id="disease-status" label={T.STATUS}>
-              <FilterChips<"DRAFT" | "PUBLISHED">
-                label={T.STATUS}
-                options={(["DRAFT", "PUBLISHED"] as const).map((s) => ({
-                  value: s,
-                  label: PUBLISH_STATUS_DISPLAY[s].label,
-                }))}
-                value={values.status}
-                onChange={(s) => set("status", s)}
-              />
-            </ChipField>
-          ) : (
-            <div className="grid gap-2">
-              <span className="field__label">{T.STATUS}</span>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <PublishStatusPill status={disease.status} />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => void toggleStatus()}
-                >
-                  {disease.status === "PUBLISHED" ? T.HIDE : T.SHOW}
-                </Button>
-              </div>
-            </div>
-          )}
-          <SwitchField
-            id="disease-featured"
-            label={T.FEATURED_FIELD}
-            checked={values.isFeatured}
-            help={T.FEATURED_HINT}
-            disabled={busy}
-            onChange={(on) => set("isFeatured", on)}
-          />
-          <TextField
-            id="disease-recheckDays"
-            label={T.RECHECK_DAYS}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={365}
-            value={values.recheckDays}
-            error={errors.recheckDays}
-            help={T.RECHECK_HINT}
-            onChange={(e) => set("recheckDays", e.target.value)}
-          />
-          <FormError message={formError} />
-          <div className="grid gap-2">
-            {/* Mobile: nút "Lưu" dính đáy trên dock (design/screens/catalog.md S2). */}
-            <div className="fixed inset-x-[var(--gutter-mobile)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 lg:static">
-              <Button type="submit" className="w-full" disabled={busy}>
-                {T.SAVE}
-              </Button>
-            </div>
+      <aside className="min-w-0 lg:sticky lg:top-20 lg:col-span-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>{T.GROUP_PUBLISH}</CardTitle>
+          </CardHeader>
+          <FieldGroup>
+            {statusEditable ? (
+              <Field>
+                <Label id="disease-status-label">{T.STATUS}</Label>
+                <Segmented<"DRAFT" | "PUBLISHED">
+                  label={T.STATUS}
+                  options={(["DRAFT", "PUBLISHED"] as const).map((s) => ({
+                    value: s,
+                    label: PUBLISH_STATUS_DISPLAY[s].label,
+                  }))}
+                  value={values.status}
+                  onChange={(s) => set("status", s)}
+                />
+              </Field>
+            ) : (
+              <Field>
+                <Label>{T.STATUS}</Label>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <PublishStatusTag status={disease.status} />
+                  <Button
+                    type="button"
+                    variant="secondary-gray"
+                    size="sm"
+                    className="max-md:h-10 max-md:px-4 max-md:type-title"
+                    loading={statusBusy}
+                    disabled={saving || deleting}
+                    onClick={() => void toggleStatus()}
+                  >
+                    {disease.status === "PUBLISHED" ? T.HIDE : T.SHOW}
+                  </Button>
+                </div>
+              </Field>
+            )}
+            <SwitchField
+              id="disease-featured"
+              label={T.FEATURED_FIELD}
+              checked={values.isFeatured}
+              help={T.FEATURED_HINT}
+              disabled={busy}
+              onChange={(on) => set("isFeatured", on)}
+            />
+            <TextField
+              id="disease-recheckDays"
+              label={T.RECHECK_DAYS}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={365}
+              value={values.recheckDays}
+              error={errors.recheckDays}
+              help={T.RECHECK_HINT}
+              onChange={(e) => set("recheckDays", e.target.value)}
+            />
+          </FieldGroup>
+          <div className="mt-2 grid gap-3">
+            <FormError message={formError} />
             <Button
               type="button"
-              variant="secondary"
+              variant="secondary-brand"
+              className="w-full"
               disabled={busy}
               onClick={openPreview}
             >
               {T.PREVIEW}
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={busy}
-              onClick={() => router.push(ROUTES.catalog)}
-            >
-              {T.CANCEL}
-            </Button>
-            {disease && (
+            <div className="flex gap-2">
               <Button
                 type="button"
-                variant="ghost"
-                className="text-severe"
+                variant="secondary-gray"
+                className="flex-1"
+                disabled={busy}
+                onClick={() => router.push(ROUTES.catalog)}
+              >
+                {T.CANCEL}
+              </Button>
+              <Button
+                type="submit"
+                className="flex-1 max-md:hidden"
+                loading={saving}
+                disabled={statusBusy || deleting}
+              >
+                {T.SAVE}
+              </Button>
+            </div>
+          </div>
+          {disease && (
+            <div className="border-t border-line-subtlest pt-4">
+              <Button
+                type="button"
+                variant="tertiary-negative"
                 disabled={busy}
                 onClick={() => setDeleteOpen(true)}
               >
                 {T.DELETE_DISEASE}
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </Card>
       </aside>
+
+      {/* Dưới 768: "Lưu" dính đáy (khu quản trị không có dock). */}
+      <div className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          loading={saving}
+          disabled={statusBusy || deleting}
+        >
+          {T.SAVE}
+        </Button>
+      </div>
 
       {preview && (
         <DiseasePreview
@@ -511,5 +599,85 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         />
       )}
     </form>
+  )
+}
+
+/**
+ * Nhãn + nhóm chip + dòng lỗi hoặc gợi ý (DS 7.2). Thiếu lựa chọn bắt buộc thì viền các chip
+ * đổi sang `border-line-danger` (như viền ô nhập lỗi), câu báo lỗi chung nằm ở `FormError`.
+ */
+function ChipField({
+  id,
+  label,
+  required,
+  invalid,
+  error,
+  help,
+  children,
+}: {
+  id: string
+  label: string
+  required?: boolean
+  invalid?: boolean
+  error?: string
+  help?: string
+  children: React.ReactNode
+}) {
+  const message = error ?? help
+  const helpId = message ? `${id}-help` : undefined
+  return (
+    <Field id={id} invalid={Boolean(invalid)} className="scroll-mt-20">
+      <Label id={`${id}-label`} required={required}>
+        {label}
+      </Label>
+      <div
+        aria-labelledby={`${id}-label`}
+        aria-describedby={helpId}
+        className={cn(
+          "min-w-0",
+          invalid && "[&_[data-slot=filter-chip]]:border-line-danger"
+        )}
+      >
+        {children}
+      </div>
+      {error ? (
+        <FieldError id={helpId}>{error}</FieldError>
+      ) : (
+        help && <FieldDescription id={helpId}>{help}</FieldDescription>
+      )}
+    </Field>
+  )
+}
+
+/** Khung chờ đúng hình S2: 3 card trái + card "Xuất bản" (từ 1024). */
+export function DiseaseFormSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
+    >
+      <span className="sr-only">Đang tải</span>
+      <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6" aria-hidden>
+        {[4, 3, 1].map((fields, i) => (
+          <Card key={i} className="gap-5">
+            <Skeleton className="h-5 w-40" />
+            {Array.from({ length: fields }, (_, j) => (
+              <div key={j} className="grid gap-2">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className={i === 1 ? "h-20 w-full" : "h-10 w-full md:h-8"} />
+              </div>
+            ))}
+          </Card>
+        ))}
+      </div>
+      <Card className="hidden gap-5 lg:col-span-4 lg:flex" aria-hidden>
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-8 w-44" />
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-8 w-full" />
+      </Card>
+    </div>
   )
 }

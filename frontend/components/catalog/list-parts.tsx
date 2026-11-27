@@ -1,0 +1,115 @@
+import * as React from "react"
+
+import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
+
+/**
+ * Phần dùng chung của bảng và danh sách thẻ ở S1, S4, S6 (design_system/screens/catalog.md
+ * "Bảng ở mọi màn", DS 7.10). S1, S4 dùng bảng từ 1024, S6 từ 768.
+ */
+
+/**
+ * Liên kết ở tên (cột đầu) phủ cả dòng bằng `::after` (dòng hoặc mục cha `relative`): cả dòng
+ * bấm được, trình đọc màn hình chỉ đọc tên. Nút thao tác đặt trên lớp này (`relative z-10`).
+ */
+export const STRETCHED_LINK =
+  "outline-none after:absolute after:inset-0 after:content-['']"
+
+/** Dòng bảng có liên kết phủ: focus bàn phím tô cả dòng (viền trong 2px `border-focus`). */
+export const LINK_ROW_CLASS =
+  "relative has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
+
+/**
+ * Mục của danh sách thẻ (DS 7.10 "Danh sách"): padding 16 0, hover `bg-item-hover` bo 8, lề
+ * âm để không lệch hàng; các mục cách nhau đường 1px (đặt ở `ul`).
+ */
+export const LIST_ITEM_CLASS = cn(
+  "relative -mx-2 flex items-start gap-3 rounded-md px-2 py-4",
+  "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover",
+  "has-[a:focus-visible]:ring-focus-brand"
+)
+
+/**
+ * Danh sách thẻ, mục cách nhau đường `border-line-subtlest`. Hiện dưới 768 (`until="md"`), hoặc
+ * dưới 1024 (`until="lg"`) cho bảng nhiều cột không vừa ở tablet (S1, S4).
+ */
+export function CardList({
+  until = "md",
+  children,
+}: {
+  until?: "md" | "lg"
+  children: React.ReactNode
+}) {
+  return (
+    <ul
+      className={cn(
+        "m-0 grid list-none p-0 px-4 md:px-6 [&>li+li]:border-t [&>li+li]:border-line-subtlest",
+        until === "md" ? "md:hidden" : "lg:hidden"
+      )}
+    >
+      {children}
+    </ul>
+  )
+}
+
+/**
+ * Phần dưới toolbar của card bảng: viền trên, bo hai góc dưới theo card (hover của dòng cuối
+ * không tràn góc).
+ */
+export function CardBody({
+  children,
+  className,
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        "min-w-0 overflow-hidden rounded-b-xl border-t border-line-subtlest",
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Hàng dưới bảng (phân trang, ghi chú): padding 12 24, viền trên. */
+export function CardBodyFooter({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="border-t border-line-subtlest px-4 py-3 md:px-6">
+      {children}
+    </div>
+  )
+}
+
+/** Khung chờ của bảng / danh sách: `rows` dòng, cao 48 (52 khi có ảnh) từ 768. */
+export function RowsSkeleton({
+  rows = 6,
+  withImage = false,
+}: {
+  rows?: number
+  withImage?: boolean
+}) {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">Đang tải</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          className={cn(
+            "flex items-center gap-4 border-line-subtlest px-4 not-first:border-t md:px-6",
+            withImage ? "h-20 md:h-13" : "h-20 md:h-12"
+          )}
+        >
+          {withImage && <Skeleton className="size-14 shrink-0 md:size-10" />}
+          <Skeleton className="h-4 w-2/5 md:w-1/4" />
+          <Skeleton className="ml-auto h-4 w-1/5 md:ml-0 md:w-1/6" />
+          <Skeleton className="hidden h-6 w-20 rounded-full md:block" />
+          <Skeleton className="hidden h-4 w-1/6 md:ml-auto md:block" />
+        </div>
+      ))}
+    </div>
+  )
+}

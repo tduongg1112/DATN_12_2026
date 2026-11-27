@@ -70,9 +70,9 @@ export function ClassCodeField({
         labels.error ? (
           <Button
             type="button"
-            variant="ghost"
+            variant="text"
             size="sm"
-            className="justify-self-start"
+            className="justify-self-start max-md:h-10 max-md:px-4 max-md:type-title"
             onClick={labels.reload}
           >
             {T.RETRY}

@@ -1,10 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, ArrowRight, Upload, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, ImageUp, X } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
+import { IconButton } from "@/components/ds/icon-button"
+import { Tag } from "@/components/ds/status-tag"
 import { Button } from "@/components/ui/button"
+import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import {
   CATALOG_TEXT as T,
   LIMITS,
@@ -27,9 +30,10 @@ let keySeed = 0
 const nextKey = () => `new-${++keySeed}`
 
 /**
- * "Ảnh minh hoạ" của form bệnh (design/screens/catalog.md `ImageGallery`; ERD-doc 4.4): nhiều
- * ảnh, ảnh đầu là ảnh bìa, chú thích, đổi thứ tự bằng nút (dùng được bằng bàn phím), bỏ ảnh.
- * Ảnh được nén trước khi gửi (TD-17). Tối đa 10 ảnh (OQ-60).
+ * "Ảnh minh hoạ" của form bệnh (design_system/screens/catalog.md S2; ERD-doc 4.4): lưới ô 4:3
+ * (3 cột từ 768, 2 cột dưới 768), ảnh đầu là ảnh bìa (tag trung tính, DS 7.8), chú thích, đổi
+ * thứ tự bằng nút (dùng được bằng bàn phím), bỏ ảnh. Ô cuối là vùng tải DS 7.17 bản gọn. Ảnh
+ * được nén trước khi gửi (TD-17). Tối đa 10 ảnh (OQ-60).
  */
 export function ImageGallery({
   images,
@@ -94,27 +98,28 @@ export function ImageGallery({
 
   return (
     <div className="grid gap-3">
-      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-3">
+      <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3">
         {images.map((image, i) => (
-          <li key={image.key} className="grid content-start gap-2">
+          <li key={image.key} className="grid min-w-0 content-start gap-2">
             <CoverImage
               src={image.url}
               alt={image.caption || `${T.GROUP_IMAGES} ${i + 1}`}
-              iconSize={28}
-              className="aspect-[4/3] rounded-md"
+              iconSize={24}
+              className="aspect-4/3 rounded-md"
             >
               {i === 0 && (
-                <span className="tag absolute top-2 left-2">{T.COVER}</span>
+                <Tag className="absolute top-3 left-3">{T.COVER}</Tag>
               )}
-              <button
-                type="button"
-                className="icon-btn icon-btn--sm absolute top-2 right-2 size-9 bg-surface"
-                aria-label={`${T.REMOVE_IMAGE} ${i + 1}`}
-                onClick={() => remove(i)}
+              <IconButton
+                label={`${T.REMOVE_IMAGE} ${i + 1}`}
+                variant="secondary-gray"
+                size="icon-sm"
+                className="absolute top-2 right-2 max-md:size-10"
                 disabled={disabled}
+                onClick={() => remove(i)}
               >
-                <X size={16} aria-hidden />
-              </button>
+                <X aria-hidden />
+              </IconButton>
             </CoverImage>
             <input
               type="text"
@@ -124,50 +129,54 @@ export function ImageGallery({
               value={image.caption}
               disabled={disabled}
               onChange={(e) => setCaption(i, e.target.value)}
-              className="field__input h-11"
+              className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS.md)}
             />
             <div className="flex justify-between gap-2">
-              <button
-                type="button"
-                className="icon-btn icon-btn--sm icon-btn--outline"
-                aria-label={`${T.MOVE_EARLIER} ${i + 1}`}
+              <IconButton
+                label={`${T.MOVE_EARLIER} ${i + 1}`}
+                variant="tertiary-gray"
                 disabled={disabled || i === 0}
                 onClick={() => move(i, -1)}
               >
-                <ArrowLeft size={18} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="icon-btn icon-btn--sm icon-btn--outline"
-                aria-label={`${T.MOVE_LATER} ${i + 1}`}
+                <ArrowLeft aria-hidden />
+              </IconButton>
+              <IconButton
+                label={`${T.MOVE_LATER} ${i + 1}`}
+                variant="tertiary-gray"
                 disabled={disabled || i === images.length - 1}
                 onClick={() => move(i, 1)}
               >
-                <ArrowRight size={18} aria-hidden />
-              </button>
+                <ArrowRight aria-hidden />
+              </IconButton>
             </div>
           </li>
         ))}
         {!full && (
-          <li>
+          <li className="min-w-0">
+            {/* Vùng tải DS 7.17 bản gọn: cả ô bấm được, nút là phần tử nhận focus. */}
             <div
               className={cn(
-                "dropzone aspect-[4/3] content-center justify-items-center gap-2 p-4",
-                (disabled || busy) && "pointer-events-none opacity-60"
+                "grid aspect-4/3 cursor-pointer content-center justify-items-center gap-2 rounded-xl border-[1.5px] border-dashed bg-surface-subtle p-4 text-center",
+                message ? "border-line-danger" : "border-line",
+                (disabled || busy) && "pointer-events-none"
               )}
-              onClick={() => inputRef.current?.click()}
+              onClick={() => {
+                if (!disabled && !busy) inputRef.current?.click()
+              }}
             >
+              <ImageUp aria-hidden className="size-6 text-icon-subtle" />
               <Button
                 type="button"
-                variant="secondary"
+                variant="secondary-gray"
                 size="sm"
-                disabled={disabled || busy}
+                className="max-md:h-10 max-md:px-4 max-md:type-title"
+                loading={busy}
+                disabled={disabled}
                 aria-describedby={message ? errorId : undefined}
               >
-                <Upload aria-hidden />
                 {DIAGNOSIS_TEXT.UPLOAD}
               </Button>
-              <p className="m-0 text-center text-ink-secondary type-caption">
+              <p className="m-0 type-footnote text-fg-subtlest">
                 {DIAGNOSIS_TEXT.FILE_RULES}
               </p>
             </div>
@@ -175,7 +184,7 @@ export function ImageGallery({
         )}
       </ul>
       {full && (
-        <p className="m-0 text-ink-secondary type-caption">{T.MAX_IMAGES}</p>
+        <p className="m-0 type-footnote text-fg-subtlest">{T.MAX_IMAGES}</p>
       )}
       <input
         ref={inputRef}
@@ -190,7 +199,7 @@ export function ImageGallery({
         }}
       />
       {message && (
-        <p id={errorId} role="alert" className="m-0 text-severe type-body-sm">
+        <p id={errorId} role="alert" className="m-0 type-footnote text-fg-danger">
           {message}
         </p>
       )}
