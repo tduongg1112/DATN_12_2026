@@ -61,7 +61,8 @@ export interface ChipOption<T> {
 /**
  * Hàng chip chọn một giá trị (vd loại cây). Mobile cuộn ngang, không xuống dòng.
  * `label` là tên nhóm cho trình đọc màn hình. `disabled`: khoá cả hàng (chip đang chọn vẫn
- * hiện là đang chọn), vd khi đang gửi đi.
+ * hiện là đang chọn), vd khi đang gửi đi. `invalid`: nhóm bắt buộc chưa chọn khi gửi form,
+ * viền các chip `border-line-danger` như viền ô nhập lỗi (ui-design-rules mục 2).
  */
 export function FilterChipGroup<T extends string | number | null>({
   options,
@@ -69,6 +70,7 @@ export function FilterChipGroup<T extends string | number | null>({
   onChange,
   label,
   disabled = false,
+  invalid = false,
   className,
 }: {
   options: ChipOption<T>[]
@@ -76,14 +78,17 @@ export function FilterChipGroup<T extends string | number | null>({
   onChange: (value: T) => void
   label: string
   disabled?: boolean
+  invalid?: boolean
   className?: string
 }) {
   return (
     <div
       role="group"
       aria-label={label}
+      data-invalid={invalid || undefined}
       className={cn(
         "flex gap-2 overflow-x-auto py-1.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:py-0",
+        invalid && "[&_[data-slot=filter-chip]]:border-line-danger",
         className
       )}
     >

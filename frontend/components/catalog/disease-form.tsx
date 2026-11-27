@@ -44,7 +44,6 @@ import type {
   GalleryImage,
 } from "@/lib/types/catalog"
 import type { PathogenGroup, Severity } from "@/lib/types/domain"
-import { cn } from "@/lib/utils"
 
 import { ClassCodeField } from "./class-code-field"
 import { DiseasePreview, type PreviewSource } from "./disease-preview"
@@ -332,6 +331,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                     }))}
                   value={values.cropId}
                   onChange={(id) => set("cropId", id)}
+                  invalid={invalid("cropId")}
                   disabled={cropLocked}
                   className={WRAP_CHIPS}
                 />
@@ -379,6 +379,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 }))}
                 value={values.pathogenGroup}
                 onChange={(g) => set("pathogenGroup", g)}
+                invalid={invalid("pathogenGroup")}
                 className={WRAP_CHIPS}
               />
             </ChipField>
@@ -397,6 +398,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 }))}
                 value={values.severity}
                 onChange={(s) => set("severity", s)}
+                invalid={invalid("severity")}
                 className={WRAP_CHIPS}
               />
             </ChipField>
@@ -603,8 +605,8 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
 }
 
 /**
- * Nhãn + nhóm chip + dòng lỗi hoặc gợi ý (DS 7.2). Thiếu lựa chọn bắt buộc thì viền các chip
- * đổi sang `border-line-danger` (như viền ô nhập lỗi), câu báo lỗi chung nằm ở `FormError`.
+ * Nhãn + nhóm chip + dòng lỗi hoặc gợi ý (DS 7.2). Thiếu lựa chọn bắt buộc thì nhóm chip
+ * nhận `invalid` (viền chip `border-line-danger`), câu báo lỗi chung nằm ở `FormError`.
  */
 function ChipField({
   id,
@@ -633,10 +635,7 @@ function ChipField({
       <div
         aria-labelledby={`${id}-label`}
         aria-describedby={helpId}
-        className={cn(
-          "min-w-0",
-          invalid && "[&_[data-slot=filter-chip]]:border-line-danger"
-        )}
+        className="min-w-0"
       >
         {children}
       </div>

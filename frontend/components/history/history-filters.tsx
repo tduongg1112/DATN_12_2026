@@ -2,10 +2,11 @@
 
 import * as React from "react"
 
-import { FilterChipGroup, type ChipOption } from "@/components/ds/filter-chip"
+import { FilterChipSelect } from "@/components/ds/filter-chip"
 import { SearchField } from "@/components/ds/search-field"
 import { Segmented, type SegmentOption } from "@/components/ds/segmented"
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { RESULT_STATUS_DISPLAY } from "@/lib/diagnosis/text"
 import { HISTORY_TEXT as T } from "@/lib/history/text"
 import type { ResultType } from "@/lib/types/diagnosis"
@@ -29,6 +30,7 @@ const RESULT_OPTIONS: SegmentOption<ResultOption>[] = [
 interface HistoryFiltersProps {
   text: string
   onTextChange: (value: string) => void
+  /** `undefined`: đang tải (hiện khung chờ ở chỗ chip, tránh chip sổ hiện id thô). */
   crops: CropSummary[] | undefined
   cropId: number | null
   onCropChange: (cropId: number | null) => void
@@ -43,16 +45,13 @@ interface HistoryFiltersProps {
 }
 
 /**
- * Toolbar của S1 (BR-03; design_system/screens/history.md, DS 8): hàng 1 là ô tìm 320 và
- * chip loại cây; hàng 2 là segmented dạng kết quả và khoảng ngày (OQ-42). Hàng chip và
- * segmented cuộn ngang khi không đủ chỗ (rule "hàng cuộn ngang trong grid").
+ * Toolbar của S1 (BR-03; design_system/screens/history.md, DS 8): hàng 1 là ô tìm 320 và lọc
+ * loại cây (chip "Tất cả" + chip sổ "Chọn loại cây", DS2-19); hàng 2 là segmented dạng kết
+ * quả và khoảng ngày (OQ-42). Segmented cuộn ngang khi không đủ chỗ (rule "hàng cuộn ngang
+ * trong grid").
  */
 export function HistoryFilters(props: HistoryFiltersProps) {
   const dateErrorId = React.useId()
-  const cropOptions: ChipOption<number | null>[] = [
-    { value: null, label: T.ALL },
-    ...(props.crops ?? []).map((c) => ({ value: c.id, label: c.name })),
-  ]
 
   return (
     <div className={cn("grid grid-cols-1 gap-4", props.className)}>
@@ -65,13 +64,19 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           maxLength={QUERY_MAX_LENGTH}
           className="md:flex-none"
         />
-        <FilterChipGroup
-          options={cropOptions}
-          value={props.cropId}
-          onChange={props.onCropChange}
-          label={T.CROP_FILTER_LABEL}
-          className="min-w-0"
-        />
+        {props.crops ? (
+          <FilterChipSelect<number>
+            options={props.crops.map((c) => ({ value: c.id, label: c.name }))}
+            value={props.cropId}
+            onChange={props.onCropChange}
+            label={T.CROP_FILTER_LABEL}
+            allLabel={T.ALL}
+            placeholder={T.CHOOSE_CROP}
+            className="min-w-0"
+          />
+        ) : (
+          <Skeleton className="h-8 w-56 rounded-full" />
+        )}
       </div>
       <div className="flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-4">
         <Segmented<ResultOption>

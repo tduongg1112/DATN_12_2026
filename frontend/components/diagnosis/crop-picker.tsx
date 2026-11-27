@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils"
 
 /**
  * Card "Loại cây" (US-04, OQ-05; design_system/screens/diagnosis.md S1, S3): chọn một loại
- * cây bằng chip lọc (DS 7.7), bắt buộc. Lỗi hiện ngay dưới hàng chip. Nằm cố định đầu cột
+ * cây bằng chip lọc (DS 7.7), bắt buộc. Lỗi hiện ngay dưới hàng chip, viền các chip đổi
+ * `border-line-danger` (`invalid`, ui-design-rules mục 2). Nằm cố định đầu cột
  * trái từ S1 tới S4; `disabled` khoá hàng chip khi đang gửi hoặc đang báo lỗi gửi.
  * `ref` trỏ vào card để nơi dùng cuộn tới và focus khi báo lỗi.
  */
@@ -70,6 +71,7 @@ export function CropPicker({
           value={value}
           onChange={(id) => id !== null && onChange(id)}
           disabled={disabled}
+          invalid={Boolean(error)}
         />
       </div>
     )

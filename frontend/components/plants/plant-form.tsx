@@ -153,6 +153,7 @@ export function PlantForm({ mode }: { mode: Mode }) {
                   }))}
                   value={values.cropId}
                   onChange={(id) => set("cropId", id)}
+                  invalid={Boolean(errors.cropId)}
                 />
               </div>
             ) : (

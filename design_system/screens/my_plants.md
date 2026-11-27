@@ -84,7 +84,7 @@
   5. "Vị trí hoặc ghi chú": `Textarea` 3 dòng, bộ đếm ký tự (tối đa 255).
   - Ô nhập cao 32 từ 768, 40 (L) trên mobile.
 - **Footer card** (căn phải, cách thân 24): Secondary Gray ✎ "Huỷ" (quay lại trang trước) + Primary "Lưu" (C4 bước 5). Mobile: hai nút L rộng hết, xếp dọc, "Lưu" ở trên.
-- **Kiểm tra (C4 6.1):** thiếu tên gọi hoặc loại cây thì đánh dấu trường thiếu (`aria-invalid`, viền `border-line-danger`) và hiện **một lần** `FormError` ngay trên footer: "Vui lòng nhập tên gọi và chọn loại cây" (bản cũ lặp câu này dưới từng trường, đã sửa ở U2). Lỗi khác (từ API, ngày trồng sau hôm nay) hiện dưới đúng trường (`type-footnote text-fg-danger`).
+- **Kiểm tra (C4 6.1):** thiếu tên gọi hoặc loại cây thì đánh dấu trường thiếu (ô nhập: `aria-invalid`, viền `border-line-danger`; nhóm chip loại cây: viền các chip `border-line-danger`, prop `invalid` của `FilterChipGroup`, thêm 27/11) và hiện **một lần** `FormError` ngay trên footer: "Vui lòng nhập tên gọi và chọn loại cây" (bản cũ lặp câu này dưới từng trường, đã sửa ở U2). Lỗi khác (từ API, ngày trồng sau hôm nay) hiện dưới đúng trường (`type-footnote text-fg-danger`).
 - **Tạo từ kết quả (`?diagnosisId=`):** loại cây điền sẵn theo lượt (C4 UC02 bước 14), vẫn đổi được; gửi A2 thay cho P2. Xong thì toast "Đã lưu vào hồ sơ cây" và sang S3.
 - **Sau khi lưu:** toast tone `success`.
   - Thêm: "Đã thêm cây" (BR-03). Đợt 2: có gợi ý tưới, bón thì mở H5 ở S3.

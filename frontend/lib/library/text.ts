@@ -32,6 +32,8 @@ export const LIBRARY_TEXT = {
   /** ✎ */
   LOAD_MORE: "Xem thêm",
   CROP_FILTER_LABEL: "Lọc theo loại cây",
+  /** Chữ của chip sổ lọc loại cây (DS2-19, Dương đặt 27/11) */
+  CHOOSE_CROP: "Chọn loại cây",
 } as const
 
 /** Tiêu đề các mục của trang chi tiết (BR-06). */

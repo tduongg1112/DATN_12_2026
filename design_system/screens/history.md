@@ -24,7 +24,7 @@
 | `PageHeader` | `ds/page-header.tsx` | S1: tiêu đề + nút "Chọn". S2: nút quay lại + tiêu đề + hàng nút (như `diagnosis` S5, DS2-10). Hàng nút phụ thuộc dữ liệu nên trang tự vẽ page header trong nội dung |
 | `Card` | `ui/card.tsx` | S1: một card chứa toolbar và bảng (DS 6.6 khuôn Danh sách, DS 8) |
 | `SearchField` | `ds/search-field.tsx` | Ô tìm DS 7.2, rộng 320 (mobile rộng hết) |
-| `FilterChipGroup` | `ds/filter-chip.tsx` | Chip loại cây (DS 7.7), mobile cuộn ngang |
+| `FilterChipSelect` | `ds/filter-chip.tsx` | Lọc loại cây (DS2-19, 27/11): chip "Tất cả" + chip sổ "Chọn loại cây". Thay hàng chip vì BR-14 nay 7 loại cây (8 lựa chọn, quá ngưỡng 6 của DS 7.7) |
 | `Segmented` | `ds/segmented.tsx` | Dạng kết quả (DS 7.7: 2–4 lựa chọn loại trừ nhau, `role="radiogroup"`); S2 đổi ảnh đã chỉnh/ảnh gốc |
 | Ô ngày | `ui/input` (`FIELD_CONTROL_CLASS`) | `input type="date"` kiểu ô nhập DS 7.2 (OQ-42), hai ô cạnh nhau cách 8 |
 | `Table` … `TableCell` | `ui/table.tsx` | Bảng DS 7.10 (≥ 1024). **Thêm prop `framed`** (mặc định có khung) để bảng nằm sát mép card, không lồng hai lớp viền |
@@ -45,7 +45,7 @@
   1. Page header: tiêu đề "Lịch sử tra cứu"; bên phải nút Tertiary Gray ✎ "Chọn" (bật chế độ chọn nhiều, BR-08). Chỉ hiện khi danh sách có mục.
   2. Một card, padding 0, gồm:
      - **Toolbar** (padding 24, hai hàng cách 16):
-       - Hàng 1: `SearchField` rộng 320 (nhãn ẩn ✎ "Tìm theo tên bệnh"), cách 16 là chip loại cây ("Tất cả" + 5 loại cây từ L1).
+       - Hàng 1: `SearchField` rộng 320 (nhãn ẩn ✎ "Tìm theo tên bệnh"), cách 16 là lọc loại cây: chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`, DS2-19, Dương chốt 27/11): bấm chip sổ mở panel DS 7.4 liệt kê loại cây; đã chọn thì chip sổ hiện tên loại cây, tô như chip đang chọn; bấm "Tất cả" để bỏ lọc. Đang tải danh sách loại cây thì hiện khung chờ ở chỗ chip.
        - Hàng 2: `Segmented` dạng kết quả ✎ "Tất cả" · "Phát hiện bệnh" · "Cây khoẻ mạnh" · "Chưa xác định" (chữ theo `ResultStatus`, OQ-40); bên phải khoảng ngày: nhãn ✎ "Từ ngày" + ô ngày, nhãn ✎ "Đến ngày" + ô ngày (nhãn `type-body font-medium text-fg-subtle` đặt bên trái ô, cách 8; ô cao 32, rộng 160). Lỗi khoảng ngày nằm dưới hai ô, `type-footnote text-fg-danger`.
      - **Thanh chọn nhiều** (chỉ khi đang chọn): xem mục "Chế độ chọn nhiều".
      - **Bảng** (DS 7.10) nằm sát mép card, viền trên `border-line-subtlest`, không khung riêng:
@@ -63,7 +63,7 @@
        - **Nhóm thời gian** "Hôm nay", "7 ngày qua", "Trước đó" (C4 bước 2) là một hàng tiêu đề nhóm trong bảng: nền `surface-sunken`, chữ `type-footnote font-medium text-fg-subtlest`, padding 8 16 (DS 8). Nhóm không có mục thì ẩn.
      - **"Xem thêm"** ✎: còn trang sau thì nút Secondary Gray căn giữa dưới bảng, cách 16, cuối card có padding 24 (OQ-37, DS 7.10).
 - **Bố cục dưới 1024** (tablet và mobile): bảng chuyển thành **danh sách thẻ** (DS 7.10 "Danh sách"; bảng 5 cột không đủ chỗ dưới 1024):
-  - Toolbar: ô tìm rộng hết; chip loại cây và segmented mỗi thứ một hàng, cuộn ngang khi không đủ chỗ; hai ô ngày cạnh nhau chia đôi, nhãn nằm trên ô (mobile: ô cỡ L).
+  - Toolbar: ô tìm rộng hết; lọc loại cây (hai chip) và segmented mỗi thứ một hàng, segmented cuộn ngang khi không đủ chỗ; hai ô ngày cạnh nhau chia đôi, nhãn nằm trên ô (mobile: ô cỡ L).
   - Mỗi nhóm thời gian là một dải tiêu đề như hàng nhóm của bảng, tràn hết bề ngang card.
   - Mỗi mục: padding 16 0, cách nhau đường liền `border-line-subtlest`; ảnh 56 bo 8; bên phải ảnh: tiêu đề `type-title` (cắt một dòng) và độ tin cậy `type-body font-medium` ở cuối dòng; hàng tag `ResultStatus` (+ `SeverityPill`); dòng meta `type-footnote text-fg-subtlest`: loại cây · tên cây · thời gian. Cuối mục là nút xoá (Text, icon). Cả mục bấm được, hover `bg-item-hover` bo 8.
   - Có dock: nội dung chừa 88 ở đáy.

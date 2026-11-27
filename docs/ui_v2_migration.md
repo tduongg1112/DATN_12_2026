@@ -30,7 +30,7 @@
 | M10 | Chấm chưa đọc của thông báo: DS `info`, screens oliu | Theo DS (`bg-indicator-info`) |
 | M11 | `/profile`: DS khuôn Biểu mẫu, screens khuôn Chi tiết | Theo DS: Biểu mẫu 720, có nút quay lại |
 | M12 | Lưới: chẩn đoán 8 + 4, thư viện 4/3/2/1 cột | Bố cục theo DS. Riêng mobile của `/diagnose` giữ "Chụp ảnh" là nút chính như screens |
-| M13 | BR-14 nay 7 loại cây: bộ lọc loại cây có 8 lựa chọn, quá ngưỡng 6 chip của DS 7.7 | **Dương chốt 27/11 (DS2-19):** chip "Tất cả" + chip sổ "Chọn loại cây" mở dropdown (`FilterChipSelect`). Áp ở `catalog` S1. Các màn người dùng còn hàng chip loại cây (`history`, `disease_library`, `diagnosis`, `my_plants`) chưa đổi, xem mục 15 |
+| M13 | BR-14 nay 7 loại cây: bộ lọc loại cây có 8 lựa chọn, quá ngưỡng 6 chip của DS 7.7 | **Dương chốt 27/11 (DS2-19):** chip "Tất cả" + chip sổ "Chọn loại cây" mở dropdown (`FilterChipSelect`). Áp cho mọi bộ lọc loại cây: `catalog` S1, `history` S1, `disease_library` S2 (27/11, mục 16). Ô chọn bắt buộc trong form (`diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2) giữ hàng chip |
 
 **Còn mở, chốt ở phiên U2 của feature tương ứng:**
 
@@ -554,7 +554,7 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - Chặn response `/auth/refresh` để giao diện nhận token có `role: ADMIN` (giao diện chỉ đọc payload). Mọi request thật vẫn gửi token gốc.
   - Trả dữ liệu giả cho `/admin/*`, dựng từ dữ liệu thật của API công khai: 7 loại cây, 26 bệnh, ảnh, nội dung chi tiết.
   - Trạng thái Nháp, Ẩn, mã lớp chưa gán, nhãn "không còn trong mô hình" và ảnh minh hoạ thứ 2–3 (ảnh bìa của bệnh cùng loại cây) là giá trị gán thêm để có đủ trạng thái.
-  - Không ghi gì vào CSDL. Chụp lại bằng tài khoản ADMIN thật khi có.
+  - Không ghi gì vào CSDL. **Đã chụp lại bằng tài khoản ADMIN thật ngày 27/11**, xem mục 17.
   - CSDL dev đã được seed lại từ phiên khác nên tài khoản thử cũ không còn; đã đăng ký lại cùng email.
 - **Checklist DS mục 11:** đạt cả 13 dòng.
 
@@ -573,5 +573,37 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - Duyệt hai câu mới "Hạng", "Số lượt".
   - Trang tạm `/admin` bỏ `card-stack` ngay ở đợt này.
 - Code dashboard làm theo prompt build feature khi tài liệu được duyệt (`design_system/PROMPT_claude_code.md`).
-- **Việc còn lại cho U3 hoặc phiên sau:** các màn người dùng còn hàng chip loại cây 8 lựa chọn (`history` S1, `disease_library` S2, chọn loại cây ở `diagnosis` S1 và form `my_plants`). Cần Dương chốt có đổi sang `FilterChipSelect` (DS2-19) không. Với ô chọn bắt buộc trong form, đề xuất giữ chip như form bệnh S2.
+- Hàng chip loại cây ở các màn người dùng: Dương chốt 27/11, xử lý ở mục 16.
+
+## 16. U2 bổ sung · lọc loại cây theo DS2-19 (27/11)
+
+- **Quyết định (Dương chốt 27/11):** đổi mọi bộ lọc loại cây sang chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`). Ô chọn loại cây bắt buộc trong form vẫn giữ hàng chip, xuống dòng khi thiếu chỗ (chọn loại cây ở `diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2).
+- **Đã đổi:** `history` S1 (`components/history/history-filters.tsx`), `disease_library` S2 `/library` (`components/library/library-list-view.tsx`). `catalog` S1 đã dùng từ mục 14.
+  - Đang tải danh sách loại cây: hiện khung chờ ở chỗ chip, tránh chip sổ hiện id thô khi mở link có sẵn bộ lọc (`/library?crop=3`). Tải danh sách lỗi: vẫn hiện bộ lọc, chỉ còn "Tất cả".
+  - Chữ "Chọn loại cây" thêm vào `lib/history/text.ts`, `lib/library/text.ts`.
+  - `/dev/design-check` thêm mẫu `FilterChipSelect` cạnh hàng chip lọc.
+- **Tài liệu:** `design_system/screens/history.md`, `design_system/screens/disease_library.md`, DS mục 13 dòng DS2-19.
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build` qua.
+  - Chụp `/library`, `/history` ở 1440, 1280, 1024, 768, 390, 360: không tràn ngang, không lỗi console.
+  - Ở 1440 và 390 có thêm ảnh panel đang mở và ảnh đã lọc "Cà chua": `docs/history/evidence/ui-v2/s1-crop-filter-*`, `docs/disease_library/evidence/ui-v2/s2-crop-filter-*`.
+  - Danh sách lịch sử là dữ liệu giả (chặn `GET /diagnoses`), dựng từ bệnh thật, vì tài khoản thử vừa đăng ký lại chưa có lượt nào.
+  - Ở 390 và 360, các lựa chọn cuối của `Segmented` dạng kết quả nằm ngoài khung nhìn: hàng này cuộn ngang theo thiết kế đã duyệt ở mục 12, không phải lỗi mới.
+
+## 17. Sau review `catalog` (27/11)
+
+- **Rule mới (Dương duyệt 27/11)**, ghi vào `.claude/rules/frontend/ui-design-rules.md` mục 2:
+  - Chuỗi dài không có khoảng trắng nằm cạnh nút (mã lớp, email, URL): cột chữ co được, chuỗi dùng `truncate` hoặc `[overflow-wrap:anywhere]`; kiểm bằng cách tìm nút bị card cắt.
+  - Bảng từ 5 cột trở lên: đo bề rộng ở 1024 với dữ liệu dài nhất; tràn thì gộp cột phụ, cắt chuỗi dài hoặc dùng danh sách thẻ.
+  - Nhóm chip bắt buộc chưa chọn: prop `invalid` của `FilterChipGroup` (viền chip `border-line-danger`).
+  - Lý do: các lỗi này phát hiện khi chụp `catalog` (nút bị card cắt ở 390; bảng S1 che cột nút từ 1280 trở xuống; nhóm chip thiếu lựa chọn không có dấu hiệu), dễ lặp ở màn có mã dài, bảng nhiều cột, form có chip.
+- **Phần dùng chung:** `ds/filter-chip.tsx` thêm prop `invalid` cho `FilterChipGroup`. Form bệnh (`catalog` S2) chuyển sang dùng prop này thay cho class tự viết.
+- **Form cây (`my_plants` S2/S4, Dương đồng ý 27/11):** nhóm chip loại cây chưa chọn có viền đỏ. Thay ảnh `docs/my_plants/evidence/ui-v2/S2-thieu-truong-*`.
+- **Chụp lại `catalog` bằng tài khoản ADMIN thật** (Dương cấp 27/11, thông tin đăng nhập chỉ giữ ngoài repo):
+  - Dữ liệu thật: 7 loại cây, 26 bệnh công khai, 32 nhãn đều đã gán.
+  - 41 ảnh thay bản giả lập cùng tên. Trạng thái rỗng, lỗi, đang tải vẫn giả lập bằng cách chặn response.
+  - Còn 6 ảnh giả lập vì dữ liệu thật chưa có trạng thái đó: `s2-edit-draft`, `s2-edit-hidden`, `s3-preview-draft-*`, `s6-sync-confirm-*`. Bỏ `s6-all-assigned` (dữ liệu thật đã cho đúng trạng thái này ở `s6-unassigned`).
+  - Mọi request ghi tới `/admin/*` khi chụp đều bị chặn; kiểm lại sau khi chụp: vẫn 26 bệnh công khai, 7/7 loại cây hiển thị.
+  - Kết quả: không tràn ngang, không có nút bị card cắt, không lỗi console. S2 ở 390, 360: nội dung cuối 740px, nút "Lưu" dính đáy từ 788px.
+- **`diagnosis` S1 (Dương đồng ý 27/11):** card "Loại cây" có lỗi (chưa chọn, hoặc API báo loại cây không hợp lệ) thì viền các chip cũng đổi đỏ, cạnh câu lỗi dưới hàng chip.
 

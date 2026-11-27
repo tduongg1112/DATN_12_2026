@@ -22,6 +22,8 @@ export const HISTORY_TEXT = {
   ALL: "Tất cả",
   /** ✎ tên nhóm chip cho trình đọc màn hình */
   CROP_FILTER_LABEL: "Lọc theo loại cây",
+  /** Chữ của chip sổ lọc loại cây (DS2-19, Dương đặt 27/11) */
+  CHOOSE_CROP: "Chọn loại cây",
   /** ✎ tên nhóm chip cho trình đọc màn hình */
   RESULT_FILTER_LABEL: "Lọc theo dạng kết quả",
   /** ✎ */

@@ -26,7 +26,7 @@ S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-codin
 | `Tag` `highlight` | `ds/status-tag.tsx` | Nhãn "Đang phổ biến" (BR-04): nền `bg-highlight`, chữ `text-fg`, không viết hoa toàn bộ. Một màn chỉ có loại tag nổi bật này |
 | `DiseaseCard` | `components/library/` | 3 kiểu: `feature`, `tile` (thẻ có ảnh, DS 7.8) và `row` (mục danh sách, DS 7.10). Liên kết nằm ở tên bệnh và phủ cả thẻ (cả thẻ bấm được, trình đọc màn hình chỉ đọc tên bệnh) |
 | `SearchField` | `ds/search-field.tsx` | Ô tìm DS 7.2: icon `Search` 16 đầu ô, nút xoá `X` có tooltip. Nhãn ẩn ✎ "Tìm theo tên bệnh"; nút xoá ✎ "Xoá nội dung tìm kiếm" |
-| `FilterChipGroup` | `ds/filter-chip.tsx` | Chip lọc chọn một (DS 7.7), `aria-pressed`, tên nhóm "Lọc theo loại cây". Mobile cuộn ngang |
+| `FilterChipSelect` | `ds/filter-chip.tsx` | Lọc loại cây (DS2-19, 27/11): chip "Tất cả" + chip sổ "Chọn loại cây", tên nhóm "Lọc theo loại cây". Thay hàng chip vì BR-14 nay 7 loại cây (8 lựa chọn, quá ngưỡng 6 của DS 7.7) |
 | `InfoList`, `InfoRow` | `ds/info-row.tsx` | Hàng thông tin ở S3 (DS 7.9) |
 | `EmptyState`, `ErrorState`, `Skeleton` | `ds/states/`, `ui/skeleton.tsx` | Minh hoạ theo DS 5.2 |
 
@@ -73,10 +73,10 @@ S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-codin
 - **Mục đích:** xem mọi bệnh công khai, lọc theo loại cây, tìm theo tên (US-02).
 - **Bố cục desktop (khuôn Danh sách, DS 8):**
   - Page header: tiêu đề "Bệnh cây hay gặp".
-  - Toolbar nằm trên lưới, không đặt trong card: `SearchField` rộng 320, cạnh đó là hàng chip "Tất cả" + loại cây từ L1 theo thứ tự trả về (Lúa, Ngô, Cà chua, Ớt, Khoai tây, BR-05).
+  - Toolbar nằm trên lưới, không đặt trong card: `SearchField` rộng 320, cạnh đó là lọc loại cây: chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`, DS2-19, Dương chốt 27/11): bấm chip sổ mở panel DS 7.4 liệt kê loại cây; đã chọn thì chip sổ hiện tên loại cây, tô như chip đang chọn; bấm "Tất cả" để bỏ lọc. Loại cây trong panel theo thứ tự L1 trả về (BR-05). Đang tải danh sách loại cây thì hiện khung chờ ở chỗ chip.
   - Lưới thẻ `tile`: 4 cột (≥ 1280), 3 cột (1024–1279), 2 cột (768–1023), khoảng cách 24 (tablet 16).
   - Còn trang sau thì có nút ✎ "Xem thêm" Secondary Gray, căn giữa cuối lưới (DS 7.10, OQ-37). Không dùng phân trang số.
-- **Bố cục mobile (< 768):** ô tìm rộng hết; chip cuộn ngang; lưới 1 cột thẻ `tile`; khoảng cách 16. Có dock.
+- **Bố cục mobile (< 768):** ô tìm rộng hết; hàng hai chip lọc loại cây; lưới 1 cột thẻ `tile`; khoảng cách 16. Có dock.
 - **Hành vi** (không đổi):
   - Gõ tìm: chờ 300 ms sau phím cuối mới gọi L2 ✎. Đổi chip thì gọi ngay. Mỗi lần đổi bộ lọc thì về trang 1.
   - Bộ lọc ghi lên URL (`/library?crop=<id>&q=<chữ>`) ✎, để quay lại từ S3 vẫn giữ bộ lọc.

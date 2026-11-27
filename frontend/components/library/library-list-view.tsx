@@ -4,7 +4,7 @@ import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { SearchX } from "lucide-react"
 
-import { FilterChipGroup, type ChipOption } from "@/components/ds/filter-chip"
+import { FilterChipSelect } from "@/components/ds/filter-chip"
 import { SearchField } from "@/components/ds/search-field"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
@@ -121,10 +121,10 @@ export function LibraryListView() {
     }
   }
 
-  const chipOptions: ChipOption<number | null>[] = [
-    { value: null, label: LIBRARY_TEXT.ALL_CROPS },
-    ...(crops.data ?? []).map((c) => ({ value: c.id, label: c.name })),
-  ]
+  const cropOptions = (crops.data ?? []).map((c) => ({
+    value: c.id,
+    label: c.name,
+  }))
 
   let content: React.ReactNode
   if (firstPage.error) {
@@ -184,7 +184,8 @@ export function LibraryListView() {
   return (
     // `grid-cols-1` (= minmax(0, 1fr)): hàng chip không xuống dòng không được nới rộng trang.
     <div className="grid grid-cols-1 gap-4 lg:gap-6">
-      {/* Toolbar (DS 7.2, 7.7): ô tìm rộng 320 (mobile rộng hết), chip cuộn ngang trên mobile. */}
+      {/* Toolbar (DS 7.2, 7.7): ô tìm rộng 320 (mobile rộng hết), lọc loại cây bằng chip
+          "Tất cả" + chip sổ "Chọn loại cây" (DS2-19). */}
       <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4">
         <SearchField
           value={text}
@@ -194,13 +195,20 @@ export function LibraryListView() {
           maxLength={QUERY_MAX_LENGTH}
           className="md:flex-none"
         />
-        <FilterChipGroup
-          options={chipOptions}
-          value={cropId}
-          onChange={(next) => applyFilter({ cropId: next, q: text })}
-          label={LIBRARY_TEXT.CROP_FILTER_LABEL}
-          className="min-w-0"
-        />
+        {/* Đang tải loại cây: khung chờ (tránh chip sổ hiện id thô khi mở link có `crop`). */}
+        {crops.data || crops.error ? (
+          <FilterChipSelect<number>
+            options={cropOptions}
+            value={cropId}
+            onChange={(next) => applyFilter({ cropId: next, q: text })}
+            label={LIBRARY_TEXT.CROP_FILTER_LABEL}
+            allLabel={LIBRARY_TEXT.ALL_CROPS}
+            placeholder={LIBRARY_TEXT.CHOOSE_CROP}
+            className="min-w-0"
+          />
+        ) : (
+          <Skeleton className="h-8 w-56 rounded-full" />
+        )}
       </div>
       {content}
     </div>

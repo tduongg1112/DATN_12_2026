@@ -396,7 +396,8 @@ export function HistoryListView() {
             className="p-4 md:p-6"
             text={text}
             onTextChange={handleTextChange}
-            crops={crops.data}
+            // Lỗi tải loại cây: vẫn hiện bộ lọc (chỉ còn "Tất cả").
+            crops={crops.error ? [] : crops.data}
             cropId={filter.cropId}
             onCropChange={(cropId) => applyFilter({ cropId })}
             resultType={filter.resultType}

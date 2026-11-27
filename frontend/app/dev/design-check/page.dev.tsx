@@ -16,7 +16,7 @@ import {
 import { Alert } from "@/components/ds/alert"
 import { Breadcrumb } from "@/components/ds/breadcrumb"
 import { ConfidenceMeter } from "@/components/ds/confidence-meter"
-import { FilterChipGroup } from "@/components/ds/filter-chip"
+import { FilterChipGroup, FilterChipSelect } from "@/components/ds/filter-chip"
 import { HealthStatus } from "@/components/ds/health-status"
 import { IconButton } from "@/components/ds/icon-button"
 import { ImageDropzone } from "@/components/ds/image-dropzone"
@@ -745,6 +745,15 @@ export default function DesignCheckPage() {
                 </span>
               </div>
               <FilterChipGroup label="Loại cây" options={CROPS} value={crop} onChange={setCrop} />
+              {/* DS2-19: lọc loại cây khi quá 6 lựa chọn */}
+              <FilterChipSelect<string>
+                label="Lọc theo loại cây"
+                allLabel="Tất cả"
+                placeholder="Chọn loại cây"
+                options={CROPS.filter((c): c is { value: string; label: string } => c.value !== null)}
+                value={crop}
+                onChange={setCrop}
+              />
               <Segmented
                 label="Dạng kết quả"
                 value={result}
