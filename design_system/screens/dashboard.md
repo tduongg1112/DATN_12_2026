@@ -1,92 +1,133 @@
 # Design — Xem dashboard & báo cáo (`dashboard`)
 
-> **Trạng thái:** DRAFT (build-first 25/11, chờ Dương duyệt) · Theo design system `../design/` (xem `code/design_overview.md`).
-> **Nơi đặt (TD-11):** `design/screens/dashboard.md`, ngoài git. Nguồn nghiệp vụ: `code/docs/dashboard/specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12. API: `code/docs/dashboard/api_dashboard.md`.
-> **Khuôn "Quản trị" (design/06):** nền xám, dock dọc, **bento số liệu**, bảng; thiết kế cho desktop trước (OQ-39). Ở 390 không vỡ, không tràn ngang.
-> Chữ đánh dấu ✎ là câu Claude soạn, **chờ duyệt** (OQ-65). Chữ không đánh dấu lấy từ C4 (Bảng 4.11, 4.12), specs hoặc đã duyệt ở feature trước.
+> **Trạng thái:** DRAFT (build-first 25/11, chờ Dương duyệt). **Bố cục và thành phần viết lại theo design system web v2 ngày 26/11 (U2), Dương duyệt bố cục 27/11.** Feature chưa build: U2 chỉ sửa file này; code làm theo prompt build feature khi tài liệu được duyệt (`design_system/PROMPT_claude_code.md`, bảng U2). Danh sách màn, câu chữ và hành vi giữ như bản 25/11.
+> **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/dashboard.md`. Nguồn nghiệp vụ: `docs/dashboard/specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12. API: `docs/dashboard/api_dashboard.md`.
+> **Khung quản trị (DS 6.3, DS2-02, DS2-12):** sidebar tối, mục "Dashboard" ở đầu menu quản trị. Nội dung dùng hết bề rộng. Dưới 768: thanh trên có nút "Mở menu" (drawer trái), không có dock.
+> **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
+> Chữ đánh dấu ✎ là câu Claude soạn, **chờ duyệt** (OQ-65). Chữ không đánh dấu lấy từ C4 (Bảng 4.11, 4.12), specs hoặc đã duyệt ở feature trước. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 27/11.
 
 ## Danh sách màn hình
 
-| # | Màn hình | Route | Khuôn trang | Phục vụ |
+| # | Màn hình | Route | Khuôn trang (DS 6.6) | Phục vụ |
 |---|---|---|---|---|
-| S1 | Dashboard | `/admin` (`?range=7|30|90` hoặc `?from=yyyy-MM-dd&to=yyyy-MM-dd`) | Quản trị, bento | US-01, US-02 · BR-01, 02, 04 → 06 |
-| S2 | Chi tiết chỉ số | `/admin/diagnoses?range=…` (hoặc `from`, `to`) `&result=&crop=&disease=` | Quản trị, danh sách | US-03 · BR-03, 05 |
+| S1 | Dashboard | `/admin` (`?range=7|30|90` hoặc `?from=yyyy-MM-dd&to=yyyy-MM-dd`) | Tổng quan (khung quản trị) | US-01, US-02 · BR-01, 02, 04 → 06 |
+| S2 | Chi tiết chỉ số | `/admin/diagnoses?range=…` (hoặc `from`, `to`) `&result=&crop=&disease=` | Danh sách (khung quản trị) | US-03 · BR-03, 05 |
 
-- `/admin` là trang mặc định sau khi quản trị viên đăng nhập (C4 UC01 5a; đã làm ở `auth`), thay trang tạm hiện nay. Dock: mục "Dashboard" (đã có).
+- `/admin` là trang mặc định sau khi quản trị viên đăng nhập (C4 UC01 5a; đã làm ở `auth`), thay trang tạm hiện nay.
 - Khoảng thời gian nằm trên URL để quay lại từ S2 vẫn giữ khoảng đã chọn. URL chỉ chứa ngày `yyyy-MM-dd`; `from`, `to` ISO gửi API do giao diện tính theo giờ máy (OQ-61 ✎).
 
-**Thành phần mới (TD-34 ✎):** biểu đồ đường và biểu đồ tròn chưa có trong design/05, nên dựng bằng SVG theo 6 câu hỏi của design/00. Không thêm thư viện biểu đồ.
+**Thành phần:**
 
-| Thành phần | Đặt ở | Trả lời 6 câu hỏi của design/00 |
+| Thành phần | Nơi | Ghi chú |
 |---|---|---|
-| `RangePicker` | `components/dashboard/` | Dùng lại `FilterChips` ("7 ngày", "30 ngày", "90 ngày", "Tuỳ chọn") và 2 ô ngày như bộ lọc của `history` |
-| `LineChart` | `components/ds/` | (1) Không có sẵn; gần nhất là `.bars`. (2) Đường bo tròn đầu và khớp nối (`stroke-linecap/linejoin: round`), điểm tròn. (3) Đặt trên card trắng, không bóng. (4) Một màu: đường `#282828` dày 2, lưới ngang nét đứt `--line-hairline`. (5) Ngày đang chọn: chấm oliu `#CBD77E` viền `#282828`, số `num-md` kèm đơn vị bé ngay trên chấm. (6) Chạm hoặc rê bất kỳ đâu trên biểu đồ chọn ngày gần nhất; bàn phím: mũi tên trái phải. Trục ngang chỉ ghi ngày đầu, giữa, cuối (`dd/MM`); trục dọc ghi 0 và giá trị lớn nhất |
-| `DonutChart` | `components/ds/` | (1) Không có sẵn; cùng họ hình tròn với dial, cung sọc. (2) Vành tròn dày 28, các phần cách nhau một khe trắng nhỏ. (3) Không bóng. (4) Ba màu của "biểu đồ nhiều chuỗi" ở design/05: `#282828`, `#CBD77E`, `#E6CA9A`, luôn có chú giải (design/05). (5) Giữa vành: tổng số `num-lg` và đơn vị bé. (6) Chú giải là các hàng bấm được (cao ≥ 44), không phải bấm vào từng lát nhỏ |
-| `BarChart` | `components/ds/` | Dùng `.bars` có sẵn (design/05): cột `#E6E6E6`, cột đang chọn `--active` sọc ngang, giá trị cột đang chọn ở phía trên bằng `num-md` kèm đơn vị. Mỗi cột là một nút |
-| Bảng số liệu ẩn | trong mỗi biểu đồ | Bảng `sr-only` (ngày/nhóm – số lượt) cho trình đọc màn hình; vùng SVG `aria-hidden` |
+| `AdminPageShell`, `PageHeader` | `layout/`, `ds/page-header.tsx` | S1: tiêu đề. S2: nút quay lại + tiêu đề + mô tả (dòng tóm tắt bộ lọc) |
+| `Segmented` | `ds/segmented.tsx` | Chọn khoảng "7 ngày", "30 ngày", "90 ngày", "Tuỳ chọn" (DS 7.7: 4 lựa chọn loại trừ nhau) |
+| Ô ngày | `ui/input` (`FIELD_CONTROL_CLASS`) | Như bộ lọc ngày của `history` (nhãn bên trái ô, ô rộng 160) |
+| `Card`, `CardHeader`, `CardTitle`, `CardAction` | `ui/card.tsx` | Mỗi chỉ số một card; link "Xem chi tiết" kèm `ArrowRight` 16 ở header card (DS 7.8) |
+| `Kpi` | `ds/kpi.tsx` | Hàng KPI 4 card (DS 7.18) |
+| `StatusTag` | `ds/status-tag.tsx` | So sánh kỳ trước của "Người dùng mới" (tag tone, DS 7.18); dạng kết quả ở S2 (`ResultStatus`) |
+| `InfoList`, `InfoRow` | `ds/info-row.tsx` | Card "Chất lượng mô hình" |
+| `Tag` | `ds/status-tag.tsx` | "Phiên bản mô hình" (tag trung tính) |
+| `Table` … `TableCell` | `ui/table.tsx` | Bảng xếp hạng bệnh, bảng số bệnh công khai, bảng S2 |
+| `Pagination` | `ds/pagination.tsx` | S2 |
+| `LineChart`, `DonutChart`, `BarChart` | `components/ds/` (mới, TD-34 đã chốt 27/11) | SVG tự vẽ theo DS 7.19, không thêm thư viện. Quy cách ở dưới |
+| `ResultStatus`, `CoverImage`, `historyTitle` | `ds/`, `components/history/history-row.tsx` | S2 dùng lại cách đặt tiêu đề theo dạng kết quả (OQ-43) |
+| `Dialog` | `ui/dialog.tsx` | S2 ảnh lớn (modal nội dung ~880, DS 7.11) |
+| `EmptyState`, `ErrorState`, `Skeleton`, `OfflineBanner` | `ds/states/`, `ui/skeleton.tsx` | Minh hoạ DS 5.2 `dashboard-empty` ("Khoảng thời gian chưa có dữ liệu"), `error` |
 
-**Màu biểu đồ tròn ✎:** "Phát hiện bệnh" `#282828`, "Cây khoẻ mạnh" `#CBD77E`, "Chưa xác định" `#E6CA9A`. Chữ của chú giải dùng đúng nhãn `ResultStatus` (Bảng 4.4, OQ-40).
+**Biểu đồ (TD-34, Dương chốt 27/11; DS 2.5, 7.19).** Mỗi biểu đồ: vùng SVG `aria-hidden`, kèm bảng `sr-only` (ngày hoặc nhóm – số lượt) cho trình đọc màn hình; luôn có chú giải hoặc nhãn bằng chữ; chuyển động theo token `--dur-*` (về 0 khi `prefers-reduced-motion`).
+
+| Thành phần | Quy cách |
+|---|---|
+| `LineChart` | Lưới ngang nét đứt `border-line-subtlest`, không lưới dọc. Nhãn trục `type-footnote text-fg-subtlest`: trục ngang chỉ ghi ngày đầu, giữa, cuối (`dd/MM`); trục dọc ghi 0 và giá trị lớn nhất. Đường dày 2 màu `chart-1`, đầu và khớp nối bo tròn, điểm tròn 6. Rê chuột hoặc chạm bất kỳ đâu chọn ngày gần nhất; bàn phím: vùng biểu đồ nhận focus, mũi tên trái phải đổi ngày. Ngày đang chọn hiện tooltip sáng (DS 7.5): `dd/MM/yyyy` và "{n} lượt" |
+| `DonutChart` | Vành tròn dày 28, các phần cách nhau khe 2 màu `surface`. Giữa vành: tổng `type-h3` và đơn vị ✎ "lượt" `type-footnote text-fg-subtlest`. Màu theo DS 2.5 (giữ màu đã đề xuất 25/11, đổi sang token): "Phát hiện bệnh" `chart-1`, "Cây khoẻ mạnh" `chart-2`, "Chưa xác định" `chart-3`. Chú giải là các hàng bấm được (cao 32, dưới 768 cao 44): ô màu 8 bo 2, nhãn dạng kết quả (chữ của `ResultStatus`, Bảng 4.4, OQ-40), số lượt căn phải, phần trăm 1 chữ số `text-fg-subtle`. Không bấm vào từng lát |
+| `BarChart` | Cột bo trên 4, màu gray-200 (token Semantic tương ứng, thiếu thì thêm khi build theo luật token); cột đang chọn `--stripe-brand`. Giá trị cột đang chọn ghi phía trên cột `type-body font-medium`. Nhãn dưới cột là tên loại cây `type-footnote text-fg-subtlest`. Mỗi cột là một nút (`aria-pressed`), dùng được bằng bàn phím |
 
 ---
 
 ## S1. Dashboard
 
-- **Thanh đầu trang:** tiêu đề "Dashboard" (C4 bước 1); bên phải chuông (đã có).
-- **Hàng khoảng thời gian** (dưới thanh đầu trang, không trong card): `RangePicker`, mặc định "30 ngày" (BR-01). Chọn "Tuỳ chọn" thì hiện 2 ô "Từ ngày", "Đến ngày" (đã duyệt ở `history`), `max` là hôm nay; ngày bắt đầu sau ngày kết thúc: "Ngày bắt đầu phải trước ngày kết thúc" (đã duyệt ở `history`); quá 366 ngày ✎ "Khoảng thời gian tối đa 366 ngày". Đổi khoảng thì tải lại mọi chỉ số cùng lúc (BR-01). Dưới hàng chip, dòng phụ ✎ "Từ dd/MM/yyyy đến dd/MM/yyyy".
-- **Bento desktop (lưới 12, khoảng cách 20):**
+- **Bố cục desktop (≥ 1024, khuôn Tổng quan, DS 8 "Quản trị: dashboard"; lưới 12, cách 24):**
+  1. **Page header:** tiêu đề "Dashboard" (C4 bước 1). Chuông và menu tài khoản đã ở thanh trên (DS2-02).
+  2. **Hàng khoảng thời gian** (không trong card): `Segmented` "7 ngày" · "30 ngày" · "90 ngày" · "Tuỳ chọn" ✎, mặc định "30 ngày" (BR-01). Chọn "Tuỳ chọn" thì bên phải hiện 2 ô "Từ ngày", "Đến ngày" (đã duyệt ở `history`), `max` là hôm nay; ngày bắt đầu sau ngày kết thúc: "Ngày bắt đầu phải trước ngày kết thúc" (đã duyệt ở `history`); quá 366 ngày ✎ "Khoảng thời gian tối đa 366 ngày" (lỗi `type-footnote text-fg-danger` dưới hai ô). Dưới hàng, `type-footnote text-fg-subtlest` ✎ "Từ dd/MM/yyyy đến dd/MM/yyyy". Đổi khoảng thì tải lại mọi chỉ số cùng lúc (BR-01).
+  3. **Hàng KPI** (4 card, mỗi card 3 cột):
 
-  | Hàng | Card | Cột | Nội dung |
-  |---|---|---|---|
-  | 1 | "Số lượt chẩn đoán" | 8 | Tổng `num-lg` + đơn vị ✎ "lượt"; `LineChart` theo ngày. Nút chữ ✎ "Xem chi tiết" → S2 (tất cả) |
-  | 1 | ✎ "Người dùng" | 4 | `stat-row` "Người dùng mới": số; dòng phụ ✎ "+{n}% so với kỳ trước" / "−{n}% so với kỳ trước", kỳ trước bằng 0 thì ✎ "Kỳ trước: {n}". `stat-row` "Người dùng hoạt động". Không có xem chi tiết (OQ-64 ✎) |
-  | 2 | "Tỷ lệ dạng kết quả" | 4 | `DonutChart`; chú giải 3 hàng: chấm màu, nhãn `ResultStatus`, số lượt, phần trăm (1 chữ số). Bấm hàng → S2 lọc dạng kết quả |
-  | 2 | "Phân bố theo loại cây" | 4 | `BarChart`, cột đang chọn mặc định là cột cao nhất; nhãn là tên loại cây. Dưới biểu đồ nút chữ ✎ "Xem các lượt của {loại cây}" → S2 lọc loại cây |
-  | 2 | ✎ "Chất lượng mô hình" | 4 | `stat-row`: "Độ tin cậy trung bình" (`81,2` + `%`); "Tỷ lệ "Chưa xác định"" (`12,5` + `%`, bấm → S2 lọc "Chưa xác định"); "Thời gian phản hồi trung bình" (`2,3` + ✎ "giây"); "Phiên bản mô hình" là `.tag` (chưa có lượt: "—") |
-  | 3 | "Bệnh phát hiện nhiều nhất" | 8 | `.list` tối đa 5 hàng: thứ hạng `01`–`05`, tên bệnh `title`, loại cây `caption`, số lượt bên phải. Bấm hàng → S2 lọc bệnh |
-  | 3 | "Số bệnh đang công khai" | 4 | Bảng nhỏ (design/05 "Bảng quản trị"): loại cây – số bệnh; hàng cuối ✎ "Tổng". Không phụ thuộc khoảng thời gian, dòng phụ ✎ "Theo danh mục hiện tại" |
+     | Card | Nội dung |
+     |---|---|
+     | "Số lượt chẩn đoán" | Tổng `type-h2` + đơn vị ✎ "lượt" |
+     | "Người dùng mới" | Số `type-h2`; dưới là `StatusTag` so với kỳ trước: tăng ✎ "+{n}% so với kỳ trước" (`success`), giảm ✎ "−{n}% so với kỳ trước" (`danger`), bằng 0 dùng tone `neutral`; kỳ trước bằng 0 thì thay tag bằng `type-footnote text-fg-subtlest` ✎ "Kỳ trước: {n}" |
+     | "Người dùng hoạt động" | Số `type-h2` |
+     | "Độ tin cậy trung bình" | `81,2` `type-h2` + `%` |
 
-- **Mobile:** một cột theo thứ tự: khoảng thời gian → số lượt → người dùng → tỷ lệ dạng kết quả → loại cây → chất lượng mô hình → bệnh nhiều nhất → số bệnh công khai. Hàng chip cuộn ngang.
-- **Định dạng số ✎:** dấu phẩy thập phân, dấu chấm hàng nghìn (`1.234`); phần trăm 1 chữ số thập phân; thời gian phản hồi theo giây, 1 chữ số; số lượt không có phần thập phân.
+     Nhóm "Người dùng" không có xem chi tiết (OQ-64 ✎).
+  4. **Lưới 8 + 4:**
+     - Trái: card "Số lượt chẩn đoán" (tiêu đề card, header phải là link ✎ "Xem chi tiết" + `ArrowRight` → S2 tất cả), `LineChart` theo ngày, cao 240.
+     - Phải: card "Tỷ lệ dạng kết quả": `DonutChart` 160 ở trên, chú giải 3 hàng ở dưới; bấm hàng → S2 lọc dạng kết quả.
+  5. **Lưới 8 + 4:**
+     - Trái: card "Phân bố theo loại cây": `BarChart` cao 240, cột đang chọn mặc định là cột cao nhất. Header phải là link ✎ "Xem các lượt của {loại cây}" + `ArrowRight` → S2 lọc loại cây đang chọn.
+     - Phải: card ✎ "Chất lượng mô hình", `InfoList`:
+       - "Tỷ lệ "Chưa xác định"": `12,5%` `type-body font-medium`, là link → S2 lọc "Chưa xác định".
+       - "Thời gian phản hồi trung bình": `2,3` ✎ "giây".
+       - "Phiên bản mô hình": tag trung tính (chưa có lượt: "—").
+  6. **Lưới 8 + 4** (Dương chốt 27/11, thay "bảng xếp hạng 12 cột" của DS 8):
+     - Trái: card "Bệnh phát hiện nhiều nhất", bảng xếp hạng tối đa 5 dòng nằm sát mép card: cột hạng `01`–`05` `tabular-nums text-fg-subtlest` (tiêu đề ẩn ✎ **mới** "Hạng") · "Tên bệnh" `type-body font-medium` · "Loại cây" · ✎ **mới** "Số lượt" (căn phải). Cả dòng bấm được → S2 lọc bệnh.
+     - Phải: card "Số bệnh đang công khai", mô tả card ✎ "Theo danh mục hiện tại" (không phụ thuộc khoảng thời gian); bảng nhỏ sát mép card: "Loại cây" · "Số bệnh" (căn phải); dòng cuối ✎ "Tổng" `font-medium` nền `surface-subtle`.
+- **768–1023 (lưới 8, cách 16):** hàng KPI 2 × 2; các cặp 8 + 4 xếp dọc, mỗi card rộng hết.
+- **Mobile (< 768):** một cột theo thứ tự: khoảng thời gian (`Segmented` rộng hết; hai ô ngày xếp dưới) → KPI 2 × 2 → số lượt → tỷ lệ dạng kết quả → loại cây → chất lượng mô hình → bệnh nhiều nhất (danh sách thẻ thay bảng, DS 7.10) → số bệnh công khai. Biểu đồ đường và cột cao 200.
+- **Định dạng số ✎:** dấu phẩy thập phân, dấu chấm hàng nghìn (`1.234`); phần trăm 1 chữ số thập phân; thời gian phản hồi theo giây, 1 chữ số; số lượt không có phần thập phân. Số dùng `tabular-nums`.
 - **Trạng thái:**
 
   | Trạng thái | Thể hiện | Câu |
   |---|---|---|
   | Đang tải lần đầu | `Skeleton` đúng hình các card | — |
-  | Đang tải lại (đổi khoảng) | Giữ số cũ, làm mờ nhẹ các card, khoá `RangePicker` | — |
-  | Không có lượt nào trong khoảng (BR-06) | Card số lượt, tỷ lệ dạng kết quả, loại cây, bệnh nhiều nhất: thay biểu đồ bằng câu; thẻ số hiện `0`, giá trị trung bình hiện "—" | "Chưa có dữ liệu trong khoảng thời gian này" |
-  | Lỗi | `ErrorState` thay bento, nút thử lại | `message` |
+  | Đang tải lại (đổi khoảng) | Giữ số cũ, card mờ 60%, khoá `Segmented` và ô ngày | — |
+  | Không có lượt nào trong khoảng (BR-06) | Card số lượt, tỷ lệ dạng kết quả, loại cây, bệnh nhiều nhất: thay biểu đồ bằng `EmptyState` cỡ nhỏ (minh hoạ `dashboard-empty` 80); KPI hiện `0`, giá trị trung bình hiện "—" | "Chưa có dữ liệu trong khoảng thời gian này" |
+  | Lỗi | `ErrorState` (minh hoạ `error`) thay toàn bộ phần dưới hàng khoảng thời gian, nút thử lại | `message` |
   | Mất mạng | `OfflineBanner` | "Đang ngoại tuyến." |
 
 ## S2. Chi tiết chỉ số
 
-- **Thanh đầu trang:** nút quay lại (về S1 với cùng khoảng thời gian), tiêu đề theo bộ lọc ✎: "Lượt chẩn đoán"; lọc "Chưa xác định" thì ✎ "Lượt "Chưa xác định"" (C4 bước 5).
-- **Dòng tóm tắt bộ lọc:** khoảng ✎ "dd/MM/yyyy – dd/MM/yyyy" · dạng kết quả · loại cây · bệnh (chỉ những gì đang lọc), và tổng ✎ "{n} lượt".
-- **Danh sách** (BR-03: ảnh, kết quả, độ tin cậy, loại cây, thời gian), mỗi hàng:
-  - Ảnh nhỏ 56 bo 16 (ảnh đã chỉnh, là ảnh gửi cho mô hình). Lượt người dùng đã xoá: khối xám icon `image-off`, chú thích ✎ "Người dùng đã xoá lượt này" (`history` BR-09).
-  - Tiêu đề theo dạng kết quả như `history` (OQ-43); `ResultStatus`; ✎ "Độ tin cậy {n}%".
-  - Lượt "Chưa xác định": thêm dòng ✎ "Mô hình dự đoán: {tên bệnh | Cây khoẻ mạnh}" (OQ-64 ✎).
-  - Loại cây · thời gian `HH:mm, dd/MM/yyyy`.
-  - Bấm ảnh (khi có): hộp thoại ✎ "Ảnh đã gửi chẩn đoán" hiện ảnh lớn và các thông tin trên.
-- Không hiện tên, email người dùng hay cây trồng (OQ-64 ✎).
-- Desktop: bảng quản trị (cột Ảnh, Kết quả, Độ tin cậy, Loại cây, Thời gian). Mobile: `.list` mỗi lượt một hàng.
-- `Pagination` (dùng lại của `catalog`), 20 lượt mỗi trang ✎.
-- **Trạng thái:** rỗng "Chưa có dữ liệu trong khoảng thời gian này"; đang tải `Skeleton` 6 hàng; lỗi `ErrorState`; mất mạng `OfflineBanner`.
+- **Page header:** nút quay lại (về S1 với cùng khoảng thời gian), tiêu đề theo bộ lọc ✎: "Lượt chẩn đoán"; lọc "Chưa xác định" thì ✎ "Lượt "Chưa xác định"" (C4 bước 5). Mô tả page header (`type-body text-fg-subtle`, DS 6.5) là dòng tóm tắt bộ lọc: khoảng ✎ "dd/MM/yyyy – dd/MM/yyyy" · dạng kết quả · loại cây · bệnh (chỉ những gì đang lọc) · tổng ✎ "{n} lượt".
+- **Một card, padding 0, chứa bảng** (BR-03: ảnh, kết quả, độ tin cậy, loại cây, thời gian), như bảng của `history` S1:
+
+  | Cột | Nội dung |
+  |---|---|
+  | "Kết quả" | Ảnh 40 bo 6 (ảnh đã chỉnh, là ảnh gửi cho mô hình) + tiêu đề theo dạng kết quả như `history` (OQ-43) `type-body font-medium`, dưới là loại cây `type-footnote text-fg-subtlest`. Lượt "Chưa xác định": thêm dòng `type-footnote text-fg-subtle` ✎ "Mô hình dự đoán: {tên bệnh | Cây khoẻ mạnh}" (OQ-64 ✎). Lượt người dùng đã xoá: ô 40 nền `bg-neutral-subtlest` icon `ImageOff` 20, chú thích ✎ "Người dùng đã xoá lượt này" (`history` BR-09) |
+  | "Trạng thái" | `ResultStatus` |
+  | "Thời gian" | `HH:mm, dd/MM/yyyy` |
+  | "Độ tin cậy" | ✎ "{n}%" `type-body font-medium`, căn phải |
+
+  - Bấm dòng (khi có ảnh): modal nội dung ~880 ✎ "Ảnh đã gửi chẩn đoán": trái ảnh vuông, phải `InfoList` các thông tin trên; nút đóng `X`. Dưới 768 là sheet.
+  - Không hiện tên, email người dùng hay cây trồng (OQ-64 ✎).
+  - `Pagination` dưới bảng, 20 lượt mỗi trang ✎.
+- **Mobile (< 768):** danh sách thẻ (DS 7.10): ảnh 56, tiêu đề + độ tin cậy cùng dòng, `ResultStatus`, dòng meta loại cây · thời gian.
+- **Trạng thái:** rỗng `EmptyState` (minh hoạ `dashboard-empty`) "Chưa có dữ liệu trong khoảng thời gian này"; đang tải `Skeleton` 6 dòng; lỗi `ErrorState`; mất mạng `OfflineBanner`.
 
 ## Luồng màn hình
 
 ```
 Đăng nhập ADMIN ──► S1 (30 ngày) ── đổi khoảng ──► S1 tính lại
-S1 ── "Xem chi tiết" / lát tỷ lệ / "Tỷ lệ Chưa xác định" / cột loại cây / hàng bệnh ──► S2 (lọc tương ứng)
-S2 ── bấm ảnh ──► hộp thoại ảnh lớn · quay lại ──► S1 (giữ khoảng)
+S1 ── "Xem chi tiết" / hàng chú giải tỷ lệ / "Tỷ lệ Chưa xác định" / "Xem các lượt của {loại cây}" / dòng bệnh ──► S2 (lọc tương ứng)
+S2 ── bấm dòng ──► hộp thoại ảnh lớn · quay lại ──► S1 (giữ khoảng)
 ```
 
 ## Chữ Claude soạn (OQ-65, chờ duyệt)
 
-- **S1:** "7 ngày" · "30 ngày" · "90 ngày" · "Tuỳ chọn" · "Từ dd/MM/yyyy đến dd/MM/yyyy" · "Khoảng thời gian tối đa 366 ngày" · "lượt" · "Xem chi tiết" · "Người dùng" · "+{n}% so với kỳ trước" · "−{n}% so với kỳ trước" · "Kỳ trước: {n}" · "Chất lượng mô hình" · "giây" · "Xem các lượt của {loại cây}" · "Tổng" · "Theo danh mục hiện tại"
-- **S2:** "Lượt chẩn đoán" · "Lượt "Chưa xác định"" · "dd/MM/yyyy – dd/MM/yyyy" · "{n} lượt" · "Độ tin cậy {n}%" · "Mô hình dự đoán: {…}" · "Người dùng đã xoá lượt này" · "Ảnh đã gửi chẩn đoán"
+- **S1:** "7 ngày" · "30 ngày" · "90 ngày" · "Tuỳ chọn" · "Từ dd/MM/yyyy đến dd/MM/yyyy" · "Khoảng thời gian tối đa 366 ngày" · "lượt" · "Xem chi tiết" · "+{n}% so với kỳ trước" · "−{n}% so với kỳ trước" · "Kỳ trước: {n}" · "Chất lượng mô hình" · "giây" · "Xem các lượt của {loại cây}" · "Tổng" · "Theo danh mục hiện tại"
+- **S2:** "Lượt chẩn đoán" · "Lượt "Chưa xác định"" · "dd/MM/yyyy – dd/MM/yyyy" · "{n} lượt" · "{n}%" · "Mô hình dự đoán: {…}" · "Người dùng đã xoá lượt này" · "Ảnh đã gửi chẩn đoán"
+- **U2 (duyệt 27/11):** "Hạng" (tiêu đề ẩn của cột hạng) · "Số lượt" (tiêu đề cột bảng xếp hạng). Bỏ tiêu đề card ✎ "Người dùng" vì hai chỉ số người dùng chuyển lên hàng KPI
 - **Lỗi API mới:** `DASHBOARD_RANGE_INVALID` "Khoảng thời gian không hợp lệ (tối đa 366 ngày)"
-- **Lấy từ C4 hoặc đã duyệt, không phải soạn:** "Dashboard", tên các chỉ số của Bảng 4.12, "Chưa có dữ liệu trong khoảng thời gian này" (C4 4.1), nhãn dạng kết quả (Bảng 4.4), "Chưa đủ chắc chắn để kết luận", "Cây khoẻ mạnh" (OQ-43), "Từ ngày", "Đến ngày", "Ngày bắt đầu phải trước ngày kết thúc" (OQ-44), "Trang trước", "Trang sau" (OQ-60)
+- **Lấy từ C4 hoặc đã duyệt, không phải soạn:** "Dashboard", tên các chỉ số của Bảng 4.12, "Chưa có dữ liệu trong khoảng thời gian này" (C4 4.1), nhãn dạng kết quả (Bảng 4.4), "Chưa đủ chắc chắn để kết luận", "Cây khoẻ mạnh" (OQ-43), "Từ ngày", "Đến ngày", "Ngày bắt đầu phải trước ngày kết thúc" (OQ-44), "Trang trước", "Trang sau" (OQ-60), "Kết quả", "Trạng thái" (`history` U2), "Tên bệnh", "Loại cây", "Số bệnh" (`catalog`)
 
-## Checklist (design/README)
+## Checklist (DS mục 11)
 
-Chỉ dùng token; tối đa một vùng oliu lớn (biểu đồ chỉ dùng oliu cho điểm đang chọn và một lát của biểu đồ tròn); một nút đen mỗi khu vực; dạng kết quả có cả màu lẫn chữ; biểu đồ có chú giải và bảng số liệu cho trình đọc màn hình; không tràn ngang ở 360; nút chỉ có icon có `aria-label`; chụp 1440 và 390 làm evidence.
+Chỉ token Semantic (màu biểu đồ qua `chart-*`, `--stripe-brand`); thang chữ DS 3.3; S1 không có nút Primary, S2 không có Primary; trạng thái và dạng kết quả có cả màu lẫn chữ; biểu đồ có chú giải và bảng số liệu cho trình đọc màn hình; mọi phần tử bấm được trong biểu đồ dùng được bằng bàn phím và có focus nhìn thấy; không tràn ngang ở 360; chụp 1440 và 390 vào `docs/dashboard/evidence/`.
+
+## Quyết định khi chuyển sang DS v2 (Dương chốt 27/11)
+
+| # | Câu hỏi | Chốt |
+|---|---|---|
+| Q1 | DS 7.19 ghi TD-34 "đã chốt" nhưng TD-34 còn chờ duyệt (R6) | Duyệt TD-34: tự vẽ SVG theo DS 7.19, không thêm thư viện biểu đồ. Đã ghi vào `open_questions.md` |
+| Q2 | DS 8 ghi "bảng xếp hạng 12 cột", còn bảng "Số bệnh đang công khai" chưa có chỗ | Hàng cuối 8 + 4: bảng xếp hạng 8 cột, bảng số bệnh công khai 4 cột |
+| Q3 | Hàng KPI 4 card gồm chỉ số nào | "Số lượt chẩn đoán", "Người dùng mới", "Người dùng hoạt động", "Độ tin cậy trung bình". Ba chỉ số còn lại của nhóm mô hình ở card "Chất lượng mô hình". Duyệt hai câu mới "Hạng", "Số lượt" |
+| Q4 | Trang tạm `/admin` dùng wrapper cũ `ds/card-stack` | Đổi ở U2 (27/11): `ui/card` + `EmptyState` minh hoạ `maintenance`, giữ câu "Trang đang được xây dựng." |

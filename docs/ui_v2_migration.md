@@ -63,7 +63,7 @@
 | R3 | Kiểm tra frontend bằng `npm run lint`, `typecheck`, `build`. Frontend chưa có test runner, `next.config.ts` chưa bật `output: "export"` |
 | R4 | Chụp màn: trang không cần đăng nhập (`/dev/*`, `/login`) chụp bằng Chrome có sẵn trên máy qua DevTools Protocol (giả lập đúng bề rộng, kể cả < 500), không thêm thư viện. Trang của feature cần đăng nhập: **chưa chốt** cách chụp |
 | R5 | `themeColor` = `#282828` (cùng màu sidebar và thanh trên mobile) |
-| R6 | DS 7.19 ghi TD-34 "đã chốt", thực tế TD-34 còn chờ duyệt. Xử lý khi làm `dashboard` |
+| R6 | DS 7.19 ghi TD-34 "đã chốt", thực tế TD-34 còn chờ duyệt. **Đã xử lý 27/11:** Dương duyệt TD-34 (tự vẽ SVG, không thêm thư viện), ghi ở `open_questions.md` |
 
 ## 2. Bảng khoảng cách (rà soát U0, 26/11)
 
@@ -181,7 +181,7 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | U2 · history | Xong, chờ Dương xem | 26/11 | S1 `/history` (Danh sách: một card chứa toolbar và bảng từ 1024, danh sách thẻ dưới 1024; chọn nhiều theo DS2-18), S2 chi tiết (Chi tiết 7 + 5, hàng nút ở page header), S3 xác nhận xoá. Lint, typecheck, build qua; grep sạch; evidence ở `docs/history/evidence/ui-v2/` (mục 12) | Không còn dùng wrapper nào. `ResultActions` đã xoá |
 | U2 · my_plants | Xong, chờ Dương xem | 26/11 | S1 `/plants` (lưới thẻ có ảnh 3/2/1), S2, S4 (Biểu mẫu 720), S3 chi tiết (một trang 8 + 4, DS2-16), H1–H6, S5 lưu vào cây, S6 thông báo. Lint, typecheck, build qua; grep sạch; evidence ở `docs/my_plants/evidence/ui-v2/` (mục 13) | Không còn dùng wrapper nào. `card-stack`, `filter-chips`, `stat-row`, `StatusPill` chỉ còn `catalog` dùng |
 | U2 · catalog | Xong, chờ Dương xem | 27/11 | S1, S4, S6 (Danh sách trong khung quản trị, bảng `ui/table`), S2 (8 + 4, DS2-11), S3 xem trước, S5 (Biểu mẫu 720). Bỏ `catalog-nav` (M9). Lint, typecheck, build qua; grep sạch; evidence ở `docs/catalog/evidence/ui-v2/`, chụp bằng dữ liệu giả lập vì chưa có tài khoản ADMIN (mục 14) | Không còn dùng wrapper nào. Sau feature này `card-stack`, `filter-chips`, `stat-row`, `admin-table`, `StatusPill` không còn nơi dùng |
-| U2 · dashboard | Chưa làm | | Chỉ sửa screens | |
+| U2 · dashboard | Xong phần tài liệu, chờ Dương xem | 27/11 | Chỉ sửa `design_system/screens/dashboard.md` (feature chưa build, docs DRAFT). Trang tạm `/admin` bỏ `card-stack` (mục 15) | — |
 | U3 · Dọn dẹp | Chưa làm | | | |
 
 ## 5. Wrapper tạm (xoá ở U3)
@@ -557,3 +557,21 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - Không ghi gì vào CSDL. Chụp lại bằng tài khoản ADMIN thật khi có.
   - CSDL dev đã được seed lại từ phiên khác nên tài khoản thử cũ không còn; đã đăng ký lại cùng email.
 - **Checklist DS mục 11:** đạt cả 13 dòng.
+
+## 15. U2 · dashboard (27/11)
+
+- Feature chưa build, docs DRAFT (OQ-61 → OQ-65, TD-35 còn chờ duyệt). U2 chỉ viết lại `design_system/screens/dashboard.md` theo DS v2:
+  - khuôn Tổng quan trong khung quản trị;
+  - hàng khoảng thời gian (`Segmented` + 2 ô ngày);
+  - hàng KPI 4 card;
+  - hai hàng 8 + 4 cho biểu đồ đường, biểu đồ tròn, biểu đồ cột và "Chất lượng mô hình";
+  - hàng cuối 8 + 4 cho bảng xếp hạng và bảng số bệnh công khai.
+- **Quyết định (Dương chốt 27/11):**
+  - Duyệt TD-34 (R6).
+  - Hàng cuối 8 + 4.
+  - 4 KPI: "Số lượt chẩn đoán", "Người dùng mới", "Người dùng hoạt động", "Độ tin cậy trung bình".
+  - Duyệt hai câu mới "Hạng", "Số lượt".
+  - Trang tạm `/admin` bỏ `card-stack` ngay ở đợt này.
+- Code dashboard làm theo prompt build feature khi tài liệu được duyệt (`design_system/PROMPT_claude_code.md`).
+- **Việc còn lại cho U3 hoặc phiên sau:** các màn người dùng còn hàng chip loại cây 8 lựa chọn (`history` S1, `disease_library` S2, chọn loại cây ở `diagnosis` S1 và form `my_plants`). Cần Dương chốt có đổi sang `FilterChipSelect` (DS2-19) không. Với ô chọn bắt buộc trong form, đề xuất giữ chip như form bệnh S2.
+
