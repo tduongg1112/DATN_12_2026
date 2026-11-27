@@ -43,7 +43,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 | Đầu phiên | Chạy `/load-context [feature]` |
 | Làm một feature | Toàn bộ `docs/<feature>/`, rồi `docs/_shared/data_model.md` nếu đụng CSDL |
 | Viết code backend | `.claude/rules/backend/*` (tự nạp khi đọc file trong `backend/`) |
-| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `design_system/DESIGN_SYSTEM_WEB.md`, `design_system/screens/<feature>.md`; trong đợt chuyển giao diện thêm `docs/ui_v2_migration.md` |
+| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `design_system/DESIGN_SYSTEM_WEB.md`, `design_system/screens/<feature>.md`; quyết định của đợt chuyển giao diện (đã xong 28/11, vd quy cách sidebar) ở `docs/ui_v2_migration.md` |
 | Gặp chỗ chưa rõ | `docs/_shared/open_questions.md` |
 
 ## 4. Luật cứng, áp dụng mọi phiên

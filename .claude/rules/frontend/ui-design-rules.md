@@ -8,7 +8,7 @@ paths:
 
 > Nguồn sự thật: `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**). File này chỉ nói **bắt buộc đọc gì** và **kiểm tra gì**, không chép lại DS. Khi có mâu thuẫn, DS thắng; quyết định ở DS mục 13 thắng các mục khác của DS.
 > `../design/` (bản homai) là bản cũ, chỉ để tra lịch sử. Mô tả màn hình: `design_system/screens/<feature>.md` (DS2-05).
-> Đang chuyển giao diện sang DS v2: đọc `docs/ui_v2_migration.md` trước (tiến độ, wrapper tạm, quyết định đã chốt). Trong lúc chuyển, `styles/legacy.css` và `styles/components.css` chỉ để màn chưa chuyển vẫn chạy: **code mới không dùng class, token hay component cũ** trong cột "Cũ" của DS 10.4.
+> Giao diện đã chuyển xong sang DS v2 (U3, 28/11): `styles/legacy.css`, `styles/components.css` và wrapper tạm đã xoá, bảng màu mặc định của Tailwind đã tắt nên class màu lạ (vd `text-gray-500`) **không sinh CSS** mà build không báo. Quyết định của đợt chuyển (M1 → M13, quy cách sidebar mục 1.3) ở `docs/ui_v2_migration.md`. **Không dùng class, token hay component cũ** trong cột "Cũ" của DS 10.4.
 
 ## 1. Bắt buộc trước khi viết UI
 
@@ -63,7 +63,7 @@ Phải tick hết mới được báo xong:
 - [ ] Không vỡ, không tràn ngang ở 1440, 1280, 1024, 768, 390, 360
 - [ ] Dock mobile không che nút cuối trang
 - [ ] Chụp màn hình ở 1440 và 390 lưu vào `docs/<feature>/evidence/`
-- [ ] (Trong đợt chuyển) file của feature không còn class, token hay component cũ ở cột "Cũ" của DS 10.4 (chứng minh bằng grep)
+- [ ] Không có class, token hay component cũ ở cột "Cũ" của DS 10.4, không có class màu mặc định của Tailwind (chứng minh bằng grep: các class này không sinh CSS nên lỗi không hiện khi build)
 
 ## 4. Không làm (DS mục 12)
 

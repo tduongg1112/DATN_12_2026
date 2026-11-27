@@ -1,7 +1,7 @@
 # Design overview — Design context
 
 > Bước 1.3 của framework (UI/UX Designer). Design system đầy đủ nằm ở `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**, bản web v2, 26/11/2026). File này **không chép lại** nội dung đó, chỉ ánh xạ các mục framework yêu cầu sang đúng mục của DS và ghi trạng thái. Khi có mâu thuẫn, DS thắng; quyết định ở DS mục 13 thắng các mục khác của DS.
-> `../design/` (bản homai, thiết kế cho mobile) là bản cũ, chỉ để tra lịch sử. Đợt chuyển giao diện sang DS v2 theo dõi ở `docs/ui_v2_migration.md`.
+> `../design/` (bản homai, thiết kế cho mobile) là bản cũ, chỉ để tra lịch sử. Đợt chuyển giao diện sang DS v2 đã xong (28/11); hồ sơ và quyết định ở `docs/ui_v2_migration.md`.
 
 ## 1. Ánh xạ mục framework sang design system
 
@@ -43,7 +43,7 @@ Lấy từ DS 6.6, công thức từng màn ở DS mục 8. Mô tả màn hình 
 | Light mode | Đã chốt, chỉ có light |
 | Tên sản phẩm, logo | Tạm "Mambotanic" và logo tạm (DS2-06). Tên chính thức chốt sau |
 | Minh hoạ trạng thái rỗng | Được dùng (DS2-03, 26/11), theo bảng DS 5.2 |
-| Cài DS v2 vào `frontend/` | Theo `docs/ui_v2_migration.md` (U1 nền móng, U2 từng feature, U3 dọn dẹp) |
+| Cài DS v2 vào `frontend/` | Đã xong 28/11 theo `docs/ui_v2_migration.md` (U1 nền móng, U2 từng feature, U3 dọn dẹp) |
 | Cách đóng gói app | Hoãn chọn công cụ (TD-02). Code phải tương thích cả PWA lẫn Capacitor, xem `fe-coding-rules.md` mục 3 |
 | Mô tả màn hình | Đã có cho 7 feature ở `design_system/screens/`; phần bố cục được sửa theo DS v2 ở phiên U2 của từng feature |
 

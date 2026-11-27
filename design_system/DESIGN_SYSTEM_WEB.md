@@ -1,6 +1,6 @@
 # Design system Web v2 — Hệ thống quản lý sức khoẻ cây trồng
 
-> **Phiên bản:** 2.0 · 26/11/2026 · **Trạng thái:** DRAFT, chờ Dương duyệt.
+> **Phiên bản:** 2.0 · 26/11/2026 · **Trạng thái:** v2.0 · đã áp dụng (U1 → U3 xong 28/11/2026, Dương chốt). Quyết định bổ sung ở mục 13.
 > **Thay thế:** bộ `../../design/` (bản homai, thiết kế cho mobile) khi làm giao diện web. Sau khi duyệt, file này là **nguồn sự thật duy nhất** cho giao diện. `../../design/` chỉ còn giá trị lịch sử.
 > **Nguồn:** cấu trúc, kích thước, trạng thái và component lấy từ bộ DS web của công ty trong `ref/`. Tone màu giữ theo bản homai: Lunar Shadow, Clean White, Gray Whisper, Gentle Olive, Winter Hazel.
 
@@ -955,7 +955,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 @custom-variant dark (&:is(.dark *));   /* chỉ để class dark: của shadcn biên dịch được; v2 chỉ có light */
 
 /* Tắt bảng màu mặc định của Tailwind: chỉ dùng token. Giữ white/black cho component shadcn.
-   Bật khối này ở bước dọn dẹp (U3), sau khi đã thay hết class màu mặc định và class cũ. */
+   Đã bật ở bước dọn dẹp (U3, 28/11). */
 @theme {
   --color-*: initial;
   --color-white: #fff;
@@ -1059,6 +1059,8 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
   * { @apply border-border; }
   html { @apply font-sans; }
   body { @apply bg-canvas text-fg type-body antialiased; }
+  /* Hành vi kiểu app trên mobile, giữ từ bản homai (Dương chốt 28/11, U3) */
+  body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
   svg.lucide { stroke-width: 1.5; }
   :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 }
@@ -1083,7 +1085,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 @utility bg-stripe-brand { background: var(--stripe-brand); }
 ```
 
-**Cài theo hai bước:**
+**Cài theo hai bước** (đã xong cả hai, 28/11):
 
 - **Bước nền móng (U1):** chép `tokens.css` và `globals.css`, nhưng **chưa bật** khối `--color-*: initial`. Token, utility và class cũ chưa trùng tên được gom sang `styles/legacy.css`, import sau `tokens.css`, để các màn chưa chuyển vẫn chạy. Class nào trùng tên (`type-h1`, `rounded-xl`, `bg-surface`…) thì theo giá trị mới.
 - **Bước dọn dẹp (U3):** xoá `legacy.css` và bật khối reset. Sau đó `npm run build` phải qua, và class lạ (ví dụ `text-gray-500`) **không còn sinh CSS**. Trước khi bật, grep toàn bộ `app/` và `components/` để thay các class màu mặc định của Tailwind còn sót.
@@ -1167,7 +1169,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | `states/*` | `EmptyState` có minh hoạ (7.14), `ErrorState`, `Skeleton`, `OfflineBanner` (alert 7.12) | |
 | Mới | `ui/tooltip`, `ui/dropdown-menu`, `ui/popover`, `ui/tabs`, `ui/checkbox`, `ui/radio-group`, `ds/spinner`, `ds/page-header`, `layout/side-menu` | Thêm bằng `npx shadcn add`. Component nào kéo thêm dependency thì hỏi Dương trước |
 
-**Xoá ở bước dọn dẹp:** `styles/components.css` cũ, class `.seam`, `.card--notch`, `.dock--float` trên desktop, `.action-pill`, `.dial`, `.capsule`, `.app-shell--hero`, token `--sage-*`, `--r-*`, `--s-*`, `--type-*` cũ, các `@utility` cũ (`type-display`, `type-num-*`, `bg-stripe-*` cũ, `shadow-float`, `shadow-sheet`).
+**Xoá ở bước dọn dẹp (đã xoá ở U3, 28/11):** `styles/components.css` cũ, `styles/legacy.css`, class `.seam`, `.card--notch`, `.dock--float` trên desktop, `.action-pill`, `.dial`, `.capsule`, `.app-shell--hero`, token `--sage-*`, `--r-*`, `--s-*`, `--type-*` cũ, các `@utility` cũ (`type-display`, `type-num-*`, `bg-stripe-*` cũ, `shadow-float`, `shadow-sheet`).
 
 ---
 

@@ -79,7 +79,7 @@ R = trực tiếp làm · A = chịu trách nhiệm/duyệt · C = được hỏ
 
 Thứ tự gợi ý ban đầu (cột #) dựa trên phụ thuộc dữ liệu: Function List ghi rằng UC chẩn đoán, thư viện và nhắc việc đều cần dữ liệu bệnh và mã lớp từ danh mục.
 
-**Chuyển giao diện sang design system web v2 (từ 26/11):** chỉ đổi giao diện, không đổi nghiệp vụ; tiến độ từng feature ở [`ui_v2_migration.md`](ui_v2_migration.md).
+**Chuyển giao diện sang design system web v2 (26/11 → 28/11, đã xong):** chỉ đổi giao diện, không đổi nghiệp vụ; hồ sơ, quyết định và kết quả kiểm tra ở [`ui_v2_migration.md`](ui_v2_migration.md).
 
 **Thứ tự Dương chốt 22/11, sau `auth`:** `disease_library` → `diagnosis` → `history` → `my_plants` → `catalog` → `dashboard`. Làm các trang người dùng trước. Thư viện dựng trang chi tiết bệnh mà kết quả chẩn đoán cần mở. **Dữ liệu đang dùng tạm** (nhãn mô hình, ngưỡng, nội dung bệnh, chu kỳ chăm sóc…) và mẫu gửi lại giá trị thật: [`_shared/real_data_needed.md`](_shared/real_data_needed.md). Trong lúc chưa có `catalog`, dùng dữ liệu seed dev, với nội dung bệnh mẫu do Claude soạn (OQ-36). "Lưu vào cây trồng" của `diagnosis` và `history` nối khi làm `my_plants`, vì lúc đó mới có cây để chọn. Mỗi feature duyệt hai lần như `auth`: duyệt tài liệu, rồi duyệt kế hoạch code.
 

@@ -22,8 +22,8 @@ paths:
 |---|---|---|
 | `app/` | Route và layout | [Repo] |
 | `components/ui/` | Component shadcn (registry `base-nova`), đã chỉnh theo DS mục 7 trước khi dùng | [Repo][DS 7, 10] |
-| `components/ds/` | Component tự xây: `status-tag`, `page-header`, `icon-button`, `filter-chip`, `segmented`, `info-row`, `kpi`, `alert`, `logo`… Wrapper tạm của bản cũ ghi ở `docs/ui_v2_migration.md` mục 5 | [DS 7, 10.4] |
-| `styles/` | `tokens.css` (bản chạy thật của DS 10.1). `legacy.css`, `components.css` chỉ giữ cho màn chưa chuyển, xoá ở U3 | [DS 10] |
+| `components/ds/` | Component tự xây: `status-tag`, `page-header`, `icon-button`, `filter-chip`, `segmented`, `info-row`, `kpi`, `alert`, `logo`, `field`, `select-field`, `switch`, `sheet`, `confirm-dialog`… (wrapper tạm của bản cũ đã xoá ở U3, 28/11) | [DS 7, 10.4] |
+| `styles/` | `tokens.css` (bản chạy thật của DS 10.1). `legacy.css`, `components.css` đã xoá ở U3 (28/11); bảng màu mặc định của Tailwind tắt trong `app/globals.css` | [DS 10] |
 | `hooks/`, `lib/` | Hook và tiện ích dùng chung | [Repo] |
 | `lib/api/` | **Lớp duy nhất gọi backend**, kể cả giữ token và tự refresh | [TD-02][TD-12] |
 | `lib/device/` | Lớp bọc API thiết bị: camera, thông báo, lưu tệp | [D 06] |

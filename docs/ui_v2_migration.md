@@ -1,5 +1,6 @@
 # Chuyển giao diện sang Design system Web v2
 
+> **Đã xong 28/11/2026 (U0 → U3).** File này giờ là hồ sơ của đợt chuyển: quyết định (mục 1, quy cách sidebar mục 1.3 mà rule còn trỏ tới), kết quả kiểm tra từng feature và U3 (mục 18).
 > **Mở đầu mọi phiên U1, U2, U3 bằng file này.** Nguồn sự thật về giao diện: `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**). Mô tả màn hình: `design_system/screens/<feature>.md` (DS2-05, đã chuyển vào repo ngày 26/11). Prompt từng giai đoạn: `design_system/PROMPT_claude_code.md`.
 > Đợt này **chỉ đổi giao diện**: không đổi nghiệp vụ, API, route, luồng, phân quyền hay câu chữ trong specs.
 > Lập 26/11/2026 ở phiên U0 · Người duyệt: Nguyễn Tùng Dương.
@@ -182,9 +183,11 @@ Kiểm chung: grep không còn class cũ trong file của feature, checklist DS 
 | U2 · my_plants | Xong, chờ Dương xem | 26/11 | S1 `/plants` (lưới thẻ có ảnh 3/2/1), S2, S4 (Biểu mẫu 720), S3 chi tiết (một trang 8 + 4, DS2-16), H1–H6, S5 lưu vào cây, S6 thông báo. Lint, typecheck, build qua; grep sạch; evidence ở `docs/my_plants/evidence/ui-v2/` (mục 13) | Không còn dùng wrapper nào. `card-stack`, `filter-chips`, `stat-row`, `StatusPill` chỉ còn `catalog` dùng |
 | U2 · catalog | Xong, chờ Dương xem | 27/11 | S1, S4, S6 (Danh sách trong khung quản trị, bảng `ui/table`), S2 (8 + 4, DS2-11), S3 xem trước, S5 (Biểu mẫu 720). Bỏ `catalog-nav` (M9). Lint, typecheck, build qua; grep sạch; evidence ở `docs/catalog/evidence/ui-v2/`, chụp bằng dữ liệu giả lập vì chưa có tài khoản ADMIN (mục 14) | Không còn dùng wrapper nào. Sau feature này `card-stack`, `filter-chips`, `stat-row`, `admin-table`, `StatusPill` không còn nơi dùng |
 | U2 · dashboard | Xong phần tài liệu, chờ Dương xem | 27/11 | Chỉ sửa `design_system/screens/dashboard.md` (feature chưa build, docs DRAFT). Trang tạm `/admin` bỏ `card-stack` (mục 15) | — |
-| U3 · Dọn dẹp | Chưa làm | | | |
+| U3 · Dọn dẹp | Xong | 28/11 | Xoá `legacy.css`, `components.css`, 4 wrapper và các alias; bật `--color-*: initial`. Lint, typecheck, build qua; so CSS và so ảnh 42 màn với mốc (mục 18) | Không còn wrapper tạm |
 
-## 5. Wrapper tạm (xoá ở U3)
+## 5. Wrapper tạm (đã xoá hết ở U3, 28/11)
+
+> Bảng dưới là hồ sơ. Kết quả U3: xoá `card-stack`, `filter-chips`, `stat-row`, `admin-table`, `StatusPill`/`StatusTone`, `Skeleton` bọc ngoài, prop `layout`, alias kiểu nút cũ, `legacy.css`, `components.css`. Giữ lâu dài (đã theo DS, không còn là wrapper): `ds/field`, `ds/select-field`, `ds/switch`, `ds/sheet`, `ds/confirm-dialog`, `PageSkeleton`.
 
 Giữ để màn chưa chuyển chạy tiếp. Code mới không dùng các tên trong cột "Wrapper". U2 của feature nào thì thay ở feature đó; U3 xoá khi không còn nơi dùng.
 
@@ -606,4 +609,30 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - Mọi request ghi tới `/admin/*` khi chụp đều bị chặn; kiểm lại sau khi chụp: vẫn 26 bệnh công khai, 7/7 loại cây hiển thị.
   - Kết quả: không tràn ngang, không có nút bị card cắt, không lỗi console. S2 ở 390, 360: nội dung cuối 740px, nút "Lưu" dính đáy từ 788px.
 - **`diagnosis` S1 (Dương đồng ý 27/11):** card "Loại cây" có lỗi (chưa chọn, hoặc API báo loại cây không hợp lệ) thì viền các chip cũng đổi đỏ, cạnh câu lỗi dưới hàng chip.
+
+## 18. U3 · Dọn dẹp (28/11)
+
+- **Quyết định (Dương chốt 28/11):**
+  - Giữ hai thuộc tính kiểu app trên mobile của bản homai (`-webkit-tap-highlight-color: transparent`, `overscroll-behavior-y: none`), chuyển vào `@layer base` của `app/globals.css` và DS 10.2.
+  - DS đổi trạng thái sang "v2.0 · đã áp dụng".
+  - `/cross-check` chạy bằng agent độc lập cho từng feature đã build (phương án b).
+  - `ConfirmDialog`: `confirmVariant` đổi từ `"destructive" | "default"` sang `"negative" | "primary"`.
+- **Rà soát trước khi xoá:**
+  - Grep `app`, `components`, `lib`, `hooks`: không còn class, token BEM cũ, bảng màu mặc định, `font-semibold`, cỡ 11/13, `rounded-lg`. Còn lại hợp lệ: màu logo Google, `themeColor` (R5), viền nét đứt ô tải ảnh (DS 7.17).
+  - Biên dịch thử trong bộ nhớ: 908 → 802 class; 106 class mất đều không còn được dùng trong chuỗi class nào.
+  - Ảnh hưởng ngầm: `components.css` nạp vào layer `components` nên đang đè `@layer base`: `body` dùng font cũ 16px/1.55 (DS 14/22), viền focus mặc định màu cũ `#66752A`. Đo 12 trang: không phần tử chữ nào thừa hưởng cỡ chữ của `body`.
+- **Đã làm:**
+  - Xoá `styles/legacy.css`, `styles/components.css`, `ds/card-stack.tsx`, `ds/filter-chips.tsx`, `ds/stat-row.tsx`, `ds/admin-table.tsx`.
+  - `app/globals.css`: bỏ hai import cũ, bật `--color-*: initial` (giữ white/black), thêm hai thuộc tính mobile.
+  - `ui/button.tsx`: bỏ alias kiểu cũ (`default`, `secondary`, `outline`, `ghost`, `destructive`, `accent`) và cỡ `default`.
+  - `ds/health-status.tsx`: bỏ `StatusPill`, `StatusTone`, `LEGACY_TONE`. `ds/states`: bỏ `Skeleton` bọc ngoài (giữ `PageSkeleton`). `layout/page-shells.tsx`: bỏ prop `layout`, kiểu `UserLayout`; `/dev/shells/user` dùng kiểu cục bộ.
+  - `ds/confirm-dialog.tsx` đổi tên `confirmVariant`; ba nơi dùng (`plant-sheets`, `crop-list-view`, `labels-view`) đổi sang `"primary"`.
+  - Tài liệu: DS (trạng thái, 10.2, 10.4), `ui-design-rules.md`, `fe-coding-rules.md`, `CLAUDE.md`, `frontend/CLAUDE.md`, `design_overview.md`, `technical_overview.md` F9, skill `feature-dev`, `docs/README.md`. `docs/build_prompts.md` (prompt dựng khung theo bản homai) giữ nguyên làm hồ sơ.
+- **Kiểm tra:**
+  - `tsc --noEmit`, `eslint`, `npm run build` qua (26 route tĩnh). Không có test runner (R3).
+  - CSS biên dịch 114 KB → 85 KB. Không biến CSS nào trong code trỏ tới biến đã xoá.
+  - Biên dịch kèm `@source inline`: `text-gray-500`, `bg-red-500`, `border-slate-200` **không sinh CSS**; `text-white`, `bg-black/40`, token Semantic vẫn sinh (DS 10.2).
+  - So ảnh: 42 màn (khu người dùng bằng tài khoản USER, khu quản trị bằng ADMIN, cả `/dev/design-check`) ở 1440 và 390, chụp cả trang, giảm chuyển động, chờ mọi ảnh tải xong. Hai lần chụp mốc của cùng code lệch tối đa 96 điểm ảnh. Sau U3: 29/42 trùng khít; 13 ảnh lệch đều do chiều cao dòng của `body` nay theo DS (22px thay 24,8px), làm khối chứa nút quay lại thấp đi 1px và phần dưới dời 1px (đã kiểm bằng phép so có bù 1px), số trang và nút S trong ô bảng dịch dưới 1px. Không element nào mất style hay đổi hình.
+  - Không tràn ngang, không lỗi console. Các mục "bị cắt" ở 390 là hàng chip và segmented cuộn ngang theo thiết kế đã duyệt (`diagnosis`, form cây, `history`, `/dev/design-check`), giống hệt mốc.
+  - Ảnh sau U3 ở `docs/ui_v2_u3/` (42 ảnh, tên `<khu>-<màn>-<bề rộng>.png`), dùng làm mốc cho vòng góp ý chi tiết của Dương.
 
