@@ -15,13 +15,6 @@ import { MobileBar } from "./mobile-bar"
 import { AppSidebar, type AppArea } from "./sidebar"
 import { useSidebarCollapsed } from "./sidebar-state"
 
-/**
- * Khuôn trang cũ (bản homai). DS v2 dùng chung nền `canvas` cho mọi khuôn (DS 6.6), nên
- * `layout` không còn đổi giao diện; tuỳ chọn để trang chưa chuyển chạy tiếp, trang đã chuyển
- * thì bỏ. Xoá ở U3.
- */
-export type UserLayout = "hero" | "list" | "detail"
-
 interface ShellProps {
   title?: string
   backHref?: string
@@ -86,7 +79,7 @@ export function UserPageShell({
   backBehavior,
   actions,
   children,
-}: ShellProps & { layout?: UserLayout }) {
+}: ShellProps) {
   useRecordPageVisit()
   return (
     <AppFrame area="user">

@@ -5,11 +5,14 @@ import { useSearchParams } from "next/navigation"
 import { Leaf, Plus } from "lucide-react"
 
 import { HealthStatus } from "@/components/ds/health-status"
-import { UserPageShell, type UserLayout } from "@/components/layout/page-shells"
+import { UserPageShell } from "@/components/layout/page-shells"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 
-const TITLES: Record<UserLayout, string | undefined> = {
+/** Ba kiểu trang mẫu để xem khung (tiêu đề, nút quay lại, nút chính trên page header). */
+type Sample = "hero" | "list" | "detail"
+
+const TITLES: Record<Sample, string | undefined> = {
   hero: "Bệnh cây hay gặp",
   list: "Cây trồng của tôi",
   detail: "Luống cà chua",
@@ -17,11 +20,10 @@ const TITLES: Record<UserLayout, string | undefined> = {
 
 function Preview() {
   const param = useSearchParams().get("layout")
-  const layout: UserLayout =
+  const layout: Sample =
     param === "list" || param === "detail" ? param : "hero"
   return (
     <UserPageShell
-      layout={layout}
       title={TITLES[layout]}
       backHref={layout === "detail" ? "/dev" : undefined}
       actions={

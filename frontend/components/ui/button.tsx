@@ -10,10 +10,8 @@ import { Spinner } from "@/components/ds/spinner"
  * - `md` (mặc định) là L trên mobile (< 768) và M từ 768 trở lên (DS 4.3).
  * - Mobile: vùng chạm tối thiểu 44 × 44 mở rộng bằng `::after`, không phóng to hình.
  * - Focus bàn phím dùng cùng vòng focus của trạng thái nhấn.
- *
- * Tên kiểu cũ (`default`, `secondary`, `outline`, `ghost`, `destructive`, `accent`) là
- * **alias tạm** để màn chưa chuyển vẫn chạy (docs/ui_v2_migration.md mục 5). Code mới dùng
- * tên DS: `primary`, `secondary-gray`, `tertiary-gray`, `text`, `primary-negative`…
+ * Kiểu: `primary`, `secondary-brand`, `secondary-gray`, `tertiary-brand`, `tertiary-gray`,
+ * `text`, `link`, `primary-negative`, `secondary-negative`, `tertiary-negative`.
  */
 const PRIMARY =
   "bg-brand-bold text-fg-inverse shadow-btn-primary hover:bg-brand-bold-hover active:bg-brand-bold-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-brand-bold-disabled disabled:text-fg-inverse disabled:shadow-none"
@@ -61,13 +59,6 @@ const buttonVariants = cva(
         "primary-negative": PRIMARY_NEGATIVE,
         "secondary-negative": SECONDARY_NEGATIVE,
         "tertiary-negative": TERTIARY_NEGATIVE,
-        // Alias tạm cho màn chưa chuyển (xoá ở U3)
-        default: PRIMARY,
-        secondary: SECONDARY_GRAY,
-        outline: TERTIARY_GRAY,
-        ghost: TEXT,
-        destructive: PRIMARY_NEGATIVE,
-        accent: SECONDARY_BRAND,
       },
       size: {
         sm: "h-6 rounded-sm px-2 type-body font-medium [&_svg:not([class*='size-'])]:size-4",
@@ -76,9 +67,6 @@ const buttonVariants = cva(
         "icon-sm": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-4",
         icon: "size-10 rounded-md md:size-8 [&_svg:not([class*='size-'])]:size-5",
         "icon-lg": "size-10 rounded-md [&_svg:not([class*='size-'])]:size-5",
-        // Alias tạm: cỡ cũ 52 → M
-        default:
-          "h-10 rounded-md px-4 type-title md:h-8 md:px-3 md:type-body md:font-medium [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

@@ -150,7 +150,7 @@ export function CropListView() {
           description={T.HIDE_CROP_BODY(confirm.publishedDiseaseCount)}
           confirmLabel={T.HIDE_CROP}
           cancelLabel={T.CANCEL}
-          confirmVariant="default"
+          confirmVariant="primary"
           busy={busyId === confirm.id}
           onConfirm={() => void setStatus(confirm)}
         />

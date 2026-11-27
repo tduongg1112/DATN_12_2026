@@ -14,8 +14,11 @@ interface ConfirmDialogProps {
   confirmLabel: string
   cancelLabel: string
   onConfirm: () => void
-  /** "destructive" (mặc định, Primary Negative) cho xoá; "default" (Primary) cho xác nhận thường. */
-  confirmVariant?: "destructive" | "default"
+  /**
+   * "negative" (mặc định, Primary Negative) cho thao tác xoá; "primary" (Primary) cho xác nhận
+   * thường như ẩn loại cây, cập nhật theo mô hình (DS 7.11).
+   */
+  confirmVariant?: "negative" | "primary"
   /** Đang thực hiện: khoá hai nút, không cho đóng. */
   busy?: boolean
 }
@@ -32,7 +35,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   onConfirm,
-  confirmVariant = "destructive",
+  confirmVariant = "negative",
   busy = false,
 }: ConfirmDialogProps) {
   const cancelRef = React.useRef<HTMLButtonElement>(null)
@@ -57,7 +60,7 @@ export function ConfirmDialog({
             {cancelLabel}
           </Button>
           <Button
-            variant={confirmVariant === "destructive" ? "primary-negative" : "primary"}
+            variant={confirmVariant === "negative" ? "primary-negative" : "primary"}
             loading={busy}
             onClick={onConfirm}
           >

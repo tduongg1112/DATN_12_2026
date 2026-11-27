@@ -234,7 +234,7 @@ export function LabelsView() {
         description={T.SYNC_BODY}
         confirmLabel={T.SYNC}
         cancelLabel={T.CANCEL}
-        confirmVariant="default"
+        confirmVariant="primary"
         busy={syncing}
         onConfirm={() => void sync()}
       />

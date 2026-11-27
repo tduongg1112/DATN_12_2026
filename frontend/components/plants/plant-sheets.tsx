@@ -236,7 +236,7 @@ export function RecoveredDialog({
       description={<p className="m-0">{T.RECOVERED_BODY(plant.name)}</p>}
       confirmLabel={T.RECOVERED}
       cancelLabel={T.LATER}
-      confirmVariant="default"
+      confirmVariant="primary"
       onConfirm={confirm}
       busy={saving}
     />

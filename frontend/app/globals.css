@@ -1,23 +1,20 @@
 /* Design system Web v2 — globals.css (DS 10.2), Tailwind v4 + shadcn.
-   Đang chuyển giao diện (docs/ui_v2_migration.md): legacy.css và components.css chỉ để màn
-   chưa chuyển vẫn chạy; xoá ở U3. */
+   U3 (28/11): đã xoá legacy.css, components.css của bản homai; bảng màu mặc định của
+   Tailwind đã tắt, chỉ còn màu qua token. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/tokens.css";
-@import "../styles/legacy.css";
-@import "../styles/components.css" layer(components);
 
 @custom-variant dark (&:is(.dark *));   /* chỉ để class dark: của shadcn biên dịch được; v2 chỉ có light */
 
 /* Tắt bảng màu mặc định của Tailwind: chỉ dùng token. Giữ white/black cho component shadcn.
-   Bật khối này ở bước dọn dẹp (U3), sau khi đã thay hết class màu mặc định và class cũ.
+   Bật ở U3 (28/11): class màu lạ (vd text-gray-500) không còn sinh CSS. */
 @theme {
   --color-*: initial;
   --color-white: #fff;
   --color-black: #000;
 }
-*/
 
 @theme inline {
   --font-sans: var(--font-family-sans);
@@ -133,6 +130,9 @@
   * { @apply border-border; }
   html { @apply font-sans; }
   body { @apply bg-canvas text-fg type-body antialiased; }
+  /* Hành vi kiểu app trên mobile, giữ từ bản homai (Dương chốt 28/11, U3): không tô sáng khi
+     chạm, không kéo nảy trang. */
+  body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
   svg.lucide { stroke-width: 1.5; }
   :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 }
