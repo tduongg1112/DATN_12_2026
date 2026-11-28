@@ -1,0 +1,52 @@
+# Chẩn đoán đầu-cuối với mô hình thật (26/11/2026)
+# backend (AI_MODE=http, AI_CONFIDENCE_THRESHOLD=0.9, AI_TOP_K=3) → ai_service (PlantXMamba, 7 mô hình, CPU) → model_labels; CSDL sau seed:real
+# 'lab' = ảnh PlantVillage; 'thật' = ảnh minh hoạ ngoài thực tế trong data_vie.xlsx. Cột mô hình/ms: API không trả, xem bảng CSDL bên dưới
+
+Loại cây từ API (7): RICE, CORN, TOMATO, CHILI, POTATO, APPLE, GRAPE
+loại  cây     ảnh                    HTTP kết quả    mô hình               ms  dự đoán (tên bệnh / xác suất)
+lab   CORN    Maize/0_0.jpg           201 DISEASE    -                      0  Gỉ sắt thường trên ngô 0.9958; Khoẻ mạnh 0.0023; Đốm lá xám trên ngô 0.0011
+lab   CORN    Maize/1_0.jpg           201 DISEASE    -                      0  Đốm lá xám trên ngô 0.9770; Cháy lá lớn trên ngô 0.0126; Gỉ sắt thường trên ngô 0.0085
+lab   TOMATO  Tomato/0_0.jpg          201 DISEASE    -                      0  Đốm vi khuẩn trên cà chua 0.9994; Xoăn vàng lá cà chua do TYLCV 0.0003; Đốm vòng sớm trên cà chua 0.0001
+lab   TOMATO  Tomato/1_0.jpg          201 DISEASE    -                      0  Đốm vòng sớm trên cà chua 0.9951; Mốc sương trên cà chua 0.0035; Đốm vi khuẩn trên cà chua 0.0004
+lab   CHILI   Bell Pepper/0_0.jpg     201 DISEASE    -                      0  Đốm vi khuẩn trên ớt chuông 0.9985; Khoẻ mạnh 0.0015
+lab   CHILI   Bell Pepper/1_0.jpg     201 HEALTHY    -                      0  Khoẻ mạnh 0.9978; Đốm vi khuẩn trên ớt chuông 0.0022
+lab   POTATO  Potato/0_0.jpg          201 DISEASE    -                      0  Đốm vòng sớm trên khoai tây 0.9941; Mốc sương trên khoai tây 0.0046; Khoẻ mạnh 0.0013
+lab   POTATO  Potato/1_0.jpg          201 HEALTHY    -                      0  Khoẻ mạnh 0.9930; Mốc sương trên khoai tây 0.0040; Đốm vòng sớm trên khoai tây 0.0030
+lab   APPLE   Apple/0_0.jpg           201 DISEASE    -                      0  Thối đen và đốm mắt ếch trên táo 0.9950; Ghẻ táo 0.0029; Khoẻ mạnh 0.0012
+lab   APPLE   Apple/1_0.jpg           201 HEALTHY    -                      0  Khoẻ mạnh 0.9967; Ghẻ táo 0.0023; Thối đen và đốm mắt ếch trên táo 0.0008
+lab   GRAPE   Grape/0_0.jpg           201 DISEASE    -                      0  Thối đen trên nho 0.9678; Bệnh thân gỗ Esca trên nho 0.0158; Khoẻ mạnh 0.0140
+lab   GRAPE   Grape/1_0.jpg           201 UNCERTAIN  -                      0  Bệnh thân gỗ Esca trên nho 0.6229; Thối đen trên nho 0.3675; Khoẻ mạnh 0.0050
+thật  RICE    diseases/Rice_0.jpg     201 UNCERTAIN  -                      0  Trắng đầu lá lúa 0.6257; Sọc lá vi khuẩn trên lúa 0.2668; Cháy lá dạng vằn trên lúa (leaf scald) 0.0540
+thật  RICE    diseases/Rice_2.jpg     201 DISEASE    -                      0  Đốm than đen trên lá lúa (leaf smut) 0.9133; Sọc lá vi khuẩn trên lúa 0.0363; Đốm lá Alternaria trên lúa (stackburn) 0.0278
+thật  RICE    diseases/Rice_4.jpg     201 DISEASE    -                      0  Trắng đầu lá lúa 0.9018; Đốm lá Alternaria trên lúa (stackburn) 0.0393; Cháy lá dạng vằn trên lúa (leaf scald) 0.0349
+thật  CORN    diseases/Maize_0.jpg    201 UNCERTAIN  -                      0  Gỉ sắt thường trên ngô 0.5924; Cháy lá lớn trên ngô 0.3906; Đốm lá xám trên ngô 0.0159
+thật  CORN    diseases/Maize_3.jpg    201 DISEASE    -                      0  Cháy lá lớn trên ngô 0.9000; Gỉ sắt thường trên ngô 0.0868; Đốm lá xám trên ngô 0.0117
+thật  TOMATO  diseases/Tomato_1.jpg   201 DISEASE    -                      0  Đốm lá Septoria trên cà chua 0.9875; Đốm vi khuẩn trên cà chua 0.0058; Đốm vòng sớm trên cà chua 0.0022
+thật  POTATO  diseases/Potato_2.jpg   201 DISEASE    -                      0  Mốc sương trên khoai tây 0.9497; Đốm vòng sớm trên khoai tây 0.0495; Khoẻ mạnh 0.0008
+thật  GRAPE   diseases/Grape_0.jpg    201 DISEASE    -                      0  Thối đen trên nho 0.9126; Khoẻ mạnh 0.0777; Bệnh thân gỗ Esca trên nho 0.0075
+thật  APPLE   diseases/Apple_3.jpg    201 UNCERTAIN  -                      0  Gỉ sắt trên táo (gỉ sắt táo–bách xù) 0.6279; Ghẻ táo 0.3261; Khoẻ mạnh 0.0458
+
+Tài khoản thử: smoke-ai-<ts>@example.test · 21 lượt chẩn đoán (id 1–21)
+
+# diagnoses trong CSDL: số lượt | crop | model_version | inference_ms | status
+CORN|pxm-a7bdb408a659|177|COMPLETED
+CORN|pxm-a7bdb408a659|80|COMPLETED
+TOMATO|pxm-bd5a12422b2e|86|COMPLETED
+TOMATO|pxm-bd5a12422b2e|77|COMPLETED
+CHILI|pxm-ba11ed29d757|184|COMPLETED
+CHILI|pxm-ba11ed29d757|81|COMPLETED
+POTATO|pxm-3c7cd86d7170|88|COMPLETED
+POTATO|pxm-3c7cd86d7170|83|COMPLETED
+APPLE|pxm-00d79211bfa3|97|COMPLETED
+APPLE|pxm-00d79211bfa3|82|COMPLETED
+GRAPE|pxm-19aade779f45|82|COMPLETED
+GRAPE|pxm-19aade779f45|80|COMPLETED
+RICE|pxm-fa65da5a2a14|85|COMPLETED
+RICE|pxm-fa65da5a2a14|86|COMPLETED
+RICE|pxm-fa65da5a2a14|83|COMPLETED
+CORN|pxm-a7bdb408a659|83|COMPLETED
+CORN|pxm-a7bdb408a659|86|COMPLETED
+TOMATO|pxm-bd5a12422b2e|86|COMPLETED
+POTATO|pxm-3c7cd86d7170|88|COMPLETED
+GRAPE|pxm-19aade779f45|85|COMPLETED
+APPLE|pxm-00d79211bfa3|89|COMPLETED

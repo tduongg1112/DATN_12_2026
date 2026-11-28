@@ -3,6 +3,8 @@
 import * as React from "react"
 import { ChevronDown } from "lucide-react"
 
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 export interface SelectOption {
@@ -25,8 +27,9 @@ interface SelectFieldProps {
 }
 
 /**
- * Ô chọn viên thuốc có `chevron-down` (design/05 "Biểu mẫu": nhiều mục dùng ô chọn dạng
- * viên thuốc). Dùng thẻ `select` gốc để dùng được bằng bàn phím và trên điện thoại.
+ * Ô chọn có nhãn (DS 7.2): ô như input, `ChevronDown` 16 `icon-subtle` bên phải. Dùng thẻ
+ * `select` gốc để chọn được bằng bàn phím và bảng chọn của điện thoại. Cần panel dropdown
+ * đúng DS 7.4 thì dùng `@/components/ui/select`.
  */
 export function SelectField({
   id,
@@ -43,10 +46,8 @@ export function SelectField({
   const message = error ?? help
   const helpId = message ? `${id}-help` : undefined
   return (
-    <div className={cn("field", error && "field--error", className)}>
-      <label className="field__label" htmlFor={id}>
-        {label}
-      </label>
+    <Field invalid={Boolean(error)} className={className}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div className="relative">
         <select
           id={id}
@@ -55,7 +56,11 @@ export function SelectField({
           aria-invalid={error ? true : undefined}
           aria-describedby={helpId}
           onChange={(e) => onChange(e.target.value)}
-          className="field__input cursor-pointer appearance-none truncate pr-12"
+          className={cn(
+            FIELD_CONTROL_CLASS,
+            FIELD_SIZE_CLASS.md,
+            "cursor-pointer appearance-none truncate pr-9"
+          )}
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>
@@ -64,17 +69,16 @@ export function SelectField({
           ))}
         </select>
         <ChevronDown
-          size={20}
           aria-hidden
-          className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-ink-secondary"
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-icon-subtle"
         />
       </div>
-      {message && (
-        <p id={helpId} className="field__help m-0">
-          {message}
-        </p>
+      {error ? (
+        <FieldError id={helpId}>{error}</FieldError>
+      ) : (
+        help && <FieldDescription id={helpId}>{help}</FieldDescription>
       )}
       {footer}
-    </div>
+    </Field>
   )
 }

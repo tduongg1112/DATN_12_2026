@@ -109,10 +109,12 @@ describe('MockAiClient (TD-04)', () => {
     expect((await errorOf(c.predict(input))).kind).toBe('unavailable');
   });
 
-  it('getLabels trả danh sách cố định của mô hình giả, gồm cả mã chưa gán (TD-31 A)', async () => {
+  it('getLabels trả đúng 32 mã lớp của 7 mô hình thật (TD-31 A)', async () => {
     const codes = await client().getLabels();
     expect(codes).toEqual([...MOCK_MODEL_LABELS]);
-    expect(codes).toContain('Tomato___Leaf_Mold');
+    expect(codes).toHaveLength(32);
+    expect(codes).toContain('Ca_chua___Late blight');
+    expect(codes).toContain('Ot_chuong___Healthy');
     expect(new Set(codes).size).toBe(codes.length);
   });
 });

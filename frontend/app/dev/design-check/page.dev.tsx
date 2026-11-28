@@ -1,146 +1,976 @@
-import { ArrowRight, Droplets, Inbox, Leaf, Sprout, Sun } from "lucide-react"
+"use client"
 
-import { Card, CardStack } from "@/components/ds/card-stack"
-import { HealthStatus, StatusPill } from "@/components/ds/health-status"
-import { StatRow } from "@/components/ds/stat-row"
-import { EmptyState, ErrorState, Skeleton } from "@/components/ds/states"
-import { Button } from "@/components/ui/button"
+import * as React from "react"
+import {
+  ArrowRight,
+  Bell,
+  Camera,
+  Ellipsis,
+  Leaf,
+  Pencil,
+  Plus,
+  Sprout,
+  Trash2,
+} from "lucide-react"
+
+import { Alert } from "@/components/ds/alert"
+import { Breadcrumb } from "@/components/ds/breadcrumb"
+import { ConfidenceMeter } from "@/components/ds/confidence-meter"
+import { FilterChipGroup, FilterChipSelect } from "@/components/ds/filter-chip"
+import { HealthStatus } from "@/components/ds/health-status"
+import { IconButton } from "@/components/ds/icon-button"
+import { ImageDropzone } from "@/components/ds/image-dropzone"
+import { InfoList, InfoRow } from "@/components/ds/info-row"
+import { Kpi } from "@/components/ds/kpi"
+import { Logo, LogoMark } from "@/components/ds/logo"
+import { PageHeader } from "@/components/ds/page-header"
+import { Pagination } from "@/components/ds/pagination"
+import { Progress } from "@/components/ds/progress"
+import { SearchField } from "@/components/ds/search-field"
+import { Segmented } from "@/components/ds/segmented"
+import { SelectField } from "@/components/ds/select-field"
+import { Spinner } from "@/components/ds/spinner"
+import { EmptyState, ErrorState, type Illustration } from "@/components/ds/states"
+import { CountBadge, Dot, StatusTag, Tag, type Tone } from "@/components/ds/status-tag"
+import { notify, type ToastTone } from "@/components/ds/toast"
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Button, type ButtonProps } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
+  CardTitle,
+} from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  Field,
+  FieldCounter,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
 import type { HealthStatus as HealthStatusValue } from "@/lib/types/domain"
 
-const STATUSES: HealthStatusValue[] = [
+/*
+ * Trang kiểm tra Design system Web v2 (chỉ có khi `next dev`). Chữ trên trang là dữ liệu
+ * mẫu để so với DS, không phải câu chữ của sản phẩm. Mục lục theo DS 2 → 7.
+ */
+
+function Section({
+  id,
+  title,
+  ds,
+  children,
+}: {
+  id: string
+  title: string
+  /** Mục tương ứng trong DS. */
+  ds: string
+  children: React.ReactNode
+}) {
+  return (
+    <section id={id} className="grid scroll-mt-6 content-start gap-4">
+      <div className="flex items-baseline gap-2">
+        <h2 className="m-0 type-h4 text-fg">{title}</h2>
+        <span className="type-footnote text-fg-subtlest">DS {ds}</span>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Swatch({ token, label }: { token: string; label?: string }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span
+        className="size-10 shrink-0 rounded-md border border-line-subtlest"
+        style={{ background: `var(--${token})` }}
+      />
+      <span className="min-w-0">
+        <span className="block truncate type-code text-fg">--{token}</span>
+        {label && <span className="block type-footnote text-fg-subtlest">{label}</span>}
+      </span>
+    </div>
+  )
+}
+
+const BG_TOKENS: [string, string][] = [
+  ["surface-canvas", "Nền trang"],
+  ["surface-default", "Card, panel"],
+  ["surface-subtle", "Khối phụ trong card"],
+  ["surface-sunken", "Header bảng"],
+  ["surface-inverse", "Sidebar, tooltip"],
+  ["bg-brand-bold", "Nút Primary"],
+  ["bg-brand-subtle", "Secondary Brand"],
+  ["bg-highlight", "Tag nổi bật"],
+  ["bg-neutral", "Secondary Gray"],
+  ["bg-item-selected", "Mục đang chọn"],
+  ["bg-control-on", "Switch bật"],
+  ["bg-danger-bold", "Primary Negative"],
+]
+
+const TEXT_TOKENS: [string, string][] = [
+  ["text-fg", "Nội dung chính"],
+  ["text-fg-subtle", "Nhãn form, mô tả"],
+  ["text-fg-subtlest", "Meta"],
+  ["text-fg-placeholder", "Placeholder"],
+  ["text-fg-brand", "Link"],
+  ["text-fg-danger", "Lỗi"],
+  ["text-fg-success", "Thành công"],
+  ["text-fg-warning", "Cảnh báo"],
+  ["text-fg-info", "Thông tin"],
+]
+
+const TYPE_SCALE: [string, string][] = [
+  ["type-h0", "H0 46/54 · 300"],
+  ["type-h1", "H1 38/46 · 500"],
+  ["type-h2", "H2 30/40 · 400"],
+  ["type-h3", "H3 24/32 · 500 · tiêu đề trang"],
+  ["type-h4", "H4 20/28 · 500"],
+  ["type-title", "Title 16/24 · 500"],
+  ["type-body", "Body 14/22 · 400 · mặc định"],
+  ["type-footnote", "Footnote 12/18 · 400"],
+  ["type-code", "Code 14/22 · mono"],
+]
+
+const BUTTON_VARIANTS = [
+  "primary",
+  "secondary-brand",
+  "secondary-gray",
+  "tertiary-brand",
+  "tertiary-gray",
+  "text",
+  "link",
+  "primary-negative",
+  "secondary-negative",
+  "tertiary-negative",
+] as const
+
+type Variant = (typeof BUTTON_VARIANTS)[number]
+
+/*
+ * Ép trạng thái để xem tĩnh (DS 7.1): hover, nhấn, focus bàn phím. Lớp chép đúng token của
+ * `components/ui/button.tsx`; `!` để vòng focus thắng bóng nút như khi tương tác thật.
+ */
+const FORCED_STATE: Record<Variant, { hover: string; pressed: string; focus: string }> = {
+  primary: { hover: "bg-brand-bold-hover", pressed: "bg-brand-bold-pressed ring-focus-brand!", focus: "ring-focus-brand!" },
+  "secondary-brand": { hover: "bg-brand-subtle-hover", pressed: "bg-brand-subtle-pressed ring-focus-brand!", focus: "ring-focus-brand!" },
+  "secondary-gray": { hover: "bg-neutral-hover", pressed: "bg-neutral-pressed ring-focus-neutral!", focus: "ring-focus-neutral!" },
+  "tertiary-brand": { hover: "border-line-brand-hover text-fg-brand-hover", pressed: "ring-focus-brand!", focus: "ring-focus-brand!" },
+  "tertiary-gray": { hover: "bg-neutral", pressed: "bg-neutral-hover ring-focus-neutral!", focus: "ring-focus-neutral!" },
+  text: { hover: "bg-neutral-subtle-hover", pressed: "bg-neutral-subtle-pressed", focus: "ring-focus-neutral!" },
+  link: { hover: "bg-neutral-subtle-hover text-fg-brand-hover", pressed: "bg-neutral-subtle-pressed", focus: "ring-focus-brand!" },
+  "primary-negative": { hover: "bg-danger-bold-hover", pressed: "bg-danger-bold-pressed ring-focus-danger!", focus: "ring-focus-danger!" },
+  "secondary-negative": { hover: "bg-danger-subtle-hover", pressed: "bg-danger-subtle-pressed ring-focus-danger!", focus: "ring-focus-danger!" },
+  "tertiary-negative": { hover: "border-line-danger-hover", pressed: "ring-focus-danger!", focus: "ring-focus-danger!" },
+}
+
+const STATE_COLUMNS: { label: string; props: (v: Variant) => Partial<ButtonProps> }[] = [
+  { label: "Nghỉ", props: () => ({}) },
+  { label: "Hover", props: (v) => ({ className: FORCED_STATE[v].hover }) },
+  { label: "Nhấn", props: (v) => ({ className: FORCED_STATE[v].pressed }) },
+  { label: "Focus bàn phím", props: (v) => ({ className: FORCED_STATE[v].focus }) },
+  { label: "Vô hiệu", props: () => ({ disabled: true }) },
+  { label: "Đang xử lý", props: () => ({ loading: true }) },
+]
+
+const TONES: Tone[] = ["success", "warning", "danger", "info", "neutral"]
+const HEALTH: HealthStatusValue[] = [
   "NOT_DIAGNOSED",
   "HEALTHY",
   "DISEASED",
   "TREATING",
   "RECOVERED",
 ]
+const CROPS = [
+  { value: null, label: "Tất cả" },
+  { value: "rice", label: "Lúa" },
+  { value: "corn", label: "Ngô" },
+  { value: "tomato", label: "Cà chua" },
+  { value: "chili", label: "Ớt" },
+  { value: "potato", label: "Khoai tây" },
+]
+const SORT_ITEMS = [
+  { value: "newest", label: "Mới nhất" },
+  { value: "oldest", label: "Cũ nhất" },
+  { value: "confidence", label: "Độ tin cậy" },
+]
+const ILLUSTRATIONS: Illustration[] = [
+  "history-empty",
+  "search-empty",
+  "plants-empty",
+  "reminders-empty",
+  "notifications-empty",
+  "library-empty",
+  "dashboard-empty",
+  "upload",
+  "done",
+  "error",
+  "offline",
+  "not-found",
+  "image-missing",
+  "maintenance",
+]
+const ROWS = [
+  { name: "Bệnh đạo ôn", crop: "Lúa", tone: "danger" as Tone, status: "Phát hiện bệnh", time: "09:12, 26/11/2026", pct: 92 },
+  { name: "Cây khoẻ mạnh", crop: "Cà chua", tone: "success" as Tone, status: "Cây khoẻ mạnh", time: "16:40, 25/11/2026", pct: 88 },
+  { name: "Chưa đủ chắc chắn để kết luận", crop: "Ngô", tone: "warning" as Tone, status: "Chưa xác định", time: "08:05, 24/11/2026", pct: 41 },
+]
+const NAV = [
+  ["colors", "Màu"],
+  ["type", "Chữ"],
+  ["brand", "Logo"],
+  ["buttons", "Nút"],
+  ["layout", "Page header"],
+  ["forms", "Biểu mẫu"],
+  ["overlays", "Lớp nổi"],
+  ["tags", "Tag, chip, tabs"],
+  ["cards", "Card, bảng"],
+  ["feedback", "Thông báo, trạng thái"],
+] as const
 
-function Section({
-  title,
-  children,
-}: {
-  title: string
-  children: React.ReactNode
-}) {
-  return (
-    <section className="grid content-start gap-3">
-      <h2 className="m-0 type-overline text-ink-secondary">{title}</h2>
-      {children}
-    </section>
-  )
-}
+export default function DesignCheckPage() {
+  const [crop, setCrop] = React.useState<string | null>(null)
+  const [result, setResult] = React.useState("all")
+  const [search, setSearch] = React.useState("")
+  const [page, setPage] = React.useState(2)
+  const [note, setNote] = React.useState("Lá có đốm nâu hình thoi.")
+  const [sort, setSort] = React.useState("newest")
+  const [switchOn, setSwitchOn] = React.useState(true)
+  const [nativeCrop, setNativeCrop] = React.useState("tomato")
 
-/** Bước 6 của design/08: so với design/preview/style-guide.html. */
-export default function DesignCheck() {
   return (
-    <main className="min-h-dvh bg-page px-[var(--gutter-mobile)] py-5 lg:px-8">
-      <div className="mx-auto grid max-w-[var(--container-max)] gap-8">
-        <header className="grid gap-2">
-          <span className="tag w-fit">Kiểm tra giao diện</span>
-          <h1 className="m-0 type-h1">Chẩn đoán bệnh lá cà chua</h1>
-          <p className="m-0 max-w-prose text-ink-secondary type-body">
-            Tiếng Việt đủ dấu: ắ ằ ẳ ẵ ặ ấ ầ ẩ ẫ ậ ế ề ể ễ ệ ố ồ ổ ỗ ộ ớ ờ ở ỡ ợ
-            ứ ừ ử ữ ự ỳ ỷ ỹ ỵ đ Đ. Cây có khả năng bị bệnh mốc sương, độ tin cậy
-            87%.
-          </p>
+    <main className="min-h-dvh bg-canvas px-4 py-6 md:px-8">
+      <div className="mx-auto grid max-w-(--size-container) gap-10">
+        <header className="grid gap-4">
+          <Logo />
+          <div className="grid gap-1">
+            <h1 className="m-0 type-h3">Design system Web v2</h1>
+            <p className="m-0 type-body text-fg-subtle">
+              Trang kiểm tra thành phần (chỉ khi dev). Dữ liệu trên trang là mẫu.
+            </p>
+          </div>
+          <nav aria-label="Mục lục" className="flex flex-wrap gap-2">
+            {NAV.map(([id, label]) => (
+              <Button
+                key={id}
+                variant="tertiary-gray"
+                size="sm"
+                nativeButton={false}
+                render={<a href={`#${id}`} />}
+              >
+                {label}
+              </Button>
+            ))}
+          </nav>
         </header>
 
-        <Section title="Nút">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button>
-              Chụp ảnh lá <ArrowRight data-icon="inline-end" aria-hidden />
-            </Button>
-            <Button variant="accent">Lưu vào cây trồng</Button>
-            <Button variant="secondary">Thử lại</Button>
-            <Button variant="outline">Xem chi tiết</Button>
-            <Button variant="ghost">Bỏ qua</Button>
-            <Button variant="destructive">Xoá</Button>
-            <Button disabled>Đang xử lý</Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm">Nút nhỏ</Button>
-            <Button size="lg">Nút lớn</Button>
-            <Button size="icon" aria-label="Lá cây">
-              <Leaf aria-hidden />
-            </Button>
-            <Button size="icon-sm" variant="secondary" aria-label="Tưới nước">
-              <Droplets aria-hidden />
-            </Button>
-          </div>
-        </Section>
-
-        <Section title="Tình trạng sức khoẻ cây (Bảng 4.8)">
-          <div className="flex flex-wrap gap-2">
-            {STATUSES.map((s) => (
-              <HealthStatus key={s} status={s} />
-            ))}
-            <StatusPill tone="info">Thông tin</StatusPill>
-          </div>
-        </Section>
-
-        <div className="grid gap-8 lg:grid-cols-2">
-          <Section title="Cụm card trên nền xám (seam + notch)">
-            <CardStack background="page">
-              <Card>
-                <h3 className="m-0 type-h3">Luống cà chua sau nhà</h3>
-                <p className="m-0 mt-1 text-ink-secondary type-body-sm">
-                  Trồng ngày 02/10/2026
+        <Section id="colors" title="Màu Semantic" ds="2.3, 2.4">
+          <Card>
+            <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {BG_TOKENS.map(([token, label]) => (
+                <Swatch key={token} token={token} label={label} />
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {TEXT_TOKENS.map(([cls, label]) => (
+                <p key={cls} className={`m-0 type-body ${cls}`}>
+                  {label} <span className="type-code">.{cls}</span>
                 </p>
-              </Card>
-              <Card>
-                <StatRow
-                  icon={Sprout}
-                  title="Lần chẩn đoán"
-                  sub="30 ngày gần nhất"
-                  value={12}
-                  unit="lượt"
-                />
-                <StatRow
-                  icon={Sun}
-                  title="Độ tin cậy trung bình"
-                  sub="Mô hình hiện tại"
-                  value={86}
-                  unit="%"
-                  tone="neutral"
-                />
-              </Card>
-            </CardStack>
-          </Section>
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardHeading>
+                <CardTitle>Tone trạng thái và nhãn đã chốt</CardTitle>
+                <CardDescription>Ánh xạ 21/11 giữ nguyên, chỉ đổi tên tone (DS2-07)</CardDescription>
+              </CardHeading>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-2">
+              {TONES.map((tone) => (
+                <StatusTag key={tone} tone={tone}>
+                  {tone}
+                </StatusTag>
+              ))}
+            </CardContent>
+            <CardContent className="flex flex-wrap gap-2">
+              {HEALTH.map((s) => (
+                <HealthStatus key={s} status={s} />
+              ))}
+            </CardContent>
+          </Card>
+        </Section>
 
-          <Section title="Cụm card trên nền sage">
-            <div className="rounded-xl bg-hero p-3">
-              <CardStack background="hero">
-                <Card>
-                  <p className="m-0 type-title">Card đầu có notch</p>
-                </Card>
-                <Card>
-                  <p className="m-0 type-title">Card nối bằng seam</p>
-                </Card>
-              </CardStack>
-            </div>
-          </Section>
-        </div>
+        <Section id="type" title="Thang chữ" ds="3.3">
+          <Card>
+            <CardContent className="gap-3">
+              {TYPE_SCALE.map(([cls, label]) => (
+                <div key={cls} className="grid gap-1 md:grid-cols-[220px_minmax(0,1fr)] md:items-baseline">
+                  <span className="type-footnote text-fg-subtlest">{label}</span>
+                  <span className={`${cls} min-w-0 break-words text-fg`}>
+                    {cls === "type-h0" ? "1.550" : "Chẩn đoán bệnh trên lá cây"}
+                  </span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </Section>
 
-        <div className="grid gap-8 lg:grid-cols-3">
-          <Section title="Trạng thái rỗng">
+        <Section id="brand" title="Logo tạm Mambotanic" ds="13 · DS2-06">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card className="flex-row flex-wrap items-center gap-6">
+              <LogoMark />
+              <LogoMark size={40} />
+              <Logo />
+              <Logo size={40} />
+            </Card>
+            <Card className="flex-row flex-wrap items-center gap-6 border-transparent bg-surface-inverse">
+              <Logo inverse />
+              <Logo inverse size={40} />
+            </Card>
+          </div>
+        </Section>
+
+        <Section id="buttons" title="Nút: 7 kiểu + Negative × 3 cỡ" ds="7.1, 4.3">
+          <Card className="overflow-x-auto">
+            <table className="w-full min-w-[760px] border-collapse">
+              <thead>
+                <tr className="text-left type-footnote text-fg-subtlest">
+                  <th className="pb-2 font-medium">Kiểu</th>
+                  <th className="pb-2 font-medium">S 24</th>
+                  <th className="pb-2 font-medium">M 32 (mobile 40)</th>
+                  <th className="pb-2 font-medium">L 40</th>
+                  <th className="pb-2 font-medium">Icon S · M · L</th>
+                  <th className="pb-2 font-medium">Vô hiệu</th>
+                </tr>
+              </thead>
+              <tbody>
+                {BUTTON_VARIANTS.map((variant) => (
+                  <tr key={variant} className="border-t border-line-subtlest">
+                    <td className="py-2 pr-4 type-code text-fg-subtle">{variant}</td>
+                    <td className="py-2 pr-4">
+                      <Button variant={variant} size="sm">Lưu</Button>
+                    </td>
+                    <td className="py-2 pr-4">
+                      <Button variant={variant}>
+                        <Plus aria-hidden />
+                        Thêm cây
+                      </Button>
+                    </td>
+                    <td className="py-2 pr-4">
+                      <Button variant={variant} size="lg">Chẩn đoán</Button>
+                    </td>
+                    <td className="py-2 pr-4">
+                      <div className="flex items-center gap-2">
+                        <IconButton label="Sửa" variant={variant} size="icon-sm">
+                          <Pencil aria-hidden />
+                        </IconButton>
+                        <IconButton label="Sửa" variant={variant}>
+                          <Pencil aria-hidden />
+                        </IconButton>
+                        <IconButton label="Sửa" variant={variant} size="icon-lg">
+                          <Pencil aria-hidden />
+                        </IconButton>
+                      </div>
+                    </td>
+                    <td className="py-2">
+                      <Button variant={variant} disabled>Lưu</Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+          <Card className="overflow-x-auto">
+            <CardTitle>Trạng thái (cỡ M)</CardTitle>
+            <table className="w-full min-w-[860px] border-collapse">
+              <thead>
+                <tr className="text-left type-footnote text-fg-subtlest">
+                  <th className="pb-2 font-medium">Kiểu</th>
+                  {STATE_COLUMNS.map((c) => (
+                    <th key={c.label} className="pb-2 font-medium">{c.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {BUTTON_VARIANTS.map((variant) => (
+                  <tr key={variant} className="border-t border-line-subtlest">
+                    <td className="py-3 pr-4 type-code text-fg-subtle">{variant}</td>
+                    {STATE_COLUMNS.map((c) => (
+                      <td key={c.label} className="py-3 pr-4">
+                        <Button variant={variant} {...c.props(variant)}>
+                          <Plus aria-hidden />
+                          Lưu
+                        </Button>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+          <Card className="flex-row flex-wrap items-center gap-3">
+            <Button loading>Đang lưu</Button>
+            <Button variant="secondary-gray" loading>
+              <Camera aria-hidden />
+              Chụp ảnh
+            </Button>
+            <IconButton label="Xoá" variant="text">
+              <Trash2 aria-hidden />
+            </IconButton>
+            <Button variant="link">
+              Xem tất cả
+              <ArrowRight aria-hidden />
+            </Button>
+          </Card>
+        </Section>
+
+        <Section id="layout" title="Page header, breadcrumb" ds="6.5, 7.18">
+          <Card className="block">
+            <PageHeader
+              className="mb-0 md:mb-0"
+              breadcrumb={
+                <Breadcrumb
+                  label="Breadcrumb mẫu"
+                  items={[
+                    { label: "Danh mục", href: "/dev/design-check#layout" },
+                    { label: "Danh mục bệnh", href: "/dev/design-check#layout" },
+                    { label: "Bệnh mốc sương" },
+                  ]}
+                />
+              }
+              title="Bệnh mốc sương"
+              description="Mô tả trang một câu, type-body text-fg-subtle."
+              backHref="/dev"
+              actions={
+                <>
+                  <Button variant="secondary-gray">Xem trước</Button>
+                  <Button>Lưu</Button>
+                </>
+              }
+            />
+          </Card>
+        </Section>
+
+        <Section id="forms" title="Biểu mẫu" ds="7.2, 7.3, 7.17">
+          <div className="grid gap-4 lg:grid-cols-2">
             <Card>
-              <EmptyState
-                icon={Inbox}
-                message="Chưa có lần tra cứu nào."
-                action={{ label: "Chụp lá đầu tiên", href: "/dev" }}
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="dc-name" required>Tên gọi</FieldLabel>
+                  <Input id="dc-name" placeholder="Ví dụ: Luống cà chua" />
+                  <FieldDescription>Tối đa 100 ký tự</FieldDescription>
+                </Field>
+                <Field invalid>
+                  <FieldLabel htmlFor="dc-email">Email (L, lỗi)</FieldLabel>
+                  <Input id="dc-email" size="lg" defaultValue="nguoidung@" aria-invalid />
+                  <FieldError>Email không hợp lệ</FieldError>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="dc-disabled">Vô hiệu</FieldLabel>
+                  <Input id="dc-disabled" disabled defaultValue="Không sửa được" />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="dc-readonly">Chỉ đọc</FieldLabel>
+                  <Input id="dc-readonly" readOnly defaultValue="CROP_TOMATO" />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="dc-note">Ghi chú</FieldLabel>
+                  <Textarea
+                    id="dc-note"
+                    value={note}
+                    maxLength={255}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                  <FieldCounter value={note.length} max={255} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="dc-date">Từ ngày</FieldLabel>
+                  <Input id="dc-date" type="date" className="md:w-48" />
+                </Field>
+              </FieldGroup>
+            </Card>
+            <Card>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel>Sắp xếp (ui/select, panel 7.4)</FieldLabel>
+                  <Select
+                    items={SORT_ITEMS}
+                    value={sort}
+                    onValueChange={(v) => v && setSort(v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SORT_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <SelectField
+                  id="dc-native"
+                  label="Loại cây (select gốc)"
+                  value={nativeCrop}
+                  options={CROPS.slice(1).map((c) => ({ value: String(c.value), label: c.label }))}
+                  onChange={setNativeCrop}
+                />
+                <SearchField
+                  value={search}
+                  onChange={setSearch}
+                  label="Tìm theo tên bệnh"
+                  clearLabel="Xoá nội dung tìm kiếm"
+                />
+                <div className="grid gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 type-body">
+                    <Checkbox defaultChecked /> Đã chọn
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 type-body">
+                    <Checkbox /> Chưa chọn
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 type-body">
+                    <Checkbox indeterminate /> Chọn một phần
+                  </label>
+                  <label className="inline-flex items-center gap-2 type-body text-fg-disabled">
+                    <Checkbox disabled /> Vô hiệu
+                  </label>
+                </div>
+                <RadioGroup defaultValue="water">
+                  <label className="inline-flex cursor-pointer items-center gap-2 type-body">
+                    <RadioGroupItem value="water" /> Tưới nước
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 type-body">
+                    <RadioGroupItem value="fertilize" /> Bón phân
+                  </label>
+                </RadioGroup>
+                <label className="inline-flex w-fit cursor-pointer items-center gap-2 type-body">
+                  <Switch checked={switchOn} onCheckedChange={setSwitchOn} /> Nhắc kiểm tra lại
+                </label>
+              </FieldGroup>
+            </Card>
+          </div>
+          <ImageDropzone
+            onBrowse={() => notify("Mở hộp chọn tệp")}
+            onDropFile={() => notify("Đã nhận tệp")}
+            title="Kéo ảnh vào đây hoặc"
+            browseLabel="Tải ảnh lên"
+            hint="JPG, PNG, tối đa 10 MB"
+          />
+        </Section>
+
+        <Section id="overlays" title="Lớp nổi" ds="7.4, 7.5, 7.11">
+          <Card className="flex-row flex-wrap items-center gap-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="tertiary-gray" />}>
+                <Ellipsis aria-hidden />
+                Dropdown
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Thao tác</DropdownMenuLabel>
+                <DropdownMenuItem>
+                  <Pencil aria-hidden />
+                  Chỉnh sửa
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled>
+                  <Sprout aria-hidden />
+                  Vô hiệu
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+                  <DropdownMenuRadioItem value="newest">Mới nhất</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="oldest">Cũ nhất</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="danger">
+                  <Trash2 aria-hidden />
+                  Xoá
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <IconButton label="Tooltip tối, hiện sau 300 ms" variant="tertiary-gray">
+              <Bell aria-hidden />
+            </IconButton>
+
+            <Popover>
+              <PopoverTrigger render={<Button variant="tertiary-gray" />}>Popover</PopoverTrigger>
+              <PopoverContent>
+                <PopoverTitle>Độ tin cậy</PopoverTitle>
+                <PopoverDescription>Xác suất mô hình gán cho kết quả hạng 1.</PopoverDescription>
+              </PopoverContent>
+            </Popover>
+
+            <Dialog>
+              <DialogTrigger render={<Button variant="secondary-gray" />}>Modal 520</DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Thêm ghi chú</DialogTitle>
+                  <DialogDescription>Ghi lại việc đã làm cho cây hôm nay.</DialogDescription>
+                </DialogHeader>
+                <Field>
+                  <FieldLabel htmlFor="dc-modal-note">Nội dung</FieldLabel>
+                  <Textarea id="dc-modal-note" />
+                </Field>
+                <DialogFooter>
+                  <DialogClose render={<Button variant="secondary-gray" />}>Huỷ</DialogClose>
+                  <Button>Lưu</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <AlertDialog>
+              <AlertDialogTrigger render={<Button variant="secondary-negative" />}>
+                Alert dialog 440
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Xoá cây Luống cà chua?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Nhật ký chăm sóc và lịch nhắc của cây sẽ bị xoá.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogClose render={<Button variant="secondary-gray" />}>Huỷ</AlertDialogClose>
+                  <AlertDialogClose render={<Button variant="primary-negative" />}>Xoá cây</AlertDialogClose>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+
+            <Sheet>
+              <SheetTrigger render={<Button variant="secondary-gray" />}>Drawer phải 760</SheetTrigger>
+              <SheetContent side="right">
+                <SheetHeader>
+                  <SheetTitle>Chi tiết lượt tra cứu</SheetTitle>
+                </SheetHeader>
+                <SheetDescription>Drawer phải, bo 16 ở cạnh trái, padding 24.</SheetDescription>
+                <SheetFooter>
+                  <Button>Lưu</Button>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          </Card>
+        </Section>
+
+        <Section id="tags" title="Tag, badge, chip, segmented, tabs" ds="7.6, 7.7">
+          <Card>
+            <CardContent>
+              <div className="flex flex-wrap items-center gap-2">
+                <Tag>Cà chua</Tag>
+                <Tag variant="highlight">Đang phổ biến</Tag>
+                <span className="inline-flex items-center gap-2 type-body">
+                  <Bell aria-hidden className="size-5 text-icon" />
+                  <CountBadge count={3} />
+                  <CountBadge count={120} />
+                </span>
+                <span className="inline-flex items-center gap-2 type-body">
+                  <Dot /> Có cập nhật mới
+                </span>
+              </div>
+              <FilterChipGroup label="Loại cây" options={CROPS} value={crop} onChange={setCrop} />
+              {/* DS2-19: lọc loại cây khi quá 6 lựa chọn */}
+              <FilterChipSelect<string>
+                label="Lọc theo loại cây"
+                allLabel="Tất cả"
+                placeholder="Chọn loại cây"
+                options={CROPS.filter((c): c is { value: string; label: string } => c.value !== null)}
+                value={crop}
+                onChange={setCrop}
+              />
+              <Segmented
+                label="Dạng kết quả"
+                value={result}
+                onChange={setResult}
+                options={[
+                  { value: "all", label: "Tất cả" },
+                  { value: "disease", label: "Phát hiện bệnh" },
+                  { value: "healthy", label: "Cây khoẻ mạnh" },
+                  { value: "uncertain", label: "Chưa xác định" },
+                ]}
+              />
+              <Tabs defaultValue="overview">
+                <TabsList>
+                  <TabsTrigger value="overview">Tổng quan</TabsTrigger>
+                  <TabsTrigger value="timeline">Dòng thời gian</TabsTrigger>
+                  <TabsTrigger value="reminders">Lịch nhắc</TabsTrigger>
+                </TabsList>
+                <TabsContent value="overview" className="type-body text-fg-subtle">
+                  Nội dung tab Tổng quan.
+                </TabsContent>
+                <TabsContent value="timeline" className="type-body text-fg-subtle">
+                  Nội dung tab Dòng thời gian.
+                </TabsContent>
+                <TabsContent value="reminders" className="type-body text-fg-subtle">
+                  Nội dung tab Lịch nhắc.
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </Section>
+
+        <Section id="cards" title="Card, info row, KPI, bảng" ds="7.8, 7.9, 7.10, 7.18">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card>
+              <CardHeader>
+                <CardHeading>
+                  <CardTitle>Card có header</CardTitle>
+                  <CardDescription>Mô tả footnote</CardDescription>
+                </CardHeading>
+                <CardAction>
+                  <Button variant="link" size="sm">
+                    Xem tất cả
+                    <ArrowRight aria-hidden />
+                  </Button>
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <InfoList>
+                  <InfoRow label="Loại cây">Cà chua</InfoRow>
+                  <InfoRow label="Ngày trồng">02/10/2026</InfoRow>
+                  <InfoRow label="Tình trạng">
+                    <HealthStatus status="TREATING" />
+                  </InfoRow>
+                </InfoList>
+              </CardContent>
+              <CardFooter>
+                <Button variant="secondary-gray">Huỷ</Button>
+                <Button>Lưu</Button>
+              </CardFooter>
+            </Card>
+            <Card interactive tabIndex={0}>
+              <CardTitle>Card bấm được</CardTitle>
+              <p className="m-0 type-body text-fg-subtle">Hover: shadow-raised, viền đậm hơn.</p>
+            </Card>
+            <Card selected>
+              <CardTitle>Card đang chọn</CardTitle>
+              <p className="m-0 type-body text-fg-subtle">Viền border-selected, nền brand-subtlest.</p>
+            </Card>
+          </div>
+          <div className="grid gap-4 md:grid-cols-4">
+            <Card className="md:col-span-2">
+              <Kpi hero label="Tổng lượt chẩn đoán" value="1.550" unit="lượt" />
+            </Card>
+            <Card>
+              <Kpi
+                label="Người dùng"
+                value="42"
+                unit="người"
+                trend={<StatusTag tone="success">+12% so với kỳ trước</StatusTag>}
               />
             </Card>
-          </Section>
-          <Section title="Lỗi tải">
-            <ErrorState message="Không tải được lịch sử. Thử lại." />
-          </Section>
-          <Section title="Đang tải">
-            <Card className="grid gap-3">
-              <Skeleton className="h-6 w-2/3 rounded-full" />
-              <Skeleton className="h-24 rounded-lg" />
+            <Card>
+              <Kpi label="Bệnh công khai" value="18" unit="bệnh" />
             </Card>
-          </Section>
-        </div>
+          </div>
+          <Table>
+            <TableCaption>Bảng mẫu</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-14">Ảnh</TableHead>
+                <TableHead>Kết quả</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead>Thời gian</TableHead>
+                <TableHead className="text-right">Độ tin cậy</TableHead>
+                <TableHead className="w-12">
+                  <span className="sr-only">Thao tác</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {ROWS.map((row, i) => (
+                <TableRow key={row.name} clickable data-state={i === 1 ? "selected" : undefined}>
+                  <TableCell>
+                    <span className="grid size-10 place-items-center rounded-md bg-surface-sunken text-icon-subtle">
+                      <Leaf aria-hidden className="size-5" />
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <p className="m-0 font-medium">{row.name}</p>
+                    <p className="m-0 type-footnote text-fg-subtlest">{row.crop}</p>
+                  </TableCell>
+                  <TableCell>
+                    <StatusTag tone={row.tone}>{row.status}</StatusTag>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-fg-subtle">{row.time}</TableCell>
+                  <TableCell className="text-right tabular-nums">{row.pct}%</TableCell>
+                  <TableCell>
+                    <IconButton label={`Xoá lần tra cứu: ${row.name}`} size="icon-sm">
+                      <Trash2 aria-hidden />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Pagination
+            page={page}
+            pageSize={10}
+            total={86}
+            onChange={setPage}
+            labels={{ nav: "Phân trang", prev: "Trang trước", next: "Trang sau" }}
+            summary={`Hiển thị ${(page - 1) * 10 + 1}–${Math.min(page * 10, 86)} trên 86`}
+          />
+        </Section>
+
+        <Section id="feedback" title="Alert, toast, trạng thái, loading" ds="7.12–7.16">
+          <div className="grid gap-3">
+            <Alert tone="success" title="Đã lưu">Kết quả đã được lưu vào cây Luống cà chua.</Alert>
+            <Alert tone="warning" title="Ảnh hơi tối">Chụp ở nơi đủ sáng để kết quả chính xác hơn.</Alert>
+            <Alert tone="danger" title="Không tải được dữ liệu" onClose={() => undefined}>
+              Kiểm tra mạng và thử lại.
+            </Alert>
+            <Alert tone="info" compact>Alert gọn một dòng, cao 40.</Alert>
+          </div>
+          <Card className="flex-row flex-wrap items-center gap-2">
+            {(["success", "warning", "danger", "info"] as ToastTone[]).map((tone) => (
+              <Button
+                key={tone}
+                variant="tertiary-gray"
+                onClick={() => notify(`Toast ${tone}`, { tone })}
+              >
+                Toast {tone}
+              </Button>
+            ))}
+            <Button variant="tertiary-gray" onClick={() => notify("Đã lưu ghi chú")}>
+              Toast trung tính
+            </Button>
+            <Button
+              variant="tertiary-gray"
+              onClick={() =>
+                notify("Đã xoá 2 lần tra cứu", {
+                  action: { label: "Hoàn tác", onClick: () => notify("Đã khôi phục 2 lần tra cứu") },
+                })
+              }
+            >
+              Toast có nút (5 giây)
+            </Button>
+          </Card>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <EmptyState
+                illustration="plants-empty"
+                icon={Sprout}
+                message="Bạn chưa thêm cây nào"
+                action={{ label: "Thêm cây", onClick: () => undefined }}
+                secondaryAction={{ label: "Chẩn đoán ngay", onClick: () => undefined }}
+              />
+            </Card>
+            <Card>
+              <EmptyState icon={Sprout} message="Phương án dự phòng (DS 5.2): icon trong ô tròn 64" size="sm" />
+            </Card>
+          </div>
+          <ErrorState message="Không kết nối được máy chủ. Kiểm tra mạng và thử lại." onRetry={() => undefined} />
+          <Card>
+            <CardTitle>Bộ minh hoạ (DS 5.2, chờ DS2-03)</CardTitle>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+              {ILLUSTRATIONS.map((name) => (
+                <figure key={name} className="m-0 grid justify-items-center gap-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/empty-states/${name}.png`} alt="" className="h-auto w-20" />
+                  <figcaption className="type-footnote text-fg-subtlest">{name}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </Card>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <div className="flex items-center gap-4">
+                <Spinner size={16} />
+                <Spinner size={20} />
+                <Spinner size={32} />
+                <Spinner size={48} />
+              </div>
+              <Progress label="Đang tải ảnh lên" value={64} />
+              <Progress label="Đang phân tích" />
+              <div className="grid gap-2">
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-24 rounded-xl" />
+              </div>
+            </Card>
+            <Card>
+              <p className="m-0 type-body text-fg-subtle">Độ tin cậy</p>
+              <ConfidenceMeter value={0.92} label="Độ tin cậy" />
+              <ConfidenceMeter value={0.41} label="Độ tin cậy" size="sm" />
+            </Card>
+          </div>
+        </Section>
       </div>
     </main>
   )

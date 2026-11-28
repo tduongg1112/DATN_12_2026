@@ -2,20 +2,21 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Check, TriangleAlert } from "lucide-react"
+import { Check } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
-import { FormError } from "@/components/ds/field"
+import { Alert } from "@/components/ds/alert"
 import { HealthStatus } from "@/components/ds/health-status"
 import { Sheet } from "@/components/ds/sheet"
-import { Skeleton } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { plantsApi } from "@/lib/api/plants"
 import { plantDetailHref, plantNewHref } from "@/lib/navigation"
+import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
 import { PLANTS_PAGE_SIZE, PLANTS_TEXT as T } from "@/lib/plants/text"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
 import type { PlantCard, PlantLink } from "@/lib/types/plants"
@@ -50,24 +51,37 @@ export function SaveToPlant({
   function handleLinked(link: PlantLink) {
     setLinked({ id: link.plant.id, name: link.plant.name })
     setOpen(false)
-    notify(T.SAVED_TO_PLANT)
+    notify(T.SAVED_TO_PLANT, { tone: "success" })
     setFollowUp((prev) => ({ key: (prev?.key ?? 0) + 1, link }))
+  }
+
+  /**
+   * 409: lượt đã được lưu vào cây ở nơi khác (vd tab khác). Đóng modal, báo lỗi, rồi đọc lại
+   * lượt (D2) để hiện dòng "Đã lưu vào hồ sơ cây {tên}" (screens/my_plants.md S5 "Lỗi").
+   */
+  function handleConflict(message: string) {
+    setOpen(false)
+    notify(message, { tone: "danger" })
+    diagnosesApi.get(result.id).then(
+      (fresh) => setLinked(fresh.plant),
+      () => undefined
+    )
   }
 
   return (
     <>
       {linked ? (
-        <p className="m-0 flex items-center gap-2 px-2 type-body-sm">
-          <Check size={18} aria-hidden className="text-ink-accent" />
-          <Link
-            href={plantDetailHref(linked.id)}
-            className="underline underline-offset-4"
-          >
-            {T.SAVED_TO_PLANT_NAMED(linked.name)}
-          </Link>
-        </p>
+        // Lượt đã gắn cây: nút Link sang hồ sơ cây, icon tích màu success.
+        <Button
+          variant="link"
+          nativeButton={false}
+          render={<Link href={plantDetailHref(linked.id)} />}
+        >
+          <Check aria-hidden className="text-icon-success" />
+          {T.SAVED_TO_PLANT_NAMED(linked.name)}
+        </Button>
       ) : (
-        <Button variant="secondary" onClick={() => setOpen(true)}>
+        <Button variant="secondary-brand" onClick={() => setOpen(true)}>
           {T.SAVE_TO_PLANT}
         </Button>
       )}
@@ -76,6 +90,7 @@ export function SaveToPlant({
           result={result}
           onOpenChange={setOpen}
           onLinked={handleLinked}
+          onConflict={handleConflict}
         />
       )}
       {followUp && (
@@ -89,15 +104,20 @@ export function SaveToPlant({
   )
 }
 
-/** Sheet chọn cây: 10 cây mỗi lần (OQ-45), cảnh báo khác loại cây (OQ-50). */
+/**
+ * Sheet chọn cây: 10 cây mỗi lần (OQ-45), cảnh báo khác loại cây (OQ-50). Lỗi khi lưu hoặc
+ * tải thêm: toast `danger`, giữ modal; lỗi tải danh sách: câu lỗi kèm "Thử lại" trong modal.
+ */
 function PickPlantSheet({
   result,
   onOpenChange,
   onLinked,
+  onConflict,
 }: {
   result: DiagnosisResult
   onOpenChange: (open: boolean) => void
   onLinked: (link: PlantLink) => void
+  onConflict: (message: string) => void
 }) {
   const firstPage = useApiRequest("plants|pick", (signal) =>
     plantsApi.list({ page: 1, pageSize: PLANTS_PAGE_SIZE }, signal)
@@ -109,13 +129,12 @@ function PickPlantSheet({
   const [loadingMore, setLoadingMore] = React.useState(false)
   const [selected, setSelected] = React.useState<number | null>(null)
   const [saving, setSaving] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
 
+  /** Tải danh sách cây lỗi (chưa có dữ liệu): không coi là "chưa có cây nào". */
+  const listError = firstPage.data ? null : (firstPage.error ?? null)
   const plants = firstPage.data
     ? [...firstPage.data.items, ...(more?.items ?? [])]
-    : firstPage.error
-      ? []
-      : null
+    : null
   const total = firstPage.data?.total ?? 0
 
   async function loadMore() {
@@ -132,7 +151,9 @@ function PickPlantSheet({
         ],
       })
     } catch (e) {
-      setError(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     } finally {
       setLoadingMore(false)
     }
@@ -141,18 +162,26 @@ function PickPlantSheet({
   async function save() {
     if (selected === null) return
     setSaving(true)
-    setError(null)
     try {
       onLinked(await diagnosesApi.attachToPlant(result.id, selected))
     } catch (e) {
-      setError(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR)
       setSaving(false)
+      if (isApiError(e) && e.code === "DIAGNOSIS_ALREADY_LINKED") {
+        onConflict(e.message)
+        return
+      }
+      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     }
   }
 
+  const hasPlants = plants !== null && plants.length > 0
+  // Chưa có cây nào thì "Tạo cây mới" là hành động duy nhất, dùng Primary. Tải danh sách lỗi
+  // thì chưa biết có cây hay không, giữ Secondary Gray.
   const createLink = (
     <Button
-      variant="secondary"
+      variant={hasPlants || listError ? "secondary-gray" : "primary"}
       nativeButton={false}
       render={<Link href={plantNewHref(result.id)} />}
     >
@@ -167,10 +196,10 @@ function PickPlantSheet({
       title={T.SAVE_TO_PLANT}
       busy={saving}
       footer={
-        plants && plants.length > 0 ? (
+        hasPlants ? (
           <>
             {createLink}
-            <Button disabled={selected === null || saving} onClick={save}>
+            <Button disabled={selected === null} loading={saving} onClick={save}>
               {T.SAVE}
             </Button>
           </>
@@ -179,63 +208,85 @@ function PickPlantSheet({
         )
       }
     >
-      {plants === null ? (
+      {listError ? (
+        <Alert
+          tone="danger"
+          role="alert"
+          action={
+            <Button
+              variant="secondary-gray"
+              size="sm"
+              className="max-md:h-10 max-md:px-4 max-md:type-title"
+              onClick={firstPage.reload}
+            >
+              {DIAGNOSIS_TEXT.RETRY}
+            </Button>
+          }
+        >
+          {listError.message}
+        </Alert>
+      ) : plants === null ? (
         <div className="grid gap-2" aria-hidden>
-          <Skeleton className="h-16 rounded-md" />
-          <Skeleton className="h-16 rounded-md" />
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-14 rounded-md" />
+          ))}
         </div>
       ) : plants.length === 0 ? (
-        <p className="m-0 text-ink-secondary type-body">{T.NO_PLANTS}</p>
+        <p className="m-0 type-body text-fg-subtle">{T.NO_PLANTS}</p>
       ) : (
         <div
           role="radiogroup"
           aria-label={T.SAVE_TO_PLANT}
-          className="grid gap-1"
+          className="grid gap-2"
         >
           {plants.map((plant) => {
             const checked = plant.id === selected
             const mismatch = checked && plant.crop.id !== result.crop.id
             return (
-              <div key={plant.id} className="grid gap-1">
+              <div key={plant.id} className="grid gap-2">
+                {/* Hàng chọn một: card đang chọn viền `border-line-selected`, nền
+                    `bg-brand-subtlest` (DS 7.8). */}
                 <button
                   type="button"
                   role="radio"
                   aria-checked={checked}
                   onClick={() => setSelected(plant.id)}
                   className={cn(
-                    "flex items-center gap-3 rounded-md border-2 border-transparent p-2 text-left outline-none hover:bg-surface-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-                    checked && "border-inverse"
+                    "flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-line-subtlest bg-surface p-2 text-left outline-none",
+                    "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover focus-visible:ring-focus-brand",
+                    checked &&
+                      "border-line-selected bg-brand-subtlest hover:bg-brand-subtlest"
                   )}
                 >
                   <CoverImage
                     src={plant.avatarUrl}
                     alt=""
-                    iconSize={18}
-                    className="size-12 shrink-0 rounded-md"
+                    iconSize={20}
+                    className="size-10 shrink-0 rounded-md"
                   />
-                  <span className="grid min-w-0 flex-1 gap-1">
-                    <span className="truncate type-title">{plant.name}</span>
-                    <span className="text-ink-secondary type-caption">
+                  <span className="grid min-w-0 flex-1">
+                    <span className="truncate type-body font-medium text-fg">
+                      {plant.name}
+                    </span>
+                    <span className="type-footnote text-fg-subtlest">
                       {plant.crop.name}
                     </span>
                   </span>
                   <HealthStatus status={plant.healthStatus} />
                 </button>
                 {mismatch && (
-                  <p className="m-0 flex items-start gap-2 px-2 text-ink-secondary type-body-sm">
-                    <TriangleAlert size={18} aria-hidden className="shrink-0" />
+                  <Alert tone="warning" compact>
                     {T.CROP_MISMATCH(plant.crop.name, result.crop.name)}
-                  </p>
+                  </Alert>
                 )}
               </div>
             )
           })}
           {plants.length < total && (
             <Button
-              variant="ghost"
-              size="sm"
+              variant="secondary-gray"
               className="justify-self-center"
-              disabled={loadingMore}
+              loading={loadingMore}
               onClick={loadMore}
             >
               {T.LOAD_MORE}
@@ -243,7 +294,6 @@ function PickPlantSheet({
           )}
         </div>
       )}
-      <FormError message={error ?? firstPage.error?.message ?? null} />
     </Sheet>
   )
 }

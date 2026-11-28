@@ -122,7 +122,7 @@ Theo Function List v0.2 (26/10/2026): 38 chức năng, gồm 18 Must, 10 Should,
 | BR-G06 | Mỗi lớp đầu ra của mô hình, kể cả lớp "khoẻ mạnh", phải được ánh xạ tới đúng một nhãn trong danh mục trước khi mô hình được đưa vào dùng. Khi đổi mô hình chỉ cập nhật ánh xạ, không sửa mã nguồn | C4 sau Bảng 4.10; Class/ERD 4.5 |
 | BR-G07 | Dữ liệu đã được tham chiếu thì không xoá cứng: lượt chẩn đoán chỉ xoá mềm; bệnh hoặc loại cây đã có dữ liệu chẩn đoán chỉ được ẩn | C4 4.5; Class/ERD 6.3 |
 | BR-G08 | Tình trạng sức khoẻ cây thay đổi theo Bảng 4.8. Kết quả "Chưa xác định" không làm đổi tình trạng. Xoá mềm hoặc hoàn tác lượt chẩn đoán cũng không làm đổi | C4 Bảng 4.8; OQ-24 |
-| BR-G09 | Giao diện tiếng Việt, xưng "bạn", câu ngắn. Kết quả AI dùng từ "có khả năng", không khẳng định tuyệt đối | design/00; FL NFR |
+| BR-G09 | Giao diện tiếng Việt, xưng "bạn", câu ngắn. Kết quả AI dùng từ "có khả năng", không khẳng định tuyệt đối | design/00, DS 9.1; FL NFR |
 | BR-G10 | ADMIN dùng được mọi chức năng của USER và có thêm khu quản trị. BR-G03 vẫn áp dụng với ADMIN | UC-png 18/11; OQ-22 |
 | BR-G11 | Thông báo chỉ gửi trong ứng dụng. Nhắc do hệ thống gợi ý chỉ được tạo khi người dùng xác nhận | OQ-09, OQ-15 |
 | BR-G12 | Lịch sử tra cứu và thống kê chỉ tính lượt chẩn đoán đã hoàn tất (`COMPLETED`) | OQ-23 |
@@ -141,7 +141,7 @@ Yêu cầu phi chức năng: Chương 4 mục 4.3 mới là khung. Function List
 | SQL / DBML / PlantUML / mã sinh | `../Phân tích Class và ERD/04_…sql`, `07_…dbml`, `_nguon_sinh_tu_dong/` | 08/11 | Bản máy đọc được của CSDL. **Chưa cập nhật** theo các sửa ngày 19/11 |
 | Chương 4 v0.2 | `../doc/Chuong_4_Phan_tich_yeu_cau_va_thiet_ke_he_thong_v0.2.docx` | 05/11 | SRS chính: đặc tả UC01–UC07, Bảng 4.4, 4.6, 4.8, 4.12 |
 | Function List v0.2 | `../Functions List/Function_List_He_thong_QLSKCT_v0.2.xlsx` | 26/10 | Mã chức năng, mức ưu tiên, luồng chẩn đoán, hợp đồng API AI, NFR gợi ý |
-| Design system | `../design/` | — | Toàn bộ quy tắc giao diện |
+| Design system | `design_system/DESIGN_SYSTEM_WEB.md` (web v2) | 26/11 | Toàn bộ quy tắc giao diện; mô tả màn hình ở `design_system/screens/`. Bản cũ `../design/` chỉ để tra lịch sử |
 | Đề cương sơ lược | `../Đề cương sơ lược ĐATN.md` | 09/2026 | Bối cảnh. Phạm vi đã thu hẹp sau đề cương |
 | Bài báo gốc | `../Báo gốc.pdf` | — | Đặc điểm mô hình: đầu vào 224×224×3, phân loại đóng, softmax |
 | Báo cáo mẫu | `../REF/` | — | Định dạng báo cáo, không dùng cho nghiệp vụ |

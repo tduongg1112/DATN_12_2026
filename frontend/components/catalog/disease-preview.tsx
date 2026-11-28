@@ -4,6 +4,8 @@ import * as React from "react"
 import { Dialog } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 
+import { Alert } from "@/components/ds/alert"
+import { IconButton } from "@/components/ds/icon-button"
 import { DiseaseDetailContent } from "@/components/library/disease-detail-view"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { catalogApi } from "@/lib/api/catalog"
@@ -31,9 +33,11 @@ export interface PreviewSource {
 const textOrNull = (value: string) => value.trim() || null
 
 /**
- * S3 Xem trước (US-04, BR-07; OQ-58): lớp phủ toàn màn dựng trang chi tiết bệnh của người
- * dùng từ **nội dung đang nhập** (chưa lưu), bằng chính `DiseaseDetailContent`. "Các bệnh
- * liên quan" lấy từ B7 theo loại cây và nhóm tác nhân đang chọn; lỗi thì ẩn phần đó.
+ * S3 Xem trước (US-04, BR-07; OQ-58; design_system/screens/catalog.md): lớp phủ toàn màn nền
+ * `canvas` dựng trang chi tiết bệnh của người dùng từ **nội dung đang nhập** (chưa lưu), bằng
+ * chính `DiseaseDetailContent`. Thanh trên dính khi cuộn (nút đóng + tiêu đề), nội dung trong
+ * khung 1216 như khu người dùng. "Các bệnh liên quan" lấy từ B7 theo loại cây và nhóm tác
+ * nhân đang chọn; lỗi thì ẩn phần đó. Giữ tiêu điểm bên trong, Esc để đóng (DS 7.11).
  */
 export function DiseasePreview({
   open,
@@ -81,18 +85,27 @@ export function DiseasePreview({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Popup className="fixed inset-0 z-[var(--z-sheet)] overflow-y-auto bg-[var(--neutral-150)] outline-none [--seam-bg:var(--neutral-150)]">
-          <div className="mx-auto w-full max-w-[var(--container-max)] px-[var(--gutter-mobile)] pb-10 lg:px-8">
-            <div className="flex items-center gap-3 py-4">
-              <Dialog.Close className="icon-btn" aria-label={T.CLOSE_PREVIEW}>
-                <X size={24} aria-hidden />
-              </Dialog.Close>
-              <Dialog.Title className="m-0 type-h3">{T.PREVIEW}</Dialog.Title>
+        <Dialog.Popup className="fixed inset-0 z-[var(--z-modal)] overflow-y-auto bg-canvas outline-none">
+          <div className="sticky top-0 z-10 bg-canvas">
+            <div className="mx-auto flex h-14 w-full max-w-(--size-container) items-center gap-3 px-4 md:px-6 lg:px-8">
+              <IconButton
+                label={T.CLOSE_PREVIEW}
+                variant="tertiary-gray"
+                tooltipSide="bottom"
+                onClick={() => onOpenChange(false)}
+              >
+                <X aria-hidden />
+              </IconButton>
+              <Dialog.Title className="m-0 type-h4 text-fg">
+                {T.PREVIEW}
+              </Dialog.Title>
             </div>
+          </div>
+          <div className="mx-auto w-full max-w-(--size-container) px-4 pt-2 pb-12 md:px-6 lg:px-8">
             {!source.published && (
-              <p className="m-0 mb-4 rounded-md bg-[var(--status-info-bg)] px-4 py-3 text-[var(--status-info-fg)] type-body-sm">
+              <Alert tone="info" className="mb-6">
                 {T.PREVIEW_NOTE}
-              </p>
+              </Alert>
             )}
             <DiseaseDetailContent disease={disease} preview />
           </div>

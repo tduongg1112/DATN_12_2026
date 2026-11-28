@@ -19,7 +19,7 @@ export class Crop {
   @IdColumn('crops')
   id: number;
 
-  /** RICE, CORN, TOMATO, CHILI, POTATO */
+  /** RICE, CORN, TOMATO, CHILI (ớt chuông), POTATO, APPLE, GRAPE (OQ-66, OQ-67) */
   @Column({ type: 'varchar', length: 30 })
   code: string;
 

@@ -1,8 +1,17 @@
 import type { EntityManager } from 'typeorm';
+import type { AppException } from '../../../common/exceptions/app.exception.js';
 import { Crop } from '../entities/crop.entity.js';
 import { Disease } from '../entities/disease.entity.js';
 import { ModelLabel } from '../entities/model-label.entity.js';
-import { CATALOG_MESSAGES as M, conflict } from './catalog-messages.js';
+import {
+  CATALOG_MESSAGES as M,
+  PG_UNIQUE_VIOLATION,
+  conflict,
+  pgError,
+} from './catalog-messages.js';
+
+/** Ràng buộc duy nhất của `model_labels.class_code`. */
+export const LABEL_CLASS_CODE_CONSTRAINT = 'uq_model_labels_class_code';
 
 /** Đích của một mã lớp: bệnh (nhãn `DISEASE`) hoặc lớp khoẻ mạnh của loại cây (`HEALTHY`). */
 export type LabelTarget =
@@ -96,4 +105,43 @@ export async function assignLabel(
       isActive: true,
     });
   }
+}
+
+/**
+ * Hai yêu cầu cùng gán một mã lớp **chưa có dòng** cho hai đích khác nhau: cả hai qua kiểm
+ * tra ở `assignLabel` (khoá `FOR UPDATE` không khoá được dòng chưa tồn tại), yêu cầu sau vấp
+ * `uq_model_labels_class_code`. Gọi sau khi giao dịch đã huỷ: đọc lại nhãn mà yêu cầu kia vừa
+ * ghi để trả 409 `LABEL_ASSIGNED` đúng câu C4 6.2, thay cho lỗi 500. Không phải lỗi này thì
+ * trả `null` để bên gọi xử lý tiếp.
+ */
+export async function labelRaceConflict(
+  manager: EntityManager,
+  error: unknown,
+  classCode: string | null | undefined,
+  field: string,
+): Promise<AppException | null> {
+  const pg = pgError(error);
+  if (
+    pg?.code !== PG_UNIQUE_VIOLATION ||
+    pg.constraint !== LABEL_CLASS_CODE_CONSTRAINT ||
+    !classCode
+  ) {
+    return null;
+  }
+  const label = await manager.findOneBy(ModelLabel, { classCode });
+  if (!label) return null;
+  if (label.labelType === 'DISEASE' && label.diseaseId !== null) {
+    const disease = await manager.findOneBy(Disease, { id: label.diseaseId });
+    if (disease) {
+      return conflict(
+        'LABEL_ASSIGNED',
+        M.LABEL_ASSIGNED_TO_DISEASE(disease.name),
+        field,
+      );
+    }
+  }
+  const crop = await manager.findOneBy(Crop, { id: label.cropId });
+  return crop
+    ? conflict('LABEL_ASSIGNED', M.LABEL_ASSIGNED_TO_CROP(crop.name), field)
+    : null;
 }

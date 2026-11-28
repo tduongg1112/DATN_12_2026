@@ -9,4 +9,10 @@ export type Severity = "LOW" | "MEDIUM" | "HIGH"
 
 /** Nhóm tác nhân (`diseases.pathogen_group`). */
 export type PathogenGroup =
-  "FUNGUS" | "BACTERIA" | "VIRUS" | "PEST" | "PHYSIOLOGICAL"
+  | "FUNGUS"
+  | "BACTERIA"
+  | "VIRUS"
+  | "PEST"
+  | "PHYSIOLOGICAL"
+  | "OOMYCETE"
+  | "NEMATODE"

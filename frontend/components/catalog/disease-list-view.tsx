@@ -2,16 +2,30 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { BookOpen, Eye, EyeOff, Pencil, Star } from "lucide-react"
+import { Eye, EyeOff, Pencil } from "lucide-react"
 
-import { AdminTable } from "@/components/ds/admin-table"
-import { Card } from "@/components/ds/card-stack"
-import { FilterChips } from "@/components/ds/filter-chips"
+import { FilterChipSelect } from "@/components/ds/filter-chip"
+import { IconButton } from "@/components/ds/icon-button"
+import { PageHeader } from "@/components/ds/page-header"
 import { Pagination } from "@/components/ds/pagination"
-import { PublishStatusPill } from "@/components/ds/publish-status"
+import { PublishStatusTag } from "@/components/ds/publish-status"
 import { SearchField } from "@/components/ds/search-field"
-import { EmptyState, ErrorState, Skeleton } from "@/components/ds/states"
+import { Segmented, type SegmentOption } from "@/components/ds/segmented"
+import { EmptyState, ErrorState } from "@/components/ds/states"
+import { Tag } from "@/components/ds/status-tag"
 import { notify } from "@/components/ds/toast"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
@@ -23,13 +37,35 @@ import {
 } from "@/lib/catalog/text"
 import { diseaseEditHref, diseaseNewHref } from "@/lib/navigation"
 import type { AdminDiseaseItem, PublishStatus } from "@/lib/types/catalog"
+import { cn } from "@/lib/utils"
+
+import {
+  CardBody,
+  CardBodyFooter,
+  CardList,
+  LINK_ROW_CLASS,
+  LIST_ITEM_CLASS,
+  RowsSkeleton,
+  STRETCHED_LINK,
+} from "./list-parts"
 
 const SEARCH_DEBOUNCE_MS = 300
-const STATUSES: PublishStatus[] = ["DRAFT", "PUBLISHED", "HIDDEN"]
+/** `Segmented` không nhận `null`: "Tất cả" dùng giá trị riêng. */
+const ALL = "ALL"
+type StatusOption = PublishStatus | typeof ALL
+const STATUS_OPTIONS: SegmentOption<StatusOption>[] = [
+  { value: ALL, label: T.ALL },
+  ...(["DRAFT", "PUBLISHED", "HIDDEN"] as const).map((s) => ({
+    value: s,
+    label: PUBLISH_STATUS_DISPLAY[s].label,
+  })),
+]
 
 /**
- * S1 Danh mục bệnh (US-01, US-05; BR-01, 08): tìm theo tên, lọc loại cây và trạng thái,
- * bảng quản trị phân trang 20 bệnh (OQ-60), nút "Ẩn" / "Hiện" theo từng hàng (C4 3c).
+ * S1 Danh mục bệnh (US-01, US-05; BR-01, 08; design_system/screens/catalog.md, khuôn Danh
+ * sách): page header + một card gồm toolbar (tìm theo tên, lọc loại cây DS2-19, lọc trạng
+ * thái), bảng từ 1024 / danh sách thẻ dưới 1024, phân trang 20 bệnh (OQ-60). Nút "Ẩn" / "Hiện"
+ * theo từng dòng (C4 3c). Trang tự vẽ page header vì nút "Thêm bệnh" ẩn khi danh mục rỗng.
  */
 export function DiseaseListView() {
   const [text, setText] = React.useState("")
@@ -68,10 +104,14 @@ export function DiseaseListView() {
     setBusyId(item.id)
     try {
       await catalogApi.setDiseaseStatus(item.id, next)
-      notify(next === "HIDDEN" ? T.DISEASE_HIDDEN : T.DISEASE_SHOWN)
+      notify(next === "HIDDEN" ? T.DISEASE_HIDDEN : T.DISEASE_SHOWN, {
+        tone: "success",
+      })
       list.reload()
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     } finally {
       setBusyId(null)
     }
@@ -79,175 +119,288 @@ export function DiseaseListView() {
 
   const filtered = q !== "" || cropId !== null || status !== null
   const data = list.data
+  /** Danh mục chưa có bệnh nào (không lọc mà vẫn rỗng). */
+  const catalogEmpty = !list.error && data?.total === 0 && !filtered
+
+  let body: React.ReactNode
+  if (list.error) {
+    body = (
+      <CardBody className="p-4 md:p-6">
+        <ErrorState message={list.error.message} onRetry={list.reload} />
+      </CardBody>
+    )
+  } else if (!data) {
+    body = (
+      <CardBody>
+        <RowsSkeleton />
+      </CardBody>
+    )
+  } else if (data.total === 0) {
+    body = (
+      <CardBody>
+        <EmptyState
+          size="sm"
+          illustration="search-empty"
+          message={T.NO_MATCH}
+        />
+      </CardBody>
+    )
+  } else {
+    const from = (data.page - 1) * data.pageSize + 1
+    const to = from + data.items.length - 1
+    const rowProps = (item: AdminDiseaseItem) => ({
+      item,
+      busy: busyId === item.id,
+      onToggle: () => void toggle(item),
+    })
+    body = (
+      <CardBody>
+        <div className="hidden lg:block" aria-busy={list.loading}>
+          <Table framed={false}>
+            <TableCaption>{T.DISEASES}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{T.COL_NAME}</TableHead>
+                <TableHead>{T.COL_CLASS}</TableHead>
+                <TableHead>{T.COL_STATUS}</TableHead>
+                <TableHead>{T.COL_FEATURED}</TableHead>
+                <TableHead>{T.COL_UPDATED}</TableHead>
+                <TableHead>
+                  <span className="sr-only">{T.COL_ACTIONS}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((item) => (
+                <DiseaseRow key={item.id} {...rowProps(item)} />
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+        <CardList until="lg">
+          {data.items.map((item) => (
+            <DiseaseListItem key={item.id} {...rowProps(item)} />
+          ))}
+        </CardList>
+        {data.total > data.pageSize && (
+          <CardBodyFooter>
+            <Pagination
+              page={data.page}
+              pageSize={data.pageSize}
+              total={data.total}
+              onChange={setPage}
+              summary={T.SHOWING(from, to, data.total)}
+              labels={{
+                nav: T.PAGINATION,
+                prev: T.PREV_PAGE,
+                next: T.NEXT_PAGE,
+              }}
+            />
+          </CardBodyFooter>
+        )}
+      </CardBody>
+    )
+  }
 
   return (
-    <Card className="grid gap-5">
-      <div className="grid gap-3">
-        <SearchField
-          value={text}
-          onChange={handleText}
-          label={T.SEARCH}
-          clearLabel={T.CLEAR_SEARCH}
-          maxLength={100}
-          className="lg:max-w-md"
-        />
-        {crops.data ? (
-          <FilterChips<number | null>
-            label={T.CROP_FILTER}
-            options={[
-              { value: null, label: T.ALL },
-              ...crops.data.map((c) => ({ value: c.id, label: c.name })),
-            ]}
-            value={cropId}
-            onChange={(id) => {
-              setCropId(id)
-              setPage(1)
-            }}
+    <>
+      <PageHeader
+        title={T.DISEASES}
+        actions={
+          catalogEmpty ? undefined : (
+            <Button nativeButton={false} render={<Link href={diseaseNewHref()} />}>
+              {T.ADD_DISEASE}
+            </Button>
+          )
+        }
+      />
+      <Card className="min-w-0 gap-0 p-0 md:p-0">
+        {catalogEmpty ? (
+          <EmptyState
+            illustration="library-empty"
+            message={T.NO_DISEASES}
+            action={{ label: T.ADD_DISEASE, href: diseaseNewHref() }}
           />
         ) : (
-          <Skeleton className="h-[46px] w-full rounded-full" />
+          <>
+            <div className="flex min-w-0 flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-center md:gap-4 md:p-6">
+              <SearchField
+                value={text}
+                onChange={handleText}
+                label={T.SEARCH}
+                clearLabel={T.CLEAR_SEARCH}
+                maxLength={100}
+                className="md:flex-none"
+              />
+              {crops.data ? (
+                <FilterChipSelect<number>
+                  label={T.CROP_FILTER}
+                  allLabel={T.ALL}
+                  placeholder={T.CHOOSE_CROP}
+                  options={crops.data.map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                  }))}
+                  value={cropId}
+                  onChange={(id) => {
+                    setCropId(id)
+                    setPage(1)
+                  }}
+                />
+              ) : (
+                <Skeleton className="h-8 w-56 rounded-full" />
+              )}
+              <Segmented<StatusOption>
+                label={T.STATUS_FILTER}
+                options={STATUS_OPTIONS}
+                value={status ?? ALL}
+                onChange={(s) => {
+                  setStatus(s === ALL ? null : s)
+                  setPage(1)
+                }}
+                className="md:ml-auto"
+              />
+            </div>
+            {body}
+          </>
         )}
-        <FilterChips<PublishStatus | null>
-          label={T.STATUS_FILTER}
-          options={[
-            { value: null, label: T.ALL },
-            ...STATUSES.map((s) => ({
-              value: s,
-              label: PUBLISH_STATUS_DISPLAY[s].label,
-            })),
-          ]}
-          value={status}
-          onChange={(s) => {
-            setStatus(s)
-            setPage(1)
-          }}
-        />
-      </div>
-
-      {list.error ? (
-        <ErrorState message={list.error.message} onRetry={list.reload} />
-      ) : !data ? (
-        <TableSkeleton />
-      ) : data.total === 0 && !filtered ? (
-        <EmptyState
-          icon={BookOpen}
-          message={T.NO_DISEASES}
-          action={{ label: T.ADD_DISEASE, href: diseaseNewHref() }}
-        />
-      ) : data.total === 0 ? (
-        <p className="m-0 py-6 text-center text-ink-secondary type-body">
-          {T.NO_MATCH}
-        </p>
-      ) : (
-        <>
-          <AdminTable caption={T.DISEASES}>
-            <thead>
-              <tr>
-                <th scope="col">{T.COL_NAME}</th>
-                <th scope="col">{T.COL_CROP}</th>
-                <th scope="col">{T.COL_CLASS}</th>
-                <th scope="col">{T.COL_STATUS}</th>
-                <th scope="col">{T.COL_FEATURED}</th>
-                <th scope="col">{T.COL_UPDATED}</th>
-                <th scope="col">
-                  <span className="sr-only">{T.COL_ACTIONS}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody aria-busy={list.loading}>
-              {data.items.map((item) => (
-                <tr key={item.id}>
-                  <td className="min-w-48">
-                    <Link
-                      href={diseaseEditHref(item.id)}
-                      className="type-title hover:underline"
-                    >
-                      {item.name}
-                    </Link>
-                  </td>
-                  <td className="whitespace-nowrap">{item.crop.name}</td>
-                  <td>
-                    {item.classCode ? (
-                      <span className="break-all type-caption">
-                        {item.classCode}
-                      </span>
-                    ) : (
-                      <span className="text-ink-secondary type-caption">
-                        {T.UNASSIGNED}
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <PublishStatusPill status={item.status} />
-                  </td>
-                  <td className="whitespace-nowrap">
-                    {item.isFeatured ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Star size={16} aria-hidden />
-                        {T.FEATURED}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap">
-                    {formatDate(item.updatedAt)}
-                  </td>
-                  <td>
-                    <div className="flex justify-end gap-2">
-                      {item.status !== "DRAFT" && (
-                        <button
-                          type="button"
-                          className="icon-btn icon-btn--sm icon-btn--outline"
-                          aria-label={
-                            item.status === "PUBLISHED"
-                              ? T.HIDE_NAMED(item.name)
-                              : T.SHOW_NAMED(item.name)
-                          }
-                          disabled={busyId === item.id}
-                          onClick={() => void toggle(item)}
-                        >
-                          {item.status === "PUBLISHED" ? (
-                            <EyeOff size={18} aria-hidden />
-                          ) : (
-                            <Eye size={18} aria-hidden />
-                          )}
-                        </button>
-                      )}
-                      <Link
-                        href={diseaseEditHref(item.id)}
-                        className="icon-btn icon-btn--sm icon-btn--outline"
-                        aria-label={T.EDIT_NAMED(item.name)}
-                      >
-                        <Pencil size={18} aria-hidden />
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </AdminTable>
-          <Pagination
-            page={data.page}
-            pageSize={data.pageSize}
-            total={data.total}
-            onChange={setPage}
-            labels={{ nav: T.PAGINATION, prev: T.PREV_PAGE, next: T.NEXT_PAGE }}
-          />
-        </>
-      )}
-    </Card>
+      </Card>
+    </>
   )
 }
 
-/** Khung chờ của bảng (design/07). */
-export function TableSkeleton({ rows = 6 }: { rows?: number }) {
+interface DiseaseItemProps {
+  item: AdminDiseaseItem
+  busy: boolean
+  onToggle: () => void
+}
+
+/** "Ẩn" / "Hiện" (bệnh "Nháp" công khai ở S2) và "Chỉnh sửa" (DS 7.10 cột hành động). */
+function RowActions({
+  item,
+  busy,
+  onToggle,
+  large = false,
+}: DiseaseItemProps & {
+  /** Danh sách thẻ dưới 1024: nút cỡ L (screens/catalog.md, DS 4.3). */
+  large?: boolean
+}) {
   return (
-    <div role="status" aria-live="polite" className="grid gap-2">
-      <span className="sr-only">Đang tải</span>
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-12 w-full rounded-sm" />
-      ))}
+    <div className="relative z-10 flex justify-end gap-1">
+      {item.status !== "DRAFT" && (
+        <IconButton
+          size={large ? "icon-lg" : undefined}
+          label={
+            item.status === "PUBLISHED"
+              ? T.HIDE_NAMED(item.name)
+              : T.SHOW_NAMED(item.name)
+          }
+          loading={busy}
+          onClick={onToggle}
+        >
+          {/* Đang gửi: spinner của nút thay icon. */}
+          {busy ? null : item.status === "PUBLISHED" ? (
+            <EyeOff aria-hidden />
+          ) : (
+            <Eye aria-hidden />
+          )}
+        </IconButton>
+      )}
+      <IconButton
+        size={large ? "icon-lg" : undefined}
+        label={T.EDIT_NAMED(item.name)} href={diseaseEditHref(item.id)}>
+        <Pencil aria-hidden />
+      </IconButton>
     </div>
+  )
+}
+
+function Featured({ featured }: { featured: boolean }) {
+  return featured ? (
+    <Tag variant="highlight">{T.FEATURED}</Tag>
+  ) : (
+    <span className="text-fg-subtlest">—</span>
+  )
+}
+
+/**
+ * Một bệnh trong bảng (từ 1024): cả dòng bấm được sang S2. Loại cây là dòng phụ dưới tên (như
+ * cột "Kết quả" của `history`), mã lớp cắt một dòng ở 192 (mã thật dài tới 39 ký tự) để bảng
+ * vừa 1024; mã đầy đủ ở `title`, ở S2 và S6.
+ */
+function DiseaseRow(props: DiseaseItemProps) {
+  const { item } = props
+  return (
+    <TableRow clickable className={cn("h-13", LINK_ROW_CLASS)}>
+      <TableCell className="w-full max-w-0 min-w-48">
+        <div className="grid min-w-0">
+          <Link
+            href={diseaseEditHref(item.id)}
+            className={cn("truncate font-medium text-fg", STRETCHED_LINK)}
+          >
+            {item.name}
+          </Link>
+          <span className="truncate type-footnote text-fg-subtlest">
+            {item.crop.name}
+          </span>
+        </div>
+      </TableCell>
+      <TableCell className="whitespace-nowrap">
+        {item.classCode ? (
+          <span
+            title={item.classCode}
+            className="block max-w-48 truncate type-code text-fg-subtle"
+          >
+            {item.classCode}
+          </span>
+        ) : (
+          <span className="text-fg-subtlest">{T.UNASSIGNED}</span>
+        )}
+      </TableCell>
+      <TableCell>
+        <PublishStatusTag status={item.status} />
+      </TableCell>
+      <TableCell>
+        <Featured featured={item.isFeatured} />
+      </TableCell>
+      <TableCell className="whitespace-nowrap tabular-nums">
+        {formatDate(item.updatedAt)}
+      </TableCell>
+      <TableCell className="w-px py-0 pr-2 pl-0">
+        <RowActions {...props} />
+      </TableCell>
+    </TableRow>
+  )
+}
+
+/** Một bệnh trong danh sách thẻ (dưới 1024). */
+function DiseaseListItem(props: DiseaseItemProps) {
+  const { item } = props
+  const meta = [
+    item.crop.name,
+    item.classCode ?? T.UNASSIGNED,
+    formatDate(item.updatedAt),
+  ].join(" · ")
+  return (
+    <li className={LIST_ITEM_CLASS}>
+      <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+        <Link
+          href={diseaseEditHref(item.id)}
+          className={cn("truncate type-title text-fg", STRETCHED_LINK)}
+        >
+          {item.name}
+        </Link>
+        <div className="flex flex-wrap gap-2">
+          <PublishStatusTag status={item.status} />
+          {item.isFeatured && <Tag variant="highlight">{T.FEATURED}</Tag>}
+        </div>
+        <p className="m-0 type-footnote [overflow-wrap:anywhere] text-fg-subtlest">
+          {meta}
+        </p>
+      </div>
+      <div className="-mr-2 shrink-0 self-center">
+        <RowActions {...props} large />
+      </div>
+    </li>
   )
 }

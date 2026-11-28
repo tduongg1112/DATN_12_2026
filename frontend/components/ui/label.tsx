@@ -1,0 +1,33 @@
+import * as React from "react"
+import { cn } from "cn"
+
+/**
+ * Nhãn trường (DS 7.2): `type-body font-medium text-fg-subtle`. Trường bắt buộc có dấu
+ * `*` màu `text-fg-danger` sau nhãn (dấu chỉ để nhìn, nơi dùng đặt `required` trên ô).
+ */
+function Label({
+  className,
+  required = false,
+  children,
+  ...props
+}: React.ComponentProps<"label"> & { required?: boolean }) {
+  return (
+    <label
+      data-slot="label"
+      className={cn(
+        "inline-flex items-center gap-1 type-body font-medium text-fg-subtle select-none",
+        className
+      )}
+      {...props}
+    >
+      {children}
+      {required && (
+        <span aria-hidden className="text-fg-danger">
+          *
+        </span>
+      )}
+    </label>
+  )
+}
+
+export { Label }

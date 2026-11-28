@@ -7,14 +7,14 @@
 | Framework VTIT | Dự án này | Lý do |
 |---|---|---|
 | `INSTRUCTION.md` | `CLAUDE.md` ở `code/` | Claude Code tự nạp `CLAUDE.md` mỗi phiên |
-| `project_overview.md`, `technical_overview.md`, `design_overview.md` | Giữ nguyên, đặt ở `code/` | `design_overview.md` chỉ trỏ sang `../design/`, không chép lại |
+| `project_overview.md`, `technical_overview.md`, `design_overview.md` | Giữ nguyên, đặt ở `code/` | `design_overview.md` chỉ trỏ sang `design_system/DESIGN_SYSTEM_WEB.md`, không chép lại |
 | `.agent/rules/` (backend, frontend 12 file, design, tester) | `.claude/rules/` (5 file) có `paths` | Claude Code tự nạp `.claude/rules/`. `paths` giúp rule backend chỉ nạp khi làm backend, tiết kiệm ngữ cảnh. Rule thiết kế đã có ở `../design/` nên chỉ trỏ tới |
 | `.agent/workflows/` gọi bằng lệnh `/` | `.claude/skills/<lệnh>/SKILL.md` | Cơ chế lệnh `/` của Claude Code. Tên được đổi để không trùng lệnh có sẵn (`/init`, `/review`, `/verify`) |
-| `.agent/skills/` (superpowers, design skill) | Không chép vào repo | Design skill được thay bằng `../design/`. Muốn dùng superpowers thì cài plugin (mục 7) |
+| `.agent/skills/` (superpowers, design skill) | Không chép vào repo | Design skill được thay bằng design system ở `design_system/`. Muốn dùng superpowers thì cài plugin (mục 7) |
 | `docs/<feature>/` + `evidence/` | Giữ nguyên, thêm `docs/_shared/` và `docs/_templates/` | CSDL được thiết kế chung cho cả hệ thống, và câu hỏi mở cũng dùng chung |
 | 5 vai trò BA, UI/UX, TechLead/SA, Dev, Tester | Dương + nhóm AI + Claude | Mục 2 |
 | B5 verify 3 bên, B11 Tester xác nhận độc lập | `/cross-check` (subagent ngữ cảnh riêng) + nhóm AI (với feature dính AI) + Dương duyệt | Phía phần mềm không có người thứ hai để kiểm tra chéo |
-| Bước 1–2: brainstorming nghiệp vụ, thiết kế giao diện trước SRS | **Đã làm phần lớn**: Chương 4, Function List, Class/ERD, design system | Màn hình cụ thể làm ở bước 6, lưu ở `../design/screens/<feature>.md` (TD-11) |
+| Bước 1–2: brainstorming nghiệp vụ, thiết kế giao diện trước SRS | **Đã làm phần lớn**: Chương 4, Function List, Class/ERD, design system | Màn hình cụ thể làm ở bước 6, lưu ở `design_system/screens/<feature>.md` (DS2-05) |
 
 ## 2. Vai trò và RACI
 
@@ -49,7 +49,7 @@ R = trực tiếp làm · A = chịu trách nhiệm/duyệt · C = được hỏ
       │
 /read-docs <f> ──► specs (DRAFT) ──► /cross-check <f> specs ──► Dương duyệt ──► specs VERIFIED   ◄── CỔNG 1
       │                                     (nhóm AI duyệt nếu có dính AI)
-/gen-docs <f>  ──► api, database_design, test_case, test_plan (DRAFT) + ../design/screens/<f>.md
+/gen-docs <f>  ──► api, database_design, test_case, test_plan (DRAFT) + design_system/screens/<f>.md
       │
 /cross-check <f> docs ──► Dương sửa và duyệt ──► docs REVIEWED                                   ◄── CỔNG 2
       │
@@ -79,17 +79,19 @@ R = trực tiếp làm · A = chịu trách nhiệm/duyệt · C = được hỏ
 
 Thứ tự gợi ý ban đầu (cột #) dựa trên phụ thuộc dữ liệu: Function List ghi rằng UC chẩn đoán, thư viện và nhắc việc đều cần dữ liệu bệnh và mã lớp từ danh mục.
 
+**Chuyển giao diện sang design system web v2 (26/11 → 28/11, đã xong):** chỉ đổi giao diện, không đổi nghiệp vụ; hồ sơ, quyết định và kết quả kiểm tra ở [`ui_v2_migration.md`](ui_v2_migration.md).
+
 **Thứ tự Dương chốt 22/11, sau `auth`:** `disease_library` → `diagnosis` → `history` → `my_plants` → `catalog` → `dashboard`. Làm các trang người dùng trước. Thư viện dựng trang chi tiết bệnh mà kết quả chẩn đoán cần mở. **Dữ liệu đang dùng tạm** (nhãn mô hình, ngưỡng, nội dung bệnh, chu kỳ chăm sóc…) và mẫu gửi lại giá trị thật: [`_shared/real_data_needed.md`](_shared/real_data_needed.md). Trong lúc chưa có `catalog`, dùng dữ liệu seed dev, với nội dung bệnh mẫu do Claude soạn (OQ-36). "Lưu vào cây trồng" của `diagnosis` và `history` nối khi làm `my_plants`, vì lúc đó mới có cây để chọn. Mỗi feature duyệt hai lần như `auth`: duyệt tài liệu, rồi duyệt kế hoạch code.
 
 | # | Feature | UC | Mã chức năng (M/S/C) | Phụ thuộc | Còn chặn | specs | docs | code | test |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | [`auth`](auth/specs_auth.md) | UC01 | AUTH-01..05 (3/1/1) | — | Cần `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` khi chạy thử Google thật | VERIFIED (build-first) | REVIEWED (build-first) · [api](auth/api_auth.md), [db](auth/database_design_auth.md), `../design/screens/auth.md` | DONE (build-first) | — |
-| 2 | [`catalog`](catalog/specs_catalog.md) | UC06 | ADM-01, 02, 07 (2/0/1) | auth | — (nhóm AI xem phần nhãn cùng TD-19) | VERIFIED (build-first) | REVIEWED (build-first) · [api](catalog/api_catalog.md), [db](catalog/database_design_catalog.md), `../design/screens/catalog.md` | DONE (build-first 25/11) | — |
-| 3 | [`diagnosis`](diagnosis/specs_diagnosis.md) | UC02 | DIAG-01..09 (5/2/2) | auth, catalog, AI service (tạm dùng mock) | — (ngưỡng OQ-06 tạm 0.6 khi dev) | VERIFIED (build-first) | REVIEWED (build-first) · [api](diagnosis/api_diagnosis.md), [db](diagnosis/database_design_diagnosis.md), `../design/screens/diagnosis.md` | DONE (build-first) | — |
-| 4 | [`history`](history/specs_history.md) | UC03 | HIST-01..03 (2/1/0) | diagnosis | — | VERIFIED (build-first) | REVIEWED (build-first) · [api](history/api_history.md), [db](history/database_design_history.md), `../design/screens/history.md` | DONE (build-first) | — |
-| 5 | [`my_plants`](my_plants/specs_my_plants.md) | UC04 | PLANT-01..06 (4/1/1), NOTI-01..04 (0/3/1) | diagnosis | — | VERIFIED (build-first) | REVIEWED (build-first) · [api](my_plants/api_my_plants.md), [db](my_plants/database_design_my_plants.md), [template](my_plants/template_my_plants.md), `../design/screens/my_plants.md` | DONE (build-first; đợt 1 23/11, đợt 2 24/11) | — |
-| 6 | [`disease_library`](disease_library/specs_disease_library.md) | UC05 | LIB-01..04 (1/1/2) | catalog | — (ngưỡng OQ-06 tạm 0.6 khi dev) | VERIFIED (build-first) | REVIEWED (build-first) · [api](disease_library/api_disease_library.md), [db](disease_library/database_design_disease_library.md), `../design/screens/disease_library.md` | DONE (build-first) | — |
-| 7 | [`dashboard`](dashboard/specs_dashboard.md) | UC07 | ADM-03, 04, 06 (1/1/1) | diagnosis | Chờ duyệt OQ-61 → OQ-65, TD-34, TD-35; nhóm AI xem nhóm chỉ số chất lượng mô hình | VERIFIED (build-first) | DRAFT (25/11) · [api](dashboard/api_dashboard.md), [db](dashboard/database_design_dashboard.md), `../design/screens/dashboard.md` | — | — |
+| 1 | [`auth`](auth/specs_auth.md) | UC01 | AUTH-01..05 (3/1/1) | — | Cần `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` khi chạy thử Google thật | VERIFIED (build-first) | REVIEWED (build-first) · [api](auth/api_auth.md), [db](auth/database_design_auth.md), [screens](../design_system/screens/auth.md) | DONE (build-first) | — |
+| 2 | [`catalog`](catalog/specs_catalog.md) | UC06 | ADM-01, 02, 07 (2/0/1) | auth | — (nhóm AI xem phần nhãn cùng TD-19) | VERIFIED (build-first) | REVIEWED (build-first) · [api](catalog/api_catalog.md), [db](catalog/database_design_catalog.md), [screens](../design_system/screens/catalog.md) | DONE (build-first 25/11) | — |
+| 3 | [`diagnosis`](diagnosis/specs_diagnosis.md) | UC02 | DIAG-01..09 (5/2/2) | auth, catalog, AI service (tạm dùng mock) | — (ngưỡng OQ-06 = 0.9, OQ-68) | VERIFIED (build-first) | REVIEWED (build-first) · [api](diagnosis/api_diagnosis.md), [db](diagnosis/database_design_diagnosis.md), [screens](../design_system/screens/diagnosis.md) | DONE (build-first) | — |
+| 4 | [`history`](history/specs_history.md) | UC03 | HIST-01..03 (2/1/0) | diagnosis | — | VERIFIED (build-first) | REVIEWED (build-first) · [api](history/api_history.md), [db](history/database_design_history.md), [screens](../design_system/screens/history.md) | DONE (build-first) | — |
+| 5 | [`my_plants`](my_plants/specs_my_plants.md) | UC04 | PLANT-01..06 (4/1/1), NOTI-01..04 (0/3/1) | diagnosis | — | VERIFIED (build-first) | REVIEWED (build-first) · [api](my_plants/api_my_plants.md), [db](my_plants/database_design_my_plants.md), [template](my_plants/template_my_plants.md), [screens](../design_system/screens/my_plants.md) | DONE (build-first; đợt 1 23/11, đợt 2 24/11) | — |
+| 6 | [`disease_library`](disease_library/specs_disease_library.md) | UC05 | LIB-01..04 (1/1/2) | catalog | — (ngưỡng OQ-06 = 0.9, OQ-68) | VERIFIED (build-first) | REVIEWED (build-first) · [api](disease_library/api_disease_library.md), [db](disease_library/database_design_disease_library.md), [screens](../design_system/screens/disease_library.md) | DONE (build-first) | — |
+| 7 | [`dashboard`](dashboard/specs_dashboard.md) | UC07 | ADM-03, 04, 06 (1/1/1) | diagnosis | Chờ duyệt OQ-61 → OQ-65, TD-34, TD-35; nhóm AI xem nhóm chỉ số chất lượng mô hình | VERIFIED (build-first) | DRAFT (25/11) · [api](dashboard/api_dashboard.md), [db](dashboard/database_design_dashboard.md), [screens](../design_system/screens/dashboard.md) | — | — |
 
 **Bước 9 `/review-code` (25/11), chạy chung cho 6 feature đã code** (auth, disease_library, diagnosis, history, my_plants, catalog): không có lỗi Chặn hay Quan trọng. Dương duyệt sửa cả 7 lỗi Nhỏ:
 
@@ -110,7 +112,7 @@ Rules và `technical_overview.md` đã cập nhật theo các quyết định đ
 | N2 | Chốt TD-02, TD-05, TD-06 (đóng gói, chuẩn API, cổng chạy) | `technical_overview.md` mục 10 | Xong (TD-02 hoãn, kèm ràng buộc code tương thích) |
 | N3 | Cài design system vào `frontend/` (6 bước) | `../design/08-nextjs-shadcn.md` | Xong 21/11 |
 | N4 | Migration đầu tiên, script seed, `backend/.env.example` | `.claude/rules/backend/database-rules.md` mục 6 | Xong 21/11 (dựng nền backend) |
-| N5 | Chốt hợp đồng AI service với nhóm AI (OQ-05, OQ-06, TD-04) | `technical_overview.md` mục 5 | Một phần: OQ-05 chốt 22/11 (bắt buộc chọn loại cây), OQ-06 tạm 0.6 khi dev, TD-04 dùng mock |
+| N5 | Chốt hợp đồng AI service với nhóm AI (OQ-05, OQ-06, TD-04) | `technical_overview.md` mục 5 | Gần xong 26/11: OQ-05 (bắt buộc chọn loại cây), OQ-68 ngưỡng 0.9, OQ-69 top_k 3, TD-36 AI service `ai_service/` chạy mô hình thật. Còn chờ nhóm AI xác nhận kiến trúc bằng ảnh vàng (TD-39) |
 | N6 | Gỡ `@nestjs/observe` (TD-09), đặt cổng backend 4000 (TD-06) | `open_questions.md` mục B | Xong 21/11 |
 | N7 | Nền backend: config, CSDL, entity, seed, guard, filter, StorageService, AiClient | Phiên 21/11 | Xong 21/11. Chưa có controller nghiệp vụ |
 | N8 | Nền frontend: design system, `components/ds/`, khung route 3 nhóm, `lib/api`, `lib/auth`, `lib/device`, trạng thái dùng chung | Phiên 21/11 | Xong 21/11. Chưa có màn hình nghiệp vụ |
@@ -128,7 +130,7 @@ docs/<feature>/
 ├── test_report_<feature>.md      Bước 10
 └── evidence/                     Bước 10: <TC_ID>_<ten>.png | .mp4, api_logs_<YYYYMMDD>.txt
 
-../design/screens/<feature>.md   Bước 6: mô tả màn hình (TD-11, chốt 20/11). Nằm ngoài git, mẫu ở docs/_templates/design_template.md
+design_system/screens/<feature>.md   Bước 6: mô tả màn hình (DS2-05, chuyển vào git 26/11). Mẫu ở docs/_templates/design_template.md
 ```
 
 ## 6. Change request và bảo trì

@@ -3,8 +3,8 @@
 import { useSearchParams } from "next/navigation"
 import { Sprout } from "lucide-react"
 
-import { Card } from "@/components/ds/card-stack"
-import { EmptyState, ErrorState, PageSkeleton } from "@/components/ds/states"
+import { EmptyState, ErrorState } from "@/components/ds/states"
+import { Card } from "@/components/ui/card"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { plantsApi } from "@/lib/api/plants"
@@ -12,15 +12,16 @@ import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
 import { parsePositiveId, ROUTES } from "@/lib/navigation"
 import { PLANTS_TEXT as T } from "@/lib/plants/text"
 
-import { PlantForm } from "./plant-form"
+import { PlantForm, PlantFormSkeleton } from "./plant-form"
 
 function NotFound() {
   return (
     <Card>
       <EmptyState
+        illustration="not-found"
         icon={Sprout}
         message={DIAGNOSIS_TEXT.NOT_FOUND}
-        action={{ label: T.BACK_TO_PLANTS, href: ROUTES.plants }}
+        secondaryAction={{ label: T.BACK_TO_PLANTS, href: ROUTES.plants }}
       />
     </Card>
   )
@@ -51,7 +52,7 @@ export function NewPlantView() {
       />
     )
   }
-  if (diagnosis.data?.id !== diagnosisId) return <PageSkeleton />
+  if (diagnosis.data?.id !== diagnosisId) return <PlantFormSkeleton />
   return (
     <PlantForm
       mode={{
@@ -81,6 +82,6 @@ export function EditPlantView() {
   if (plant.error) {
     return <ErrorState message={plant.error.message} onRetry={plant.reload} />
   }
-  if (plant.data?.id !== id) return <PageSkeleton />
+  if (plant.data?.id !== id) return <PlantFormSkeleton />
   return <PlantForm key={id} mode={{ kind: "edit", plant: plant.data }} />
 }

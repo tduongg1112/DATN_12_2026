@@ -1,0 +1,224 @@
+# Design — Quản lý cây trồng của tôi (`my_plants`)
+
+> **Trạng thái:** REVIEWED (build-first 23/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), Dương duyệt cùng ngày.** Danh sách màn, câu chữ và hành vi không đổi.
+> **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/my_plants.md`. Nguồn nghiệp vụ: `docs/my_plants/specs_my_plants.md` v0.2, phần hoãn của `specs_diagnosis.md` (BR-22 → BR-27) và `specs_history.md` (BR-06). API: `docs/my_plants/api_my_plants.md`.
+> **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
+> Chữ đánh dấu ✎ là câu Claude soạn, Dương đã duyệt ngày 23/11 (OQ-51). Chữ không đánh dấu lấy từ C4 (UC02, UC03, UC04, Bảng 4.8) hoặc specs. **Đợt** theo TD-30.
+
+## Danh sách màn hình
+
+| # | Màn hình | Route | Khuôn trang (DS 6.6) | Đợt | Phục vụ |
+|---|---|---|---|---|---|
+| S1 | Cây trồng của tôi | `/plants` | Danh sách | 1 | US-01 · BR-01, 04, 12 |
+| S2 | Thêm cây | `/plants/new` (`?diagnosisId=` khi tạo từ kết quả) | Biểu mẫu 720 (M8) | 1 | US-02 · BR-02, 03 · diagnosis BR-22, 27 |
+| S3 | Chi tiết cây | `/plants/detail?id=` | Chi tiết | 1 (+ phần nhắc ở 2) | US-03 → 06, 08, 09 · BR-05 → 09, 11, 14 |
+| S4 | Sửa cây | `/plants/edit?id=` | như S2 | 1 | US-07 · BR-10 |
+| S5 | Lưu vào cây trồng của tôi | modal trên `/diagnose/result` và `/history/detail` | Modal nhập liệu 520 / sheet mobile (DS 7.11) | 1 | diagnosis US-06, BR-22, 23 · history BR-06 |
+| S6 | Thông báo | `/notifications` + chuông trên thanh trên vùng nội dung | Danh sách | 2 | US-10 · BR-17, 19 |
+| H1 → H6 | Hộp thoại, sheet của S3 | trên S3 | Modal 520 hoặc alert dialog 440 / sheet mobile (DS 7.11) | 1, 2 | xem S3 |
+
+- Route theo id dùng query string để build được bản tĩnh (fe-coding-rules mục 3).
+- **Bổ sung màn của feature khác** (đã chuyển giao diện cùng `diagnosis`, `history`):
+  - `diagnosis` S1 `/diagnose?plantId=`: chọn sẵn và **khoá** loại cây theo hồ sơ, dòng ✎ "Chẩn đoán cho cây {tên}" dưới tiêu đề card "Loại cây" (BR-24).
+  - `diagnosis` S5 và `history` S2: nút Secondary Brand "Lưu vào cây trồng của tôi" ở page header (DS2-10) mở S5; lượt đã gắn cây thì thay bằng dòng ✎ "Đã lưu vào hồ sơ cây {tên}" có liên kết sang S3.
+
+**Thành phần:**
+
+| Thành phần | Nơi | Ghi chú |
+|---|---|---|
+| `PageHeader` | `ds/page-header.tsx` | S1: tiêu đề + Primary "Thêm cây". S2, S4: nút quay lại + tiêu đề. S3: nút quay lại, tên cây kèm `HealthStatus`, hàng nút |
+| `Card` | `ui/card.tsx` | Viền mảnh bo 12; thẻ cây là card bấm được (hover `shadow-raised`) |
+| `PlantCard` | `components/plants/` | Thẻ có ảnh (DS 7.8), xem S1 |
+| `HealthStatus` | `ds/health-status.tsx` | Tình trạng cây bằng `StatusTag` (bảng tone dưới), cả màu lẫn chữ |
+| `TextField`, `FormError` | `ds/field.tsx` | Ô nhập có nhãn (DS 7.2); dòng lỗi chung bằng `Alert` danger |
+| `Textarea`, **`TextareaField` (mới)** | `ui/textarea.tsx`, `ds/field.tsx` | "Vị trí hoặc ghi chú", nội dung ghi chú (H3). `TextareaField` mới: nhãn, ô, dòng lỗi và bộ đếm ký tự `type-footnote` ở góc phải dưới khi có giới hạn (DS 7.2); `ui/textarea` chưa có bộ đếm |
+| `FilterChipGroup` | `ds/filter-chip.tsx` | Loại cây (S2, S4), tình trạng (H2), khoảng nhắc (H4) |
+| `ImagePicker` | `ds/image-picker.tsx` | Đã viết lại ở U1 theo DS (vùng chọn ảnh nhỏ + ảnh xem trước 96 bo 8, nút bỏ ảnh có tooltip). Chỉ rà lại class |
+| `Sheet`, `ConfirmDialog` | `ds/sheet.tsx`, `ds/confirm-dialog.tsx` | Đã theo DS 7.11 từ U1: modal 520 (nhập liệu), 440 (xác nhận), sheet đáy dưới 768 |
+| `Checkbox` | `ui/checkbox.tsx` | H5: các gợi ý nhắc (DS 7.3) |
+| `InfoList`, `InfoRow` | `ds/info-row.tsx` | Thông tin cây ở S3 (DS 7.9) |
+| `PlantTimeline` | `components/plants/` | Dòng thời gian S3, xem dưới |
+| `ResultStatus`, `SeverityPill`, `CoverImage` | `ds/` | Dùng lại |
+| `EmptyState`, `ErrorState`, `Skeleton` | `ds/states/`, `ui/skeleton.tsx` | Minh hoạ DS 5.2: `plants-empty`, `not-found`, `notifications-empty` |
+| `NotificationButton` | `layout/notification-bell.tsx` | Chuông trên thanh trên vùng nội dung, đã làm ở U1 (DS2-02) |
+
+**Tình trạng cây** (Bảng 4.8; tone giữ ánh xạ Dương chốt 21/11, đổi tên theo DS2-07):
+
+| `healthStatus` | Chữ | Tone |
+|---|---|---|
+| `NOT_DIAGNOSED` | "Chưa chẩn đoán" | `info` |
+| `HEALTHY` | "Khoẻ mạnh" | `success` |
+| `DISEASED` | "Đang có bệnh" | `danger` |
+| `TREATING` | "Đang điều trị" | `warning` |
+| `RECOVERED` | "Đã khỏi" | `success` |
+
+---
+
+## S1. Cây trồng của tôi
+
+- **Bố cục desktop (≥ 1024, khuôn Danh sách, DS 8):**
+  - Page header: tiêu đề "Cây trồng của tôi"; bên phải Primary "Thêm cây" (C4 bước 3) → S2.
+  - Lưới thẻ cây 3 cột (768–1023: 2 cột; mobile: 1 cột), khoảng cách 24 (mobile 16). Lưới dùng `grid-cols-1` ở mobile (rule "hàng cuộn ngang trong grid").
+- **`PlantCard`** (thẻ có ảnh DS 7.8): card bấm được, padding 16. Ảnh đại diện 16:9 bo 8 (không có ảnh: minh hoạ `image-missing` hoặc icon lá trên nền `surface-sunken`, DS 5.3); `HealthStatus` ở góc trái trên ảnh, cách mép 12. Dưới ảnh cách 8: tên cây `type-title` (cắt một dòng); dòng meta `type-footnote text-fg-subtlest`: loại cây · ✎ "Chẩn đoán gần nhất: dd/MM/yyyy" (không có thì bỏ vế này). Liên kết ở tên cây phủ cả thẻ, sang S3.
+- **Thứ tự (OQ-45):** "Đang có bệnh" → "Đang điều trị" → còn lại; trong nhóm theo ngày chẩn đoán gần nhất, rồi ngày tạo.
+- **Phân trang (OQ-45):** tải 10 cây mỗi lần; còn cây thì Secondary Gray ✎ "Xem thêm" căn giữa cuối lưới, có trạng thái đang xử lý.
+- **Mobile (< 768):** "Thêm cây" là Primary L rộng hết, dính đáy ngay trên dock (cách đáy 84 + safe-area); nội dung chừa chỗ. Page header chỉ còn tiêu đề.
+- **Trạng thái:**
+
+  | Trạng thái | Thể hiện | Câu |
+  |---|---|---|
+  | Đang tải | Skeleton đúng hình: 3 thẻ (ảnh 16:9, tag, 2 dòng) | — |
+  | Đang tải thêm | Nút "Xem thêm" ở trạng thái đang xử lý (DS 7.1) | — |
+  | Chưa có cây (BR-12) | `EmptyState` trong card, minh hoạ `plants-empty`, **hai nút** (DS2-08): Primary "Thêm cây" → S2, Secondary Gray "Chẩn đoán ngay" → `/diagnose`. Page header ẩn nút "Thêm cây" (một Primary mỗi màn) | "Bạn chưa thêm cây nào" |
+  | Lỗi | `ErrorState` | `message` |
+  | Mất mạng | `OfflineBanner` | "Đang ngoại tuyến." |
+
+## S2. Thêm cây · S4. Sửa cây
+
+- **Khuôn Biểu mẫu (DS 8, M8):** page header có nút quay lại và tiêu đề ✎ "Thêm cây" / "Sửa thông tin cây"; nội dung là một card rộng tối đa 720 (`--size-form`), căn trái dưới page header như `/profile`, padding 24 (mobile 16, rộng hết). Có sidebar, thanh trên và dock như mọi trang khu người dùng.
+- **Trường** (dọc, cách nhau 20; C4 bước 4, BR-02):
+  1. "Tên gọi" (bắt buộc, `*` màu `text-fg-danger`; `autocomplete="off"`, tối đa 100).
+  2. "Loại cây" (bắt buộc): nhãn rồi hàng chip 5 loại cây từ L1 (`FilterChipGroup`), mobile cuộn ngang.
+  3. "Ngày trồng": `input type="date"` kiểu ô nhập DS 7.2, rộng 200 (mobile rộng hết), `max` hôm nay.
+  4. "Ảnh đại diện": `ImagePicker`.
+  5. "Vị trí hoặc ghi chú": `Textarea` 3 dòng, bộ đếm ký tự (tối đa 255).
+  - Ô nhập cao 32 từ 768, 40 (L) trên mobile.
+- **Footer card** (căn phải, cách thân 24): Secondary Gray ✎ "Huỷ" (quay lại trang trước) + Primary "Lưu" (C4 bước 5). Mobile: hai nút L rộng hết, xếp dọc, "Lưu" ở trên.
+- **Kiểm tra (C4 6.1):** thiếu tên gọi hoặc loại cây thì đánh dấu trường thiếu (ô nhập: `aria-invalid`, viền `border-line-danger`; nhóm chip loại cây: viền các chip `border-line-danger`, prop `invalid` của `FilterChipGroup`, thêm 27/11) và hiện **một lần** `FormError` ngay trên footer: "Vui lòng nhập tên gọi và chọn loại cây" (bản cũ lặp câu này dưới từng trường, đã sửa ở U2). Lỗi khác (từ API, ngày trồng sau hôm nay) hiện dưới đúng trường (`type-footnote text-fg-danger`).
+- **Tạo từ kết quả (`?diagnosisId=`):** loại cây điền sẵn theo lượt (C4 UC02 bước 14), vẫn đổi được; gửi A2 thay cho P2. Xong thì toast "Đã lưu vào hồ sơ cây" và sang S3.
+- **Sau khi lưu:** toast tone `success`.
+  - Thêm: "Đã thêm cây" (BR-03). Đợt 2: có gợi ý tưới, bón thì mở H5 ở S3.
+  - Sửa: "Đã cập nhật" (BR-10), về S3.
+- **Đang gửi:** "Lưu" ở trạng thái đang xử lý (`loading`, rule 26/11), không dùng `disabled`.
+- **S4 đang tải / không tìm thấy:** skeleton đúng hình card form; 404 như S3.
+
+## S3. Chi tiết cây
+
+> **Bố cục (DS2-16, M5, Dương chốt 26/11):** một trang cuộn, lưới 8 + 4, không dùng tabs.
+
+- **Page header:** nút quay lại (về trang trước trong app; mở thẳng thì về `/plants`); tiêu đề là tên cây `type-h3`, ngay sau tiêu đề là `HealthStatus` (DS 8). Bên phải: Tertiary Gray "Chỉnh sửa" → S4, Primary "Chẩn đoán lại" (C4 bước 8, 9a) → `/diagnose?plantId=`.
+- **Bố cục desktop (≥ 1024, khuôn Chi tiết, lưới 12 cột, khoảng cách 24):**
+  - **Trái 8 cột** (nội dung):
+    1. Card ✎ "Bệnh đang mắc" (chỉ khi có `currentDisease`, OQ-46): tên bệnh `type-h4`, `SeverityPill`; ✎ "Hướng xử lý" (tiêu đề `type-body font-medium`) là danh sách đánh số như `diagnosis` S5; card header bên phải là link "Xem chi tiết bệnh" kèm `ArrowRight` 16 khi `detailAvailable` (DS 7.8).
+    2. Card ✎ "Lịch nhắc" (đợt 2, chỉ khi có nhắc đang bật, OQ-49): mỗi hàng là icon 20 trong ô tròn 40 nền `bg-neutral-subtlest` (`Stethoscope` kiểm tra lại, `Droplets` tưới, `Sprout` bón), tiêu đề `type-body font-medium`, dòng ✎ "Lần tới: HH:mm, dd/MM/yyyy" (nhắc lặp thêm ✎ "mỗi {n} ngày") `type-footnote text-fg-subtlest`. Hàng cách nhau đường liền `border-line-subtlest`. Chỉ xem.
+    3. Card ✎ "Dòng thời gian" (`PlantTimeline`); card header bên phải là Secondary Gray S "Thêm ghi chú" (H3). Xem mục "Dòng thời gian".
+  - **Phải 4 cột:** một card thông tin:
+    - Ảnh đại diện 4:3 bo 8 (DS 5.3; không có ảnh: minh hoạ `image-missing`). `alt` ✎ "Ảnh của {tên cây}".
+    - `InfoList` xếp nhãn trên giá trị (cột hẹp): ✎ "Loại cây", "Ngày trồng", "Vị trí hoặc ghi chú", "Chẩn đoán gần nhất". Hàng không có giá trị thì ẩn.
+    - Các nút Secondary Gray rộng hết, cách nhau 8: "Cập nhật tình trạng" (chỉ khi được chuyển, OQ-47) → H2; "Nhắc tôi kiểm tra lại" (đợt 2) → H4.
+    - Cuối card, cách 16: Tertiary Negative "Xoá cây" rộng hết → H1.
+- **Tablet (768–1023):** một cột: card thông tin (ảnh và các hàng thông tin chia hai cột), bệnh đang mắc, lịch nhắc, dòng thời gian. Hàng nút ở page header.
+- **Mobile (< 768):** một cột như tablet, ảnh trên thông tin. "Chỉnh sửa" ở page header (xuống dòng dưới tiêu đề); "Chẩn đoán lại" là Primary L rộng hết dính đáy ngay trên dock.
+- **Trạng thái:** đang tải: skeleton đúng hình (cột trái 2 card, cột phải card ảnh); 404 (`EmptyState` trong card, minh hoạ `not-found`, Secondary Gray ✎ "Về cây trồng của tôi", câu "Không tìm thấy dữ liệu"); lỗi `ErrorState`; mất mạng `OfflineBanner`.
+
+### Dòng thời gian (`PlantTimeline`)
+
+- Nhóm theo ngày, mới nhất trên. Tiêu đề ngày `type-footnote font-medium text-fg-subtlest` (`dd/MM/yyyy`). Ngày của ghi chú là "ngày thực hiện"; của lượt chẩn đoán, cập nhật tình trạng là ngày tạo theo giờ máy.
+- Mỗi mục là hàng danh sách (DS 7.10), cách nhau đường liền `border-line-subtlest`:
+  - **Lượt chẩn đoán:** ảnh 1:1 56 bo 8, tiêu đề như `history` (OQ-43) `type-body font-medium`, `ResultStatus`, độ tin cậy `type-body font-medium` bên phải. Cả hàng bấm được (hover `bg-item-hover` bo 8) sang `/history/detail?id=`.
+  - **Ghi chú chăm sóc:** icon `NotebookPen` 20 trong ô tròn 40 nền `bg-neutral-subtlest`, ✎ "Ghi chú chăm sóc" `type-body font-medium`, nội dung `type-body` giữ xuống dòng, ảnh 1:1 64 bo 8 nếu có (mở ảnh lớn ở tab mới như hiện tại).
+  - **Cập nhật tình trạng:** icon `Activity` trong ô tròn 40, ✎ "Cập nhật tình trạng: {Đang điều trị | Đã khỏi}".
+- Rỗng: ✎ "Chưa có hoạt động nào." `type-body text-fg-subtle` trong card.
+
+### Hộp thoại và sheet của S3
+
+Khung theo DS 7.11 (đã có ở `ds/sheet.tsx`): modal 520 (nhập liệu) hoặc alert dialog 440 (xác nhận), bo 16, padding 24, tiêu đề `type-title`; dưới 768 là sheet đáy có thanh nắm. Footer căn phải: Secondary Gray (huỷ, để sau) + một Primary (hoặc Primary Negative); nút gửi dùng `loading` khi chờ API.
+
+| # | Mở từ | Nội dung | Kết quả |
+|---|---|---|---|
+| H1 Xoá cây (BR-11) | "Xoá cây" | `ConfirmDialog`: tiêu đề ✎ "Xoá cây {tên}?"; nội dung ✎ "Các lần chẩn đoán của cây vẫn được giữ trong lịch sử tra cứu. Nhật ký chăm sóc và lịch nhắc của cây sẽ bị xoá."; Secondary Gray "Huỷ", Primary Negative "Xoá cây" | Toast "Đã xoá cây", về S1 |
+| H2 Cập nhật tình trạng (BR-08) | "Cập nhật tình trạng" | Modal: chip "Đang điều trị", "Đã khỏi" (chỉ các lựa chọn được phép, OQ-47); Primary ✎ "Lưu" | Toast ✎ "Đã cập nhật tình trạng" (tone `success`); dòng thời gian có mục mới |
+| H3 Thêm ghi chú (BR-09) | "Thêm ghi chú" | Modal: ✎ "Nội dung" (`Textarea`, gợi ý "Phun thuốc lần 1" theo C4, bộ đếm 1000), ✎ "Ngày thực hiện" (ô ngày, mặc định hôm nay, `max` hôm nay), ✎ "Ảnh (tuỳ chọn)" (`ImagePicker`); Primary "Lưu". Thiếu nội dung: ✎ "Vui lòng nhập nội dung ghi chú" dưới ô | Toast ✎ "Đã thêm ghi chú" |
+| H4 Nhắc tôi kiểm tra lại (BR-14, đợt 2) | "Nhắc tôi kiểm tra lại" | Modal: chip ✎ "Sau 3 ngày", "Sau 7 ngày", "Sau 14 ngày"; Primary ✎ "Đặt nhắc" | Toast ✎ "Đã đặt nhắc kiểm tra lại"; card "Lịch nhắc" có mục mới |
+| H5 Gợi ý lịch nhắc (BR-18, diagnosis BR-26, đợt 2) | Sau S2, S5, chẩn đoán từ hồ sơ cây | Modal: tiêu đề ✎ "Gợi ý lịch nhắc"; mỗi gợi ý là `Checkbox` (mặc định đã chọn) với nhãn bên phải ✎ "Tưới nước mỗi {n} ngày", "Bón phân mỗi {n} ngày", "Kiểm tra lại sau {n} ngày"; Secondary Gray ✎ "Bỏ qua", Primary ✎ "Tạo lịch nhắc" | Toast ✎ "Đã tạo lịch nhắc" |
+| H6 Đã khỏi? (Bảng 4.8, OQ-48) | Lượt khoẻ được gắn vào cây đang bệnh hoặc đang điều trị | Alert dialog: tiêu đề ✎ "Cây đã khỏi bệnh?"; nội dung ✎ "Lần chẩn đoán này cho kết quả khoẻ mạnh. Chuyển {tên} sang "Đã khỏi"?"; Secondary Gray ✎ "Để sau", Primary "Đã khỏi" | Đồng ý: gọi P6 `RECOVERED` |
+
+Thứ tự khi có nhiều bước sau một lần lưu: H6 trước, rồi H5.
+
+## S5. Lưu vào cây trồng của tôi
+
+- **Mở từ:** Secondary Brand "Lưu vào cây trồng của tôi" ở page header của `diagnosis` S5 và `history` S2 (DS2-10), chỉ khi lượt chưa gắn cây (C4 UC02 bước 14, UC03 7a). Lượt đã gắn: dòng ✎ "Đã lưu vào hồ sơ cây {tên}" là nút Link (icon `Check` 16, `text-icon-success`) sang S3.
+- **Khung:** modal nhập liệu 520 (DS 7.11), dưới 768 là sheet.
+- **Nội dung:**
+  - Tiêu đề "Lưu vào cây trồng của tôi".
+  - Danh sách cây (P1, 10 cây mỗi lần, Secondary Gray "Xem thêm" ở cuối) dạng hàng chọn một (`role="radiogroup"`): ảnh 1:1 40 bo 8, tên `type-body font-medium`, loại cây `type-footnote text-fg-subtlest`, `HealthStatus` bên phải. Hàng cao tối thiểu 56, bo 8, viền `border-line-subtlest`, cách nhau 8; hover `bg-item-hover`; đang chọn viền `border-line-selected`, nền `bg-brand-subtlest` (card đang chọn, DS 7.8).
+  - Chọn cây **khác loại cây** của lượt thì ngay dưới hàng đó hiện alert gọn tone `warning` (DS 7.12) ✎ "Cây này là {loại cây}, khác loại cây của lần chẩn đoán ({loại cây của lượt})." Vẫn cho lưu (OQ-50).
+  - Footer: Secondary Gray ✎ "Tạo cây mới" → S2 `?diagnosisId=`; Primary "Lưu" (vô hiệu khi chưa chọn; đang gửi thì `loading`).
+  - Đang tải danh sách: 3 hàng skeleton. Chưa có cây nào: ✎ "Bạn chưa có cây nào." `type-body text-fg-subtle` và chỉ còn nút "Tạo cây mới" (Primary).
+- **Sau khi lưu:** toast "Đã lưu vào hồ sơ cây" (BR-22); đóng modal; nút trên page header đổi thành dòng "Đã lưu vào hồ sơ cây {tên}". Rồi H6 / H5 nếu có.
+- **Lỗi:** 409 (đã gắn ở nơi khác) toast `message` (tone `danger`) và tải lại màn; lỗi khác toast `message`, giữ modal.
+
+## S6. Thông báo (đợt 2)
+
+- **Chuông:** đã làm ở U1 (DS2-02): icon button `Bell` trên thanh trên vùng nội dung (mobile: thanh trên nền tối), badge đếm `bg-indicator-danger` tối đa "99+". `aria-label` ✎ "Thông báo" hoặc "Thông báo, {n} chưa đọc". Số chưa đọc tải lại khi đổi trang và mỗi 60 giây khi tab đang hiện ✎.
+- **Trang `/notifications`** (khuôn Danh sách, DS 8): page header tiêu đề ✎ "Thông báo". Một card danh sách:
+  - Header card (chỉ khi có chưa đọc): bên phải nút Text ✎ "Đánh dấu tất cả đã đọc" (DS 8, M3).
+  - Mỗi mục (DS 7.10 "Danh sách"): padding 16 0, cách nhau đường liền `border-line-subtlest`; chấm 8 `bg-indicator-info` nếu chưa đọc (M10), tiêu đề `type-body` (chưa đọc: `font-medium`, `text-fg`; đã đọc: `text-fg-subtle`), nội dung `type-body text-fg-subtle`, thời gian `type-footnote text-fg-subtlest` (`HH:mm, dd/MM/yyyy`). Cả mục bấm được, hover `bg-item-hover` bo 8.
+  - Bấm: đánh dấu đã đọc (N3); có `plantId` thì sang S3 của cây đó (BR-19).
+  - Còn trang sau thì Secondary Gray "Xem thêm" căn giữa, có trạng thái đang xử lý.
+- **Trạng thái:** rỗng `EmptyState` trong card, minh hoạ `notifications-empty`, ✎ "Chưa có thông báo nào.", không có nút; đang tải: skeleton 4 mục; lỗi `ErrorState`; mất mạng `OfflineBanner`.
+
+## Luồng màn hình
+
+```
+Dock "Cây trồng của tôi" ──► S1 ── "Thêm cây" ──► S2 ──► (H5) ──► S3
+S1 ── bấm thẻ ──► S3 ── "Chỉnh sửa" ──► S4 ──► S3
+S3 ── "Chẩn đoán lại" ──► /diagnose?plantId= ──► kết quả (tự gắn cây) ──► (H6, H5)
+S3 ── H1 xoá ──► S1 · H2, H3, H4 ở lại S3
+Kết quả chẩn đoán / chi tiết lịch sử ── "Lưu vào cây trồng của tôi" ──► S5 ── chọn cây ──► (H6, H5)
+                                                                          └─ "Tạo cây mới" ──► S2 ?diagnosisId= ──► S3
+Chuông ──► S6 ── bấm thông báo có cây ──► S3
+```
+
+## Ghi chú khi code đợt 1 (23/11, build-first; vị trí nút và class cũ đã thay ở U2 26/11)
+
+- Code: `frontend/components/plants/` (`plants-list-view.tsx`, `plant-card.tsx`, `plant-form.tsx`, `plant-form-views.tsx`, `plant-detail-view.tsx`, `plant-timeline.tsx`, `plant-sheets.tsx` cho H2, H3, H6, `save-to-plant.tsx` cho S5); `components/ds/sheet.tsx` (`ConfirmDialog` nay dựng trên `Sheet`), `components/ds/image-picker.tsx`; `EmptyState` có thêm nút phụ.
+- `ImagePicker` dùng lại chữ đã duyệt của chẩn đoán: nút "Tải ảnh lên", dòng "JPG, PNG, tối đa 10 MB".
+- S3: "Xoá cây" là nút chữ màu đỏ cuối card thao tác; mục chẩn đoán trên dòng thời gian mở chi tiết lịch sử (`/history/detail?id=`).
+- S4: chip loại cây chỉ có các loại cây đang hiện.
+- S5: nút "Lưu vào cây trồng của tôi" đặt dưới hàng nút kết quả, ở cả `diagnosis` S5 và `history` S2.
+- Nhãn chỉ cho trình đọc màn hình (chờ Dương xem, ghi ở OQ-51): "Bỏ ảnh", "Ảnh của {tên cây}".
+
+## Ghi chú khi code đợt 2 (24/11, build-first)
+
+- Code: `components/plants/reminder-sheets.tsx` (H4 `RecheckSheet`, H5 `SuggestionsSheet`, `PlantFollowUps` hỏi H6 rồi H5), `components/notifications/notifications-view.tsx`, `components/layout/notification-bell.tsx`, `hooks/use-unread-count.ts`.
+- Chuông nằm cạnh các nút khác trên thanh đầu trang của `UserPageShell` và `AdminPageShell`; chỉ hiện khi có phiên (trang `/dev/*` không có).
+- Card "Lịch nhắc": icon theo loại (`stethoscope` kiểm tra lại, `droplets` tưới, `sprout` bón), dòng "Lần tới: HH:mm, dd/MM/yyyy".
+- Sau khi tạo cây (S2), gợi ý tưới, bón mở ở S3 ngay sau khi chuyển trang.
+- Trang thông báo: bấm thông báo không gắn cây thì chỉ đánh dấu đã đọc, không chuyển trang.
+
+## Chữ Claude soạn (OQ-51, duyệt 23/11)
+
+- **S1:** "Chẩn đoán gần nhất: dd/MM/yyyy"
+- **S2, S4:** "Thêm cây" (tiêu đề trang, chữ nút lấy từ C4) · "Sửa thông tin cây" · "Huỷ" · "Ngày trồng không được sau hôm nay" · "Tên gọi tối đa 100 ký tự" · "Vị trí hoặc ghi chú tối đa 255 ký tự"
+- **S3:** "Loại cây" · "Ngày trồng" · "Vị trí hoặc ghi chú" · "Chẩn đoán gần nhất" · "Bệnh đang mắc" · "Hướng xử lý" · "Lịch nhắc" · "Lần tới: …" · "mỗi {n} ngày" · "Dòng thời gian" · "Ghi chú chăm sóc" · "Cập nhật tình trạng: …" · "Chưa có hoạt động nào." · "Về cây trồng của tôi"
+- **H1 → H6:** như bảng trên (các câu có ✎)
+- **S5:** "Cây này là {loại cây}, khác loại cây của lần chẩn đoán ({…})." · "Tạo cây mới" · "Bạn chưa có cây nào." · "Đã lưu vào hồ sơ cây {tên}" · "Lần tra cứu này đã được lưu vào hồ sơ cây" (409)
+- **Chẩn đoán từ cây:** "Chẩn đoán cho cây {tên}"
+- **S6:** "Thông báo" · "Thông báo, {n} chưa đọc" · "Đánh dấu tất cả đã đọc" · "Chưa có thông báo nào."
+- **Lỗi API mới:** `PLANT_STATUS_NOT_ALLOWED` "Không thể chuyển sang tình trạng này" · "Vui lòng nhập nội dung ghi chú" · "Ngày thực hiện không được sau hôm nay" · "Nội dung tối đa 1000 ký tự"
+- **Nội dung thông báo nhắc:** `code/docs/my_plants/template_my_plants.md`
+- **Lấy từ C4, không phải soạn:** "Cây trồng của tôi", "Thêm cây", "Lưu", "Đã thêm cây", "Chẩn đoán lại", "Cập nhật tình trạng", "Đang điều trị", "Đã khỏi", "Thêm ghi chú", "Phun thuốc lần 1", "Chỉnh sửa", "Đã cập nhật", "Xoá cây", "Đã xoá cây", "Nhắc tôi kiểm tra lại", "Bạn chưa thêm cây nào", "Chẩn đoán ngay", "Vui lòng nhập tên gọi và chọn loại cây", "Lưu vào cây trồng của tôi", "Đã lưu vào hồ sơ cây", các nhãn tình trạng Bảng 4.8
+
+## Checklist (DS mục 11)
+
+Áp cho S1 → S6 và H1 → H6:
+
+- Chỉ dùng token Semantic.
+- Tối đa 1 nút Primary mỗi màn hoặc mỗi modal: S1 "Thêm cây" (trạng thái rỗng: Primary + Secondary Gray, DS2-08); S3 "Chẩn đoán lại"; H1 Primary Negative.
+- Card viền mảnh, không bóng ở trạng thái nghỉ; thẻ cây chỉ có bóng khi hover.
+- Tình trạng cây, dạng kết quả và mức độ nguy hại có cả màu lẫn chữ.
+- Icon button có `aria-label` và tooltip; trường bắt buộc có `aria-invalid`; modal giữ focus bên trong; focus nhìn thấy được.
+- Có đủ loading, rỗng, lỗi, mất mạng.
+- Không vỡ ở 1440, 1280, 1024, 768, 390, 360 (hàng chip cuộn ngang).
+- Nút dính đáy (S1 "Thêm cây", S3 "Chẩn đoán lại") không bị dock che.
+- Chụp 1440 và 390 vào `docs/my_plants/evidence/ui-v2/`.
+
+## Quyết định khi chuyển sang DS v2 (Dương chốt 26/11)
+
+1. **Chi tiết cây (DS2-16, M5):** một trang cuộn 8 + 4, không dùng tabs.
+2. **Thẻ cây:** giữ dòng "loại cây · Chẩn đoán gần nhất" (API P1 không có dữ liệu nhắc việc, không đổi API).
+3. **Nút ở S3:** page header "Chỉnh sửa" (Tertiary Gray) + "Chẩn đoán lại" (Primary); "Thêm ghi chú" ở header card "Dòng thời gian"; "Cập nhật tình trạng", "Nhắc tôi kiểm tra lại" (Secondary Gray) và "Xoá cây" (Tertiary Negative) trong card bên phải.
+4. **S1 rỗng:** ẩn "Thêm cây" trên page header.
+5. **Thông báo:** "Đánh dấu tất cả đã đọc" là nút Text ở header card.
+6. **`TextareaField`** mới trong `ds/field.tsx`.

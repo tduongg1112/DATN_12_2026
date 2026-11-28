@@ -19,7 +19,7 @@ class SeedEnvironment extends DatabaseEnvironment {
 }
 
 /**
- * `npm run seed`      : 1 ADMIN + 5 loại cây.
+ * `npm run seed`      : 1 ADMIN + 7 loại cây.
  * `npm run seed:dev`  : như trên + DỮ LIỆU MẪU (6 bệnh, 11 nhãn) từ SQL 04, kèm nội dung
  *                       bệnh mẫu (OQ-36), gợi ý chăm sóc mẫu (OQ-41), chu kỳ tưới/bón và số
  *                       ngày kiểm tra lại mẫu (OQ-52) Claude soạn, chỉ cho dev.

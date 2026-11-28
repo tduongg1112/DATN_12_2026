@@ -1,7 +1,7 @@
 import type { HistoryGroup } from "./dates"
 
 /**
- * Chữ giao diện của feature `history` (design/screens/history.md). Câu lấy từ C4 UC03 hoặc
+ * Chữ giao diện của feature `history` (design_system/screens/history.md). Câu lấy từ C4 UC03 hoặc
  * specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 23/11 (OQ-44).
  */
 export const HISTORY_TEXT = {
@@ -22,6 +22,8 @@ export const HISTORY_TEXT = {
   ALL: "Tất cả",
   /** ✎ tên nhóm chip cho trình đọc màn hình */
   CROP_FILTER_LABEL: "Lọc theo loại cây",
+  /** Chữ của chip sổ lọc loại cây (DS2-19, Dương đặt 27/11) */
+  CHOOSE_CROP: "Chọn loại cây",
   /** ✎ tên nhóm chip cho trình đọc màn hình */
   RESULT_FILTER_LABEL: "Lọc theo dạng kết quả",
   /** ✎ */
@@ -32,6 +34,10 @@ export const HISTORY_TEXT = {
   DATE_RANGE_INVALID: "Ngày bắt đầu phải trước ngày kết thúc",
   /** ✎ */
   LOAD_MORE: "Xem thêm",
+  /** ✎ tiêu đề cột bảng (U2, Dương duyệt 26/11) */
+  COL_RESULT: "Kết quả",
+  /** ✎ tiêu đề cột bảng (U2, Dương duyệt 26/11) */
+  COL_STATUS: "Trạng thái",
   /** ✎ nhãn nút icon */
   DELETE_ONE: "Xoá lần tra cứu",
   /** ✎ */

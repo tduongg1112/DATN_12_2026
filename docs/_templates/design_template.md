@@ -1,19 +1,19 @@
 # Design — <feature>
 
-> **Trạng thái:** DRAFT · Theo design system `../design/` (xem `design_overview.md`).
-> **Nơi đặt (TD-11):** `../design/screens/<feature>.md`, ngoài git. Mẫu này nằm trong repo để `/gen-docs` dùng.
+> **Trạng thái:** DRAFT · Theo design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` (xem `design_overview.md`).
+> **Nơi đặt (DS2-05):** `design_system/screens/<feature>.md`, trong git. Mẫu này để `/gen-docs` dùng.
 
 ## Danh sách màn hình
-| # | Màn hình | Khuôn trang (design/06) | Vai trò | Phục vụ (US) |
+| # | Màn hình | Khuôn trang (DS 6.6) | Vai trò | Phục vụ (US) |
 |---|---|---|---|---|
 
 ## <Tên màn hình>
 - **Mục đích:**
-- **Bố cục mobile, rồi desktop:** khối chính, thứ tự
-- **Thành phần (design/05):**
+- **Bố cục desktop, rồi mobile** (DS 6.4, công thức ở DS mục 8): khối chính, lưới cột, thứ tự
+- **Thành phần (DS mục 7):**
 - **Dữ liệu hiển thị:** trường, định dạng số và ngày
-- **Hành động:** nút chính (tối đa 1 nút đen mỗi khu vực), điều hướng tới đâu
-- **Trạng thái:** loading · rỗng · lỗi · mất mạng (câu chữ lấy theo specs)
+- **Hành động:** tối đa 1 nút Primary mỗi màn (DS mục 1), điều hướng tới đâu
+- **Trạng thái:** loading (skeleton) · rỗng (minh hoạ DS 5.2) · lỗi · mất mạng (câu chữ lấy theo specs; câu Claude soạn đánh dấu ✎)
 - **Ảnh tham chiếu hoặc mockup:** đường dẫn (nếu có)
 
 ## Luồng màn hình

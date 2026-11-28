@@ -10,16 +10,12 @@ import { ROUTES } from "@/lib/navigation"
 export const metadata: Metadata = { title: DIAGNOSIS_TEXT.PAGE_TITLE }
 
 /**
- * Chẩn đoán `/diagnose` (UC02), khuôn "Chi tiết" (design/screens/diagnosis.md S1 → S4).
- * `?cropId=` chọn sẵn loại cây, đọc bằng `useSearchParams` nên bọc `<Suspense>`.
+ * Chẩn đoán `/diagnose` (UC02), khuôn Tác vụ (DS 6.6; design_system/screens/diagnosis.md
+ * S1 → S4). `?cropId=` chọn sẵn loại cây, đọc bằng `useSearchParams` nên bọc `<Suspense>`.
  */
 export default function Page() {
   return (
-    <UserPageShell
-      layout="detail"
-      title={DIAGNOSIS_TEXT.PAGE_TITLE}
-      backHref={ROUTES.home}
-    >
+    <UserPageShell title={DIAGNOSIS_TEXT.PAGE_TITLE} backHref={ROUTES.home}>
       <Suspense fallback={<PageSkeleton />}>
         <DiagnoseFlow />
       </Suspense>

@@ -13,6 +13,9 @@ desktop.ini
 *.swo
 *~
 
+# ---- Tài liệu nội bộ của công ty, không đưa vào git (DS2-04) ----
+design_system/ref/
+
 # ---- Biến môi trường (phòng tuyến chung cho mọi service) ----
 # Mỗi service còn .gitignore riêng, đây là lớp bảo vệ bổ sung
 .env
@@ -34,3 +37,8 @@ npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# ---- Dữ liệu thật và mô hình AI (Dương yêu cầu 26/11) ----
+# model/: trọng số + model card của nhóm AI. data/: dữ liệu thật nhóm điền, ảnh minh hoạ, ảnh nghiệm thu
+/model/
+/data/

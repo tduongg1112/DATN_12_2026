@@ -32,7 +32,7 @@ import type {
   UpdateDiseaseDto,
 } from './dto/admin-catalog.dto.js';
 import { parseImageLayout, type LayoutEntry } from './image-layout.js';
-import { assignLabel } from './label-assignment.js';
+import { assignLabel, labelRaceConflict } from './label-assignment.js';
 
 /** BR-06: ba trường phải có trước khi công khai. */
 const PUBLISH_FIELDS = ['summary', 'symptoms', 'treatment'] as const;
@@ -210,7 +210,14 @@ export class AdminDiseasesService {
       });
     } catch (error) {
       await this.deleteAllQuietly(saved.map((f) => f.key));
-      throw this.mapUniqueViolation(error);
+      throw (
+        (await labelRaceConflict(
+          this.diseases.manager,
+          error,
+          dto.classCode,
+          'classCode',
+        )) ?? this.mapUniqueViolation(error)
+      );
     }
     return this.get(id);
   }
@@ -280,7 +287,14 @@ export class AdminDiseasesService {
       });
     } catch (error) {
       await this.deleteAllQuietly(saved.map((f) => f.key));
-      throw this.mapUniqueViolation(error);
+      throw (
+        (await labelRaceConflict(
+          this.diseases.manager,
+          error,
+          dto.classCode,
+          'classCode',
+        )) ?? this.mapUniqueViolation(error)
+      );
     }
     await this.deleteAllQuietly(removedKeys);
     return this.get(id);

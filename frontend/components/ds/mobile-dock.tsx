@@ -1,0 +1,50 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+import { isNavActive, type NavItem } from "@/lib/navigation"
+import { cn } from "@/lib/utils"
+
+/**
+ * Dock nổi ở đáy, **chỉ trên mobile** (< 768) (DS 6.2 [HOM]): viên thuốc nền
+ * `surface-inverse`, padding 6, cách đáy 12 + safe-area. Nút tròn 48 nền
+ * `surface-inverse-hover`, icon 20 `icon-inverse`; nút đang chọn nền trắng, icon
+ * `icon-default`. Nội dung trang chừa 88px ở đáy (khung trang lo phần này).
+ */
+export function MobileDock({
+  items,
+  label = "Điều hướng chính",
+}: {
+  items: NavItem[]
+  /** Tên vùng điều hướng cho trình đọc màn hình. */
+  label?: string
+}) {
+  const pathname = usePathname()
+  return (
+    <nav
+      aria-label={label}
+      className="fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] left-1/2 z-[var(--z-dock)] flex -translate-x-1/2 gap-1 rounded-full bg-surface-inverse p-1.5 shadow-overlay md:hidden"
+    >
+      {items.map((item) => {
+        const active = isNavActive(item, pathname)
+        const Icon = item.icon
+        return (
+          <Link
+            key={item.href + item.label}
+            href={item.href}
+            aria-label={item.label}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "grid size-12 place-items-center rounded-full bg-surface-inverse-hover text-icon-inverse outline-none",
+              "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-inverse",
+              "aria-[current=page]:bg-surface aria-[current=page]:text-icon"
+            )}
+          >
+            <Icon aria-hidden className="size-5" />
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}

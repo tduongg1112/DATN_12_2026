@@ -1,41 +1,31 @@
+import { AuthCardHeader } from "@/components/auth/auth-card"
+import { FormError, PasswordField, TextField } from "@/components/ds/field"
 import { FormShell } from "@/components/layout/page-shells"
 import { Button } from "@/components/ui/button"
 
-/** Khung Biểu mẫu với ô nhập mẫu (class .field của design/05), chỉ để xem khi dev. */
+/** Khuôn Xác thực với ô nhập mẫu (DS 6.6, 7.2), chỉ để xem khi dev. */
 export default function FormShellPreview() {
   return (
     <FormShell>
-      <h1 className="m-0 mb-6 type-h1">Đăng nhập</h1>
-      <form className="grid gap-4">
-        <div className="field">
-          <label className="field__label" htmlFor="email">
-            Email
-          </label>
-          <input
-            id="email"
-            className="field__input"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-          />
-        </div>
-        <div className="field field--error">
-          <label className="field__label" htmlFor="password">
-            Mật khẩu
-          </label>
-          <input
-            id="password"
-            className="field__input"
-            type="password"
-            autoComplete="current-password"
-            aria-invalid
-            aria-describedby="password-help"
-          />
-          <p id="password-help" className="field__help m-0">
-            Email hoặc mật khẩu không đúng
-          </p>
-        </div>
-        <Button type="button" className="mt-2 w-full">
+      <AuthCardHeader title="Đăng nhập" />
+      <form className="grid gap-5">
+        <TextField
+          id="email"
+          label="Email"
+          type="email"
+          size="lg"
+          autoComplete="email"
+          inputMode="email"
+        />
+        <PasswordField
+          id="password"
+          label="Mật khẩu"
+          size="lg"
+          autoComplete="current-password"
+          error="Email hoặc mật khẩu không đúng"
+        />
+        <FormError message="Email hoặc mật khẩu không đúng" />
+        <Button type="button" size="lg" className="w-full">
           Đăng nhập
         </Button>
       </form>

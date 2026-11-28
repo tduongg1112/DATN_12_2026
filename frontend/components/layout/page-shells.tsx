@@ -1,126 +1,129 @@
 "use client"
 
-import Link from "next/link"
-import { LayoutDashboard } from "lucide-react"
+import * as React from "react"
 
-import { Dock } from "@/components/ds/dock"
+import { MobileDock } from "@/components/ds/mobile-dock"
+import { PageHeader } from "@/components/ds/page-header"
+import { useUnreadCount } from "@/hooks/use-unread-count"
 import { useAuth } from "@/lib/auth"
-import { ADMIN_NAV, ROUTES, USER_NAV } from "@/lib/navigation"
+import { USER_NAV } from "@/lib/navigation"
 import { useRecordPageVisit } from "@/lib/navigation-history"
 import { cn } from "@/lib/utils"
 
-import { AppTopbar } from "./app-topbar"
-import { NotificationBell } from "./notification-bell"
-import { UserMenu } from "./user-menu"
-
-/** Khuôn trang theo design/06. */
-export type UserLayout = "hero" | "list" | "detail"
+import { ContentBar } from "./content-bar"
+import { MobileBar } from "./mobile-bar"
+import { AppSidebar, type AppArea } from "./sidebar"
+import { useSidebarCollapsed } from "./sidebar-state"
 
 interface ShellProps {
   title?: string
   backHref?: string
-  /** Xem `AppTopbar`. "history": về trang trước trong app, mở thẳng thì về `backHref`. */
+  /** Xem `PageHeader`. "history": về trang trước trong app, mở thẳng thì về `backHref`. */
   backBehavior?: "link" | "history"
+  /** Nhóm hành động bên phải page header (tối đa 1 Primary, DS 6.5). */
   actions?: React.ReactNode
   children: React.ReactNode
 }
 
-/** Nền khuôn "Chi tiết" (#F5F5F5 = --neutral-150); seam/notch khoét đúng màu này. */
-const DETAIL_BG = {
-  background: "var(--neutral-150)",
-  "--seam-bg": "var(--neutral-150)",
-} as React.CSSProperties
-
-/** ADMIN dùng được khu người dùng (OQ-22): thêm lối quay lại khu quản trị. */
-function AdminAreaLink() {
+/**
+ * Khung app (DS 6.4 + DS2-02): sidebar trái từ 768, kèm thanh trên vùng nội dung chứa thông
+ * báo và menu tài khoản ở góc phải (Dương chốt 26/11); dưới 768 là thanh trên nền tối + dock
+ * đáy (khu người dùng) hoặc drawer (khu quản trị). Nội dung nằm dưới thanh trên: padding ngang
+ * 16 / 24 / 32, dưới 48 (mobile khu người dùng chừa 88 cho dock). Khu người dùng giới hạn 1216
+ * và căn giữa; khu quản trị dùng hết bề rộng để bảng có chỗ (DS 6.3).
+ */
+function AppFrame({
+  area,
+  children,
+}: {
+  area: AppArea
+  children: React.ReactNode
+}) {
   const { user } = useAuth()
-  if (user?.role !== "ADMIN") return null
+  const unreadCount = useUnreadCount(user !== null && user !== undefined)
+  const [collapsed, toggle] = useSidebarCollapsed()
+
   return (
-    <Link
-      href={ROUTES.adminHome}
-      className="icon-btn"
-      aria-label="Khu quản trị"
-    >
-      <LayoutDashboard size={24} aria-hidden />
-    </Link>
+    <div className="flex min-h-dvh bg-canvas">
+      <AppSidebar area={area} collapsed={collapsed} onToggle={toggle} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileBar area={area} unreadCount={unreadCount} />
+        <ContentBar area={area} unreadCount={unreadCount} />
+        <main
+          className={cn(
+            "w-full min-w-0 flex-1 px-4 pt-4 md:px-6 md:pt-2 md:pb-12 lg:px-8",
+            area === "user"
+              ? "pb-[calc(88px+env(safe-area-inset-bottom,0px))]"
+              : "pb-12"
+          )}
+        >
+          <div
+            className={cn(
+              "mx-auto w-full min-w-0",
+              area === "user" && "max-w-(--size-container)"
+            )}
+          >
+            {children}
+          </div>
+        </main>
+      </div>
+      {area === "user" && <MobileDock items={USER_NAV} />}
+    </div>
   )
 }
 
-/**
- * Khung trang khu người dùng: Trung tâm (nền sage), Danh sách (xám), Chi tiết (xám nhạt).
- * Mobile: dock nổi đáy, chừa 96px; desktop ≥1024: dock dọc bên trái, nội dung tối đa 1320.
- */
+/** Khung trang khu người dùng (USER và ADMIN, OQ-22). */
 export function UserPageShell({
-  layout,
   title,
   backHref,
   backBehavior,
   actions,
   children,
-}: ShellProps & { layout: UserLayout }) {
+}: ShellProps) {
   useRecordPageVisit()
   return (
-    <div
-      className={cn("app-shell", layout === "hero" && "app-shell--hero")}
-      style={layout === "detail" ? DETAIL_BG : undefined}
-    >
-      <Dock items={USER_NAV} />
-      <main className="mx-auto w-full max-w-[var(--container-max)] min-w-0">
-        <AppTopbar
-          title={title}
-          backHref={backHref}
-          backBehavior={backBehavior}
-          leading={<UserMenu />}
-          actions={
-            <>
-              {actions}
-              <NotificationBell />
-              <AdminAreaLink />
-            </>
-          }
-        />
-        {children}
-      </main>
-    </div>
+    <AppFrame area="user">
+      <PageHeader
+        title={title}
+        backHref={backHref}
+        backBehavior={backBehavior}
+        actions={actions}
+      />
+      {children}
+    </AppFrame>
   )
 }
 
-/** Khuôn "Quản trị" (design/06): nền xám, dock dọc trên desktop, bento + bảng. */
+/** Khung trang khu quản trị (chỉ ADMIN): cùng sidebar, menu quản trị (DS2-12). */
 export function AdminPageShell({
   title,
   backHref,
+  backBehavior,
   actions,
   children,
 }: ShellProps) {
   return (
-    <div className="app-shell">
-      <Dock items={ADMIN_NAV} label="Điều hướng quản trị" />
-      <main className="mx-auto w-full max-w-[var(--container-max)] min-w-0">
-        <AppTopbar
-          title={title}
-          backHref={backHref}
-          leading={<UserMenu />}
-          actions={
-            <>
-              {actions}
-              <NotificationBell />
-            </>
-          }
-        />
-        {children}
-      </main>
-    </div>
+    <AppFrame area="admin">
+      <PageHeader
+        title={title}
+        backHref={backHref}
+        backBehavior={backBehavior}
+        actions={actions}
+      />
+      {children}
+    </AppFrame>
   )
 }
 
 /**
- * Khuôn "Biểu mẫu" (design/06): nền trắng, một cột; desktop là card rộng 440 giữa trang
- * (cùng bề rộng `.dialog` của design/05).
+ * Khuôn "Xác thực" (DS 6.6, mục 8): nền `canvas`, card 440 giữa màn, viền mảnh, bo 16,
+ * padding 32 (mobile 24). Logo, tiêu đề và nội dung do từng màn vẽ trong card
+ * (design_system/screens/auth.md).
  */
 export function FormShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-dvh bg-surface px-[var(--gutter-mobile)] pt-[calc(var(--s-8)+env(safe-area-inset-top,0px))] pb-[calc(var(--s-8)+env(safe-area-inset-bottom,0px))] lg:grid lg:place-items-center lg:bg-page">
-      <div className="mx-auto w-full max-w-[440px] lg:rounded-xl lg:bg-surface lg:p-8">
+    <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 pt-[calc(32px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
+      <div className="w-full max-w-110 rounded-2xl border border-line-subtlest bg-surface p-6 md:p-8">
         {children}
       </div>
     </main>

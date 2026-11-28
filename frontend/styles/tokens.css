@@ -1,203 +1,91 @@
-/* ==========================================================================
-   tokens.css — nguồn sự thật duy nhất cho mọi giá trị thiết kế.
-   [REF] đọc/đo từ bộ homai  ·  [EXT] mở rộng cho app, ref không có.
-   Màn hình và component chỉ dùng biến ở đây, không hard-code giá trị.
-   Giao diện v1 chỉ có light mode.
-   ========================================================================== */
+/* Design system Web v2 — tokens.css. Primitives chỉ để alias; component dùng Semantic.
+   Nguồn: design_system/DESIGN_SYSTEM_WEB.md mục 10.1. Đổi token thì sửa DS cùng lúc.
+   Bổ sung theo DS2-02 (sidebar, 26/11): --size-sidemenu-collapsed. */
 :root {
-  /* 1. Nguyên thuỷ ------------------------------------------------------- */
+  /* ── 1. PRIMITIVES ── */
+  --gray-0:#FFFFFF; --gray-50:#FAFAFA; --gray-75:#F7F7F7; --gray-100:#F4F4F4; --gray-200:#ECECEC;
+  --gray-250:#E1E1E1; --gray-300:#D5D5D5; --gray-400:#A1A1A1; --gray-500:#707070; --gray-600:#535353;
+  --gray-700:#3F3F3F; --gray-800:#282828; --gray-900:#181818; --gray-1000:#000000;
 
-  /* Trung tính */
-  --neutral-0:   #FFFFFF; /* [REF] Clean White */
-  --neutral-50:  #FAFAFA; /* [REF] hàng xen kẽ trong list */
-  --neutral-100: #F7F7F7; /* [REF] Gray Whisper */
-  --neutral-150: #F5F5F5; /* [REF] nền trang phụ */
-  --neutral-200: #F2F2F2; /* [REF] viền mảnh, vòng hào quang */
-  --neutral-300: #E6E6E6; /* [REF] cột biểu đồ chưa kích hoạt, vòng dial */
-  --neutral-400: #C9C9C9; /* [EXT] icon/nút disabled */
-  --neutral-500: #8A8A8A; /* [EXT] chữ phụ cấp 3, chỉ cho nội dung không thiết yếu */
-  --neutral-600: #6E6E6E; /* [EXT] chữ phụ; ref dùng ~#838383 nhưng không đạt AA */
-  --neutral-800: #333333; /* [REF] nút tròn trong dock */
-  --neutral-900: #282828; /* [REF] Lunar Shadow */
+  --olive-50:#F6F9E5; --olive-100:#EEF3D0; --olive-200:#E3EBB2; --olive-300:#D7E196; --olive-400:#CBD77E;
+  --olive-500:#ADBB5F; --olive-600:#8E9D46; --olive-700:#707E35; --olive-800:#576327; --olive-900:#3F491A; --olive-950:#29300E;
 
-  /* Oliu */
-  --olive-25:  #F9FAEF; /* [REF] dải nhạt của sọc mềm */
-  --olive-50:  #F4F7E4; /* [REF] nền icon tròn, nền thẻ nhạt */
-  --olive-100: #E9EFC8; /* [EXT] */
-  --olive-200: #DCE696; /* [REF] */
-  --olive-300: #D0DB8B; /* [REF] dải nhạt của sọc oliu */
-  --olive-400: #CBD77E; /* [REF] Gentle Olive, accent 1 */
-  --olive-600: #8F9E45; /* [EXT] chỉ cho đồ hoạ lớn, không cho chữ */
-  --olive-700: #66752A; /* [EXT] chữ/icon oliu trên nền sáng, 5.07:1 trên trắng */
-  --olive-800: #4C5720; /* [EXT] chữ trên nền oliu nhạt */
+  --hazel-50:#FCF6ED; --hazel-100:#F9EEDC; --hazel-200:#F4E2C6; --hazel-300:#EDD6AE; --hazel-400:#E6CA9A;
+  --hazel-500:#CFAF7E; --hazel-600:#B4905E; --hazel-700:#926E43; --hazel-800:#745332; --hazel-900:#563C24;
 
-  /* Hazel */
-  --hazel-50:  #F5F0ED; /* [REF] */
-  --hazel-200: #EFDEC0; /* [REF] phần dưới capsule slider */
-  --hazel-400: #E6CA9A; /* [REF] Winter Hazel, accent 2 */
-  --hazel-600: #B8935A; /* [EXT] */
-  --hazel-700: #84652F; /* [EXT] chữ hazel trên nền sáng */
+  --crimson-50:#FEF2F2; --crimson-100:#FFE4E5; --crimson-200:#FACED1; --crimson-300:#F1B1B4; --crimson-400:#E39095;
+  --crimson-500:#D87486; --crimson-600:#C9405A; --crimson-700:#AA3C4A; --crimson-800:#88303B;
 
-  /* Phụ trợ */
-  --sage-200: #E1E3D7;  /* [REF] nền màn hình hero */
-  --red-50:   #F8ECEA;  /* [EXT] */
-  --red-500:  #B94444;  /* [REF] chấm thông báo */
-  --red-700:  #8E3232;  /* [EXT] */
-  --sky-50:   #EAF3FB;  /* [EXT] */
-  --sky-300:  #B4D7F3;  /* [REF] giọt mưa */
-  --sky-700:  #2F6186;  /* [EXT] */
+  --sky-50:#EFF6FD; --sky-100:#DEEDFB; --sky-200:#C5DEF5; --sky-300:#A4C9E9; --sky-400:#83B0D7;
+  --sky-500:#6298C5; --sky-600:#4680AF; --sky-700:#326893; --sky-800:#225176;
 
-  /* 2. Ngữ nghĩa — component dùng lớp này --------------------------------- */
+  /* ── 2. SEMANTIC ── */
+  --text-default:var(--gray-800); --text-strong:var(--gray-900); --text-control:var(--gray-700);
+  --text-subtle:var(--gray-600); --text-subtlest:var(--gray-500); --text-placeholder:var(--gray-400);
+  --text-disabled:var(--gray-400); --text-inverse:var(--gray-0); --text-inverse-subtle:var(--gray-300);
+  --text-brand:var(--olive-800); --text-brand-hover:var(--olive-900); --text-selected:var(--gray-900);
+  --text-danger:var(--crimson-700); --text-success:var(--olive-800); --text-warning:var(--hazel-800); --text-info:var(--sky-700);
 
-  --bg-page: var(--neutral-100);
-  --bg-hero: var(--sage-200);
+  --icon-default:var(--gray-700); --icon-subtle:var(--gray-500); --icon-disabled:var(--gray-400); --icon-inverse:var(--gray-0);
+  --icon-brand:var(--olive-700); --icon-success:var(--olive-700); --icon-warning:var(--hazel-700);
+  --icon-danger:var(--crimson-600); --icon-info:var(--sky-600);
 
-  --surface:             var(--neutral-0);
-  --surface-muted:       var(--neutral-100);
-  --surface-sunken:      var(--neutral-200);
-  --surface-inverse:     var(--neutral-900);
-  --surface-inverse-2:   var(--neutral-800);
-  --surface-accent:      var(--olive-400);
-  --surface-accent-soft: var(--olive-50);
-  --surface-warm:        var(--hazel-400);
-  --surface-warm-soft:   var(--hazel-50);
+  --surface-default:var(--gray-0); --surface-subtle:var(--gray-50); --surface-sunken:var(--gray-100);
+  --surface-canvas:var(--gray-75); --surface-overlay:var(--gray-0);
+  --surface-inverse:var(--gray-800); --surface-inverse-hover:var(--gray-700);
 
-  --text-primary:   var(--neutral-900);
-  --text-secondary: var(--neutral-600);
-  --text-tertiary:  var(--neutral-500);
-  --text-inverse:   var(--neutral-0);
-  --text-on-accent: var(--neutral-900); /* luôn tối trên oliu và hazel */
-  --text-accent:    var(--olive-700);
+  --bg-brand-bold:var(--gray-800); --bg-brand-bold-hover:var(--gray-700); --bg-brand-bold-pressed:var(--gray-900); --bg-brand-bold-disabled:var(--gray-400);
+  --bg-brand-subtle:var(--olive-100); --bg-brand-subtle-hover:var(--olive-200); --bg-brand-subtle-pressed:var(--olive-300);
+  --bg-brand-subtlest:var(--olive-50); --bg-highlight:var(--olive-400);
+  --bg-neutral:var(--gray-200); --bg-neutral-hover:var(--gray-250); --bg-neutral-pressed:var(--gray-300);
+  --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:var(--gray-200); --bg-neutral-subtle-pressed:var(--gray-250);
+  --bg-danger-bold:var(--crimson-600); --bg-danger-bold-hover:var(--crimson-500); --bg-danger-bold-pressed:var(--crimson-700);
+  --bg-danger-subtle:var(--crimson-100); --bg-danger-subtle-hover:var(--crimson-200); --bg-danger-subtle-pressed:var(--crimson-300);
+  --bg-disabled:var(--gray-100); --bg-field:var(--gray-0); --bg-field-disabled:var(--gray-100);
+  --bg-item-hover:var(--gray-100); --bg-item-selected:var(--olive-100); --bg-item-selected-hover:var(--olive-200);
+  --bg-control-off:var(--gray-300); --bg-control-off-hover:var(--gray-400);
+  --bg-control-on:var(--olive-700); --bg-control-on-hover:var(--olive-800);
 
-  --line-hairline: var(--neutral-200);
-  --line-default:  var(--neutral-300);
-  --focus-ring:    var(--olive-700);
+  --bg-success-subtlest:var(--olive-50); --bg-warning-subtlest:var(--hazel-50); --bg-danger-subtlest:var(--crimson-50);
+  --bg-info-subtlest:var(--sky-50); --bg-neutral-subtlest:var(--gray-100);
+  --bg-indicator-success:var(--olive-600); --bg-indicator-warning:var(--hazel-600); --bg-indicator-danger:var(--crimson-600);
+  --bg-indicator-info:var(--sky-600); --bg-indicator-neutral:var(--gray-400); --bg-skeleton:var(--gray-200);
 
-  /* Trạng thái sức khoẻ cây [EXT] */
-  --status-healthy-bg: var(--olive-50);
-  --status-healthy-fg: var(--olive-800);
-  --status-healthy-solid: var(--olive-400);
-  --status-watch-bg: #F7EEDD;
-  --status-watch-fg: #6F5425;
-  --status-watch-solid: var(--hazel-400);
-  --status-severe-bg: var(--red-50);
-  --status-severe-fg: var(--red-700);
-  --status-severe-solid: var(--red-500);
-  --status-info-bg: var(--sky-50);
-  --status-info-fg: var(--sky-700);
-  --status-info-solid: var(--sky-300);
+  --border-default:var(--gray-300); --border-subtle:var(--gray-250); --border-subtlest:var(--gray-200); --border-strong:var(--gray-400);
+  --border-brand:var(--olive-700); --border-brand-hover:var(--olive-800); --border-focus:var(--olive-600);
+  --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--gray-250);
 
-  /* 3. Chữ ---------------------------------------------------------------- */
+  --overlay-backdrop:rgb(40 40 40 / 0.5);
+  --focus-brand:0 0 0 4px var(--olive-200); --focus-danger:0 0 0 4px var(--crimson-100);
+  --focus-neutral:0 0 0 4px var(--gray-200); --focus-inverse:0 0 0 2px var(--olive-400);
 
-  /* Sora của ref thiếu dấu tiếng Việt. Be Vietnam Pro thay thế 1:1. */
-  --font-sans: var(--font-be-vietnam, "Be Vietnam Pro"), system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --chart-1:var(--gray-800); --chart-2:var(--olive-400); --chart-3:var(--hazel-400);
+  --chart-4:var(--sky-400); --chart-5:var(--crimson-400); --chart-6:var(--gray-300);
 
-  /* Dùng: font: var(--type-h1); */
-  --type-display:  600 clamp(36px, 1.6rem + 2.8vw, 56px)/1.2 var(--font-sans);
-  --type-h1:       600 clamp(28px, 1.35rem + 1.5vw, 42px)/1.2 var(--font-sans);
-  --type-h2:       600 clamp(22px, 1.2rem + .5vw, 28px)/1.25 var(--font-sans);
-  --type-h3:       600 20px/1.35 var(--font-sans);
-  --type-title:    600 16px/1.35 var(--font-sans);
-  --type-body-lg:  400 18px/1.55 var(--font-sans);
-  --type-body:     400 16px/1.55 var(--font-sans);
-  --type-body-sm:  400 14px/1.5 var(--font-sans);
-  --type-caption:  400 12px/1.4 var(--font-sans);
-  --type-label:    600 14px/1.2 var(--font-sans);
-  --type-overline: 600 11px/1.2 var(--font-sans);
-  --type-num-xl:   300 48px/1 var(--font-sans);
-  --type-num-lg:   300 32px/1 var(--font-sans);
-  --type-num-md:   500 24px/1 var(--font-sans);
-  --type-num-sm:   600 16px/1 var(--font-sans);
-  --type-unit:     400 11px/1.2 var(--font-sans);
+  --stripe-brand:repeating-linear-gradient(135deg, var(--olive-400) 0 6px, var(--olive-300) 6px 12px);
 
-  --tracking-tight: -0.01em;
-  --tracking-overline: 0.08em;
+  /* ── 3. DIMENSION ── */
+  --font-family-sans:var(--font-be-vietnam, "Be Vietnam Pro"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-family-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* 4. Bán kính ----------------------------------------------------------- */
+  --space-025:2px; --space-050:4px; --space-075:6px; --space-100:8px; --space-125:10px; --space-150:12px; --space-200:16px;
+  --space-250:20px; --space-300:24px; --space-400:32px; --space-500:40px; --space-600:48px; --space-800:64px;
 
-  --r-xs: 8px;     /* [REF] hàng list */
-  --r-sm: 12px;    /* [REF] cột biểu đồ */
-  --r-md: 16px;    /* [EXT] khối nhỏ lồng trong card */
-  --r-lg: 24px;    /* [EXT] khối lồng, bottom sheet */
-  --r-xl: 32px;    /* [REF] card chính, ảnh */
-  --r-full: 9999px;/* [REF] nút, chip, dock, input */
+  --radius-xs-v:4px; --radius-sm-v:6px; --radius-md-v:8px; --radius-xl-v:12px; --radius-xxl-v:16px;
 
-  /* 5. Khoảng cách (lưới 4px) --------------------------------------------- */
+  --size-control-sm:24px; --size-control-md:32px; --size-control-lg:40px;
+  --size-topnav:56px; --size-sidemenu:240px; --size-sidemenu-collapsed:64px; --size-container:1216px; --size-form:720px;
 
-  --s-1: 4px;
-  --s-2: 8px;
-  --s-3: 12px;
-  --s-4: 16px;
-  --s-5: 20px;
-  --s-6: 24px;
-  --s-8: 32px;
-  --s-10: 40px;
-  --s-15: 60px;
-  --s-20: 80px;
-  --s-30: 120px;
+  --elevation-raised:0 1px 2px rgb(40 40 40 / 0.06), 0 2px 6px -2px rgb(40 40 40 / 0.1);
+  --elevation-overlay:0 6px 16px 0 rgb(40 40 40 / 0.08), 0 3px 6px -4px rgb(40 40 40 / 0.12), 0 9px 28px 8px rgb(40 40 40 / 0.05);
+  --elevation-button-primary:0 1px 2px rgb(40 40 40 / 0.08);
+  --elevation-button-default:0 1px 2px rgb(40 40 40 / 0.04);
 
-  --gutter-mobile: 10px;   /* [REF] card sát mép màn hình */
-  --gutter-desktop: 60px;  /* [REF] tại 1440 */
-  --gap-card: 8px;         /* [REF] mobile */
-  --gap-card-desktop: 20px;/* [REF] desktop */
-  --container-max: 1320px; /* [REF] */
+  --dur-fast:120ms; --dur-base:200ms; --dur-slow:320ms; --easing-standard:cubic-bezier(0.2, 0, 0, 1);
 
-  /* 6. Kích thước điều khiển ---------------------------------------------- */
-
-  --ctl-sm: 44px;  /* tối thiểu cho vùng chạm */
-  --ctl-md: 52px;  /* [REF] nút, input, nút tròn */
-  --ctl-lg: 64px;  /* [EXT] nút chính dạng tròn */
-  --chip-h: 46px;  /* [REF] */
-  --banner-h: 70px;/* [REF] action pill */
-  --dock-btn: 54px;/* [REF] */
-  --dock-gap: 4px; /* [REF] */
-  --dock-pad: 5px; /* [REF] */
-  --icon-sm: 18px;
-  --icon-md: 24px;
-  --icon-lg: 28px;
-
-  /* Khớp nối card [REF] */
-  --seam-h: 8px;
-  --seam-neck: 130px;
-  --notch-w: 120px;
-  --notch-h: 10px;
-  --notch-handle-w: 84px;
-  --notch-handle-h: 5px;
-
-  /* 7. Độ nổi ------------------------------------------------------------- */
-
-  /* Ref tạo chiều sâu bằng lớp tông. Bóng chỉ dành cho lớp nổi thật sự. */
-  --shadow-none: none;
-  --shadow-float: 0 16px 40px rgba(40, 40, 40, .08);
-  --shadow-sheet: 0 -8px 32px rgba(40, 40, 40, .08);
-
-  /* 8. Hoạ tiết [REF] ----------------------------------------------------- */
-
-  --stripe-olive: repeating-linear-gradient(135deg, var(--olive-400) 0 12px, var(--olive-300) 12px 32px);
-  --stripe-bar:   repeating-linear-gradient(0deg, var(--olive-400) 0 14px, #D3DD93 14px 28px);
-  --stripe-soft:  repeating-linear-gradient(135deg, #F4F6E3 0 24px, var(--olive-25) 24px 48px);
-  --stripe-dark:  repeating-linear-gradient(135deg, var(--neutral-900) 0 16px, var(--neutral-800) 16px 32px);
-  --dots-sage:    radial-gradient(circle, var(--neutral-0) 1.4px, transparent 1.6px);
-
-  /* 9. Chuyển động [EXT] -------------------------------------------------- */
-
-  --ease-standard: cubic-bezier(.2, .8, .2, 1);
-  --dur-fast: 150ms;
-  --dur-base: 240ms;
-  --dur-slow: 400ms;
-
-  /* 10. Lớp --------------------------------------------------------------- */
-
-  --z-dock: 50;
-  --z-sheet: 60;
-  --z-toast: 70;
+  --z-topnav:40; --z-dock:40; --z-dropdown:50; --z-modal:60; --z-toast:70; --z-tooltip:80;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --dur-fast: 0ms;
-    --dur-base: 0ms;
-    --dur-slow: 0ms;
-  }
+  :root { --dur-fast:0ms; --dur-base:0ms; --dur-slow:0ms; }
 }

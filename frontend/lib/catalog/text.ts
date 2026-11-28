@@ -1,10 +1,11 @@
-import type { StatusTone } from "@/components/ds/health-status"
+import type { Tone } from "@/components/ds/status-tag"
 import type { CropStatus, PublishStatus } from "@/lib/types/catalog"
 import type { Severity } from "@/lib/types/domain"
 
 /**
- * Chữ giao diện của feature `catalog` (design/screens/catalog.md). Câu lấy từ C4 (Bảng 4.10)
- * được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 25/11 (OQ-60).
+ * Chữ giao diện của feature `catalog` (design_system/screens/catalog.md). Câu lấy từ C4 (Bảng
+ * 4.10) được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 25/11 (OQ-60) và
+ * 27/11 (U2).
  */
 export const CATALOG_TEXT = {
   // Điều hướng
@@ -14,8 +15,6 @@ export const CATALOG_TEXT = {
   CROPS: "Danh mục loại cây",
   /** ✎ */
   LABELS: "Nhãn mô hình",
-  /** ✎ chỉ cho trình đọc màn hình */
-  NAV_LABEL: "Phần của danh mục",
 
   // Chung
   /** C4 bước 5 */
@@ -36,6 +35,9 @@ export const CATALOG_TEXT = {
   NEXT_PAGE: "Trang sau",
   /** ✎ chỉ cho trình đọc màn hình */
   PAGINATION: "Phân trang",
+  /** DS 7.10, Dương chốt hiện 27/11 */
+  SHOWING: (from: number, to: number, total: number) =>
+    `Hiển thị ${from}–${to} trên ${total}`,
   /** ✎ */
   RETRY: "Thử lại",
   /** OQ-29 */
@@ -54,6 +56,8 @@ export const CATALOG_TEXT = {
   CLEAR_SEARCH: "Xoá nội dung tìm kiếm",
   /** ✎ chỉ cho trình đọc màn hình */
   CROP_FILTER: "Lọc theo loại cây",
+  /** Chữ của chip sổ lọc loại cây (DS2-19, Dương đặt 27/11) */
+  CHOOSE_CROP: "Chọn loại cây",
   /** ✎ chỉ cho trình đọc màn hình */
   STATUS_FILTER: "Lọc theo trạng thái",
   COL_NAME: "Tên bệnh",
@@ -176,7 +180,6 @@ export const CATALOG_TEXT = {
   ADD_CROP: "Thêm loại cây",
   /** ✎ */
   EDIT_CROP: "Sửa loại cây",
-  COL_IMAGE: "Ảnh",
   COL_CROP_NAME: "Tên",
   /** ✎ */
   COL_CODE: "Mã",
@@ -239,6 +242,8 @@ export const CATALOG_TEXT = {
   ASSIGNED: "Đã gán",
   /** ✎ */
   ADD_WITH_CODE: "Thêm bệnh với mã này",
+  /** ✎ U2, duyệt 27/11 */
+  ALL_ASSIGNED: "Mọi mã lớp đã được gán.",
   /** ✎ */
   HEALTHY_IN_CROP_FORM: "Mã khoẻ mạnh gán trong form loại cây.",
   /** ✎ */
@@ -256,23 +261,23 @@ export const CATALOG_TEXT = {
     "Không lấy được danh sách nhãn của mô hình. Vui lòng thử lại sau.",
 } as const
 
-/** Chữ và tông của trạng thái bệnh (✎ tông, OQ-60). */
+/** Chữ và tông của trạng thái bệnh (✎ tông, OQ-60; tên tone theo DS2-07). */
 export const PUBLISH_STATUS_DISPLAY: Record<
   PublishStatus,
-  { label: string; tone: StatusTone }
+  { label: string; tone: Tone }
 > = {
   DRAFT: { label: "Nháp", tone: "info" },
-  PUBLISHED: { label: "Công khai", tone: "healthy" },
-  HIDDEN: { label: "Ẩn", tone: "watch" },
+  PUBLISHED: { label: "Công khai", tone: "success" },
+  HIDDEN: { label: "Ẩn", tone: "warning" },
 }
 
 /** Trạng thái loại cây: "Hiển thị" (ERD-doc 4.2) ✎, "Ẩn". */
 export const CROP_STATUS_DISPLAY: Record<
   CropStatus,
-  { label: string; tone: StatusTone }
+  { label: string; tone: Tone }
 > = {
-  ACTIVE: { label: "Hiển thị", tone: "healthy" },
-  HIDDEN: { label: "Ẩn", tone: "watch" },
+  ACTIVE: { label: "Hiển thị", tone: "success" },
+  HIDDEN: { label: "Ẩn", tone: "warning" },
 }
 
 /** Chip mức độ nguy hại trong form (C4: Thấp, Trung bình, Cao). */

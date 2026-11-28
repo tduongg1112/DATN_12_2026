@@ -61,7 +61,7 @@ Các ràng buộc có sẵn bảo đảm phần lớn quy tắc. Service chỉ k
 
 - **Không có migration mới.**
 - Seed không đổi. 5 loại cây (`base-seed.ts`, BR-14) và dữ liệu mẫu (`seed:dev`) vẫn nạp như cũ. Khi có dữ liệu thật, nhóm nhập qua các màn này hoặc Claude chuyển thành seed thật (`real_data_needed.md` mục 5).
-- Seed dev hiện gán 11 nhãn mẫu cho 5 loại cây và 6 bệnh, đủ để thử màn "Nhãn mô hình". AI giả trả thêm 3 mã chưa gán (TD-31 ✎).
+- Seed dev (`seed:dev`) gán 11 nhãn mẫu cho 5 loại cây và 6 bệnh, chỉ để thử. **Từ 26/11 CSDL dev dùng dữ liệu thật** (`seed:real`, TD-37, TD-38): 7 loại cây, 26 bệnh, 32 nhãn (26 bệnh, 6 khoẻ; lúa không có nhãn khoẻ). AI giả và AI thật đều trả đúng 32 mã này, nên màn "Nhãn mô hình" báo 0 mã chưa gán.
 
 ## 5. Ảnh hưởng tới feature khác
 

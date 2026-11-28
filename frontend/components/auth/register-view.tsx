@@ -1,10 +1,10 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { FormError, PasswordField, TextField } from "@/components/ds/field"
+import { IconButton } from "@/components/ds/icon-button"
 import { PageSkeleton } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
@@ -22,37 +22,41 @@ import {
 } from "@/lib/auth/validation"
 import { ROUTES } from "@/lib/navigation"
 
+import { AuthCardHeader, AuthSwitchLine } from "./auth-card"
 import { useAuthRedirect, withNext } from "./use-auth-redirect"
 
 type RegisterField = "fullName" | "email" | "password" | "confirmPassword"
 
-/** S2 Tạo tài khoản (design/screens/auth.md; US-01; BR-05, 06, 10, 11). */
+/**
+ * S2 Tạo tài khoản (design_system/screens/auth.md; US-01; BR-05, 06, 10, 11). Khuôn Xác thực
+ * (DS 6.6): nút quay lại, logo, tiêu đề, form, dòng sang đăng nhập.
+ */
 export function RegisterView() {
   const { ready, next } = useAuthRedirect()
   if (!ready) return <PageSkeleton label="Đang kiểm tra phiên đăng nhập" />
 
   return (
     <>
-      {/* design/06: luôn có nút quay lại trong giao diện. */}
-      <Link
-        href={withNext(ROUTES.login, next)}
-        className="icon-btn icon-btn--tone mb-4"
-        aria-label="Quay lại"
-      >
-        <ArrowLeft size={24} aria-hidden />
-      </Link>
-      <h1 className="m-0 mb-6 type-h1">Tạo tài khoản</h1>
-      <div className="grid gap-5">
-        <RegisterForm />
-        <p className="m-0 text-center text-ink-secondary type-body-sm">
-          Đã có tài khoản?{" "}
-          <Link
+      <AuthCardHeader
+        title="Tạo tài khoản"
+        top={
+          // Luôn có nút quay lại: app đóng gói không có nút Back của trình duyệt (DS 6.5).
+          <IconButton
+            label="Quay lại"
+            variant="tertiary-gray"
             href={withNext(ROUTES.login, next)}
-            className="font-medium text-ink underline underline-offset-4"
           >
-            Đăng nhập
-          </Link>
-        </p>
+            <ArrowLeft aria-hidden />
+          </IconButton>
+        }
+      />
+      <div className="grid gap-6">
+        <RegisterForm />
+        <AuthSwitchLine
+          prompt="Đã có tài khoản?"
+          linkLabel="Đăng nhập"
+          href={withNext(ROUTES.login, next)}
+        />
       </div>
     </>
   )
@@ -97,7 +101,7 @@ function RegisterForm() {
         fullName: values.fullName.trim(),
         email: values.email.trim(),
       })
-      notify(AUTH_TEXT.REGISTER_SUCCESS)
+      notify(AUTH_TEXT.REGISTER_SUCCESS, { tone: "success" })
       // Tự đăng nhập (BR-06); useAuthRedirect chuyển trang.
       signIn(accessToken)
     } catch (error) {
@@ -115,11 +119,12 @@ function RegisterForm() {
   }
 
   return (
-    <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
       <TextField
         id="fullName"
         label="Họ tên"
         type="text"
+        size="lg"
         autoComplete="name"
         {...bind("fullName")}
       />
@@ -127,6 +132,7 @@ function RegisterForm() {
         id="email"
         label="Email"
         type="email"
+        size="lg"
         inputMode="email"
         autoComplete="email"
         {...bind("email")}
@@ -134,6 +140,7 @@ function RegisterForm() {
       <PasswordField
         id="password"
         label="Mật khẩu"
+        size="lg"
         autoComplete="new-password"
         help={AUTH_TEXT.PASSWORD_HINT}
         {...bind("password")}
@@ -141,11 +148,12 @@ function RegisterForm() {
       <PasswordField
         id="confirmPassword"
         label="Xác nhận mật khẩu"
+        size="lg"
         autoComplete="new-password"
         {...bind("confirmPassword")}
       />
       <FormError message={formError} />
-      <Button type="submit" className="mt-2 w-full" disabled={submitting}>
+      <Button type="submit" size="lg" className="w-full" loading={submitting}>
         Đăng ký
       </Button>
     </form>

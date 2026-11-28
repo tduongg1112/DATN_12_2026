@@ -5,7 +5,7 @@ paths:
 
 # Quy tắc code frontend (Next.js)
 
-> Nguồn: **[Repo]** cấu hình hiện có, **[D]** design system `../design/`, **[C4]** Chương 4, **[FL]** Function List v0.2, **[OQ-xx] / [TD-xx]** quyết định ngày 20/11 (build-first) trong `docs/_shared/open_questions.md`, **[Next]** `node_modules/next/dist/docs/`. Quy tắc gắn **(đề xuất)** là mặc định chưa được duyệt. Quy tắc về giao diện: `ui-design-rules.md`.
+> Nguồn: **[Repo]** cấu hình hiện có, **[DS]** design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` (từ 26/11), **[D]** design system cũ `../design/` (nguồn của các quy tắc ghi trước 26/11, chỉ để tra lịch sử), **[C4]** Chương 4, **[FL]** Function List v0.2, **[OQ-xx] / [TD-xx]** quyết định ngày 20/11 (build-first) trong `docs/_shared/open_questions.md`, **[Next]** `node_modules/next/dist/docs/`. Quy tắc gắn **(đề xuất)** là mặc định chưa được duyệt. Quy tắc về giao diện: `ui-design-rules.md`.
 
 ## 1. Nền tảng
 
@@ -21,19 +21,19 @@ paths:
 | Thư mục | Chứa | Nguồn |
 |---|---|---|
 | `app/` | Route và layout | [Repo] |
-| `components/ui/` | Component shadcn, đã chỉnh theo design system trước khi dùng | [Repo][D 08] |
-| `components/ds/` | Component tự xây: dock, card-stack, dial, health-status… | [D 08] |
-| `styles/` | Bản chép `tokens.css`, `components.css` từ `../design/code/` | [D 08] |
+| `components/ui/` | Component shadcn (registry `base-nova`), đã chỉnh theo DS mục 7 trước khi dùng | [Repo][DS 7, 10] |
+| `components/ds/` | Component tự xây: `status-tag`, `page-header`, `icon-button`, `filter-chip`, `segmented`, `info-row`, `kpi`, `alert`, `logo`, `field`, `select-field`, `switch`, `sheet`, `confirm-dialog`… (wrapper tạm của bản cũ đã xoá ở U3, 28/11) | [DS 7, 10.4] |
+| `styles/` | `tokens.css` (bản chạy thật của DS 10.1). `legacy.css`, `components.css` đã xoá ở U3 (28/11); bảng màu mặc định của Tailwind tắt trong `app/globals.css` | [DS 10] |
 | `hooks/`, `lib/` | Hook và tiện ích dùng chung | [Repo] |
 | `lib/api/` | **Lớp duy nhất gọi backend**, kể cả giữ token và tự refresh | [TD-02][TD-12] |
 | `lib/device/` | Lớp bọc API thiết bị: camera, thông báo, lưu tệp | [D 06] |
 | `components/<feature>/` | Component riêng của từng feature | [Repo] |
-| `components/layout/` | Khung trang: `UserPageShell` (hero/list/detail), `AdminPageShell`, `FormShell`, `AppTopbar` | Dựng 21/11 |
-| `components/ds/states/` | `EmptyState`, `ErrorState`, `Skeleton`/`PageSkeleton`, `OfflineBanner` (design/07) | Dựng 21/11 |
+| `components/layout/` | Khung trang: `UserPageShell`, `AdminPageShell`, `FormShell`; sidebar (`sidebar.tsx`), thanh trên vùng nội dung, thanh trên mobile (`mobile-bar.tsx`). Page header ở `components/ds/page-header.tsx` | Dựng 21/11, làm lại 26/11 (DS2-02) |
+| `components/ds/states/` | `EmptyState` (minh hoạ DS 5.2), `ErrorState`, `Skeleton`/`PageSkeleton`, `OfflineBanner` (DS 7.12–7.15) | Dựng 21/11, làm lại 26/11 |
 | `lib/auth/` | `AuthProvider`/`useAuth`, `RequireAuth`, `postLoginRedirect`, `loginUrl` | Dựng 21/11 |
 | `app/dev/` | Trang kiểm tra giao diện, đặt tên `page.dev.tsx`: chỉ có khi `next dev`, bản build production không chứa (`next.config.ts`) | Dựng 21/11 |
 
-Mô tả màn hình của từng feature ở `../design/screens/<feature>.md` [TD-11].
+Mô tả màn hình của từng feature ở `design_system/screens/<feature>.md` [DS2-05, thay TD-11 từ 26/11].
 
 ## 3. Lấy dữ liệu và tương thích đóng gói [TD-02]
 
@@ -80,10 +80,11 @@ Chưa chọn PWA hay Capacitor (hoãn). Code phải **chạy được ở cả h
 ## 7. Nội dung và trạng thái
 
 - `<html lang="vi">`. Toàn bộ chữ trên giao diện bằng tiếng Việt có dấu. Câu thông báo **chép đúng từ specs**, không tự viết lại [C4].
-- Mỗi màn có đủ các trạng thái loading, rỗng, lỗi, mất mạng [D 07]. Câu cho trạng thái rỗng và lỗi lấy từ phần ngoại lệ của UC.
+- Mỗi màn có đủ các trạng thái loading, rỗng, lỗi, mất mạng [DS 7.12–7.15]. Câu cho trạng thái rỗng và lỗi lấy từ phần ngoại lệ của UC.
 - Luôn có nút quay lại trong giao diện, vì app sau khi đóng gói không có nút Back của trình duyệt [D 06].
 - Form dùng đúng `type`, `inputmode`, `autocomplete` [D 06].
 - Thông báo chỉ hiển thị trong ứng dụng (biểu tượng chuông, danh sách), không dùng thông báo đẩy hay Notification API của trình duyệt [OQ-09][OQ-16].
+- **Focus sau khi đổi state:** muốn focus hoặc cuộn tới phần tử mà state vừa đổi sẽ mở khoá, hiện ra hay thay nội dung thì làm trong `useEffect` chạy sau render, không gọi `focus()` ngay sau `setState` (lúc đó DOM còn là bản cũ, phần tử có thể đang `disabled` hoặc chưa có). Sai: `setLocked(false); chipRef.current?.focus()`. Đúng: `setLocked(false); setFocusRequest((n) => n + 1)` rồi `useEffect(() => { … .focus() }, [focusRequest])`. *(Thêm 26/11 sau review `diagnosis` U2.)*
 
 ## 8. Kiểm tra trước khi báo xong
 
@@ -91,4 +92,4 @@ Chưa chọn PWA hay Capacitor (hoãn). Code phải **chạy được ở cả h
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
 
-Feature có giao diện thì chụp màn hình ở 390px và 1440px, so với `../design/preview/style-guide.html` [D README].
+Feature có giao diện thì chụp màn hình ở 1440px và 390px, đi qua checklist DS mục 11 và so với `/dev/design-check` [DS 11].

@@ -7,7 +7,7 @@ import { ROUTES } from "@/lib/navigation"
 
 export const metadata: Metadata = { title: T.ADD_CROP }
 
-/** S5 Thêm loại cây `/admin/catalog/crops/new` (design/screens/catalog.md). */
+/** S5 Thêm loại cây `/admin/catalog/crops/new` (khuôn Biểu mẫu, design_system/screens/catalog.md). */
 export default function Page() {
   return (
     <AdminPageShell title={T.ADD_CROP} backHref={ROUTES.catalogCrops}>

@@ -2,7 +2,10 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+
+import { IconButton } from "./icon-button"
 
 interface PaginationProps {
   page: number
@@ -11,6 +14,11 @@ interface PaginationProps {
   onChange: (page: number) => void
   /** Tên vùng điều hướng, nút trước, nút sau (cho trình đọc màn hình). */
   labels: { nav: string; prev: string; next: string }
+  /**
+   * Dòng tóm tắt bên trái, vd "Hiển thị {a}–{b} trên {tổng}" (DS 7.10). Chỉ truyền khi
+   * specs hoặc file screens có câu này.
+   */
+  summary?: string
   className?: string
 }
 
@@ -30,8 +38,9 @@ export function pageItems(page: number, pages: number): (number | null)[] {
 }
 
 /**
- * Phân trang của bảng quản trị (design/05): nút tròn `.icon-btn--sm --outline` và số trang
- * dạng chip nhỏ. Một trang thì không hiện.
+ * Phân trang của bảng (DS 7.10): nút Tertiary Gray icon-only M (`ChevronLeft`,
+ * `ChevronRight`) và số trang dạng nút Text M; trang hiện tại nền `bg-item-selected`, chữ
+ * `font-medium`. Một trang thì không hiện. Danh sách cuộn dài dùng "Xem thêm" (OQ-37).
  */
 export function Pagination({
   page,
@@ -39,55 +48,66 @@ export function Pagination({
   total,
   onChange,
   labels,
+  summary,
   className,
 }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   if (pages <= 1) return null
   return (
-    <nav
-      aria-label={labels.nav}
-      className={cn("flex flex-wrap items-center gap-2", className)}
-    >
-      <button
-        type="button"
-        className="icon-btn icon-btn--sm icon-btn--outline"
-        aria-label={labels.prev}
-        disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
-      >
-        <ChevronLeft size={20} aria-hidden />
-      </button>
-      {pageItems(page, pages).map((p, i) =>
-        p === null ? (
-          <span
-            key={`gap-${i}`}
-            className="px-1 text-ink-secondary type-body-sm"
-            aria-hidden
-          >
-            …
-          </span>
-        ) : (
-          <button
-            key={p}
-            type="button"
-            className="chip h-11 min-w-11 justify-center px-3"
-            aria-current={p === page ? "page" : undefined}
-            aria-pressed={p === page}
-            onClick={() => onChange(p)}
-          >
-            {p}
-          </button>
-        )
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
+        className
       )}
-      <button
-        type="button"
-        className="icon-btn icon-btn--sm icon-btn--outline"
-        aria-label={labels.next}
-        disabled={page >= pages}
-        onClick={() => onChange(page + 1)}
-      >
-        <ChevronRight size={20} aria-hidden />
-      </button>
-    </nav>
+    >
+      {summary ? (
+        <p className="m-0 type-footnote text-fg-subtlest">{summary}</p>
+      ) : (
+        <span />
+      )}
+      <nav aria-label={labels.nav} className="flex flex-wrap items-center gap-1">
+        <IconButton
+          label={labels.prev}
+          variant="tertiary-gray"
+          disabled={page <= 1}
+          onClick={() => onChange(page - 1)}
+        >
+          <ChevronLeft aria-hidden />
+        </IconButton>
+        {pageItems(page, pages).map((p, i) =>
+          p === null ? (
+            <span
+              key={`gap-${i}`}
+              className="px-1 type-body text-fg-subtlest"
+              aria-hidden
+            >
+              …
+            </span>
+          ) : (
+            <Button
+              key={p}
+              variant="text"
+              size="icon"
+              aria-current={p === page ? "page" : undefined}
+              className={cn(
+                "min-w-10 tabular-nums md:min-w-8",
+                p === page && "bg-item-selected font-medium text-fg-selected hover:bg-item-selected-hover"
+              )}
+              onClick={() => onChange(p)}
+            >
+              {p}
+            </Button>
+          )
+        )}
+        <IconButton
+          label={labels.next}
+          variant="tertiary-gray"
+          disabled={page >= pages}
+          onClick={() => onChange(page + 1)}
+        >
+          <ChevronRight aria-hidden />
+        </IconButton>
+      </nav>
+    </div>
   )
 }

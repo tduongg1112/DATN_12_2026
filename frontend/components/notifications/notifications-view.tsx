@@ -4,11 +4,12 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Bell } from "lucide-react"
 
-import { Card } from "@/components/ds/card-stack"
-import { EmptyState, ErrorState, Skeleton } from "@/components/ds/states"
+import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { UserPageShell } from "@/components/layout/page-shells"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { notificationsApi } from "@/lib/api/notifications"
@@ -29,7 +30,11 @@ function messageOf(error: unknown): string {
 /**
  * S6 Thông báo `/notifications` (my_plants US-10; BR-17, BR-19). Mới nhất trên; bấm một
  * thông báo thì đánh dấu đã đọc và mở chi tiết cây nếu thông báo gắn với lịch nhắc. Không có
- * xoá thông báo. Tự dựng khung trang để đặt nút "Đánh dấu tất cả đã đọc" trên thanh đầu trang.
+ * xoá thông báo.
+ *
+ * Khuôn Danh sách (DS 8; design_system/screens/my_plants.md S6): một card danh sách; có chưa
+ * đọc thì header card có nút Text "Đánh dấu tất cả đã đọc". Mục chưa đọc có chấm
+ * `bg-indicator-info` 8 và tiêu đề `font-medium` (M10).
  */
 export function NotificationsView() {
   const router = useRouter()
@@ -84,7 +89,7 @@ export function NotificationsView() {
         ],
       })
     } catch (error) {
-      notify(messageOf(error))
+      notify(messageOf(error), { tone: "danger" })
     } finally {
       setLoadingMore(false)
     }
@@ -95,7 +100,9 @@ export function NotificationsView() {
       setReadIds((prev) => new Set([...prev, notice.id]))
       notificationsApi
         .markRead(notice.id)
-        .then(unreadChanged, (error) => notify(messageOf(error)))
+        .then(unreadChanged, (error) =>
+          notify(messageOf(error), { tone: "danger" })
+        )
     }
     if (notice.plantId !== null) router.push(plantDetailHref(notice.plantId))
   }
@@ -108,7 +115,7 @@ export function NotificationsView() {
       setVersion((v) => v + 1)
       unreadChanged()
     } catch (error) {
-      notify(messageOf(error))
+      notify(messageOf(error), { tone: "danger" })
     } finally {
       setMarkingAll(false)
     }
@@ -127,95 +134,93 @@ export function NotificationsView() {
   } else if (total === 0) {
     content = (
       <Card>
-        <EmptyState icon={Bell} message={T.EMPTY} />
+        <EmptyState
+          illustration="notifications-empty"
+          icon={Bell}
+          message={T.EMPTY}
+        />
       </Card>
     )
   } else {
     content = (
-      <div className="grid gap-3 lg:gap-5">
-        <Card notch>
-          <ul className="m-0 grid list-none p-0">
-            {items.map((notice) => (
-              <li
-                key={notice.id}
-                className="border-t border-dashed border-line first:border-0"
+      <Card className="min-w-0 gap-2">
+        {unread > 0 && (
+          // Header card: một hành động bên phải (DS 7.8, DS 8).
+          <div className="flex justify-end">
+            <Button variant="text" loading={markingAll} onClick={markAll}>
+              {T.MARK_ALL}
+            </Button>
+          </div>
+        )}
+        <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">
+          {items.map((notice) => (
+            <li key={notice.id} className="-mx-2 py-2 first:pt-0 last:pb-0">
+              <button
+                type="button"
+                onClick={() => void open(notice)}
+                className={cn(
+                  "flex w-full cursor-pointer items-start gap-3 rounded-md px-2 py-2 text-left outline-none",
+                  "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover focus-visible:ring-focus-brand"
+                )}
               >
-                <button
-                  type="button"
-                  onClick={() => void open(notice)}
-                  className="flex w-full items-start gap-3 rounded-md py-3 text-left outline-none hover:bg-surface-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
+                {/* Chấm chưa đọc 8 `bg-indicator-info` (M10); đã đọc thì chừa chỗ để thẳng hàng. */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "mt-2 size-2 shrink-0 rounded-full",
+                    !notice.isRead && "bg-indicator-info"
+                  )}
+                />
+                <span className="grid min-w-0 flex-1 gap-0.5">
                   <span
-                    aria-hidden
                     className={cn(
-                      "mt-2 size-2.5 shrink-0 rounded-full",
-                      notice.isRead ? "bg-transparent" : "bg-olive"
+                      "type-body",
+                      notice.isRead ? "text-fg-subtle" : "font-medium text-fg"
                     )}
-                  />
-                  <span className="grid min-w-0 flex-1 gap-1">
-                    <span
-                      className={cn(
-                        "type-title",
-                        notice.isRead && "text-ink-secondary"
-                      )}
-                    >
-                      {notice.title}
-                    </span>
-                    <span className="type-body-sm">{notice.content}</span>
-                    <span className="text-ink-secondary type-caption">
-                      {formatDiagnosisTime(notice.createdAt)}
-                    </span>
+                  >
+                    {notice.title}
                   </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Card>
+                  <span className="type-body text-fg-subtle">
+                    {notice.content}
+                  </span>
+                  <span className="type-footnote text-fg-subtlest">
+                    {formatDiagnosisTime(notice.createdAt)}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
         {items.length < total && (
           <Button
-            variant="secondary"
-            className="justify-self-center"
-            disabled={loadingMore}
+            variant="secondary-gray"
+            className="mt-2 justify-self-center"
+            loading={loadingMore}
             onClick={loadMore}
           >
             {T.LOAD_MORE}
           </Button>
         )}
-      </div>
+      </Card>
     )
   }
 
-  return (
-    <UserPageShell
-      layout="list"
-      title={T.TITLE}
-      actions={
-        unread > 0 ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={markingAll}
-            onClick={markAll}
-          >
-            {T.MARK_ALL}
-          </Button>
-        ) : null
-      }
-    >
-      {content}
-    </UserPageShell>
-  )
+  return <UserPageShell title={T.TITLE}>{content}</UserPageShell>
 }
 
-/** Khung chờ: 3 hàng (design/07). */
+/** Khung chờ đúng hình (DS 7.15): card danh sách 4 mục. */
 export function NotificationsSkeleton() {
   return (
-    <Card role="status" aria-live="polite" className="grid gap-4">
+    <Card role="status" aria-live="polite" className="gap-5">
       <span className="sr-only">Đang tải</span>
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="grid gap-2">
-          <Skeleton className="h-5 w-2/3 rounded-full" />
-          <Skeleton className="h-4 w-full rounded-full" />
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="flex gap-3" aria-hidden>
+          <Skeleton className="mt-1.5 size-2 shrink-0 rounded-full" />
+          <div className="grid flex-1 gap-2">
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-3 w-24" />
+          </div>
         </div>
       ))}
     </Card>

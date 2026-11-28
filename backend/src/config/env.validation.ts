@@ -150,13 +150,14 @@ export class EnvironmentVariables extends DatabaseEnvironment {
   AI_TOP_K: number = 3;
 
   /**
-   * OQ-06: một ngưỡng chung. 0.6 là giá trị TẠM khi dev, chờ nhóm AI chốt (TD-26:
-   * có mặc định để luôn tính được dạng kết quả UNCERTAIN).
+   * OQ-06, OQ-68: một ngưỡng chung. 0.9 theo model card của nhóm AI, dùng cho bản build này
+   * (Dương chốt 26/11); ngưỡng "an toàn" cuối cùng nhóm sẽ họp chốt sau. Có mặc định để luôn
+   * tính được dạng kết quả UNCERTAIN (TD-26).
    */
   @IsNumber()
   @Min(0)
   @Max(1)
-  AI_CONFIDENCE_THRESHOLD: number = 0.6;
+  AI_CONFIDENCE_THRESHOLD: number = 0.9;
 
   @IsIn(AI_MOCK_SCENARIOS)
   AI_MOCK_SCENARIO: AiMockScenario = 'ok';

@@ -43,18 +43,23 @@ export function RequireAuth({ children, roles = ["USER"] }: RequireAuthProps) {
     }
   }, [status, signedOut, router])
 
+  // Màn chờ và màn không có quyền (design_system/screens/auth.md "Màn dùng chung"), nền `canvas`.
   if (status !== "authenticated" || !user) {
     return (
-      <div className="min-h-dvh bg-page px-[var(--gutter-mobile)] py-5 lg:px-8">
-        <PageSkeleton label="Đang kiểm tra phiên đăng nhập" />
+      <div className="min-h-dvh bg-canvas px-4 pt-4 md:px-6 md:pt-6 lg:px-8">
+        <div className="mx-auto w-full max-w-(--size-container)">
+          <PageSkeleton label="Đang kiểm tra phiên đăng nhập" />
+        </div>
       </div>
     )
   }
 
   if (!hasRole(user.role, roles)) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-page px-[var(--gutter-mobile)]">
+      <main className="grid min-h-dvh place-items-center bg-canvas px-4">
+        {/* DS 5.2 không có minh hoạ riêng: dùng phương án dự phòng (icon trong ô tròn 64). */}
         <EmptyState
+          size="page"
           icon={ShieldAlert}
           message="Bạn không có quyền truy cập trang này."
           action={{ label: "Về trang chủ", href: ROUTES.home }}

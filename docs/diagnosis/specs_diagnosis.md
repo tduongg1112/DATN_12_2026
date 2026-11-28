@@ -39,7 +39,7 @@
 |---|---|---|
 | BR-07 | Nhấn "Tiếp tục": kiểm tra ảnh hợp lệ, tải lên, hiển thị "Đang phân tích...". Tạo lượt chẩn đoán `status = PROCESSING` (gắn `user_id`, `crop_id` của loại cây đã chọn, `plant_id` nếu đang chẩn đoán từ hồ sơ cây) **trước khi** gọi AI. Chưa chọn loại cây thì không cho gửi (OQ-05); câu thông báo nguồn không có, soạn ở bước tài liệu của feature này | C4 bước 8; ERD 7.4; OQ-05 |
 | BR-08 | Mất kết nối khi tải ảnh: thông báo và cho thử lại, không cần chụp lại | C4 8.1 |
-| BR-09 | [AI] Gọi AI service với `top_k = 3`, **luôn** kèm `crop_code` của loại cây đã chọn (OQ-05 đổi 22/11: mô hình cho kết quả tốt hơn nhiều khi biết loại cây). AI trả các lớp có khả năng cao nhất kèm xác suất, `model_version`, `inference_ms` | C4 bước 9–10; ERD 4.11, 7.4; FL; OQ-05 |
+| BR-09 | [AI] Gọi AI service với `top_k = 3`, **luôn** kèm `crop_code` của loại cây đã chọn (OQ-05 đổi 22/11: mô hình cho kết quả tốt hơn nhiều khi biết loại cây). AI trả các lớp có khả năng cao nhất kèm xác suất, `model_version`, `inference_ms`. Cây có ít hơn 3 lớp (ớt chuông: 2) thì trả và hiển thị hết số lớp (OQ-69, 26/11) | C4 bước 9–10; ERD 4.11, 7.4; FL; OQ-05; OQ-69 |
 | BR-10 | [AI] AI không phản hồi trong 15 giây hoặc báo lỗi: thông báo "Hệ thống đang bận, vui lòng thử lại sau", giữ ảnh để thử lại, đặt lượt là `FAILED` và ghi `completed_at`. Thời gian chờ để trong cấu hình | C4 10.1 ("define sau"); ERD 7.4 |
 | BR-11 | Tra từng `class_code` trong `model_labels` (`is_active = true`). Có mã không tìm thấy thì coi là lỗi cấu hình: `FAILED`, ghi log mức ERROR và tạo thông báo trong ứng dụng cho mọi ADMIN, không gửi trùng cho cùng một `class_code` | ERD 6.5, 7.4; OQ-26 |
 | BR-12 | [AI] Xác định dạng kết quả (Bảng 4.4): xác suất hạng 1 < ngưỡng thì `UNCERTAIN`; nhãn hạng 1 là `HEALTHY` thì `HEALTHY`; còn lại `DISEASE`. **Một ngưỡng chung** cho mọi loại cây, để trong cấu hình; giá trị chờ nhóm AI | C4 bước 11, Bảng 4.4; ERD 6.5; OQ-06 |
@@ -84,14 +84,14 @@
 - Hợp đồng AI service: `technical_overview.md` mục 5. Backend gọi qua một lớp client duy nhất. Tiền xử lý (resize, chuẩn hoá) do AI service làm. *(FL)*
 - Ngưỡng tin cậy, thời gian chờ, `top_k` đều để trong cấu hình.
 - Ảnh gốc và ảnh đã chỉnh lưu trên AWS S3 qua `StorageService`, đọc qua presigned URL (TD-01).
-- Chưa có AI service thật thì dùng mock trong backend, `AI_MODE=mock|http`. Mock trả top-3 từ `model_labels` đã seed, ép được lỗi và timeout (TD-04). Vị trí mã AI service: hoãn.
+- Chưa có AI service thật thì dùng mock trong backend, `AI_MODE=mock|http`. Mock trả top-3 từ `model_labels` đã seed, ép được lỗi và timeout (TD-04). **Từ 26/11 có AI service thật** ở `ai_service/` (TD-36): mỗi loại cây một mô hình PlantXMamba, `top_k` mặc định 3, cây có ít hơn 3 lớp (ớt chuông 2 lớp) thì trả hết số lớp (OQ-69).
 - Phi chức năng gợi ý (chưa chốt): từ lúc gửi ảnh tới khi có kết quả không quá 3 giây trên 4G; suy luận không quá 1 giây/ảnh trên CPU. *(FL NFR)*
 
 ## 7. Điểm chưa chốt và quyết định (build-first 20/11)
 | Mã | Quyết định / trạng thái | Ảnh hưởng |
 |---|---|---|
 | OQ-05 [AI] | Đã chốt 22/11 (đổi từ "tuỳ chọn"): chọn loại cây là **bắt buộc**, luôn gửi `crop_code` | US-04, BR-07, BR-09, `diagnoses.crop_id` NOT NULL |
-| OQ-06 [AI] | Đã chốt một phần: một ngưỡng chung, chờ 15 giây. **Giá trị ngưỡng chờ nhóm AI** | BR-10, BR-12 |
+| OQ-06 [AI] | Đã chốt: một ngưỡng chung, chờ 15 giây. Ngưỡng **0.9** theo model card cho bản build này (OQ-68, 26/11); ngưỡng an toàn cuối cùng nhóm họp chốt sau | BR-10, BR-12 |
 | OQ-07 | Hoãn: bản build dùng `diseases.severity` như BR-18 | BR-18 |
 | OQ-14 | Đã chốt: bỏ đánh giá kết quả (DIAG-07) ở bản build này | Không có US đánh giá |
 | OQ-15 | Đã chốt: hệ thống gợi ý, người dùng xác nhận | BR-26, BR-27 |

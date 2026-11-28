@@ -6,9 +6,12 @@ import {
   House,
   LayoutDashboard,
   Sprout,
+  Tags,
   Users,
   type LucideIcon,
 } from "lucide-react"
+
+import { CATALOG_TEXT } from "@/lib/catalog/text"
 
 export interface NavItem {
   href: string
@@ -16,23 +19,15 @@ export interface NavItem {
   icon: LucideIcon
   /** true: chỉ đánh dấu đang chọn khi trùng đường dẫn tuyệt đối. */
   exact?: boolean
+  /** Tiền tố đường dẫn khác cũng tính là đang chọn (vd trang thêm/sửa của mục). */
+  match?: readonly string[]
 }
 
-/** Dock của khu người dùng: trang chủ + 4 UC (UC02–UC05). */
-export const USER_NAV: NavItem[] = [
-  { href: "/", label: "Trang chủ", icon: House, exact: true },
-  { href: "/diagnose", label: "Chẩn đoán", icon: Camera },
-  { href: "/history", label: "Lịch sử tra cứu", icon: History },
-  { href: "/plants", label: "Cây trồng của tôi", icon: Sprout },
-  { href: "/library", label: "Bệnh cây hay gặp", icon: BookOpen },
-]
-
-/** Dock của khu quản trị. ADMIN dùng được khu người dùng (OQ-22). */
-export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/catalog", label: "Danh mục", icon: FolderTree },
-  { href: "/", label: "Khu người dùng", icon: Users, exact: true },
-]
+/** Nhóm mục của sidebar (DS2-02, DS2-12). Nhóm không có nhãn thì không hiện tiêu đề nhóm. */
+export interface NavGroup {
+  label?: string
+  items: NavItem[]
+}
 
 export const ROUTES = {
   home: "/",
@@ -45,11 +40,52 @@ export const ROUTES = {
   plants: "/plants",
   notifications: "/notifications",
   adminHome: "/admin",
-  /** S1 Danh mục bệnh (design/screens/catalog.md). */
+  /** S1 Danh mục bệnh (design_system/screens/catalog.md). */
   catalog: "/admin/catalog",
   catalogCrops: "/admin/catalog/crops",
   catalogLabels: "/admin/catalog/labels",
 } as const
+
+/** Điều hướng khu người dùng: trang chủ + 4 UC (UC02–UC05). Sidebar (≥ 768) và dock mobile. */
+export const USER_NAV: NavItem[] = [
+  { href: ROUTES.home, label: "Trang chủ", icon: House, exact: true },
+  { href: ROUTES.diagnose, label: "Chẩn đoán", icon: Camera },
+  { href: ROUTES.history, label: "Lịch sử tra cứu", icon: History },
+  { href: ROUTES.plants, label: "Cây trồng của tôi", icon: Sprout },
+  { href: ROUTES.library, label: "Bệnh cây hay gặp", icon: BookOpen },
+]
+
+/**
+ * Điều hướng khu quản trị (DS2-12, chốt 26/11): "Dashboard" và nhóm "Danh mục" gồm ba phần
+ * của UC06. Lối sang khu người dùng nằm ở cuối sidebar (`AREA_SWITCH`), không nằm trong menu.
+ */
+export const ADMIN_NAV: NavGroup[] = [
+  {
+    items: [
+      { href: ROUTES.adminHome, label: "Dashboard", icon: LayoutDashboard, exact: true },
+    ],
+  },
+  {
+    label: "Danh mục",
+    items: [
+      {
+        href: ROUTES.catalog,
+        label: CATALOG_TEXT.DISEASES,
+        icon: FolderTree,
+        exact: true,
+        match: [`${ROUTES.catalog}/diseases`],
+      },
+      { href: ROUTES.catalogCrops, label: CATALOG_TEXT.CROPS, icon: Sprout },
+      { href: ROUTES.catalogLabels, label: CATALOG_TEXT.LABELS, icon: Tags },
+    ],
+  },
+]
+
+/** Lối chuyển giữa hai khu cho ADMIN (OQ-22), đặt ở cuối sidebar và thanh trên mobile. */
+export const AREA_SWITCH = {
+  toAdmin: { href: ROUTES.adminHome, label: "Khu quản trị", icon: LayoutDashboard },
+  toUser: { href: ROUTES.home, label: "Khu người dùng", icon: Users },
+} as const satisfies Record<string, Omit<NavItem, "exact" | "match">>
 
 /** S2 Thêm bệnh; `classCode` chọn sẵn mã lớp khi đi từ S6 "Nhãn mô hình". */
 export function diseaseNewHref(classCode?: string): string {
@@ -151,7 +187,12 @@ export function historyDetailHref(id: number): string {
   return `${ROUTES.history}/detail?id=${id}`
 }
 
+function matchesPrefix(prefix: string, pathname: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`)
+}
+
 export function isNavActive(item: NavItem, pathname: string): boolean {
+  if (item.match?.some((prefix) => matchesPrefix(prefix, pathname))) return true
   if (item.exact) return pathname === item.href
-  return pathname === item.href || pathname.startsWith(`${item.href}/`)
+  return matchesPrefix(item.href, pathname)
 }

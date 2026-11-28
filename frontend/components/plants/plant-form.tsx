@@ -3,13 +3,15 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
-import { Card } from "@/components/ds/card-stack"
-import { FormError, TextField } from "@/components/ds/field"
-import { FilterChips } from "@/components/ds/filter-chips"
+import { FormError, TextareaField, TextField } from "@/components/ds/field"
+import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { ImagePicker } from "@/components/ds/image-picker"
-import { Skeleton } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Field, FieldError, FieldGroup } from "@/components/ui/field"
+import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
@@ -20,7 +22,6 @@ import { plantDetailHref, ROUTES } from "@/lib/navigation"
 import { rememberSuggestions } from "@/lib/plants/follow-ups"
 import { PLANTS_TEXT as T, todayInput } from "@/lib/plants/text"
 import type { PlantDetail, PlantFormValues } from "@/lib/types/plants"
-import { cn } from "@/lib/utils"
 
 type Mode =
   | { kind: "create" }
@@ -31,8 +32,27 @@ type Mode =
 type FieldName = "name" | "cropId" | "plantedDate" | "note"
 
 /**
+ * Chip loại cây: các loại đang hiển thị (L1). Sửa cây mà loại cây của cây đã bị quản trị viên
+ * ẩn thì vẫn thêm chip loại cây đó (đang chọn) ở cuối, để người dùng lưu được tên, ảnh, ghi
+ * chú mà không phải đổi loại cây (backend chấp nhận giữ nguyên loại cây cũ).
+ */
+function cropOptions(
+  crops: { id: number; name: string }[],
+  current: { id: number; name: string } | undefined
+): { value: number | null; label: string }[] {
+  const options = crops.map((c) => ({ value: c.id, label: c.name }))
+  if (current && !crops.some((c) => c.id === current.id)) {
+    options.push({ value: current.id, label: current.name })
+  }
+  return options
+}
+
+/**
  * Form S2 Thêm cây · S4 Sửa cây (US-02, US-07; BR-02, 03, 10). Thiếu tên gọi hoặc loại cây
  * thì đánh dấu trường thiếu và báo câu C4 6.1. Sau khi lưu sang chi tiết cây.
+ *
+ * Khuôn Biểu mẫu (DS 8, M8): một card rộng tối đa 720, các trường dọc cách nhau 20, footer
+ * căn phải "Huỷ" (Secondary Gray) + "Lưu" (Primary); mobile hai nút L rộng hết, "Lưu" ở trên.
  */
 export function PlantForm({ mode }: { mode: Mode }) {
   const router = useRouter()
@@ -74,6 +94,13 @@ export function PlantForm({ mode }: { mode: Mode }) {
     return Object.keys(next).length === 0
   }
 
+  /**
+   * Thiếu trường bắt buộc (C4 6.1): chỉ đánh dấu ô (viền đỏ, `aria-invalid`), câu báo lỗi hiện
+   * một lần ở `FormError` trên nút "Lưu". Lỗi khác (từ API, ngày trồng) hiện dưới đúng trường.
+   */
+  const fieldMessage = (name: FieldName) =>
+    errors[name] === T.REQUIRED ? undefined : errors[name]
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!validate()) return
@@ -82,19 +109,19 @@ export function PlantForm({ mode }: { mode: Mode }) {
     try {
       if (mode.kind === "edit") {
         await plantsApi.update(mode.plant.id, values)
-        notify(T.UPDATED)
+        notify(T.UPDATED, { tone: "success" })
         router.replace(plantDetailHref(mode.plant.id))
       } else if (mode.kind === "fromDiagnosis") {
         const link = await diagnosesApi.createPlantFrom(
           mode.diagnosisId,
           values
         )
-        notify(T.SAVED_TO_PLANT)
+        notify(T.SAVED_TO_PLANT, { tone: "success" })
         rememberSuggestions(link.plant.id, link.suggestions)
         router.replace(plantDetailHref(link.plant.id))
       } else {
         const { plant, suggestions } = await plantsApi.create(values)
-        notify(T.ADDED)
+        notify(T.ADDED, { tone: "success" })
         rememberSuggestions(plant.id, suggestions)
         router.replace(plantDetailHref(plant.id))
       }
@@ -108,86 +135,116 @@ export function PlantForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <Card notch className="mx-auto w-full max-w-[560px]">
-      <form noValidate onSubmit={submit} className="grid gap-5">
-        <TextField
-          id="plant-name"
-          label={T.NAME}
-          value={values.name}
-          maxLength={100}
-          autoComplete="off"
-          error={errors.name}
-          onChange={(e) => set("name", e.target.value)}
-        />
-        <div className={cn("field", errors.cropId && "field--error")}>
-          <span id="plant-crop-label" className="field__label">
-            {T.CROP}
-          </span>
-          {crops.data ? (
-            <div
-              aria-labelledby="plant-crop-label"
-              aria-describedby={errors.cropId ? "plant-crop-help" : undefined}
-            >
-              <FilterChips<number | null>
-                label={T.CROP}
-                options={crops.data.map((c) => ({
-                  value: c.id,
-                  label: c.name,
-                }))}
-                value={values.cropId}
-                onChange={(id) => set("cropId", id)}
-                className="flex-wrap"
-              />
-            </div>
-          ) : (
-            <Skeleton className="h-[46px] w-full rounded-full" />
-          )}
-          {errors.cropId && (
-            <p id="plant-crop-help" className="field__help m-0">
-              {errors.cropId}
-            </p>
-          )}
-        </div>
-        <TextField
-          id="plant-date"
-          type="date"
-          label={T.PLANTED_DATE}
-          value={values.plantedDate}
-          max={today}
-          error={errors.plantedDate}
-          onChange={(e) => set("plantedDate", e.target.value)}
-        />
-        <ImagePicker
-          label={T.AVATAR}
-          value={values.avatar}
-          currentUrl={initial?.avatarUrl}
-          removeLabel={T.REMOVE_IMAGE}
-          onChange={(avatar) => set("avatar", avatar)}
-          disabled={saving}
-        />
-        <TextField
-          id="plant-note"
-          label={T.NOTE}
-          value={values.note}
-          maxLength={255}
-          error={errors.note}
-          onChange={(e) => set("note", e.target.value)}
-        />
+    <Card className="w-full max-w-(--size-form)">
+      <form noValidate onSubmit={submit} className="grid gap-6">
+        <FieldGroup>
+          <TextField
+            id="plant-name"
+            label={T.NAME}
+            required
+            value={values.name}
+            maxLength={100}
+            autoComplete="off"
+            error={fieldMessage("name")}
+            aria-invalid={errors.name ? true : undefined}
+            onChange={(e) => set("name", e.target.value)}
+          />
+          <Field invalid={Boolean(errors.cropId)}>
+            <Label id="plant-crop-label" required>
+              {T.CROP}
+            </Label>
+            {crops.data ? (
+              <div
+                aria-labelledby="plant-crop-label"
+                aria-describedby={
+                  fieldMessage("cropId") ? "plant-crop-help" : undefined
+                }
+                className="min-w-0"
+              >
+                <FilterChipGroup<number | null>
+                  label={T.CROP}
+                  options={cropOptions(crops.data, initial?.crop)}
+                  value={values.cropId}
+                  onChange={(id) => set("cropId", id)}
+                  invalid={Boolean(errors.cropId)}
+                />
+              </div>
+            ) : (
+              <div className="flex gap-2" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-8 w-24 rounded-full" />
+                ))}
+              </div>
+            )}
+            <FieldError id="plant-crop-help">
+              {fieldMessage("cropId")}
+            </FieldError>
+          </Field>
+          <TextField
+            id="plant-date"
+            type="date"
+            label={T.PLANTED_DATE}
+            value={values.plantedDate}
+            max={today}
+            error={errors.plantedDate}
+            onChange={(e) => set("plantedDate", e.target.value)}
+            className="md:max-w-50"
+          />
+          <ImagePicker
+            label={T.AVATAR}
+            value={values.avatar}
+            currentUrl={initial?.avatarUrl}
+            removeLabel={T.REMOVE_IMAGE}
+            onChange={(avatar) => set("avatar", avatar)}
+            disabled={saving}
+          />
+          <TextareaField
+            id="plant-note"
+            label={T.NOTE}
+            value={values.note}
+            maxLength={255}
+            error={errors.note}
+            onChange={(e) => set("note", e.target.value)}
+          />
+        </FieldGroup>
         <FormError message={formError} />
-        <div className="grid gap-2 sm:flex sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end md:gap-2">
           <Button
             type="button"
-            variant="secondary"
+            variant="secondary-gray"
             onClick={goBack}
             disabled={saving}
           >
             {T.CANCEL}
           </Button>
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" loading={saving}>
             {T.SAVE}
           </Button>
         </div>
       </form>
+    </Card>
+  )
+}
+
+/** Khung chờ đúng hình card form (S2 từ kết quả chẩn đoán, S4). */
+export function PlantFormSkeleton() {
+  return (
+    <Card
+      role="status"
+      aria-live="polite"
+      className="w-full max-w-(--size-form) gap-5"
+    >
+      <span className="sr-only">Đang tải</span>
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="grid gap-2" aria-hidden>
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-10 w-full md:h-8" />
+        </div>
+      ))}
+      <div className="flex justify-end gap-2" aria-hidden>
+        <Skeleton className="h-10 w-20 md:h-8" />
+        <Skeleton className="h-10 w-20 md:h-8" />
+      </div>
     </Card>
   )
 }

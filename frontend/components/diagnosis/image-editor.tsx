@@ -1,9 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { RotateCw } from "lucide-react"
+import { Camera, RotateCw } from "lucide-react"
 
-import { Card } from "@/components/ds/card-stack"
 import { Button } from "@/components/ui/button"
 import {
   cropRect,
@@ -26,7 +25,8 @@ const FRAME_INSET = 0.08
 const KEY_STEP = 0.05
 
 /**
- * Vùng ảnh vuông của S3 (BR-03): ảnh nằm dưới khung vuông, kéo để dịch. Ảnh xem trước vẽ
+ * Vùng ảnh vuông của S3 (BR-03): nền `surface-inverse`, bo 8; ảnh nằm dưới khung cắt vuông
+ * (cách mép 8%), kéo hoặc dùng phím mũi tên để dịch. Ảnh xem trước vẽ
  * bằng canvas, độ sáng và tương phản xem trước bằng bộ lọc CSS; ảnh gửi đi xuất bằng
  * `exportEdited` với cùng công thức.
  */
@@ -88,7 +88,7 @@ export function ImageEditor({
       aria-label={T.IMAGE_AREA}
       tabIndex={disabled ? -1 : 0}
       className={cn(
-        "photo-card relative aspect-square w-full touch-none bg-inverse select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        "relative aspect-square w-full touch-none overflow-hidden rounded-md bg-surface-inverse outline-none select-none focus-visible:ring-focus-brand",
         !disabled && "cursor-grab active:cursor-grabbing",
         className
       )}
@@ -129,15 +129,23 @@ export function ImageEditor({
         style={{ filter: cssFilter(edit) }}
         aria-hidden
       />
+      {/* Khung cắt viền trắng; phần ngoài khung phủ nền mờ `overlay-backdrop`. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-[8%] rounded-md border-2 border-[var(--neutral-0)] shadow-[0_0_0_100vmax_color-mix(in_srgb,var(--neutral-900)_55%,transparent)]"
+        className="pointer-events-none absolute inset-[8%] rounded-sm border-2 border-fg-inverse shadow-[0_0_0_100vmax_var(--overlay-backdrop)]"
       />
     </div>
   )
 }
 
-/** Card "Chỉnh ảnh" (S3): xoay, phóng to, độ sáng, độ tương phản, chụp lại. */
+/** Nút công cụ: S (24) từ 768, L (40) trên mobile (DS 4.3). */
+const TOOL_BUTTON_MOBILE =
+  "max-md:h-10 max-md:rounded-md max-md:px-4 max-md:type-title max-md:[&_svg:not([class*='size-'])]:size-5"
+
+/**
+ * Công cụ dưới ảnh ở S3 (BR-03; DS 8): hàng nút Tertiary Gray S "Xoay" và "Chụp lại" (mobile
+ * cỡ L), rồi 3 thanh trượt "Phóng to", "Độ sáng", "Độ tương phản" (từ 768 chia 3 cột).
+ */
 export function EditTools({
   edit,
   onChange,
@@ -150,53 +158,66 @@ export function EditTools({
   onRetake: () => void
 }) {
   return (
-    <Card className="grid gap-4">
-      <h3 className="m-0 type-h3">{T.EDIT_TITLE}</h3>
-      <div className="flex flex-wrap gap-2 lg:contents">
+    <div className="grid gap-4">
+      <div
+        role="group"
+        aria-label={T.EDIT_TITLE}
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
         <Button
-          variant="secondary"
-          className="lg:justify-self-start"
+          variant="tertiary-gray"
+          size="sm"
+          className={TOOL_BUTTON_MOBILE}
           onClick={() => onChange(rotateEdit)}
         >
           <RotateCw aria-hidden />
           {T.ROTATE}
         </Button>
         <Button
-          variant="secondary"
-          className="lg:order-last lg:w-full"
+          variant="tertiary-gray"
+          size="sm"
+          className={TOOL_BUTTON_MOBILE}
           onClick={onRetake}
         >
+          <Camera aria-hidden />
           {T.RETAKE}
         </Button>
       </div>
-      <RangeField
-        label={T.ZOOM}
-        value={edit.zoom}
-        limits={EDIT_LIMITS.zoom}
-        format={(v) => `${v.toFixed(1)}×`}
-        onValue={(zoom) =>
-          onChange((prev) => normalizeEdit({ ...prev, zoom }, image))
-        }
-      />
-      <RangeField
-        label={T.BRIGHTNESS}
-        value={edit.brightness}
-        limits={EDIT_LIMITS.brightness}
-        format={(v) => `${v}%`}
-        onValue={(brightness) => onChange((prev) => ({ ...prev, brightness }))}
-      />
-      <RangeField
-        label={T.CONTRAST}
-        value={edit.contrast}
-        limits={EDIT_LIMITS.contrast}
-        format={(v) => `${v}%`}
-        onValue={(contrast) => onChange((prev) => ({ ...prev, contrast }))}
-      />
-    </Card>
+      <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+        <RangeField
+          label={T.ZOOM}
+          value={edit.zoom}
+          limits={EDIT_LIMITS.zoom}
+          format={(v) => `${v.toFixed(1)}×`}
+          onValue={(zoom) =>
+            onChange((prev) => normalizeEdit({ ...prev, zoom }, image))
+          }
+        />
+        <RangeField
+          label={T.BRIGHTNESS}
+          value={edit.brightness}
+          limits={EDIT_LIMITS.brightness}
+          format={(v) => `${v}%`}
+          onValue={(brightness) =>
+            onChange((prev) => ({ ...prev, brightness }))
+          }
+        />
+        <RangeField
+          label={T.CONTRAST}
+          value={edit.contrast}
+          limits={EDIT_LIMITS.contrast}
+          format={(v) => `${v}%`}
+          onValue={(contrast) => onChange((prev) => ({ ...prev, contrast }))}
+        />
+      </div>
+    </div>
   )
 }
 
-/** Thanh trượt có nhãn và số; `input type="range"` nên dùng được bằng bàn phím. */
+/**
+ * Thanh trượt có nhãn và số; `input type="range"` nên dùng được bằng bàn phím. DS chưa có
+ * slider: giữ thanh của trình duyệt, màu `control-on`, cao 44 cho vùng chạm.
+ */
 function RangeField({
   label,
   value,
@@ -212,12 +233,12 @@ function RangeField({
 }) {
   const id = React.useId()
   return (
-    <div className="grid gap-1">
+    <div className="grid min-w-0">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="type-label">
+        <label htmlFor={id} className="type-body font-medium text-fg">
           {label}
         </label>
-        <output htmlFor={id} className="text-ink-secondary type-num-sm">
+        <output htmlFor={id} className="type-body text-fg-subtle tabular-nums">
           {format(value)}
         </output>
       </div>
@@ -230,7 +251,7 @@ function RangeField({
         value={value}
         aria-valuetext={format(value)}
         onChange={(e) => onValue(Number(e.target.value))}
-        className="h-11 w-full cursor-pointer accent-[var(--olive-400)]"
+        className="h-11 w-full cursor-pointer rounded-md accent-control-on outline-none focus-visible:ring-focus-brand"
       />
     </div>
   )

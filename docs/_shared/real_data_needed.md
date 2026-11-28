@@ -10,15 +10,16 @@ Người cung cấp: **AI** = nhóm AI (Phan Lê Huy, Nguyễn Chí Hiếu) · *
 
 | # | Dữ liệu | Hiện đang dùng (tạm) | Nơi trong hệ thống | Người cung cấp | Giá trị thật | Trạng thái |
 |---|---|---|---|---|---|---|
-| A1 | **Danh sách nhãn của mô hình**: mỗi lớp gồm `class_code`, loại cây, là lớp khoẻ hay lớp bệnh, bệnh tương ứng | 11 nhãn mẫu kiểu PlantVillage (2–3 nhãn mỗi loại cây); **mã của lúa là giả định** | Bảng `model_labels`; seed `backend/src/database/seeds/dev-sample-seed.ts` (`SAMPLE_LABELS`). Mỗi loại cây phải có **đúng một** nhãn khoẻ. AI giả trả danh sách "mô hình" cố định gồm 11 mã này và 3 mã chưa gán để thử màn "Nhãn mô hình" (`MOCK_MODEL_LABELS` trong `backend/src/modules/diagnosis/ai/mock-ai-client.ts`, TD-31) | AI | | Chưa có |
-| A2 | **Ngưỡng độ tin cậy**: dưới ngưỡng thì kết quả "Chưa xác định"; cũng dùng cho "Đang phổ biến" | `0.6` | `AI_CONFIDENCE_THRESHOLD` trong `backend/.env` (OQ-06, TD-26) | AI | | Chưa có |
-| A3 | Số dự đoán trả về (`top_k`) và thời gian chờ tối đa | `3`; `15000` ms (C4 UC02 10.1 ghi "define sau") | `AI_TOP_K`, `AI_TIMEOUT_MS` | AI | | Chưa có |
-| A4 | **Mã loại cây gửi cho mô hình** (`crop_code`) | `RICE`, `CORN`, `TOMATO`, `CHILI`, `POTATO` | Cột `crops.code`; seed `base-seed.ts` | AI | | Chưa có |
-| A5 | Hợp đồng `POST /predict`: tên trường, dạng JSON trả về, mã lỗi | Theo `technical_overview.md` mục 5: gửi `image`, `crop_code`, `top_k`; nhận `model_version`, `inference_ms`, `predictions[{class_code, probability}]` giảm dần, `heatmap_url` tuỳ chọn; lỗi 400/422 ảnh hỏng, 503 quá tải | `backend/src/modules/diagnosis/ai/http-ai-client.ts` | AI | | Chưa có |
-| A6 | Dạng JSON của `GET /labels` | Mảng chuỗi `class_code` | `http-ai-client.ts` (TD-19) | AI | | Chưa có |
-| A7 | Ảnh đầu vào mô hình chấp nhận | App gửi ảnh vuông JPEG, cạnh tối đa 1600 px, ≤ 10 MB; mô hình tự resize 224×224 | `frontend/lib/diagnosis/image-edit.ts`, `lib/device/image.ts` (TD-17) | AI | | Chưa có |
-| A8 | Địa chỉ và cách chạy AI service | Chưa có; backend dùng AI giả (`AI_MODE=mock`) | `AI_MODE`, `AI_SERVICE_URL` (TD-04) | AI | | Chưa có |
-| A9 | Chuỗi `model_version` | `mock-1` | Cột `diagnoses.model_version` (tối đa 50 ký tự) | AI | | Chưa có |
+| A1 | **Danh sách nhãn của mô hình**: mỗi lớp gồm `class_code`, loại cây, là lớp khoẻ hay lớp bệnh, bệnh tương ứng | 11 nhãn mẫu kiểu PlantVillage (2–3 nhãn mỗi loại cây); **mã của lúa là giả định** | Bảng `model_labels`; seed `backend/src/database/seeds/dev-sample-seed.ts` (`SAMPLE_LABELS`). Mỗi loại cây phải có **đúng một** nhãn khoẻ. AI giả trả danh sách "mô hình" cố định gồm 11 mã này và 3 mã chưa gán để thử màn "Nhãn mô hình" (`MOCK_MODEL_LABELS` trong `backend/src/modules/diagnosis/ai/mock-ai-client.ts`, TD-31) | AI | 32 lớp của 7 cây (26 bệnh, 6 khoẻ; lúa không có lớp khoẻ), sheet ModelMapping của `data/data_vie.xlsx`. Đã nạp vào `model_labels` 26/11 (`seed:real`) | Đã có |
+| A2 | **Ngưỡng độ tin cậy**: dưới ngưỡng thì kết quả "Chưa xác định"; cũng dùng cho "Đang phổ biến" | `0.6` | `AI_CONFIDENCE_THRESHOLD` trong `backend/.env` (OQ-06, TD-26) | AI | `0.9` chung (model card). Dùng cho bản build (OQ-68); ngưỡng cuối cùng nhóm chốt sau | Đã có, tạm cho bản build |
+| A3 | Số dự đoán trả về (`top_k`) và thời gian chờ tối đa | `3`; `15000` ms (C4 UC02 10.1 ghi "define sau") | `AI_TOP_K`, `AI_TIMEOUT_MS` | AI | `top_k` = 3, cây ít hơn 3 lớp trả hết (OQ-69). Thời gian chờ giữ 15000 ms; suy luận thật trên CPU 77–184 ms | Đã có |
+| A4 | **Mã loại cây gửi cho mô hình** (`crop_code`) | `RICE`, `CORN`, `TOMATO`, `CHILI`, `POTATO` | Cột `crops.code`; seed `base-seed.ts` | AI | Giữ mã hệ thống `RICE`, `CORN`, `TOMATO`, `CHILI` (ớt chuông), `POTATO`, `APPLE`, `GRAPE`; AI service ánh xạ sang thư mục mô hình (`ai_service/app/config.py`) | Đã có |
+| A5 | Hợp đồng `POST /predict`: tên trường, dạng JSON trả về, mã lỗi | Theo `technical_overview.md` mục 5: gửi `image`, `crop_code`, `top_k`; nhận `model_version`, `inference_ms`, `predictions[{class_code, probability}]` giảm dần, `heatmap_url` tuỳ chọn; lỗi 400/422 ảnh hỏng, 503 quá tải | `backend/src/modules/diagnosis/ai/http-ai-client.ts` | AI | Hợp đồng giữ nguyên, AI service `ai_service/` cài đúng (TD-36). Lỗi: 422 ảnh hỏng/loại cây không hỗ trợ, 413 ảnh quá lớn, 503 chưa nạp mô hình | Đã có |
+| A6 | Dạng JSON của `GET /labels` | Mảng chuỗi `class_code` | `http-ai-client.ts` (TD-19) | AI | Mảng chuỗi `class_code` (TD-19 đóng 26/11) | Đã có |
+| A7 | Ảnh đầu vào mô hình chấp nhận | App gửi ảnh vuông JPEG, cạnh tối đa 1600 px, ≤ 10 MB; mô hình tự resize 224×224 | `frontend/lib/diagnosis/image-edit.ts`, `lib/device/image.ts` (TD-17) | AI | RGB, `Resize((224,224))` bilinear không giữ tỉ lệ, chuẩn hoá ImageNet (`ai_service/app/preprocess.py`) | Đã có |
+| A8 | Địa chỉ và cách chạy AI service | Chưa có; backend dùng AI giả (`AI_MODE=mock`) | `AI_MODE`, `AI_SERVICE_URL` (TD-04) | AI | `code/ai_service/`, cổng 8000, chạy theo `ai_service/README.md`; backend đặt `AI_MODE=http` | Đã có |
+| A9 | Chuỗi `model_version` | `mock-1` | Cột `diagnoses.model_version` (tối đa 50 ký tự) | AI | `pxm-<12 ký tự đầu sha256 của model_best.pt>`, vd `pxm-a7bdb408a659` (ngô), trùng sheet Models của nhóm | Đã có |
+| A10 | **Mã nguồn kiến trúc** PlantXMamba (class + `forward`), thư viện Mamba và phiên bản `torch`/`torchvision`; **ảnh kiểm tra vàng** mỗi cây 3–5 ảnh kèm xác suất đầu ra | Chưa có: `model_best.pt` chỉ chứa trọng số và cấu hình | `ai_service/app/plantxmamba.py`, `ai_service/tests/` (`docs/ai_real_data_plan.md` mục 5) | Chưa có. Đang dùng kiến trúc Claude dựng lại (TD-39, đúng 97,5% trên 162 ảnh PlantVillage). Cần nhóm AI gửi xác suất của vài ảnh để chạy golden test | Chưa có, **chưa xác nhận kiến trúc** |
 
 ## 2. Danh mục bệnh và loại cây (cả nhóm)
 
@@ -26,15 +27,15 @@ Lần build này nhập bằng seed. **Từ 25/11 đã có màn quản trị** (
 
 | # | Dữ liệu | Hiện đang dùng (tạm) | Nơi trong hệ thống | Người cung cấp | Giá trị thật | Trạng thái |
 |---|---|---|---|---|---|---|
-| B1 | **Danh sách bệnh** của từng loại cây: tên thường gọi, tác nhân, nhóm tác nhân (nấm, vi khuẩn, virus, côn trùng/nhện hại, sinh lý), mức độ nguy hại (thấp, trung bình, cao) | 6 bệnh mẫu chép từ SQL 04 (mỗi loại cây 1, cà chua 2) | Bảng `diseases`; `dev-sample-seed.ts` (`SAMPLE_DISEASES`) | Nhóm + AI (phải khớp A1) | | Chưa có |
-| B2 | **Nội dung từng bệnh**: mô tả ngắn (≤ 500 ký tự), triệu chứng, nguyên nhân và điều kiện phát sinh, biện pháp phòng ngừa, biện pháp xử lý. Văn bản thuần, mỗi ý một dòng | Claude soạn mẫu (OQ-36), **không dùng cho demo** | `dev-sample-content.ts` (`SAMPLE_DISEASE_CONTENT`) | Nhóm (OQ-19) | | Chưa có |
-| B3 | Ảnh minh hoạ từng bệnh (JPG/PNG ≤ 10 MB, kèm chú thích, ảnh đầu tiên là ảnh bìa) | Chưa có ảnh nào; giao diện hiện ảnh thay thế | Bảng `disease_images` | Nhóm | | Chưa có |
-| B4 | **Số ngày nên kiểm tra lại** sau khi phát hiện từng bệnh (gợi ý nhắc "Kiểm tra lại") | `7` ngày cho cả 6 bệnh mẫu (OQ-52, đã nạp vào CSDL dev 24/11) | Cột `diseases.recheck_days`; `dev-sample-content.ts` (`SAMPLE_RECHECK_DAYS`) | Nhóm | | Chưa có |
-| B5 | Bệnh nổi bật trên trang chủ | "Bệnh mốc sương" (cà chua) | Cột `diseases.is_featured` | Nhóm | | Chưa có |
-| B6 | **Gợi ý chăm sóc phòng bệnh** của từng loại cây (hiện ở kết quả "Cây khoẻ mạnh") | Claude soạn mẫu (OQ-41), **không dùng cho demo** | Cột `crops.care_guide`; `dev-sample-content.ts` (`SAMPLE_CROP_CARE_GUIDES`) | Nhóm | | Chưa có |
-| B7 | **Chu kỳ tưới, bón** (ngày) của từng loại cây (gợi ý nhắc tưới, bón) | Tưới/bón: Lúa —/20, Ngô 3/21, Cà chua 2/14, Ớt 2/14, Khoai tây 3/14 (OQ-52, đã nạp vào CSDL dev 24/11) | Cột `crops.watering_interval_days`, `fertilizing_interval_days`; `dev-sample-content.ts` (`SAMPLE_CROP_INTERVALS`) | Nhóm | | Chưa có |
-| B8 | Mô tả, ảnh của từng loại cây | Trống | Cột `crops.description`, `crops.image_url` | Nhóm | | Chưa có |
-| B9 | Ghi nguồn tham khảo cho nội dung bệnh | Chưa có chỗ lưu (DC-04 bỏ `source_refs`) | — (OQ-19 chưa chốt) | Nhóm | | Chưa có |
+| B1 | **Danh sách bệnh** của từng loại cây: tên thường gọi, tác nhân, nhóm tác nhân (nấm, vi khuẩn, virus, côn trùng/nhện hại, sinh lý), mức độ nguy hại (thấp, trung bình, cao) | 6 bệnh mẫu chép từ SQL 04 (mỗi loại cây 1, cà chua 2) | Bảng `diseases`; `dev-sample-seed.ts` (`SAMPLE_DISEASES`) | 26 bệnh (sheet Disease của `data/data_vie.xlsx`), nhóm tác nhân thêm `OOMYCETE`, `NEMATODE` (OQ-71). Đã nạp, công khai cả 26 (OQ-72) | Đã có |
+| B2 | **Nội dung từng bệnh**: mô tả ngắn (≤ 500 ký tự), triệu chứng, nguyên nhân và điều kiện phát sinh, biện pháp phòng ngừa, biện pháp xử lý. Văn bản thuần, mỗi ý một dòng | Claude soạn mẫu (OQ-36), **không dùng cho demo** | `dev-sample-content.ts` (`SAMPLE_DISEASE_CONTENT`) | Có đủ mô tả ngắn (References), triệu chứng, nguyên nhân, phòng ngừa, xử lý cho 26 bệnh (`data/data_vie.xlsx`) | Đã có |
+| B3 | Ảnh minh hoạ từng bệnh (JPG/PNG ≤ 10 MB, kèm chú thích, ảnh đầu tiên là ảnh bìa) | Chưa có ảnh nào; giao diện hiện ảnh thay thế | Bảng `disease_images` | 25/26 ảnh đã nạp (tải về, ghi credit, OQ-73). Thiếu `Rice_1` (link NCBI là GIF 100×125): cần link JPG/PNG khác | Thiếu 1 ảnh (OQ-74) |
+| B4 | **Số ngày nên kiểm tra lại** sau khi phát hiện từng bệnh (gợi ý nhắc "Kiểm tra lại") | `7` ngày cho cả 6 bệnh mẫu (OQ-52, đã nạp vào CSDL dev 24/11) | Cột `diseases.recheck_days`; `dev-sample-content.ts` (`SAMPLE_RECHECK_DAYS`) | Trống cả 26 bệnh trong file (nhóm ghi "nguồn chưa có") | Chưa có (OQ-74) |
+| B5 | Bệnh nổi bật trên trang chủ | "Bệnh mốc sương" (cà chua) | Cột `diseases.is_featured` | Không bệnh nào đánh dấu `is_featured` | Chưa có (OQ-74) |
+| B6 | **Gợi ý chăm sóc phòng bệnh** của từng loại cây (hiện ở kết quả "Cây khoẻ mạnh") | Claude soạn mẫu (OQ-41), **không dùng cho demo** | Cột `crops.care_guide`; `dev-sample-content.ts` (`SAMPLE_CROP_CARE_GUIDES`) | Có cho 7 cây (sheet Crop, `care_guide`, `data/data_vie.xlsx`) | Đã có |
+| B7 | **Chu kỳ tưới, bón** (ngày) của từng loại cây (gợi ý nhắc tưới, bón) | Tưới/bón: Lúa —/20, Ngô 3/21, Cà chua 2/14, Ớt 2/14, Khoai tây 3/14 (OQ-52, đã nạp vào CSDL dev 24/11) | Cột `crops.watering_interval_days`, `fertilizing_interval_days`; `dev-sample-content.ts` (`SAMPLE_CROP_INTERVALS`) | Tưới 7 ngày: ớt chuông, cà chua, táo, khoai tây; bón 14 ngày: khoai tây (References, "tham khảo"). Lúa, ngô, nho trống | Một phần (OQ-74) |
+| B8 | Mô tả, ảnh của từng loại cây | Trống | Cột `crops.description`, `crops.image_url` | Có mô tả và ảnh cho 7 cây; credit ảnh ở dòng cuối mô tả (OQ-73) | Đã có |
+| B9 | Ghi nguồn tham khảo cho nội dung bệnh | Chưa có chỗ lưu (DC-04 bỏ `source_refs`) | — (OQ-19 chưa chốt) | Có trong References (`content_sources`) nhưng CSDL chưa có cột lưu (DC-04) | Có trong file, chưa lưu |
 
 ## 3. Tham số đang đặt tạm (đổi được bằng cấu hình)
 
@@ -44,9 +45,14 @@ Lần build này nhập bằng seed. **Từ 25/11 đã có màn quản trị** (
 | C2 | Nén ảnh trước khi gửi | Cạnh dài 1600 px, JPEG 0.85 | `frontend/lib/device/image.ts` (TD-17) | D + AI | | Chờ AI xác nhận cùng A7 |
 | C3 | Tần suất job gửi nhắc | Mỗi 5 phút | `REMINDER_JOB_INTERVAL_MINUTES` (TD-28) | D | | Đã chốt cho bản build, đổi được |
 | C5 | Nội dung thông báo nhắc việc, tiêu đề lịch nhắc | Claude soạn (OQ-51) | `docs/my_plants/template_my_plants.md`, `plants/reminder-rules.ts` | Nhóm | | Đã duyệt cho bản build, sửa được |
+| C6 | Mô tả dưới 4 mục "Hướng dẫn chụp" ở màn chẩn đoán (FL DIAG-01: một lá, rõ nét, đủ sáng, nền đơn giản) | Claude soạn tạm 26/11 (U2 `diagnosis`), **không dùng cho demo** | `CAPTURE_GUIDE` trong `frontend/lib/diagnosis/text.ts`; `design_system/screens/diagnosis.md` S1 | Nhóm chưa gửi | Chưa có (OQ-74) |
 | C4 | Tài khoản ADMIN đầu tiên | Lấy từ `.env` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | D | (không ghi vào file này) | Dùng khi deploy |
 
 ## 4. Mẫu gửi lại (Excel hoặc CSV)
+
+> **Cập nhật 26/11 (tối):** nhóm đã gửi `data/data_vie.xlsx` theo cấu trúc riêng (11 sheet); `seed:real` đọc thẳng file này, khung `data/real_data_template.xlsx` bên dưới không còn dùng. Bổ sung dữ liệu: sửa `data_vie.xlsx` rồi chạy lại `npm run seed:real -- --publish` (ô trống giữ nguyên giá trị trong CSDL).
+>
+> Trước đó: khung để điền `data/real_data_template.xlsx` (ngoài git, lập từ model card). Khung đó thay cho các mẫu dưới đây: tên cột giữ nguyên, thêm `class_code` để nối bệnh với nhãn, thêm sheet `disease_images`, `capture_guide` (C6), `test_images`. Hướng dẫn ở `data/README.md`.
 
 **Sheet `labels` (A1)** — một dòng một lớp của mô hình:
 
@@ -83,3 +89,6 @@ Lần build này nhập bằng seed. **Từ 25/11 đã có màn quản trị** (
 | 23/11/2026 | Tạo mới theo yêu cầu của Dương, sau `auth`, `disease_library`, `diagnosis`, `history` và tài liệu `my_plants` | Claude |
 | 24/11/2026 | `my_plants` đợt 2: B4, B7 đã nạp mẫu vào CSDL dev; C3 đổi tên khoá; thêm C5 | Claude |
 | 25/11/2026 | `catalog`: có màn quản trị để nhập dữ liệu thật (mục 2); A1 ghi danh sách nhãn của AI giả | Claude |
+| 26/11/2026 | U2 `diagnosis` (giao diện v2): thêm C6, mô tả hướng dẫn chụp tạm | Claude |
+| 26/11/2026 | Nhóm AI giao 7 mô hình: điền A1 → A9 theo model card, thêm A10 (mã nguồn, ảnh vàng); khung `data/real_data_template.xlsx`; kế hoạch `docs/ai_real_data_plan.md` | Claude |
+| 26/11/2026 | Nạp dữ liệu thật từ `data/data_vie.xlsx` (7 cây, 26 bệnh, 32 nhãn, 32 ảnh) và nối AI service thật; cập nhật A1 → A10, B1 → B9, C6. Khung `real_data_template.xlsx` không còn dùng (nhóm dùng cấu trúc riêng của `data_vie.xlsx`) | Claude |
