@@ -6,7 +6,6 @@ import { Check } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { Alert } from "@/components/ds/alert"
-import { FormError } from "@/components/ds/field"
 import { HealthStatus } from "@/components/ds/health-status"
 import { Sheet } from "@/components/ds/sheet"
 import { notify } from "@/components/ds/toast"
@@ -17,6 +16,7 @@ import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { plantsApi } from "@/lib/api/plants"
 import { plantDetailHref, plantNewHref } from "@/lib/navigation"
+import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
 import { PLANTS_PAGE_SIZE, PLANTS_TEXT as T } from "@/lib/plants/text"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
 import type { PlantCard, PlantLink } from "@/lib/types/plants"
@@ -55,6 +55,19 @@ export function SaveToPlant({
     setFollowUp((prev) => ({ key: (prev?.key ?? 0) + 1, link }))
   }
 
+  /**
+   * 409: lượt đã được lưu vào cây ở nơi khác (vd tab khác). Đóng modal, báo lỗi, rồi đọc lại
+   * lượt (D2) để hiện dòng "Đã lưu vào hồ sơ cây {tên}" (screens/my_plants.md S5 "Lỗi").
+   */
+  function handleConflict(message: string) {
+    setOpen(false)
+    notify(message, { tone: "danger" })
+    diagnosesApi.get(result.id).then(
+      (fresh) => setLinked(fresh.plant),
+      () => undefined
+    )
+  }
+
   return (
     <>
       {linked ? (
@@ -77,6 +90,7 @@ export function SaveToPlant({
           result={result}
           onOpenChange={setOpen}
           onLinked={handleLinked}
+          onConflict={handleConflict}
         />
       )}
       {followUp && (
@@ -90,15 +104,20 @@ export function SaveToPlant({
   )
 }
 
-/** Sheet chọn cây: 10 cây mỗi lần (OQ-45), cảnh báo khác loại cây (OQ-50). */
+/**
+ * Sheet chọn cây: 10 cây mỗi lần (OQ-45), cảnh báo khác loại cây (OQ-50). Lỗi khi lưu hoặc
+ * tải thêm: toast `danger`, giữ modal; lỗi tải danh sách: câu lỗi kèm "Thử lại" trong modal.
+ */
 function PickPlantSheet({
   result,
   onOpenChange,
   onLinked,
+  onConflict,
 }: {
   result: DiagnosisResult
   onOpenChange: (open: boolean) => void
   onLinked: (link: PlantLink) => void
+  onConflict: (message: string) => void
 }) {
   const firstPage = useApiRequest("plants|pick", (signal) =>
     plantsApi.list({ page: 1, pageSize: PLANTS_PAGE_SIZE }, signal)
@@ -110,13 +129,12 @@ function PickPlantSheet({
   const [loadingMore, setLoadingMore] = React.useState(false)
   const [selected, setSelected] = React.useState<number | null>(null)
   const [saving, setSaving] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
 
+  /** Tải danh sách cây lỗi (chưa có dữ liệu): không coi là "chưa có cây nào". */
+  const listError = firstPage.data ? null : (firstPage.error ?? null)
   const plants = firstPage.data
     ? [...firstPage.data.items, ...(more?.items ?? [])]
-    : firstPage.error
-      ? []
-      : null
+    : null
   const total = firstPage.data?.total ?? 0
 
   async function loadMore() {
@@ -133,7 +151,9 @@ function PickPlantSheet({
         ],
       })
     } catch (e) {
-      setError(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR)
+      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     } finally {
       setLoadingMore(false)
     }
@@ -142,20 +162,26 @@ function PickPlantSheet({
   async function save() {
     if (selected === null) return
     setSaving(true)
-    setError(null)
     try {
       onLinked(await diagnosesApi.attachToPlant(result.id, selected))
     } catch (e) {
-      setError(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR)
       setSaving(false)
+      if (isApiError(e) && e.code === "DIAGNOSIS_ALREADY_LINKED") {
+        onConflict(e.message)
+        return
+      }
+      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+        tone: "danger",
+      })
     }
   }
 
   const hasPlants = plants !== null && plants.length > 0
-  // Chưa có cây nào thì "Tạo cây mới" là hành động duy nhất, dùng Primary.
+  // Chưa có cây nào thì "Tạo cây mới" là hành động duy nhất, dùng Primary. Tải danh sách lỗi
+  // thì chưa biết có cây hay không, giữ Secondary Gray.
   const createLink = (
     <Button
-      variant={hasPlants ? "secondary-gray" : "primary"}
+      variant={hasPlants || listError ? "secondary-gray" : "primary"}
       nativeButton={false}
       render={<Link href={plantNewHref(result.id)} />}
     >
@@ -182,7 +208,24 @@ function PickPlantSheet({
         )
       }
     >
-      {plants === null ? (
+      {listError ? (
+        <Alert
+          tone="danger"
+          role="alert"
+          action={
+            <Button
+              variant="secondary-gray"
+              size="sm"
+              className="max-md:h-10 max-md:px-4 max-md:type-title"
+              onClick={firstPage.reload}
+            >
+              {DIAGNOSIS_TEXT.RETRY}
+            </Button>
+          }
+        >
+          {listError.message}
+        </Alert>
+      ) : plants === null ? (
         <div className="grid gap-2" aria-hidden>
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-14 rounded-md" />
@@ -251,7 +294,6 @@ function PickPlantSheet({
           )}
         </div>
       )}
-      <FormError message={error ?? firstPage.error?.message ?? null} />
     </Sheet>
   )
 }

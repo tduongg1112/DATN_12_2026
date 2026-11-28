@@ -276,11 +276,20 @@ interface DiseaseItemProps {
 }
 
 /** "Ẩn" / "Hiện" (bệnh "Nháp" công khai ở S2) và "Chỉnh sửa" (DS 7.10 cột hành động). */
-function RowActions({ item, busy, onToggle }: DiseaseItemProps) {
+function RowActions({
+  item,
+  busy,
+  onToggle,
+  large = false,
+}: DiseaseItemProps & {
+  /** Danh sách thẻ dưới 1024: nút cỡ L (screens/catalog.md, DS 4.3). */
+  large?: boolean
+}) {
   return (
     <div className="relative z-10 flex justify-end gap-1">
       {item.status !== "DRAFT" && (
         <IconButton
+          size={large ? "icon-lg" : undefined}
           label={
             item.status === "PUBLISHED"
               ? T.HIDE_NAMED(item.name)
@@ -297,7 +306,9 @@ function RowActions({ item, busy, onToggle }: DiseaseItemProps) {
           )}
         </IconButton>
       )}
-      <IconButton label={T.EDIT_NAMED(item.name)} href={diseaseEditHref(item.id)}>
+      <IconButton
+        size={large ? "icon-lg" : undefined}
+        label={T.EDIT_NAMED(item.name)} href={diseaseEditHref(item.id)}>
         <Pencil aria-hidden />
       </IconButton>
     </div>
@@ -388,7 +399,7 @@ function DiseaseListItem(props: DiseaseItemProps) {
         </p>
       </div>
       <div className="-mr-2 shrink-0 self-center">
-        <RowActions {...props} />
+        <RowActions {...props} large />
       </div>
     </li>
   )

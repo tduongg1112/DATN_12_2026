@@ -1,9 +1,30 @@
 import { ROUTES } from "@/lib/navigation"
 import type { Role } from "@/lib/types/domain"
 
-/** Chỉ nhận đường dẫn nội bộ, tránh chuyển hướng ra ngoài (`//evil.com`, `https://…`). */
+const NEXT_MAX_LENGTH = 500
+/** Gốc giả để dựng URL kiểm tra; không bao giờ là đích chuyển hướng thật. */
+const CHECK_BASE = "http://internal.invalid"
+/**
+ * Dấu `\` và ký tự điều khiển: bộ phân tích URL coi `\` như `/` và bỏ tab, xuống dòng,
+ * nên `/\evil.com`, `/<tab>/evil.com` thành `//evil.com` (URL ngoài).
+ */
+const UNSAFE_CHARS = /[\\\u0000-\u001f\u007f]/
+
+/**
+ * Chỉ nhận đường dẫn nội bộ, tránh chuyển hướng ra ngoài (`//evil.com`, `https://…`,
+ * `/\evil.com`, `/<tab>/evil.com`; specs_auth BR-03): bắt đầu bằng một `/`, không có `\`
+ * hay ký tự điều khiển, dựng thành URL vẫn cùng origin. Cùng cách với `safeNext` của backend
+ * (`backend/src/modules/accounts/google/oauth-state.ts`).
+ */
 export function safeNext(next: string | null | undefined): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return null
+  if (!next || next.length > NEXT_MAX_LENGTH) return null
+  if (!next.startsWith("/") || next.startsWith("//") || UNSAFE_CHARS.test(next))
+    return null
+  try {
+    if (new URL(next, CHECK_BASE).origin !== CHECK_BASE) return null
+  } catch {
+    return null
+  }
   if (next.startsWith(ROUTES.login) || next.startsWith(ROUTES.register))
     return null
   return next

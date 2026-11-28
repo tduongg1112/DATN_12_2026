@@ -29,6 +29,28 @@ import { ClassCodeField } from "./class-code-field"
 
 type Errors = Partial<Record<keyof CropFormValues, string>>
 
+/** Thứ tự trường trên form và id ô tương ứng, để cuộn tới trường lỗi đầu tiên. */
+const FIELD_ORDER = [
+  "code",
+  "name",
+  "image",
+  "description",
+  "careGuide",
+  "wateringIntervalDays",
+  "fertilizingIntervalDays",
+  "healthyClassCode",
+] as const
+const FIELD_IDS: Record<(typeof FIELD_ORDER)[number], string> = {
+  code: "crop-code",
+  name: "crop-name",
+  image: "crop-image",
+  description: "crop-description",
+  careGuide: "crop-careGuide",
+  wateringIntervalDays: "crop-watering",
+  fertilizingIntervalDays: "crop-fertilizing",
+  healthyClassCode: "crop-healthyClassCode",
+}
+
 /**
  * S5 Thêm loại cây · Sửa loại cây (US-06, 07; BR-11; OQ-17, OQ-53): mã, tên, ảnh, mô tả,
  * hướng dẫn chăm sóc, chu kỳ tưới, bón, mã lớp khoẻ mạnh. Khuôn Biểu mẫu (DS 6.6, M8): một
@@ -77,7 +99,17 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
     }
     setErrors(next)
     setFormError(next.code === T.REQUIRED || next.name ? T.REQUIRED : null)
+    scrollToFirst(next)
     return Object.keys(next).length === 0
+  }
+
+  /** Cuộn tới trường lỗi đầu tiên, như S2 (screens/catalog.md S5 "Kiểm tra… như S2"). */
+  function scrollToFirst(errs: Errors) {
+    const first = FIELD_ORDER.find((key) => errs[key])
+    if (!first) return
+    document
+      .getElementById(FIELD_IDS[first])
+      ?.scrollIntoView({ behavior: "smooth", block: "center" })
   }
 
   async function submit(e: React.FormEvent) {
@@ -95,11 +127,18 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
       }
       router.replace(ROUTES.catalogCrops)
     } catch (error) {
-      setErrors(fieldErrors(error) as Errors)
+      const fields = fieldErrors(error) as Errors
+      setErrors(fields)
+      // Lỗi theo trường hiện dưới đúng trường (screens S5 "như S2"), không lặp ở lỗi chung.
       setFormError(
-        isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
+        Object.keys(fields).length > 0
+          ? null
+          : isApiError(error)
+            ? error.message
+            : CLIENT_ERRORS.INTERNAL_ERROR
       )
       setSaving(false)
+      scrollToFirst(fields)
     }
   }
 
@@ -142,7 +181,7 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
             aria-invalid={invalid("name")}
             onChange={(e) => set("name", e.target.value)}
           />
-          <div className="grid gap-2">
+          <div id="crop-image" className="grid scroll-mt-20 gap-2">
             <ImagePicker
               label={T.CROP_IMAGE}
               value={values.image}

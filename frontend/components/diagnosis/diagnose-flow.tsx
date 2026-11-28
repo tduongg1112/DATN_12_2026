@@ -16,6 +16,7 @@ import {
   INITIAL_EDIT,
   type EditState,
 } from "@/lib/diagnosis/image-edit"
+import { useAuth } from "@/lib/auth"
 import { rememberResult } from "@/lib/diagnosis/result-cache"
 import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
 import { PLANTS_TEXT } from "@/lib/plants/text"
@@ -64,6 +65,7 @@ const CROP_ERROR_CODES = new Set(["VALIDATION_ERROR", "CROP_NOT_FOUND"])
 export function DiagnoseFlow() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { user } = useAuth()
   const crops = useApiRequest("crops", (signal) => libraryApi.crops(signal))
   const plantIdParam = parsePositiveId(searchParams.get("plantId"))
   const plantRequest = useApiRequest(
@@ -84,6 +86,8 @@ export function DiagnoseFlow() {
   const [cropError, setCropError] = React.useState<string | null>(null)
   const [pickError, setPickError] = React.useState<string | null>(null)
   const [preparing, setPreparing] = React.useState(false)
+  /** Đang xuất ảnh đã chỉnh trước khi gửi: khoá "Tiếp tục" để không gửi hai lần. */
+  const [exporting, setExporting] = React.useState(false)
   const [submission, setSubmission] = React.useState<Submission>({
     status: "idle",
   })
@@ -186,7 +190,7 @@ export function DiagnoseFlow() {
     diagnosesApi.create(input, controller.signal).then(
       (result) => {
         if (controller.signal.aborted) return
-        rememberResult(result)
+        if (user) rememberResult(result, user.id)
         router.push(diagnosisResultHref(result.id))
       },
       (error: unknown) => {
@@ -209,12 +213,13 @@ export function DiagnoseFlow() {
   }
 
   async function submit() {
-    if (!photo) return
+    if (!photo || exporting) return
     if (selectedCropId === null) {
       showCropError(T.CROP_REQUIRED)
       return
     }
     setCropError(null)
+    setExporting(true)
     try {
       const processed = await exportEdited(photo.bitmap, edit)
       uploadRef.current = {
@@ -230,6 +235,8 @@ export function DiagnoseFlow() {
         retryable: false,
       })
       return
+    } finally {
+      setExporting(false)
     }
     send()
   }
@@ -319,7 +326,9 @@ export function DiagnoseFlow() {
                   onRetake={retake}
                 />
                 <CardFooter className="max-md:hidden">
-                  <Button onClick={submit}>{T.CONTINUE}</Button>
+                  <Button loading={exporting} onClick={submit}>
+                    {T.CONTINUE}
+                  </Button>
                 </CardFooter>
               </>
             )}
@@ -342,7 +351,12 @@ export function DiagnoseFlow() {
       {/* Mobile: "Tiếp tục" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
       {idle && photo && (
         <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
-          <Button size="lg" className="w-full" onClick={submit}>
+          <Button
+            size="lg"
+            className="w-full"
+            loading={exporting}
+            onClick={submit}
+          >
             {T.CONTINUE}
           </Button>
         </div>

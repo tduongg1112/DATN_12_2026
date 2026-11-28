@@ -134,13 +134,16 @@ export function CropListView() {
           </Button>
         }
       />
-      {list.error ? (
-        <ErrorState message={list.error.message} onRetry={list.reload} />
-      ) : (
-        <Card className="min-w-0 gap-0 p-0 md:p-0">
+      <Card className="min-w-0 gap-0 p-0 md:p-0">
+        {list.error ? (
+          // Lỗi tải nằm trong card (screens/catalog.md S4 "Trạng thái").
+          <div className="p-4 md:p-6">
+            <ErrorState message={list.error.message} onRetry={list.reload} />
+          </div>
+        ) : (
           <div className="min-w-0 overflow-hidden rounded-xl">{body}</div>
-        </Card>
-      )}
+        )}
+      </Card>
 
       {confirm && (
         <ConfirmDialog
@@ -165,10 +168,19 @@ interface CropItemProps {
   onToggle: () => void
 }
 
-function RowActions({ crop, busy, onToggle }: CropItemProps) {
+function RowActions({
+  crop,
+  busy,
+  onToggle,
+  large = false,
+}: CropItemProps & {
+  /** Danh sách thẻ dưới 1024: nút cỡ L (screens/catalog.md, DS 4.3). */
+  large?: boolean
+}) {
   return (
     <div className="relative z-10 flex justify-end gap-1">
       <IconButton
+          size={large ? "icon-lg" : undefined}
         label={
           crop.status === "ACTIVE"
             ? T.HIDE_NAMED(crop.name)
@@ -184,7 +196,9 @@ function RowActions({ crop, busy, onToggle }: CropItemProps) {
           <Eye aria-hidden />
         )}
       </IconButton>
-      <IconButton label={T.EDIT_NAMED(crop.name)} href={cropEditHref(crop.id)}>
+      <IconButton
+        size={large ? "icon-lg" : undefined}
+        label={T.EDIT_NAMED(crop.name)} href={cropEditHref(crop.id)}>
         <Pencil aria-hidden />
       </IconButton>
     </div>
@@ -250,15 +264,17 @@ function CropListItem(props: CropItemProps) {
           </Link>
           <CropStatusTag status={crop.status} />
         </div>
-        <p className="m-0 type-footnote text-fg-subtlest">
-          {crop.code} · {T.COL_DISEASE_COUNT} {crop.diseaseCount}
-        </p>
+        {/* Một dòng meta nối bằng "·" (screens/catalog.md S4 "Dưới 1024"). */}
         <p className="m-0 type-footnote [overflow-wrap:anywhere] text-fg-subtlest">
-          {T.COL_HEALTHY}: {crop.healthyClassCode ?? T.UNASSIGNED}
+          {[
+            crop.code,
+            `${T.COL_DISEASE_COUNT} ${crop.diseaseCount}`,
+            `${T.COL_HEALTHY} ${crop.healthyClassCode ?? T.UNASSIGNED}`,
+          ].join(" · ")}
         </p>
       </div>
       <div className="-mr-2 shrink-0 self-center">
-        <RowActions {...props} />
+        <RowActions {...props} large />
       </div>
     </li>
   )

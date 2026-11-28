@@ -11,6 +11,7 @@ import { EmptyState, ErrorState } from "@/components/ds/states"
 import { Card } from "@/components/ui/card"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { diagnosesApi } from "@/lib/api/diagnoses"
+import { useAuth } from "@/lib/auth"
 import { rememberedResult } from "@/lib/diagnosis/result-cache"
 import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
 import { parsePositiveId, ROUTES } from "@/lib/navigation"
@@ -50,7 +51,8 @@ export function ResultPageHeader({ actions }: { actions?: React.ReactNode }) {
 export function DiagnosisResultView() {
   const searchParams = useSearchParams()
   const id = parsePositiveId(searchParams.get("id"))
-  const remembered = id === null ? undefined : rememberedResult(id)
+  const { user } = useAuth()
+  const remembered = id === null ? undefined : rememberedResult(id, user?.id)
   const request = useApiRequest(
     id === null || remembered ? null : `diagnosis:${id}`,
     (signal) => diagnosesApi.get(id ?? 0, signal)

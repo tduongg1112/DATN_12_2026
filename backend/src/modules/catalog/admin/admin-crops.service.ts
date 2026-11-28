@@ -16,7 +16,7 @@ import type {
   AdminCropItem,
   CropFormDto,
 } from './dto/admin-catalog.dto.js';
-import { assignLabel } from './label-assignment.js';
+import { assignLabel, labelRaceConflict } from './label-assignment.js';
 
 interface CropRow {
   id: number;
@@ -128,7 +128,14 @@ export class AdminCropsService {
       });
     } catch (error) {
       await this.deleteQuietly(saved?.key);
-      throw this.mapUniqueViolation(error);
+      throw (
+        (await labelRaceConflict(
+          this.crops.manager,
+          error,
+          dto.healthyClassCode,
+          'healthyClassCode',
+        )) ?? this.mapUniqueViolation(error)
+      );
     }
     return this.get(id);
   }
@@ -178,7 +185,14 @@ export class AdminCropsService {
       });
     } catch (error) {
       await this.deleteQuietly(saved?.key);
-      throw this.mapUniqueViolation(error);
+      throw (
+        (await labelRaceConflict(
+          this.crops.manager,
+          error,
+          dto.healthyClassCode,
+          'healthyClassCode',
+        )) ?? this.mapUniqueViolation(error)
+      );
     }
     await this.deleteQuietly(oldImage);
     return this.get(id);

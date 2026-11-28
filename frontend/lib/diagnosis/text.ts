@@ -142,9 +142,13 @@ export const RESULT_STATUS_DISPLAY: Record<
   UNCERTAIN: { label: "Chưa xác định", tone: "warning" },
 }
 
-/** Độ tin cậy: xác suất × 100, làm tròn đến số nguyên, không cách (DS 9.2). */
+/**
+ * Độ tin cậy: xác suất × 100, số nguyên, không cách (DS 9.2). Làm tròn **xuống**, để lượt
+ * dưới ngưỡng (vd 0,895 với ngưỡng 0,9, BR-12) không hiện "90%" trùng số với lượt đạt
+ * ngưỡng. `1e-6` bù sai số dấu phẩy động (0,29 × 100 = 28,999…).
+ */
 export function formatPercent(probability: number): string {
-  return `${Math.round(probability * 100)}%`
+  return `${Math.floor(probability * 100 + 1e-6)}%`
 }
 
 const pad = (n: number) => String(n).padStart(2, "0")

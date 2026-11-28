@@ -503,6 +503,25 @@ describe('My plants (e2e)', () => {
       expect(stored((await plantRow(id)).avatar_url)).toBe(true);
     });
 
+    it('loại cây của cây đã bị ẩn: giữ nguyên loại cây thì vẫn lưu được; đổi sang loại đang ẩn thì 400', async () => {
+      const id = await insertPlant('cây loại ẩn', { cropId: crop.hidden });
+      // Form S4 luôn gửi lại cropId hiện tại.
+      const res = await auth(request(http).patch(api(`/plants/${id}`)))
+        .field('name', 'Đổi tên được')
+        .field('cropId', String(crop.hidden))
+        .expect(200);
+      expect(res.body).toMatchObject({
+        name: 'Đổi tên được',
+        crop: { id: crop.hidden },
+      });
+
+      const other = await insertPlant('cây loại hiện', { cropId: crop.a });
+      const moved = await auth(request(http).patch(api(`/plants/${other}`)))
+        .field('cropId', String(crop.hidden))
+        .expect(400);
+      expect(moved.body.code).toBe('CROP_NOT_FOUND');
+    });
+
     it('gửi tên rỗng: 400 câu C4 6.1', async () => {
       const id = await insertPlant('sửa tên rỗng');
       const res = await auth(request(http).patch(api(`/plants/${id}`)))

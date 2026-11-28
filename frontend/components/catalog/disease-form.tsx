@@ -218,10 +218,17 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         ([f]) => f === "images" || f.startsWith("imageLayout")
       )?.[1]
       setErrors({ ...fields, images: imageError })
+      // Lỗi theo trường hiện dưới đúng trường (screens S2 "Kiểm tra"), không lặp ở lỗi chung.
       setFormError(
-        isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
+        Object.keys(fields).length > 0
+          ? null
+          : isApiError(error)
+            ? error.message
+            : CLIENT_ERRORS.INTERNAL_ERROR
       )
       setSaving(false)
+      const first = Object.keys(fields)[0]
+      if (first) scrollToField(first.startsWith("imageLayout") ? "images" : first)
     }
   }
 

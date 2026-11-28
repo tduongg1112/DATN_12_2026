@@ -32,6 +32,22 @@ type Mode =
 type FieldName = "name" | "cropId" | "plantedDate" | "note"
 
 /**
+ * Chip loại cây: các loại đang hiển thị (L1). Sửa cây mà loại cây của cây đã bị quản trị viên
+ * ẩn thì vẫn thêm chip loại cây đó (đang chọn) ở cuối, để người dùng lưu được tên, ảnh, ghi
+ * chú mà không phải đổi loại cây (backend chấp nhận giữ nguyên loại cây cũ).
+ */
+function cropOptions(
+  crops: { id: number; name: string }[],
+  current: { id: number; name: string } | undefined
+): { value: number | null; label: string }[] {
+  const options = crops.map((c) => ({ value: c.id, label: c.name }))
+  if (current && !crops.some((c) => c.id === current.id)) {
+    options.push({ value: current.id, label: current.name })
+  }
+  return options
+}
+
+/**
  * Form S2 Thêm cây · S4 Sửa cây (US-02, US-07; BR-02, 03, 10). Thiếu tên gọi hoặc loại cây
  * thì đánh dấu trường thiếu và báo câu C4 6.1. Sau khi lưu sang chi tiết cây.
  *
@@ -147,10 +163,7 @@ export function PlantForm({ mode }: { mode: Mode }) {
               >
                 <FilterChipGroup<number | null>
                   label={T.CROP}
-                  options={crops.data.map((c) => ({
-                    value: c.id,
-                    label: c.name,
-                  }))}
+                  options={cropOptions(crops.data, initial?.crop)}
                   value={values.cropId}
                   onChange={(id) => set("cropId", id)}
                   invalid={Boolean(errors.cropId)}

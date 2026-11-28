@@ -1,10 +1,19 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 const NEXT_MAX_LENGTH = 500;
+/** Gốc giả để dựng URL kiểm tra; không bao giờ là đích chuyển hướng thật. */
+const CHECK_BASE = 'http://internal.invalid';
+/**
+ * Dấu `\` và ký tự điều khiển: bộ phân tích URL coi `\` như `/` và bỏ tab, xuống dòng,
+ * nên `/\evil.com`, `/<tab>/evil.com` thành `//evil.com` (URL ngoài).
+ */
+// eslint-disable-next-line no-control-regex -- cố ý bắt ký tự điều khiển
+const UNSAFE_CHARS = /[\\\u0000-\u001f\u007f]/;
 
 /**
  * Chỉ nhận đường dẫn nội bộ để quay về sau đăng nhập (BR-03), chặn chuyển hướng ra
- * ngoài (`//evil.com`, `https://…`, `/\evil.com`).
+ * ngoài (`//evil.com`, `https://…`, `/\evil.com`, `/<tab>/evil.com`): bắt đầu bằng một
+ * `/`, không có `\` hay ký tự điều khiển, và dựng thành URL vẫn cùng origin.
  */
 export function safeNext(next: unknown): string | undefined {
   if (typeof next !== 'string' || next.length > NEXT_MAX_LENGTH)
@@ -12,8 +21,13 @@ export function safeNext(next: unknown): string | undefined {
   if (
     !next.startsWith('/') ||
     next.startsWith('//') ||
-    next.startsWith('/\\')
+    UNSAFE_CHARS.test(next)
   ) {
+    return undefined;
+  }
+  try {
+    if (new URL(next, CHECK_BASE).origin !== CHECK_BASE) return undefined;
+  } catch {
     return undefined;
   }
   return next;

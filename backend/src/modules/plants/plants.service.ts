@@ -204,7 +204,11 @@ export class PlantsService {
     avatar?: Buffer,
   ): Promise<PlantDetail> {
     const plant = await this.requireOwn(userId, plantId);
-    if (dto.cropId !== undefined) await this.requireCrop(dto.cropId);
+    // Chỉ kiểm loại cây khi đổi: giữ nguyên loại cây cũ thì lưu được kể cả khi quản trị viên
+    // đã ẩn loại cây đó (catalog BR-12), để người dùng vẫn sửa được tên, ảnh, ghi chú.
+    if (dto.cropId !== undefined && dto.cropId !== plant.cropId) {
+      await this.requireCrop(dto.cropId);
+    }
     const saved = await this.saveOptional(avatar, 'plants');
 
     const changes: Partial<Plant> = {};
