@@ -125,7 +125,7 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
   | Trường | Ghi chú (BR-06) |
   |---|---|
   | `pathogen` | Tác nhân gây bệnh, có thể `null` |
-  | `pathogenGroup` | `FUNGUS` · `BACTERIA` · `VIRUS` · `PEST` · `PHYSIOLOGICAL` (data_model mục 1) |
+  | `pathogenGroup` | `FUNGUS` · `BACTERIA` · `VIRUS` · `PEST` · `PHYSIOLOGICAL` · `OOMYCETE` · `NEMATODE` (data_model mục 1; hai giá trị cuối thêm 26/11, OQ-71) |
   | `symptoms`, `treatment` | Luôn có (bắt buộc trước khi công khai, catalog BR-06) |
   | `causes`, `prevention` | Có thể `null`; giao diện ẩn mục rỗng |
   | `images` | Mọi ảnh minh hoạ, sắp theo `sort_order`, `id`. Ảnh đầu là ảnh bìa |
@@ -146,7 +146,7 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
 |---|---|---|
 | `LIBRARY_TRENDING_LIMIT` | `3` ✎ | N của BR-04 (OQ-28 giao chọn khi làm feature này → OQ-37) |
 | `LIBRARY_TRENDING_DAYS` | `30` | BR-04 |
-| `AI_CONFIDENCE_THRESHOLD` | `0.6` (tạm khi dev) | OQ-06, Dương chốt 22/11. Khoá đã có, chỉ điền giá trị mẫu |
+| `AI_CONFIDENCE_THRESHOLD` | `0.9` | OQ-06, OQ-68 (Dương chốt 26/11 theo model card; ngưỡng cuối cùng chốt sau). Trước đó tạm 0.6 |
 
 ## Quyết định đã áp (chốt 22/11)
 

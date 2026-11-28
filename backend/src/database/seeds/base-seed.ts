@@ -3,13 +3,18 @@ import { User } from '../../modules/accounts/entities/user.entity.js';
 import { hashPassword } from '../../modules/accounts/password.js';
 import { Crop } from '../../modules/catalog/entities/crop.entity.js';
 
-/** 5 loại cây trong phạm vi (ERD 4.2, 7.2). Chu kỳ tưới, bón để NULL: nhóm điền sau. */
+/**
+ * 7 loại cây theo 7 mô hình nhóm AI giao (OQ-66, chốt 26/11; trước đó 5 cây theo ERD 4.2, 7.2).
+ * Mã `CHILI` giữ nguyên nhưng là **ớt chuông** (OQ-67). Mô tả, chu kỳ tưới/bón nạp bằng `npm run seed:real`.
+ */
 export const BASE_CROPS = [
   { code: 'RICE', name: 'Lúa' },
   { code: 'CORN', name: 'Ngô' },
   { code: 'TOMATO', name: 'Cà chua' },
-  { code: 'CHILI', name: 'Ớt' },
+  { code: 'CHILI', name: 'Ớt chuông' },
   { code: 'POTATO', name: 'Khoai tây' },
+  { code: 'APPLE', name: 'Táo' },
+  { code: 'GRAPE', name: 'Nho' },
 ] as const;
 
 export interface BaseSeedResult {
@@ -18,7 +23,7 @@ export interface BaseSeedResult {
 }
 
 /**
- * Seed bắt buộc: 1 ADMIN (BR-G02) và 5 loại cây. Chạy lại nhiều lần không tạo trùng;
+ * Seed bắt buộc: 1 ADMIN (BR-G02) và 7 loại cây. Chạy lại nhiều lần không tạo trùng;
  * ADMIN đã tồn tại thì giữ nguyên, không ghi đè mật khẩu.
  */
 export async function runBaseSeed(

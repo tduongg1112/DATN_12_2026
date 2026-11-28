@@ -1,0 +1,7 @@
+# AI service (TD-36). Ghim phiên bản đã cài và chạy test ngày 26/11/2026 (Python 3.11).
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+pillow==13.0.0
+numpy==2.4.6
+torch==2.15.0

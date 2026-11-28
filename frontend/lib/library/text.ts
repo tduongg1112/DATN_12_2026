@@ -56,6 +56,8 @@ export const PATHOGEN_GROUP_LABEL: Record<PathogenGroup, string> = {
   VIRUS: "Virus",
   PEST: "Côn trùng, nhện hại",
   PHYSIOLOGICAL: "Sinh lý",
+  OOMYCETE: "Nấm noãn",
+  NEMATODE: "Tuyến trùng",
 }
 
 /**

@@ -37,3 +37,8 @@ npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# ---- Dữ liệu thật và mô hình AI (Dương yêu cầu 26/11) ----
+# model/: trọng số + model card của nhóm AI. data/: dữ liệu thật nhóm điền, ảnh minh hoạ, ảnh nghiệm thu
+/model/
+/data/

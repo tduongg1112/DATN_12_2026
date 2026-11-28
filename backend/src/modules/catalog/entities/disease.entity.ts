@@ -21,6 +21,10 @@ export const PATHOGEN_GROUPS = [
   'VIRUS',
   'PEST',
   'PHYSIOLOGICAL',
+  /** Nấm noãn (OQ-71). */
+  'OOMYCETE',
+  /** Tuyến trùng (OQ-71). */
+  'NEMATODE',
 ] as const;
 export type PathogenGroup = (typeof PATHOGEN_GROUPS)[number];
 
@@ -37,7 +41,7 @@ export type PublishStatus = (typeof PUBLISH_STATUSES)[number];
 @Index('ix_diseases_crop_status', ['cropId', 'status'])
 @Check(
   'ck_diseases_pathogen_group',
-  `pathogen_group IN ('FUNGUS', 'BACTERIA', 'VIRUS', 'PEST', 'PHYSIOLOGICAL')`,
+  `pathogen_group IN ('FUNGUS', 'BACTERIA', 'VIRUS', 'PEST', 'PHYSIOLOGICAL', 'OOMYCETE', 'NEMATODE')`,
 )
 @Check('ck_diseases_severity', `severity IN ('LOW', 'MEDIUM', 'HIGH')`)
 @Check('ck_diseases_recheck_days', `recheck_days > 0`)

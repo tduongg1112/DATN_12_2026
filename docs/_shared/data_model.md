@@ -10,7 +10,7 @@
 |---|---|---|
 | Role | `users.role` | `USER`, `ADMIN` |
 | CropStatus | `crops.status` | `ACTIVE`, `HIDDEN` |
-| PathogenGroup | `diseases.pathogen_group` | `FUNGUS` nấm, `BACTERIA` vi khuẩn, `VIRUS`, `PEST` côn trùng/nhện hại, `PHYSIOLOGICAL` sinh lý |
+| PathogenGroup | `diseases.pathogen_group` | `FUNGUS` nấm, `BACTERIA` vi khuẩn, `VIRUS`, `PEST` côn trùng/nhện hại, `PHYSIOLOGICAL` sinh lý, `OOMYCETE` nấm noãn, `NEMATODE` tuyến trùng (hai giá trị cuối thêm 26/11, OQ-71, migration `DiseasePathogenGroups1795737600000`) |
 | Severity | `diseases.severity` | `LOW`, `MEDIUM`, `HIGH` |
 | PublishStatus | `diseases.status` | `DRAFT` nháp, `PUBLISHED` công khai, `HIDDEN` ẩn |
 | LabelType | `model_labels.label_type` | `HEALTHY` nhãn khoẻ mạnh của một loại cây, `DISEASE` nhãn của một bệnh |
@@ -45,7 +45,7 @@ CHECK `(password_hash IS NOT NULL OR google_id IS NOT NULL)`.
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
 | id | BIGINT | PK | |
-| code | VARCHAR(30) | NOT NULL, UNIQUE | `RICE`, `CORN`, `TOMATO`, `CHILI`, `POTATO` |
+| code | VARCHAR(30) | NOT NULL, UNIQUE | `RICE`, `CORN`, `TOMATO`, `CHILI` (ớt chuông, OQ-67), `POTATO`, `APPLE`, `GRAPE` (OQ-66, 26/11) |
 | name | VARCHAR(100) | NOT NULL, UNIQUE | Lúa, Ngô, Cà chua, Ớt, Khoai tây |
 | description | TEXT | NULL | |
 | image_url | VARCHAR(500) | NULL | |
@@ -247,7 +247,7 @@ Không có chức năng xoá tài khoản, nên mọi FK tới `users` là RESTR
 | Bảng | Dữ liệu ban đầu | Nguồn |
 |---|---|---|
 | users | 1 tài khoản ADMIN | Seed, đọc `ADMIN_EMAIL`, `ADMIN_PASSWORD` từ `.env` |
-| crops | 5 loại cây | Theo phạm vi đề tài |
+| crops | 7 loại cây | Theo 7 mô hình nhóm AI giao (OQ-66, chốt 26/11). Mô tả, ảnh, gợi ý chăm sóc, chu kỳ nạp bằng `npm run seed:real` (TD-37) |
 | diseases | Các bệnh có trong nhãn mô hình, trạng thái `DRAFT` | Danh sách do nhóm AI cung cấp; nội dung theo OQ-19 |
 | model_labels | Mỗi loại cây 1 nhãn `HEALTHY`, mỗi bệnh 1 nhãn `DISEASE` | Import từ `GET /labels` của AI service |
 | Các bảng còn lại | Không có | Sinh ra khi người dùng thao tác |

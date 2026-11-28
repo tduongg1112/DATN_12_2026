@@ -24,7 +24,9 @@
     "migration:revert": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js",
     "schema:log": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js schema:log -d dist/database/data-source.js",
     "seed": "npm run build && node --env-file-if-exists=.env dist/database/seeds/run-seed.js",
-    "seed:dev": "npm run build && node --env-file-if-exists=.env dist/database/seeds/run-seed.js --dev"
+    "seed:dev": "npm run build && node --env-file-if-exists=.env dist/database/seeds/run-seed.js --dev",
+    "seed:real": "npm run build && node --env-file-if-exists=.env dist/database/seeds/run-real-seed.js",
+    "data:images": "npm run build && node --env-file-if-exists=.env dist/database/seeds/real/fetch-real-images.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -39,6 +41,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
+    "exceljs": "4.4.0",
     "google-auth-library": "^11.3.4",
     "ioredis": "^5.11.1",
     "passport": "^0.7.0",

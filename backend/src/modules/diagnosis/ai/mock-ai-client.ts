@@ -13,25 +13,43 @@ export const MOCK_MODEL_VERSION = 'mock-1';
 export const MOCK_UNKNOWN_CLASS_CODE = 'MOCK___unknown_label';
 
 /**
- * Danh sách nhãn của "mô hình" giả (`GET /labels`, TD-31 A): 11 mã của seed dev
- * (`SAMPLE_LABELS`) và 3 mã chưa gán để thử màn "Nhãn mô hình" của `catalog`. Là dữ liệu
- * tạm, thay bằng danh sách của nhóm AI (`docs/_shared/real_data_needed.md` A1).
+ * Danh sách nhãn của "mô hình" giả (`GET /labels`, TD-31 A): đúng 32 `class_code` của 7 mô hình
+ * nhóm AI giao 26/11 (`model/Path/<cây>/model_card.json`, thứ tự như sheet ModelMapping của
+ * `data_vie.xlsx`), để khi dev bằng AI giả, màn "Nhãn mô hình" khớp mô hình thật.
  */
 export const MOCK_MODEL_LABELS: readonly string[] = [
-  'Tomato___healthy',
-  'Tomato___Late_blight',
-  'Tomato___Early_blight',
+  'Lua___Bacterial leaf streak',
+  'Lua___Leaf scald',
+  'Lua___Leaf smut',
+  'Lua___Stackburn',
+  'Lua___White tip',
+  'Ngo___Common rust',
+  'Ngo___Gray leaf spot',
+  'Ngo___Healthy',
+  'Ngo___Northern leaf blight',
+  'Ot_chuong___Bacterial spot',
+  'Ot_chuong___Healthy',
+  'Ca_chua___Bacterial spot',
+  'Ca_chua___Early blight',
+  'Ca_chua___Healthy',
+  'Ca_chua___Late blight',
+  'Ca_chua___Leaf mold',
+  'Ca_chua___Septoria leaf spot',
+  'Ca_chua___Target spot',
+  'Ca_chua___Tomato mosaic virus',
+  'Ca_chua___Tomato yellow leaf curl virus',
+  'Ca_chua___Two-spotted spider mite',
+  'Apple___black_rot',
+  'Apple___healthy',
+  'Apple___rust',
+  'Apple___scab',
+  'Grape___black_rot',
+  'Grape___esca',
+  'Grape___healthy',
+  'Grape___isariopsis_leaf_spot',
+  'Potato___early_blight',
   'Potato___healthy',
-  'Potato___Late_blight',
-  'Corn_(maize)___healthy',
-  'Corn_(maize)___Common_rust_',
-  'Pepper,_bell___healthy',
-  'Pepper,_bell___Bacterial_spot',
-  'Rice___healthy',
-  'Rice___Brown_spot',
-  'Tomato___Leaf_Mold',
-  'Potato___Early_blight',
-  'Corn_(maize)___Northern_Leaf_Blight',
+  'Potato___late_blight',
 ];
 
 export interface MockAiClientOptions {

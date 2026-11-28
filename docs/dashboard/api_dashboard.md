@@ -2,7 +2,7 @@
 
 > **Trạng thái:** DRAFT (build-first 25/11, chờ Dương duyệt) · Sinh từ `specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12 · Định dạng response và lỗi theo TD-05 (đã chốt)
 > Câu có trong specs hoặc C4 được chép nguyên văn. Câu và giá trị **Claude soạn** (nguồn không có) đánh dấu ✎, **chờ duyệt** (OQ-61 → OQ-65). Điểm kỹ thuật chờ duyệt: TD-34, TD-35.
-> **[AI]** Nhóm chỉ số "Chất lượng mô hình" cần nhóm AI xem (specs mục 8). Ngưỡng độ tin cậy vẫn tạm 0.6 (OQ-06), nên tỷ lệ "Chưa xác định" lúc dev chỉ để thử.
+> **[AI]** Nhóm chỉ số "Chất lượng mô hình" cần nhóm AI xem (specs mục 8). Ngưỡng độ tin cậy 0.9 theo model card (OQ-68, chốt 26/11 cho bản build; ngưỡng cuối cùng nhóm chốt sau).
 
 ## Phạm vi
 

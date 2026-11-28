@@ -156,7 +156,7 @@ BR-01: tên bệnh, loại cây, mã lớp, trạng thái, nổi bật, ngày c�
 
 ### C1. GET `/admin/crops`
 
-- **Response 200:** `AdminCropItem[]`, sắp theo `id` tăng dần (thứ tự seed). Không phân trang (5 loại cây, C4 2d).
+- **Response 200:** `AdminCropItem[]`, sắp theo `id` tăng dần (thứ tự seed). Không phân trang (7 loại cây, OQ-66; C4 2d).
 
 ### C2. GET `/admin/crops/:id`
 
@@ -235,7 +235,7 @@ BR-01: tên bệnh, loại cây, mã lớp, trạng thái, nổi bật, ngày c�
   | `cropId` | Có | Loại cây có tồn tại (cả đang ẩn) | C4 bước 4 |
   | `name` | Có | Cắt khoảng trắng, 1–150 ký tự; không trùng trong cùng loại cây (không phân biệt hoa thường ✎) | BR-05 |
   | `pathogen` | Không | Tối đa 150 ký tự | `diseases.pathogen` NULL |
-  | `pathogenGroup` | Có | `FUNGUS` · `BACTERIA` · `VIRUS` · `PEST` · `PHYSIOLOGICAL` | NOT NULL |
+  | `pathogenGroup` | Có | `FUNGUS` · `BACTERIA` · `VIRUS` · `PEST` · `PHYSIOLOGICAL` · `OOMYCETE` · `NEMATODE` (OQ-71) | NOT NULL |
   | `severity` | Có | `LOW` · `MEDIUM` · `HIGH` | NOT NULL |
   | `classCode` | Không ✎ | Tối đa 100 ký tự; rỗng = chưa gán; theo "Gán mã lớp" | BR-02, 03; OQ-53 |
   | `summary` | Khi `PUBLISHED` | Tối đa 500 ký tự | BR-06; DC-03 |
@@ -356,7 +356,7 @@ BR-01: tên bệnh, loại cây, mã lớp, trạng thái, nổi bật, ngày c�
 | `imageLayout` | `catalog/admin/image-layout.ts`. Giao diện luôn gửi danh sách cuối cùng (kể cả `[]`), nên B4 từ giao diện luôn đồng bộ ảnh |
 | B6 bị chặn | Khoá ngoại `fk_diagnosis_predictions_label` khai báo ON DELETE RESTRICT nên PostgreSQL trả mã `23001` (không phải `23503`); backend nhận cả hai mã. Giao dịch huỷ trọn, không mất nhãn |
 | M1, M2 | AI trả danh sách **rỗng** cũng báo 503 `AI_LABELS_UNAVAILABLE`, để M2 không tắt mọi nhãn (khi đó mọi lượt chẩn đoán sẽ thất bại) |
-| AI giả | `MockAiClient.getLabels()` trả `MOCK_MODEL_LABELS`: 11 mã của seed dev và 3 mã chưa gán (`Tomato___Leaf_Mold`, `Potato___Early_blight`, `Corn_(maize)___Northern_Leaf_Blight`) |
+| AI giả | `MockAiClient.getLabels()` trả `MOCK_MODEL_LABELS`: đúng 32 mã lớp của 7 mô hình thật (đổi 26/11; trước đó 11 mã seed dev và 3 mã chưa gán). AI thật (`AI_MODE=http`) trả cùng danh sách từ `ai_service` `GET /labels` |
 | Trùng tên | So `LOWER(name)`; chữ có dấu so đúng hay không tuỳ collation của CSDL |
 | Bản ghi bị sửa | B4, B5 luôn đặt lại `updated_at`, kể cả khi chỉ đổi ảnh, mã lớp hoặc trạng thái |
 

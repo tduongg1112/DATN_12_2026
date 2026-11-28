@@ -31,7 +31,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `diagnosis` (`backend/src/module
 2. Nhãn hạng 1 là `HEALTHY` → `HEALTHY`
 3. Còn lại → `DISEASE`
 
-So sánh đúng ở biên: xác suất bằng ngưỡng thì **không** phải `UNCERTAIN`. Ngưỡng tạm khi dev là 0.6 (OQ-06). Cấu hình để trống thì lấy mặc định 0.6 (TD-26).
+So sánh đúng ở biên: xác suất bằng ngưỡng thì **không** phải `UNCERTAIN`. Ngưỡng 0.9 theo model card của nhóm AI (OQ-68, Dương chốt 26/11 cho bản build; trước đó tạm 0.6). Cấu hình để trống thì lấy mặc định 0.9 (TD-26).
 
 Xác suất được làm tròn 4 chữ số thập phân (đúng cột `DECIMAL(5,4)`) **trước** khi so ngưỡng, để giá trị lưu và dạng kết quả luôn khớp nhau. Ví dụ AI trả 0.59996 thì lưu 0.6000 và là `DISEASE`/`HEALTHY`.
 
@@ -151,7 +151,7 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 
 | Khoá | Giá trị | Ghi chú |
 |---|---|---|
-| `AI_CONFIDENCE_THRESHOLD` | 0.6 (tạm) | OQ-06. Để trống thì lấy mặc định 0.6 (TD-26) |
+| `AI_CONFIDENCE_THRESHOLD` | 0.9 | OQ-06, OQ-68. Để trống thì lấy mặc định 0.9 (TD-26) |
 | `AI_TIMEOUT_MS`, `AI_TOP_K`, `AI_MODE`, `AI_MOCK_SCENARIO` | Đã có | Không đổi |
 | `STORAGE_MAX_BYTES` | 10485760 | Giới hạn mỗi ảnh (BR-04) |
 

@@ -42,7 +42,7 @@
 | BR-11 | Danh sách loại cây: tên, ảnh, số bệnh, trạng thái. Thêm, sửa hoặc ẩn loại cây (tên, ảnh, mô tả, chu kỳ tưới và chu kỳ bón tính bằng ngày, **mã lớp khoẻ mạnh**) rồi lưu | C4 1d–3d; DC-02, OQ-15, OQ-17 |
 | BR-12 | Ẩn loại cây còn bệnh đang công khai: yêu cầu xác nhận, rồi ẩn kèm các bệnh thuộc loại cây đó | C4 3d1 |
 | BR-13 | Loại cây đã có bệnh, nhãn, cây trồng hoặc lượt chẩn đoán tham chiếu thì không xoá được, chỉ ẩn | ERD 4.2 |
-| BR-14 | Seed 5 loại cây: `RICE` Lúa, `CORN` Ngô, `TOMATO` Cà chua, `CHILI` Ớt, `POTATO` Khoai tây | ERD 4.2, 7.2 |
+| BR-14 | Seed 7 loại cây: `RICE` Lúa, `CORN` Ngô, `TOMATO` Cà chua, `CHILI` Ớt chuông, `POTATO` Khoai tây, `APPLE` Táo, `GRAPE` Nho. *Đổi 26/11 (OQ-66, OQ-67): trước đó 5 cây, `CHILI` là "Ớt"* | ERD 4.2, 7.2; OQ-66, OQ-67 |
 
 **Nhãn mô hình [AI]**
 | Mã | Quy tắc | Nguồn |
