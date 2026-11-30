@@ -84,15 +84,22 @@ export function RangeBar({
   }
 
   function changeDate(next: { fromDate: string; toDate: string }) {
-    setDraft(next)
-    const from = parseDateInput(next.fromDate)
-    const to = parseDateInput(next.toDate)
-    if (!from || !to || customRangeError(next.fromDate, next.toDate)) return
-    // Gõ tay ngày sau hôm nay: lấy tới hôm nay (ô ngày có `max`).
-    const toDate = next.toDate > today ? today : next.toDate
-    if (next.fromDate > toDate) return
-    setPushedKey(`${next.fromDate}|${toDate}`)
-    onChange({ kind: "custom", fromDate: next.fromDate, toDate })
+    // Gõ tay ngày sau hôm nay (ô ngày có `max`): lấy hôm nay, ghi lại vào ô, rồi mới kiểm
+    // lỗi, để ô luôn hiện đúng khoảng đang xem (fe-coding-rules mục 7).
+    const fixed = {
+      fromDate: next.fromDate > today ? today : next.fromDate,
+      toDate: next.toDate > today ? today : next.toDate,
+    }
+    setDraft(fixed)
+    if (
+      !parseDateInput(fixed.fromDate) ||
+      !parseDateInput(fixed.toDate) ||
+      customRangeError(fixed.fromDate, fixed.toDate)
+    ) {
+      return
+    }
+    setPushedKey(`${fixed.fromDate}|${fixed.toDate}`)
+    onChange({ kind: "custom", ...fixed })
   }
 
   return (

@@ -85,6 +85,7 @@ Chưa chọn PWA hay Capacitor (hoãn). Code phải **chạy được ở cả h
 - Form dùng đúng `type`, `inputmode`, `autocomplete` [D 06].
 - Thông báo chỉ hiển thị trong ứng dụng (biểu tượng chuông, danh sách), không dùng thông báo đẩy hay Notification API của trình duyệt [OQ-09][OQ-16].
 - **Focus sau khi đổi state:** muốn focus hoặc cuộn tới phần tử mà state vừa đổi sẽ mở khoá, hiện ra hay thay nội dung thì làm trong `useEffect` chạy sau render, không gọi `focus()` ngay sau `setState` (lúc đó DOM còn là bản cũ, phần tử có thể đang `disabled` hoặc chưa có). Sai: `setLocked(false); chipRef.current?.focus()`. Đúng: `setLocked(false); setFocusRequest((n) => n + 1)` rồi `useEffect(() => { … .focus() }, [focusRequest])`. *(Thêm 26/11 sau review `diagnosis` U2.)*
+- **Giá trị nhập bị chuẩn hoá trước khi áp dụng** (cắt về `max`/`min` của ô ngày, cắt độ dài chuỗi tìm kiếm…): chuẩn hoá trước, kiểm lỗi trên giá trị đã chuẩn hoá, rồi ghi giá trị đó lại vào ô. Ô nhập không được hiện giá trị khác với giá trị đang áp dụng. Sai: `setDraft(next); if (error(next)) return; onChange({ ...next, to: min(next.to, today) })`. Đúng: `const fixed = { ...next, to: min(next.to, today) }; setDraft(fixed); if (error(fixed)) return; onChange(fixed)`. *(Thêm 30/11 sau review `dashboard`.)*
 
 ## 8. Kiểm tra trước khi báo xong
 

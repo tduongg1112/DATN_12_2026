@@ -49,6 +49,8 @@ import type {
 import type { ResultType } from "@/lib/types/diagnosis"
 import { cn } from "@/lib/utils"
 
+import { DASHBOARD_EMPTY_ICON } from "./dashboard-view"
+
 const RESULT_TYPES: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
 
 /** Bộ lọc S2 trên URL: `?result=&crop=&disease=` (design_system/screens/dashboard.md). */
@@ -111,6 +113,18 @@ export function DashboardDiagnosesView() {
     router.replace(dashboardDiagnosesHref(range, { ...filter, page: next }))
   }
 
+  // `?page=` vượt số trang (sửa URL tay): về trang cuối thay vì hiện bảng chỉ có hàng tiêu đề.
+  const overflowHref =
+    data && data.total > 0 && data.items.length === 0
+      ? dashboardDiagnosesHref(range, {
+          ...filter,
+          page: Math.ceil(data.total / data.pageSize),
+        })
+      : null
+  React.useEffect(() => {
+    if (overflowHref) router.replace(overflowHref)
+  }, [router, overflowHref])
+
   // Dòng tóm tắt bộ lọc (mô tả page header): khoảng · dạng kết quả · loại cây · bệnh · tổng.
   const first = data?.items[0]
   const summary = [
@@ -130,13 +144,13 @@ export function DashboardDiagnosesView() {
         <ErrorState message={list.error.message} onRetry={list.reload} />
       </div>
     )
-  } else if (!data) {
+  } else if (!data || overflowHref) {
     content = <RowsSkeleton />
   } else if (data.total === 0) {
     content = (
       <EmptyState
         illustration="dashboard-empty"
-        icon={ImageOff}
+        icon={DASHBOARD_EMPTY_ICON}
         message={T.EMPTY}
       />
     )

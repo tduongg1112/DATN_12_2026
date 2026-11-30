@@ -658,4 +658,5 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
 - Dương duyệt OQ-61 → OQ-65, TD-35 (30/11); tài liệu `dashboard` chuyển REVIEWED rồi code theo `design_system/screens/dashboard.md` (U2 đã viết theo DS v2 ngày 27/11).
 - **Thành phần dùng chung thêm:** `ds/line-chart.tsx`, `ds/donut-chart.tsx`, `ds/bar-chart.tsx` (DS 7.19, TD-34), `hooks/use-element-size.ts`; `ds/segmented.tsx` có prop `disabled`.
 - Chi tiết cài đặt, câu chữ ✎ mới và evidence: `design_system/screens/dashboard.md` mục "Ghi chú khi code".
+- `/review-code dashboard` (30/11): `ds/bar-chart.tsx` dưới 768 vẽ cột ngang, mỗi hàng cao 44 (7 cột dọc ở 360 chỉ rộng 42 và cắt tên). Thêm hai quy tắc: chuẩn hoá giá trị nhập (fe-coding-rules mục 7), hàng phần tử chia đều theo số mục (ui-design-rules mục 2). Chụp lại `S1-dashboard-390`, `S1-tuy-chon-390`.
 

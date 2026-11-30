@@ -70,6 +70,11 @@ export const DASHBOARD_TEXT = {
   DISEASE_COUNT: "Số bệnh",
   TOTAL: "Tổng",
   EMPTY: "Chưa có dữ liệu trong khoảng thời gian này",
+  /**
+   * ✎ mới (30/11, sau review): card "Bệnh phát hiện nhiều nhất" khi khoảng có lượt nhưng
+   * không có lượt "Phát hiện bệnh" (câu `EMPTY` sẽ sai vì khoảng vẫn có dữ liệu).
+   */
+  NO_DISEASE: "Chưa có lượt phát hiện bệnh trong khoảng thời gian này",
   /** ✎ mới (30/11): tiêu đề cột ngày của bảng số liệu ẩn (trình đọc màn hình) của biểu đồ đường. */
   DAY: "Ngày",
   NO_VALUE: "—",

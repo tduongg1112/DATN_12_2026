@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ChartColumn } from "lucide-react"
 
 import { BarChart } from "@/components/ds/bar-chart"
 import { DonutChart, type DonutSegment } from "@/components/ds/donut-chart"
@@ -62,9 +62,12 @@ const RESULT_COLORS: Record<ResultType, DonutSegment["color"]> = {
 }
 const RESULT_ORDER: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
 
+/** Icon dự phòng của trạng thái rỗng (DS 7.14) khi tắt minh hoạ; dùng chung S1, S2. */
+export const DASHBOARD_EMPTY_ICON = ChartColumn
+
 /** Lưới 8 + 4 (DS 8); dưới 1024 xếp dọc, mỗi card rộng hết. */
 const PAIR_CLASS = "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6"
-/** Biểu đồ đường và cột: cao 200 (mobile), 240 (từ 768). */
+/** Biểu đồ đường: cao 200 (mobile), 240 (từ 768). Biểu đồ cột: 240 từ 768, dưới 768 là cột ngang. */
 const CHART_HEIGHT = "h-50 md:h-60"
 
 /**
@@ -313,10 +316,18 @@ function SeeLink({
   )
 }
 
-/** BR-06: khoảng không có lượt nào thì thay biểu đồ bằng minh hoạ nhỏ. */
-function EmptyChart() {
+/**
+ * BR-06: khoảng không có lượt nào thì thay biểu đồ bằng minh hoạ nhỏ. `message` khác chỉ dùng
+ * cho card bệnh nhiều nhất khi khoảng có lượt nhưng không có lượt "Phát hiện bệnh".
+ */
+function EmptyChart({ message = T.EMPTY }: { message?: string }) {
   return (
-    <EmptyState illustration="dashboard-empty" size="sm" message={T.EMPTY} />
+    <EmptyState
+      illustration="dashboard-empty"
+      icon={DASHBOARD_EMPTY_ICON}
+      size="sm"
+      message={message}
+    />
   )
 }
 
@@ -376,7 +387,7 @@ function CropCard({
           formatValue={T.COUNT_UNIT}
           formatNumber={formatCount}
           columns={[T.CROP, T.COUNT]}
-          className={CHART_HEIGHT}
+          className="h-60"
         />
       )}
     </Card>
@@ -449,7 +460,9 @@ function TopDiseasesCard({
       <SectionHeader title={T.TOP_DISEASES} className={FLUSH_HEADER} />
       {rows.length === 0 ? (
         <div className="px-4 pb-4 md:px-6 md:pb-6">
-          <EmptyChart />
+          <EmptyChart
+            message={data.diagnoses.total === 0 ? T.EMPTY : T.NO_DISEASE}
+          />
         </div>
       ) : (
         <>
