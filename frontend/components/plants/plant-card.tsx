@@ -37,7 +37,7 @@ export function PlantCard({ plant }: { plant: PlantCardData }) {
         src={plant.avatarUrl}
         alt=""
         iconSize={48}
-        className="mb-2 aspect-video rounded-md"
+        className="aspect-video rounded-md"
       >
         {/* Đặt trên ảnh chỉ tag có nền riêng (DS 5.3). */}
         <HealthStatus

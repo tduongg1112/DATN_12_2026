@@ -49,7 +49,7 @@ paths:
   - Tài khoản: số lần đăng nhập sai và thời gian khoá (5 lần, 15 phút [ERD][OQ-02]), JWT secret và thời hạn access/refresh, `ADMIN_EMAIL`, `ADMIN_PASSWORD` [ERD 7.1], `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` [TD-13].
   - Hạ tầng: `PORT`, `DB_*`, `REDIS_HOST`, `REDIS_PORT` [TD-03], cấu hình S3 (bucket, region, khoá truy cập, thời hạn presigned URL) [TD-01], URL frontend cho CORS.
   - Thư viện bệnh: số bệnh N và số ngày (30) cho "Đang phổ biến" [OQ-28].
-- Ngưỡng độ tin cậy `AI_CONFIDENCE_THRESHOLD` **tạm** mặc định 0.6 trong `env.validation.ts` [TD-26] cho tới khi nhóm AI chốt (OQ-06). Không đổi sang số khác khi chưa hỏi Dương. Test dùng giá trị đặt riêng trong test.
+- Ngưỡng độ tin cậy `AI_CONFIDENCE_THRESHOLD` mặc định **0.9** trong `env.validation.ts`, theo model card của nhóm AI [OQ-68, chốt 26/11 cho bản build; trước đó tạm 0.6, TD-26]. Không đổi sang số khác khi chưa hỏi Dương. Test dùng giá trị đặt riêng trong test.
 - Khoá mới ghi vào `backend/.env.example`. Khoá bí mật (S3, Google, JWT) để trống hoặc giá trị mẫu vô hại. **Không đọc và không sửa `.env`.**
 
 ## 4. Xác thực và phân quyền
@@ -94,7 +94,8 @@ Toàn bộ quy tắc ở tầng ứng dụng (Bảng 6.5) được liệt kê �
 
 - Chỉ gọi qua **một interface client duy nhất** trong mô-đun `diagnosis`, có hai bản cài chọn theo `AI_MODE` [TD-04]:
   - `http`: gọi AI service thật theo hợp đồng ở `technical_overview.md` mục 5.
-  - `mock`: `predict` trả top-3 lấy từ `model_labels` đang dùng; `getLabels` trả danh sách cố định `MOCK_MODEL_LABELS` (11 mã của seed dev và 3 mã chưa gán) [TD-31]. Ép được lỗi và timeout (qua cấu hình hoặc tham số test) để kiểm thử luồng `FAILED`.
+  - `mock`: `predict` trả top-k lấy từ `model_labels` đang dùng; `getLabels` trả danh sách cố định `MOCK_MODEL_LABELS` = đúng 32 mã lớp của 7 mô hình thật [TD-31; đổi 26/11, trước đó 11 mã seed dev và 3 mã chưa gán]. Ép được lỗi và timeout (qua cấu hình hoặc tham số test) để kiểm thử luồng `FAILED`.
+  - AI service thật nằm ở `ai_service/` (FastAPI, cổng 8000) [TD-36]. Loại cây có ít hơn `top_k` lớp thì AI trả và giao diện hiện hết các lớp đó [OQ-69].
 - **Luôn** gửi `crop_code` của loại cây người dùng đã chọn. Chọn loại cây là bắt buộc; request thiếu loại cây thì từ chối, không gọi AI [OQ-05, chốt 22/11]. Mô hình chạy trên server [OQ-18].
 - Ghi lượt chẩn đoán `PROCESSING` **trước** khi gọi AI. Quá thời gian chờ hoặc lỗi thì chuyển `FAILED` và ghi `completed_at` [ERD 7.4].
 - Không resize hay chuẩn hoá ảnh ở backend. Việc đó thuộc AI service [FL].

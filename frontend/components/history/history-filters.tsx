@@ -55,14 +55,15 @@ export function HistoryFilters(props: HistoryFiltersProps) {
 
   return (
     <div className={cn("grid grid-cols-1 gap-4", props.className)}>
-      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4">
+      {/* Mốc 1024 như bảng (screens/history.md): dưới 1024 mỗi thứ một hàng, ô tìm rộng hết. */}
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
         <SearchField
           value={props.text}
           onChange={props.onTextChange}
           label={T.SEARCH_LABEL}
           clearLabel={T.CLEAR_SEARCH}
           maxLength={QUERY_MAX_LENGTH}
-          className="md:flex-none"
+          className="md:w-full lg:w-80 lg:flex-none"
         />
         {props.crops ? (
           <FilterChipSelect<number>
@@ -78,7 +79,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           <Skeleton className="h-8 w-56 rounded-full" />
         )}
       </div>
-      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-4">
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-4">
         <Segmented<ResultOption>
           options={RESULT_OPTIONS}
           value={props.resultType ?? ALL_RESULTS}
@@ -89,7 +90,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           className="min-w-0"
         />
         <div className="grid min-w-0 gap-1">
-          <div className="grid grid-cols-2 gap-2 md:flex md:gap-4">
+          <div className="grid grid-cols-2 gap-2 lg:flex">
             <DateField
               label={T.FROM_DATE}
               value={props.fromDate}
@@ -127,8 +128,8 @@ export function HistoryFilters(props: HistoryFiltersProps) {
 }
 
 /**
- * Ô ngày `input type="date"` theo kiểu ô nhập DS 7.2 (OQ-42). Từ 768 nhãn nằm bên trái ô,
- * cách 8, ô rộng 160; dưới 768 nhãn nằm trên ô, ô cỡ L.
+ * Ô ngày `input type="date"` theo kiểu ô nhập DS 7.2 (OQ-42). Từ 1024 nhãn nằm bên trái ô,
+ * cách 8, ô rộng 160; dưới 1024 nhãn nằm trên ô, hai ô chia đôi (mobile: ô cỡ L).
  */
 function DateField({
   label,
@@ -149,7 +150,7 @@ function DateField({
 }) {
   const id = React.useId()
   return (
-    <div className="grid min-w-0 gap-1 md:flex md:items-center md:gap-2">
+    <div className="grid min-w-0 gap-1 lg:flex lg:items-center lg:gap-2">
       <label
         htmlFor={id}
         className="type-body font-medium whitespace-nowrap text-fg-subtle"
@@ -165,7 +166,7 @@ function DateField({
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
-        className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS.md, "md:w-40")}
+        className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS.md, "lg:w-40")}
       />
     </div>
   )

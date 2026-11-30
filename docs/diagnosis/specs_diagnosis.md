@@ -42,8 +42,8 @@
 | BR-09 | [AI] Gọi AI service với `top_k = 3`, **luôn** kèm `crop_code` của loại cây đã chọn (OQ-05 đổi 22/11: mô hình cho kết quả tốt hơn nhiều khi biết loại cây). AI trả các lớp có khả năng cao nhất kèm xác suất, `model_version`, `inference_ms`. Cây có ít hơn 3 lớp (ớt chuông: 2) thì trả và hiển thị hết số lớp (OQ-69, 26/11) | C4 bước 9–10; ERD 4.11, 7.4; FL; OQ-05; OQ-69 |
 | BR-10 | [AI] AI không phản hồi trong 15 giây hoặc báo lỗi: thông báo "Hệ thống đang bận, vui lòng thử lại sau", giữ ảnh để thử lại, đặt lượt là `FAILED` và ghi `completed_at`. Thời gian chờ để trong cấu hình | C4 10.1 ("define sau"); ERD 7.4 |
 | BR-11 | Tra từng `class_code` trong `model_labels` (`is_active = true`). Có mã không tìm thấy thì coi là lỗi cấu hình: `FAILED`, ghi log mức ERROR và tạo thông báo trong ứng dụng cho mọi ADMIN, không gửi trùng cho cùng một `class_code` | ERD 6.5, 7.4; OQ-26 |
-| BR-12 | [AI] Xác định dạng kết quả (Bảng 4.4): xác suất hạng 1 < ngưỡng thì `UNCERTAIN`; nhãn hạng 1 là `HEALTHY` thì `HEALTHY`; còn lại `DISEASE`. **Một ngưỡng chung** cho mọi loại cây, để trong cấu hình; giá trị chờ nhóm AI | C4 bước 11, Bảng 4.4; ERD 6.5; OQ-06 |
-| BR-13 | Trong **một giao dịch**: ghi 3 dòng `diagnosis_predictions` (`rank_no` 1..3), đặt `status = COMPLETED`, `result_type`, `model_version`, `inference_ms`, `completed_at` | ERD 6.5, 7.4 |
+| BR-12 | [AI] Xác định dạng kết quả (Bảng 4.4): xác suất hạng 1 < ngưỡng thì `UNCERTAIN`; nhãn hạng 1 là `HEALTHY` thì `HEALTHY`; còn lại `DISEASE`. **Một ngưỡng chung** cho mọi loại cây, để trong cấu hình; giá trị 0.9 theo model card cho bản build (OQ-68, 26/11), ngưỡng cuối cùng nhóm chốt sau | C4 bước 11, Bảng 4.4; ERD 6.5; OQ-06; OQ-68 |
+| BR-13 | Trong **một giao dịch**: ghi các dòng `diagnosis_predictions` theo số dự đoán AI trả (tối đa 3, `rank_no` 1..n; cây ít hơn 3 lớp thì ít dòng hơn, BR-09, OQ-69), đặt `status = COMPLETED`, `result_type`, `model_version`, `inference_ms`, `completed_at` | ERD 6.5, 7.4 |
 | BR-14 | Lượt chẩn đoán được **tự động lưu vào lịch sử tra cứu** với mọi dạng kết quả | C4 bước 13, 12c |
 
 **Hiển thị kết quả (Bảng 4.4)**
@@ -117,3 +117,4 @@ Ngoài phạm vi specs này (Could): DIAG-08 heatmap (phụ thuộc phần diễ
 | 20/11/2026 | 0.1 | Tách từ C4 v0.2, ERD-doc, FL v0.2 khi dựng workflow | Claude (chờ Dương duyệt) |
 | 20/11/2026 | 0.2 | Build-first: áp OQ-05, 06, 07, 12, 14, 15, 22, 26, DC-05, DC-06, TD-01, TD-04. Sửa US-04, BR-09, BR-11, BR-12, BR-26, BR-27. Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | OQ-05 đổi: chọn loại cây bắt buộc. Sửa US-04, BR-07, BR-09, mục 4 (`crop_id` NOT NULL), mục 7 | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.4 | Khớp sau `cea1a47`: BR-12 ngưỡng 0.9 (OQ-68); BR-13 ghi n dòng dự đoán theo BR-09 (OQ-69) | Claude theo quyết định của Dương |

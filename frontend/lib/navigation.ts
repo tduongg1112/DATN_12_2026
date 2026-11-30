@@ -106,7 +106,7 @@ export function cropEditHref(id: number): string {
   return `${ROUTES.catalogCrops}/edit?id=${id}`
 }
 
-/** "Xem tất cả" kèm bộ lọc trên URL, để quay lại vẫn giữ bộ lọc (design/screens/disease_library.md S2). */
+/** "Xem tất cả" kèm bộ lọc trên URL, để quay lại vẫn giữ bộ lọc (design_system/screens/disease_library.md S2). */
 export function libraryHref(filter: {
   cropId?: number | null
   q?: string
@@ -163,7 +163,7 @@ export function diagnosisResultHref(id: number): string {
 
 /**
  * Lịch sử tra cứu kèm bộ lọc trên URL, để quay lại từ chi tiết vẫn giữ bộ lọc
- * (design/screens/history.md S1): `?q=&crop=&result=&from=&to=`.
+ * (design_system/screens/history.md S1): `?q=&crop=&result=&from=&to=`.
  */
 export function historyHref(filter: {
   q?: string

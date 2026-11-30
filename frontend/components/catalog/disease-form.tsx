@@ -308,7 +308,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     <form
       noValidate
       onSubmit={submit}
-      className="grid grid-cols-1 gap-4 max-md:pb-14 lg:grid-cols-12 lg:items-start lg:gap-6"
+      className="grid grid-cols-1 gap-4 max-md:pb-16 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
       <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">
         <Card className="min-w-0">

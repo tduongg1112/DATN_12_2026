@@ -41,7 +41,12 @@ export function DiseaseDetailView() {
   )
 
   // Thiếu id, id sai, hoặc bệnh không còn công khai (BR-01) đều coi là không tìm thấy.
-  if (id === null || error?.status === 404 || error?.status === 400) {
+  // Rẽ nhánh theo `code`, không theo status (fe-coding-rules mục 5).
+  if (
+    id === null ||
+    error?.code === "DISEASE_NOT_FOUND" ||
+    error?.code === "VALIDATION_ERROR"
+  ) {
     return (
       <Card>
         <EmptyState
@@ -88,8 +93,8 @@ export function DiseaseDetailContent({
     <div
       className={cn(
         "grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
-        // Mobile: chừa chỗ cho nút "Chẩn đoán cây của bạn" dính đáy (cao 40 + cách 16).
-        !preview && "pb-14 md:pb-0"
+        // Mobile: chừa chỗ cho nút "Chẩn đoán cây của bạn" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+        !preview && "pb-16 md:pb-0"
       )}
     >
       <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">

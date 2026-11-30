@@ -6,7 +6,7 @@
 
 - **Hệ thống hỗ trợ quản lý sức khoẻ cây trồng**, đồ án tốt nghiệp PTIT 2026, nhóm 3 người.
 - Web app responsive chạy trên máy tính và điện thoại. Sau này đóng gói thành app, không code mobile thuần.
-- Lõi: chẩn đoán bệnh trên lá cây từ ảnh. Backend gọi AI service (mô hình lai CNN–Mamba do nhóm AI xây). 5 loại cây: lúa, ngô, cà chua, ớt, khoai tây.
+- Lõi: chẩn đoán bệnh trên lá cây từ ảnh. Backend gọi AI service (`ai_service/`, 7 mô hình PlantXMamba lai CNN–Mamba do nhóm AI giao). 7 loại cây: lúa, ngô, cà chua, ớt chuông, khoai tây, táo, nho (OQ-66, OQ-67).
 - 2 vai trò USER và ADMIN; ADMIN dùng được mọi chức năng của USER (OQ-22). Bắt buộc đăng nhập (email hoặc Google), không có chế độ khách.
 - Nghiệp vụ chi tiết: `project_overview.md`. Kỹ thuật: `technical_overview.md`. Giao diện: `design_overview.md`.
 
@@ -31,7 +31,8 @@ code/
 │   ├── _templates/           Mẫu các loại tài liệu feature
 │   └── <feature>/            specs_, api_, database_design_, test_case_, test_plan_, test_report_ + evidence/
 ├── backend/                  NestJS 12 + TypeORM + PostgreSQL
-└── frontend/                 Next.js 16 + Tailwind v4 + shadcn/ui (có AGENTS.md riêng, phải đọc)
+├── frontend/                 Next.js 16 + Tailwind v4 + shadcn/ui (có AGENTS.md riêng, phải đọc)
+└── ai_service/               FastAPI + PyTorch CPU, suy luận 7 mô hình (TD-36; README riêng)
 ```
 
 Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4, tài liệu Class/ERD, Function List, sơ đồ. Design system cũ `../design/` (bản homai, mobile) chỉ còn để tra lịch sử; gặp đường dẫn `../design/…` trong tài liệu cũ thì đọc bản tương ứng trong `design_system/`. Danh sách và thứ tự ưu tiên ở `project_overview.md` mục 9. Lần đầu đọc file ngoài repo, Claude Code sẽ hỏi xác nhận, hãy đồng ý.

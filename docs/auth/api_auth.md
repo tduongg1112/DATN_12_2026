@@ -31,7 +31,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
 |---|---|
 | Access token | JWT ký bằng `JWT_ACCESS_SECRET`, payload `{ sub: userId, role }`, hạn `JWT_ACCESS_EXPIRES_IN` (30 phút, TD-16). Trả trong body; frontend giữ trong bộ nhớ, gửi bằng `Authorization: Bearer` |
 | Refresh token | JWT ký bằng `JWT_REFRESH_SECRET`, payload `{ sub: userId, sid, jti }` (`sid` = mã phiên ngẫu nhiên của một thiết bị; `jti` ngẫu nhiên để hai lần xoay vòng trong cùng một giây vẫn ra token khác nhau), hạn `JWT_REFRESH_EXPIRES_IN` (7 ngày, TD-16) |
-| Cookie | Tên `refresh_token`; `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` = thời hạn còn lại của token; `Secure` khi `NODE_ENV=production` |
+| Cookie | Tên `refresh_token`; `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Expires` = thời điểm hết hạn của token (tương đương `Max-Age` = thời hạn còn lại); `Secure` khi `NODE_ENV=production` |
 | Redis | Khoá `auth:rt:<sid>` → `{ userId, hash }`, `hash` = SHA-256 của refresh token. TTL = thời hạn token. Mỗi thiết bị một phiên; đăng xuất chỉ xoá phiên hiện tại (FL AUTH-03) |
 | Xoay vòng | Mỗi lần A3 thành công: cấp refresh token mới cùng `sid`, ghi đè `hash` và đặt lại TTL 7 ngày. Token cũ hết dùng được |
 
@@ -89,7 +89,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
 - **Xử lý (BR-07, BR-08, data_model mục 5):**
   1. Tìm theo email. Không có, hoặc tài khoản không có `password_hash` (chỉ dùng Google) → 401 `AUTH_INVALID_CREDENTIALS`. Vẫn chạy một lần so sánh bcrypt giả để thời gian phản hồi không lộ email có tồn tại hay không.
   2. `locked_until > hiện tại` → 423 `AUTH_ACCOUNT_LOCKED`. Không kiểm tra mật khẩu, không tăng bộ đếm.
-  3. Sai mật khẩu → tăng `failed_login_count` (một câu `UPDATE … SET failed_login_count = failed_login_count + 1 RETURNING`, an toàn khi gửi đồng thời). Đạt `AUTH_MAX_FAILED_LOGINS` (5) → `locked_until = hiện tại + AUTH_LOCK_MINUTES` (15) và trả 423; chưa đạt → 401. Cách đếm sau khi hết khoá: OQ-31.
+  3. Sai mật khẩu → tăng bộ đếm và khoá trong **một** câu `UPDATE … RETURNING locked_until` (an toàn khi gửi đồng thời; Q4 + Q5 của database design): lần sai thứ `AUTH_MAX_FAILED_LOGINS` (5) thì `locked_until = hiện tại + AUTH_LOCK_MINUTES` (15), `failed_login_count = 0` và trả 423; chưa đạt → 401. Câu lệnh chỉ chạy khi tài khoản chưa bị khoá; yêu cầu khác vừa khoá thì đọc lại `locked_until` và trả 423. Cách đếm sau khi hết khoá: OQ-31.
   4. Đúng mật khẩu → `failed_login_count = 0`, `locked_until = NULL`, tạo phiên.
 - **Lỗi:**
 
@@ -121,7 +121,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
 
 - **Quyền:** công khai (access token có thể đã hết hạn lúc đăng xuất); đọc cookie `refresh_token`.
 - **Request:** không có body.
-- **Response 204:** luôn trả 204, kèm xoá cookie (`Max-Age=0`, cùng `Path`). Token hợp lệ thì xoá `auth:rt:<sid>` khỏi Redis (BR-12, FL AUTH-03).
+- **Response 204:** luôn trả 204, kèm xoá cookie (`Expires` về quá khứ qua `res.clearCookie`, cùng `Path`). Token hợp lệ thì xoá `auth:rt:<sid>` khỏi Redis (BR-12, FL AUTH-03).
 - **Lỗi:** không có. Gọi lại nhiều lần vẫn 204.
 - **Ghi dữ liệu:** chỉ Redis.
 
@@ -265,3 +265,4 @@ Không làm ở bản này: quên mật khẩu (AUTH-05, OQ-03); đăng xuất m
 | 21/11/2026 | 0.1 | Sinh từ specs v0.2 (build-first, thay `/gen-docs`) | Claude |
 | 21/11/2026 | 0.2 | Áp quyết định của Dương: TD-14 (trung lập S3/Cloudinary), TD-16 (access 30 phút), OQ-31 → 35, TD-21 → 23 | Claude theo quyết định của Dương |
 | 21/11/2026 | 0.3 | Khớp với code: `jti` trong refresh token, giới hạn cứng 20 MB của multer, `resolveUrl`; thêm mục nợ kỹ thuật | Claude |
+| 30/11/2026 | 0.4 | Khớp code (cross-check 28/11): A2 bước 3 tăng bộ đếm và khoá trong một câu UPDATE; cookie dùng `Expires` thay `Max-Age` | Claude |

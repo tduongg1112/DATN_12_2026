@@ -155,7 +155,7 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 
 | Màn | File | Thể hiện (DS 7.14, 5.2) | Câu |
 |---|---|---|---|
-| Trang không tồn tại | `app/not-found.tsx` | Nền `canvas`, `EmptyState` cả trang: minh hoạ `not-found.png` 160, câu chính, nút Primary | "Không tìm thấy trang." · nút "Về trang chủ" (OQ-30, chờ duyệt) |
+| Trang không tồn tại | `app/not-found.tsx` | Nền `canvas`, `EmptyState` cả trang: minh hoạ `not-found.png` 160, câu chính, nút Primary. Bọc `RequireAuth`: chưa đăng nhập thì chuyển tới `/login` như mọi trang khác (BR-01, Dương chốt 29/11) | "Không tìm thấy trang." · nút "Về trang chủ" (OQ-30, chờ duyệt) |
 | Lỗi không lường trước | `app/error.tsx` | Nền `canvas`, `ErrorState` giữa vùng nội dung, nút "Thử lại" | "Đã có lỗi xảy ra, vui lòng thử lại sau" (`CLIENT_ERRORS.INTERNAL_ERROR`, OQ-29) |
 | Không có quyền (USER mở trang quản trị) | `lib/auth/require-auth.tsx` | Nền `canvas`, `EmptyState` cả trang; DS 5.2 không có minh hoạ riêng nên dùng phương án dự phòng: icon `ShieldAlert` trong ô tròn 64; nút Primary | "Bạn không có quyền truy cập trang này." · "Về trang chủ" (OQ-30) |
 | Đang kiểm tra phiên (mọi trang cần đăng nhập) | `lib/auth/require-auth.tsx` | Nền `canvas`, `PageSkeleton` với padding khung trang (16 / 24 / 32) | Nhãn ẩn "Đang kiểm tra phiên đăng nhập" |

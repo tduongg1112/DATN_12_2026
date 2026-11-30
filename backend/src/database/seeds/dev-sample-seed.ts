@@ -238,7 +238,7 @@ async function fillSampleIntervals(
   return { crops: cropsFilled, diseases: diseasesFilled };
 }
 
-/** Cần chạy sau base seed (cần 5 loại cây). Chạy lại không tạo trùng. */
+/** Cần chạy sau base seed (cần các loại cây của base seed). Chạy lại không tạo trùng. */
 export async function runDevSampleSeed(manager: EntityManager): Promise<{
   diseasesCreated: number;
   diseasesFilled: number;

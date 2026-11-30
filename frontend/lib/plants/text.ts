@@ -1,5 +1,5 @@
 /**
- * Chữ giao diện của feature `my_plants` (design/screens/my_plants.md). Câu lấy từ C4 hoặc
+ * Chữ giao diện của feature `my_plants` (design_system/screens/my_plants.md). Câu lấy từ C4 hoặc
  * specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 23/11 (OQ-51).
  */
 export const PLANTS_TEXT = {

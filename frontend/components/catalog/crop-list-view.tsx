@@ -180,7 +180,7 @@ function RowActions({
   return (
     <div className="relative z-10 flex justify-end gap-1">
       <IconButton
-          size={large ? "icon-lg" : undefined}
+        size={large ? "icon-lg" : undefined}
         label={
           crop.status === "ACTIVE"
             ? T.HIDE_NAMED(crop.name)
@@ -198,7 +198,9 @@ function RowActions({
       </IconButton>
       <IconButton
         size={large ? "icon-lg" : undefined}
-        label={T.EDIT_NAMED(crop.name)} href={cropEditHref(crop.id)}>
+        label={T.EDIT_NAMED(crop.name)}
+        href={cropEditHref(crop.id)}
+      >
         <Pencil aria-hidden />
       </IconButton>
     </div>

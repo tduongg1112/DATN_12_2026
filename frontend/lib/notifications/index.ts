@@ -1,5 +1,5 @@
 /**
- * Chữ giao diện thông báo (design/screens/my_plants.md S6). Câu ✎ do Claude soạn, Dương duyệt
+ * Chữ giao diện thông báo (design_system/screens/my_plants.md S6). Câu ✎ do Claude soạn, Dương duyệt
  * 23/11 (OQ-51).
  */
 export const NOTIFICATIONS_TEXT = {
@@ -18,7 +18,7 @@ export const NOTIFICATIONS_TEXT = {
 
 /** N1: 20 thông báo mỗi lần. */
 export const NOTIFICATIONS_PAGE_SIZE = 20
-/** Tải lại số chưa đọc mỗi 60 giây khi tab đang hiện (design/screens/my_plants.md S6). */
+/** Tải lại số chưa đọc mỗi 60 giây khi tab đang hiện (design_system/screens/my_plants.md S6). */
 export const UNREAD_POLL_MS = 60_000
 
 /*

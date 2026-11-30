@@ -77,7 +77,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend:
 - Mã cũ `P` của `D` (hoặc `C`) bị thay hoặc bỏ trống: đặt `P.is_active = false`, **giữ** `disease_id` để lịch sử chẩn đoán vẫn đọc được (BR-19). Không xoá nhãn khi đổi mã.
 - Hệ quả cần biết: mã `P` nếu vẫn còn trong mô hình sẽ thành "Chưa gán" ở M1, và lượt chẩn đoán ra `P` sẽ `FAILED`, báo ADMIN (`diagnosis` BR-11) cho tới khi `P` được gán lại. Gán lại `P` cho bệnh khác thì các lượt cũ có `P` hiển thị bệnh mới: đây chính là "chỉ cần cập nhật ánh xạ" của C4.
 - Cùng một giao dịch với việc lưu bệnh hoặc loại cây (BR-10; be-coding-rules mục 6).
-- Backend **không** kiểm tra `X` có trong mô hình đang dùng hay không (phải gọi AI, TD-31 ✎). Giao diện chỉ cho chọn từ M1. Cũng chưa kiểm tra được `X` có đúng loại cây không, vì `GET /labels` chưa có thông tin loại cây (TD-19, chờ nhóm AI).
+- Backend **không** kiểm tra `X` có trong mô hình đang dùng hay không (phải gọi AI, TD-31 ✎). Giao diện chỉ cho chọn từ M1. Cũng chưa kiểm tra được `X` có đúng loại cây không, vì `GET /labels` chỉ trả mảng chuỗi `class_code`, không kèm loại cây (TD-19, chốt 26/11). Cách chặn gán mã của loại cây khác: chờ Dương và nhóm AI quyết định.
 - **Đổi loại cây của bệnh** chỉ được khi bệnh chưa có dòng nhãn nào (kể cả nhãn đã tắt), vì khoá ngoại kép `(disease_id, crop_id)` của `model_labels` buộc nhãn và bệnh cùng loại cây. Có rồi thì 409 `DISEASE_CROP_LOCKED` ✎ "Không thể đổi loại cây của bệnh đã gán mã lớp". Giao diện khoá chọn loại cây khi `cropLocked = true`.
 
 **Ảnh (TD-01, TD-14):** cột ảnh lưu khoá đối tượng; API trả URL qua `StorageService.resolveUrl`. JPG/PNG ≤ 10 MB, sai thì 400 "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB". Thư mục `diseases` cho ảnh minh hoạ, `crops` cho ảnh loại cây (đã có trong `STORAGE_FOLDERS`). Lưu ảnh trước rồi ghi CSDL; ghi lỗi thì xoá ảnh vừa lưu; ảnh bị gỡ hoặc bị thay thì xoá trong kho **sau** khi giao dịch xong (như `my_plants`).
@@ -367,3 +367,4 @@ BR-01: tên bệnh, loại cây, mã lớp, trạng thái, nổi bật, ngày c�
 | 24/11/2026 | 0.1 | Sinh từ specs catalog v0.2 (build-first). Chờ duyệt OQ-53 → OQ-60, TD-31 → TD-33 | Claude |
 | 25/11/2026 | 0.2 | Dương duyệt: OQ-53 → OQ-60, TD-32, TD-33 theo đề xuất; TD-31 phương án A. Chuyển REVIEWED | Claude theo quyết định của Dương |
 | 25/11/2026 | 0.3 | Code xong; mục "Ghi chú cài đặt" | Claude |
+| 30/11/2026 | 0.4 | Khớp code sau `cea1a47` và đợt sửa lỗi 29/11: TD-19 đã chốt (mảng chuỗi); hai yêu cầu cùng gán một mã lớp mới trả 409 `LABEL_ASSIGNED` thay vì 500 | Claude |

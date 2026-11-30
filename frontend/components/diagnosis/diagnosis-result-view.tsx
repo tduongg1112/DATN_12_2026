@@ -141,8 +141,8 @@ function ResultContent({
       <div
         className={cn(
           "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
-          // Mobile: chừa chỗ cho nút chính dính đáy (cao 40 + cách 16).
-          primary && "max-md:pb-14"
+          // Mobile: chừa chỗ cho nút chính dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+          primary && "max-md:pb-16"
         )}
       >
         <div className="min-w-0 lg:sticky lg:top-20 lg:col-span-7">

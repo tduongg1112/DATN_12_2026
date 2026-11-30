@@ -26,7 +26,7 @@ import { PlantFollowUps } from "./reminder-sheets"
 
 /**
  * "Lưu vào cây trồng của tôi" trên màn kết quả chẩn đoán và chi tiết lịch sử (diagnosis
- * BR-22, 23; history BR-06; design/screens/my_plants.md S5). Lượt đã gắn cây thì hiện dòng
+ * BR-22, 23; history BR-06; design_system/screens/my_plants.md S5). Lượt đã gắn cây thì hiện dòng
  * "Đã lưu vào hồ sơ cây {tên}" có liên kết. `plantLink` là kết quả gắn ngay lúc chẩn đoán
  * từ hồ sơ cây (D1). Sau khi gắn: hỏi "Cây đã khỏi bệnh?" rồi "Gợi ý lịch nhắc" nếu có.
  */

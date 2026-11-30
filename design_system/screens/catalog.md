@@ -58,7 +58,7 @@
 | Bệnh `HIDDEN`, loại cây `HIDDEN` | "Ẩn" (C4) | `warning` |
 | Nhãn đã gán · chưa gán (S6) | ✎ "Đã gán" · ✎ "Chưa gán" | `success` · `warning` |
 
-**Nhãn dùng lại của `disease_library`:** nhóm tác nhân ("Nấm", "Vi khuẩn", "Virus", "Côn trùng, nhện hại", "Sinh lý"). Chip mức độ nguy hại trong form: "Thấp", "Trung bình", "Cao" (C4).
+**Nhãn dùng lại của `disease_library`:** nhóm tác nhân ("Nấm", "Vi khuẩn", "Virus", "Côn trùng, nhện hại", "Sinh lý", "Nấm noãn", "Tuyến trùng"; hai nhóm cuối thêm 26/11, OQ-71). Chip mức độ nguy hại trong form: "Thấp", "Trung bình", "Cao" (C4).
 
 **Bảng ở mọi màn (DS 7.10):** header cao 46 nền `surface-sunken`, chữ `type-body font-medium text-fg-subtle`; dòng 48 (chỉ chữ) hoặc 52 (có ảnh 40), viền trên `border-line-subtlest`, hover `bg-item-hover`. Tên ở cột đầu là liên kết phủ cả dòng (cả dòng bấm được, con trỏ `pointer`); nút ở cột thao tác nằm trên lớp phủ, luôn hiện, dùng được bằng bàn phím. Cột số căn phải, `tabular-nums`. **S1, S4 dùng bảng từ 1024, S6 từ 768** (đo khi code 27/11: bảng S1 rộng 1043, S4 rộng 710, không vừa card ở 768–1023 và cột nút bị khuất; S6 vừa từ 768). **Dưới mốc đó:** danh sách thẻ (DS 7.10 "Danh sách"): mục padding 16 0, cách nhau đường 1px `border-line-subtlest`, hover `bg-item-hover` bo 8; nút thao tác cỡ L. Chuỗi dài không có khoảng trắng (mã lớp) ngắt được ở bất kỳ đâu (`overflow-wrap: anywhere`) để không đẩy nút ra khỏi card.
 
@@ -104,12 +104,12 @@
 
 - **Page header:** nút quay lại (về S1), tiêu đề "Thêm bệnh" / ✎ "Sửa bệnh". Không có nút ở page header: mọi nút ở card "Xuất bản".
 - **Desktop (≥ 1024, lưới 12, cách 24, DS2-11):** trái 8 cột là ba card nhóm trường; phải 4 cột là card ✎ "Xuất bản", dính khi cuộn (cách mép trên 24 dưới thanh trên). Trong card, các trường xếp dọc cách 20 (DS 8 "Biểu mẫu"). Tiêu đề card `type-title` (DS 7.8), cách thân 16.
-- **Dưới 1024:** một cột theo thứ tự các card, card "Xuất bản" cuối cùng. **Dưới 768:** nút "Lưu" cỡ L rộng hết dính đáy (cách đáy 16 + safe-area, khu quản trị không có dock); nội dung chừa 56 ở cuối để nút không che.
+- **Dưới 1024:** một cột theo thứ tự các card, card "Xuất bản" cuối cùng. **Dưới 768:** nút "Lưu" cỡ L rộng hết dính đáy (cách đáy 16 + safe-area, khu quản trị không có dock); nội dung chừa 64 ở cuối (`pb-16`, thang DS 4.1) để nút không che.
 - **Card ✎ "Thông tin chung":**
   - "Loại cây" (bắt buộc): `FilterChipGroup` mọi loại cây, xuống dòng khi thiếu chỗ; loại đang ẩn có thêm chữ ✎ "(đang ẩn)". Khi `cropLocked`: chỉ còn chip của loại cây hiện tại, khoá, dòng gợi ý ✎ "Không đổi được loại cây của bệnh đã gán mã lớp."
   - "Tên bệnh" (bắt buộc, tối đa 150, `autocomplete="off"`).
   - "Tác nhân gây bệnh" (tối đa 150, gợi ý trong ô ✎ "Ví dụ: nấm Phytophthora infestans" theo ERD-doc 4.3).
-  - "Nhóm tác nhân" (bắt buộc): `FilterChipGroup` 5 nhóm.
+  - "Nhóm tác nhân" (bắt buộc): `FilterChipGroup` 7 nhóm.
   - "Mức độ nguy hại" (bắt buộc): `FilterChipGroup` "Thấp", "Trung bình", "Cao".
   - "Mã lớp mô hình": `SelectField`, mục đầu ✎ "Chưa gán", các mục sau là mã của M1. Mã đã gán chỗ khác hiện kèm ✎ "· đã gán cho {tên bệnh}" hoặc ✎ "· khoẻ mạnh – {tên loại cây}"; vẫn chọn được, khi lưu backend trả câu C4 6.2 dưới trường. Dòng gợi ý ✎ "Chọn từ danh sách nhãn của mô hình đang dùng." (lấy ý C4 bước 4). Đi từ S6 (`?classCode=`) thì chọn sẵn mã đó. M1 lỗi: trường hiện mã đang gán (nếu có) làm lựa chọn duy nhất, dòng lỗi ✎ "Không lấy được danh sách nhãn của mô hình. Vui lòng thử lại sau." và nút Text S ✎ "Thử lại" (dưới 768 cỡ L); phần còn lại của form vẫn lưu được.
 - **Card ✎ "Nội dung hiển thị":** mô tả card (`type-footnote text-fg-subtlest`, DS 7.8) ✎ "Mỗi ý một dòng. Ba mục Mô tả ngắn, Triệu chứng, Biện pháp xử lý bắt buộc khi công khai." (BR-06). Các ô nhiều dòng (`TextareaField`, DS 7.2), bộ đếm ✎ "{n}/{tối đa}" ở góc phải dưới ô:
@@ -226,7 +226,7 @@ Sidebar "Nhãn mô hình" ──► S6 ── "Thêm bệnh với mã này" ─�
 
 ## Ghi chú khi code (25/11, build-first; class cũ thay ở U2 26/11)
 
-- Code: `frontend/components/catalog/` (`disease-list-view`, `disease-form`, `image-gallery`, `disease-preview`, `class-code-field`, `crop-list-view`, `crop-form`, `labels-view`, `form-views`, `header-actions`). `library/disease-detail-view.tsx` tách `DiseaseDetailContent` (có chế độ `preview`) để S3 dùng chung. U2 bỏ `catalog-nav`, `form-fields`.
+- Code: `frontend/components/catalog/` (`disease-list-view`, `disease-form`, `image-gallery`, `disease-preview`, `class-code-field`, `crop-list-view`, `crop-form`, `labels-view`, `form-views`, `list-parts`). `library/disease-detail-view.tsx` tách `DiseaseDetailContent` (có chế độ `preview`) để S3 dùng chung. U2 bỏ `catalog-nav`, `form-fields`, `header-actions` (nút đặt trong `PageHeader`).
 - S2: "Xem trước" cần đủ loại cây, tên, nhóm tác nhân, mức độ (để dựng được trang); thiếu thì đánh dấu như khi lưu. Lưu thêm xong chuyển sang S2 sửa của bệnh vừa tạo. Ảnh đổi thứ tự bằng nút mũi tên.
 - S5: ảnh đang có bỏ được bằng nút "Bỏ ảnh" (gửi `removeImage`); ô mã loại cây tự viết hoa.
 - **U2 (27/11):** ảnh ở `docs/catalog/evidence/ui-v2/` chụp bằng tài khoản ADMIN thật (Dương cấp 27/11) với dữ liệu thật; trạng thái rỗng, lỗi, đang tải giả lập bằng cách chặn response. Dữ liệu thật chưa có bệnh nháp, bệnh ẩn hay nhãn "không còn trong mô hình", nên 6 ảnh `s2-edit-draft`, `s2-edit-hidden`, `s3-preview-draft-*`, `s6-sync-confirm-*` còn là dữ liệu giả lập (dựng từ dữ liệu thật). Mọi request ghi khi chụp đều bị chặn, CSDL không đổi.

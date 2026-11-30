@@ -38,7 +38,7 @@ S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-codin
 | `MEDIUM` | "Nguy hại trung bình" | `warning` |
 | `HIGH` | "Nguy hại cao" | `danger` |
 
-**Nhóm tác nhân** (data_model mục 1): `FUNGUS` "Nấm", `BACTERIA` "Vi khuẩn", `VIRUS` "Virus", `PEST` "Côn trùng, nhện hại", `PHYSIOLOGICAL` "Sinh lý".
+**Nhóm tác nhân** (data_model mục 1): `FUNGUS` "Nấm", `BACTERIA` "Vi khuẩn", `VIRUS` "Virus", `PEST` "Côn trùng, nhện hại", `PHYSIOLOGICAL` "Sinh lý", `OOMYCETE` "Nấm noãn", `NEMATODE` "Tuyến trùng" (hai nhóm cuối thêm 26/11, OQ-71).
 
 **Thẻ bệnh (`DiseaseCard`):**
 

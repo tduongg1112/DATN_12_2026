@@ -94,8 +94,8 @@ export function PlantsListView() {
     )
   } else {
     content = (
-      // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 40 + cách 16).
-      <div className="grid grid-cols-1 gap-4 max-md:pb-14 lg:gap-6">
+      // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+      <div className="grid grid-cols-1 gap-4 max-md:pb-16 lg:gap-6">
         <ul className={cn(GRID_CLASS, "m-0 list-none p-0")}>
           {items.map((plant) => (
             <li key={plant.id} className="min-w-0">

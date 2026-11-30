@@ -278,8 +278,8 @@ export function DiagnoseFlow() {
       <div
         className={cn(
           "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
-          // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 40 + cách 16).
-          idle && photo && "max-md:pb-14"
+          // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+          idle && photo && "max-md:pb-16"
         )}
       >
         <CropPicker

@@ -56,7 +56,7 @@
        | ✎ **mới** "Kết quả" | Ảnh đã chỉnh 40 × 40 bo 6 + tiêu đề `type-body font-medium` theo dạng kết quả (OQ-43 ✎: `DISEASE` tên bệnh, `HEALTHY` "Cây khoẻ mạnh", `UNCERTAIN` "Chưa đủ chắc chắn để kết luận"), dưới là dòng meta `type-footnote text-fg-subtlest`: loại cây · tên cây (nếu đã gắn) | Cột rộng nhất; tiêu đề quá dài thì cắt một dòng |
        | ✎ **mới** "Trạng thái" | `ResultStatus`; `DISEASE` thêm `SeverityPill` bên cạnh (Bảng 4.6: mức độ nguy hại có ở DS) | |
        | "Thời gian tra cứu" | `HH:mm, dd/MM/yyyy` (DS 9.2) | |
-       | "Độ tin cậy" | Số `type-body font-medium` kèm `%`, căn phải (DS 7.16) | Xác suất hạng 1 × 100, làm tròn |
+       | "Độ tin cậy" | Số `type-body font-medium` kèm `%`, căn phải (DS 7.16) | Xác suất hạng 1 × 100, làm tròn **xuống** (như `diagnosis` S5: lượt 0,895 với ngưỡng 0,9 hiện 89%, không hiện 90%) |
        | (xoá) | `IconButton` Text M `Trash2`, `aria-label` và tooltip ✎ "Xoá lần tra cứu: {tiêu đề}" | Ẩn khi đang chọn; tiêu đề cột ẩn "Xoá" |
 
        - Header cao 46 nền `surface-sunken`. Dòng cao 52, hover `bg-item-hover`, cả dòng bấm được (con trỏ `pointer`) sang S2; liên kết nằm ở tiêu đề và phủ cả dòng, nút xoá nằm trên lớp liên kết.

@@ -91,7 +91,7 @@
 - **Bố cục desktop (≥ 1024, khuôn Tác vụ):** giữ lưới và vị trí của S1. Card "Loại cây" ở nguyên chỗ (bố cục không nhảy), card ảnh thay cho vùng tải ảnh, card "Hướng dẫn chụp" giữ ở cột phải.
   - **Card ảnh:**
     - Vùng ảnh vuông cạnh tối đa 448, căn giữa card (cả card và nút "Tiếp tục" nằm gọn trong màn 1440 × 960). Ảnh nằm dưới khung cắt vuông (cách mép 8%), phần ngoài khung phủ tối. Kéo để dịch ảnh, phím mũi tên dịch 5% khung. Focus bàn phím: `ring-focus-brand`.
-    - Dưới ảnh, cách 16, là thanh công cụ (DS 8; `role="toolbar"`, tên cho trình đọc màn hình ✎ "Chỉnh ảnh"): nút Tertiary Gray S "Xoay" (icon `RotateCw`, xoay 90° mỗi lần) bên trái, nút Tertiary Gray S "Chụp lại" (icon `Camera`, BR-03, về S1) bên phải.
+    - Dưới ảnh, cách 16, là thanh công cụ (DS 8; `role="group"`, tên cho trình đọc màn hình ✎ "Chỉnh ảnh". Không dùng `role="toolbar"` vì vai trò này đòi di chuyển giữa các nút bằng phím mũi tên, mà ở đây chỉ có 2 nút dùng phím Tab): nút Tertiary Gray S "Xoay" (icon `RotateCw`, xoay 90° mỗi lần) bên trái, nút Tertiary Gray S "Chụp lại" (icon `Camera`, BR-03, về S1) bên phải.
     - Dưới thanh công cụ, cách 16, là 3 thanh trượt chia 3 cột: "Phóng to" ✎ (1×–3×), "Độ sáng" (50–150%), "Độ tương phản" (50–150%), mặc định 100%. Mỗi thanh có nhãn `type-body font-medium` bên trái, số `type-body text-fg-subtle` bên phải, thanh `input type="range"` cao 44 (vùng chạm).
     - Footer card (cách thân 24, căn phải): nút Primary M "Tiếp tục" (C4 bước 8).
 - **Tablet (768–1023):** một cột như S1; 3 thanh trượt vẫn chia 3 cột.
@@ -142,7 +142,7 @@
   Card nội dung có tiêu đề `CardTitle` (`type-title`). "Lưu vào cây trồng của tôi" (Secondary Brand) có ở cả 3 dạng.
 
 - **Luôn có:** ✎ "Kết quả chỉ mang tính tham khảo." (BR-20) và ✎ "Kết quả đã được lưu vào Lịch sử tra cứu." (BR-14), `type-footnote text-fg-subtlest`, cuối cột phải.
-- **Định dạng:** độ tin cậy là `xác suất × 100` làm tròn đến số nguyên, kèm `%`, không cách (DS 9.2).
+- **Định dạng:** độ tin cậy là `xác suất × 100` làm tròn **xuống** đến số nguyên, kèm `%`, không cách (DS 9.2). Làm tròn xuống để lượt dưới ngưỡng (vd 0,895 với ngưỡng 0,9, BR-12) không hiện "90%" trùng số với lượt đạt ngưỡng (sửa 29/11 sau cross-check).
 - **Dữ liệu:** vừa chẩn đoán xong thì dùng ngay kết quả của D1 (giữ trong bộ nhớ), không gọi lại. Mở lại hoặc tải lại trang thì gọi D2.
 - **Trạng thái:** page header chỉ có nút quay lại và tiêu đề, không có hàng nút.
 

@@ -33,8 +33,7 @@ Ràng buộc CSDL feature dựa vào (đã có trong migration):
 | Q1 | A1, A2, A6: tìm theo email (BR-05, 07, 04) | `findOneBy({ email })`, email đã trim + chữ thường | `uq_users_email` |
 | Q2 | A6: tìm theo Google `sub` | `findOneBy({ googleId })` | `uq_users_google_id` |
 | Q3 | A3, U1 → U3: tài khoản trong token | `findOneBy({ id })` | `pk_users` |
-| Q4 | A2: tăng bộ đếm sai mật khẩu, an toàn khi gửi đồng thời (BR-08) | `UPDATE users SET failed_login_count = failed_login_count + 1, updated_at = now() WHERE id = $1 RETURNING failed_login_count` | `pk_users` |
-| Q5 | A2: đủ số lần sai thì khoá (BR-08) | `UPDATE users SET locked_until = now() + <AUTH_LOCK_MINUTES phút>, failed_login_count = 0 WHERE id = $1` (OQ-31) | `pk_users` |
+| Q4 + Q5 | A2: tăng bộ đếm sai mật khẩu, đủ số lần thì khoá (BR-08, OQ-31). **Một câu lệnh** để an toàn khi gửi đồng thời (code gộp Q4 và Q5 của bản thiết kế đầu) | `UPDATE users SET failed_login_count = CASE WHEN failed_login_count + 1 >= $max THEN 0 ELSE failed_login_count + 1 END, locked_until = CASE WHEN failed_login_count + 1 >= $max THEN $lockUntil ELSE locked_until END, updated_at = now() WHERE id = $1 AND (locked_until IS NULL OR locked_until <= $now) RETURNING locked_until`. Không có dòng trả về (yêu cầu khác vừa khoá) thì đọc lại `locked_until` | `pk_users` |
 | Q6 | A2: đăng nhập đúng thì đếm lại từ 0 (BR-08) | `UPDATE users SET failed_login_count = 0, locked_until = NULL WHERE id = $1`. Chỉ chạy khi đang khác 0 hoặc khác NULL | `pk_users` |
 | Q7 | A6: gắn Google (BR-04) | `UPDATE users SET google_id = $2 WHERE id = $1` | `pk_users` |
 | Q8 | U2, U3: sửa hồ sơ, mật khẩu | `update({ id }, { fullName?, avatarUrl? })`, `update({ id }, { passwordHash })` | `pk_users` |
@@ -67,3 +66,4 @@ Thao tác vừa ghi CSDL vừa ghi nơi khác, thứ tự để không mất nh�
 | Ngày | Phiên bản | Nội dung | Người |
 |---|---|---|---|
 | 21/11/2026 | 0.1 | Sinh từ specs v0.2 (build-first, thay `/gen-docs`) | Claude (chờ Dương duyệt) |
+| 30/11/2026 | 0.2 | Q4, Q5 gộp thành một câu UPDATE như code (`auth.service.ts` `recordFailedLogin`) | Claude |

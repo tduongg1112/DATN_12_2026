@@ -96,22 +96,44 @@ export function HistoryListView() {
   )
 
   // --- Ô tìm (chờ 300 ms) và các bộ lọc khác ghi lên URL -----------------------
-  const [text, setText] = React.useState(() => searchParams.get("q") ?? "")
-  const [dates, setDates] = React.useState({
-    fromDate: filter.fromDate ?? "",
-    toDate: filter.toDate ?? "",
-  })
+  const [text, setText] = React.useState(filter.q)
+  const urlDates = { fromDate: filter.fromDate ?? "", toDate: filter.toDate ?? "" }
+  const [dates, setDates] = React.useState(urlDates)
   const searchTimer = React.useRef<number | undefined>(undefined)
   React.useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+
+  // URL đổi từ ngoài (bấm "Lịch sử" ở sidebar, nút quay lại) thì ô tìm và ô ngày theo URL.
+  // `pushedQ`: giá trị `q` trang này vừa ghi, để không ghi đè chữ đang gõ khi URL cập nhật.
+  const [pushedQ, setPushedQ] = React.useState<string | null>(null)
+  const [seenQ, setSeenQ] = React.useState(filter.q)
+  if (filter.q !== seenQ) {
+    setSeenQ(filter.q)
+    setPushedQ(null)
+    if (filter.q !== pushedQ) setText(filter.q)
+  }
+  const urlDatesKey = `${urlDates.fromDate}|${urlDates.toDate}`
+  const [seenDates, setSeenDates] = React.useState(urlDatesKey)
+  if (urlDatesKey !== seenDates) {
+    setSeenDates(urlDatesKey)
+    if (
+      dates.fromDate !== urlDates.fromDate ||
+      dates.toDate !== urlDates.toDate
+    ) {
+      setDates(urlDates)
+    }
+  }
 
   const applyFilter = React.useCallback(
     (next: Partial<HistoryFilter>) => {
       window.clearTimeout(searchTimer.current)
-      router.replace(historyHref({ ...filter, ...next }), { scroll: false })
+      // Đổi bộ lọc khác khi còn chữ chưa kịp tìm: tìm luôn chữ đang có trong ô.
+      const q = next.q ?? text.trim()
+      if (q !== filter.q) setPushedQ(q)
+      router.replace(historyHref({ ...filter, ...next, q }), { scroll: false })
     },
     // `filter` dựng lại mỗi lần render; `filterKey` đại diện đúng giá trị của nó.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [router, filterKey]
+    [router, filterKey, text]
   )
 
   function handleTextChange(value: string) {
@@ -170,16 +192,20 @@ export function HistoryListView() {
 
   const extra = more?.key === listKey ? more : null
   const removedIds = removed?.key === filterKey ? removed.ids : NO_IDS
-  const loaded = firstPage.data
-    ? [...firstPage.data.items, ...(extra?.items ?? [])]
-    : []
+  // Khoảng ngày sai: không gọi API và không hiện danh sách của bộ lọc trước (screens S1).
+  const page = rangeValid ? firstPage.data : undefined
+  const loaded = page ? [...page.items, ...(extra?.items ?? [])] : []
   const items = loaded.filter((item) => !removedIds.has(item.id))
-  const serverTotal = firstPage.data?.total ?? 0
+  const serverTotal = page?.total ?? 0
   const total = Math.max(
     0,
     serverTotal - loaded.filter((i) => removedIds.has(i.id)).length
   )
-  const hasMore = !firstPage.loading && loaded.length < serverTotal
+  // Đếm theo số trang đã tải: mục trùng bị lọc bỏ thì `loaded.length` có thể không bao giờ
+  // tới `serverTotal`, nút "Xem thêm" sẽ không tắt.
+  const hasMore =
+    !firstPage.loading &&
+    (extra?.page ?? 1) * HISTORY_PAGE_SIZE < serverTotal
 
   async function handleLoadMore() {
     const page = (extra?.page ?? 1) + 1
@@ -291,7 +317,7 @@ export function HistoryListView() {
         />
       </div>
     )
-  } else if (!firstPage.data) {
+  } else if (!page) {
     content = rangeValid ? <HistoryRowsSkeleton /> : null
   } else if (total === 0 && !firstPage.loading) {
     content = hasFilter ? (

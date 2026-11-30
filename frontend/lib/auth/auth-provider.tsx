@@ -5,6 +5,8 @@ import * as React from "react"
 import {
   AUTH_ENDPOINTS,
   api,
+  CLIENT_ERRORS,
+  isApiError,
   onSessionExpired,
   refreshAccessToken,
   tokenStore,
@@ -23,6 +25,8 @@ interface AuthContextValue {
   /** Hồ sơ (U1), tải sau khi có phiên. Dùng cho avatar, menu, trang hồ sơ. */
   profile: UserProfile | null
   profileStatus: ProfileStatus
+  /** Câu lỗi của lần tải hồ sơ gần nhất (khi `profileStatus = "error"`), vd lỗi mạng. */
+  profileError: string | null
   reloadProfile: () => Promise<void>
   /** Cập nhật hồ sơ sau khi sửa (U2) mà không cần tải lại. */
   setProfile: (profile: UserProfile) => void
@@ -46,6 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfileState] = React.useState<UserProfile | null>(null)
   const [profileStatus, setProfileStatus] =
     React.useState<ProfileStatus>("idle")
+  const [profileError, setProfileError] = React.useState<string | null>(null)
   const [signedOut, setSignedOut] = React.useState(false)
   const profileRequest = React.useRef(0)
 
@@ -57,8 +62,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (profileRequest.current !== requestId) return
       setProfileState(next)
       setProfileStatus("ready")
-    } catch {
-      if (profileRequest.current === requestId) setProfileStatus("error")
+    } catch (error) {
+      if (profileRequest.current !== requestId) return
+      setProfileError(
+        isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
+      )
+      setProfileStatus("error")
     }
   }, [])
 
@@ -122,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       profile,
       profileStatus,
+      profileError,
       reloadProfile,
       setProfile,
       signedOut,
@@ -133,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       profile,
       profileStatus,
+      profileError,
       reloadProfile,
       setProfile,
       signedOut,

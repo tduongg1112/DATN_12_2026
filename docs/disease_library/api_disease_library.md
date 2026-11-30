@@ -34,7 +34,7 @@ Specs chỉ nói thứ tự cho trang chủ. Trang "Xem tất cả" dùng **cùn
 - dự đoán hạng 1 có `probability >= AI_CONFIDENCE_THRESHOLD`
 - bệnh của nhãn hạng 1 đang hiển thị được
 
-Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lượt đã xoá vẫn tính trong thống kê tổng hợp. Nếu `AI_CONFIDENCE_THRESHOLD` để trống thì chỉ xét `result_type = 'DISEASE'`, vì dạng kết quả đã được tính theo ngưỡng lúc chẩn đoán. Chỉ bệnh có ít nhất 1 lượt mới được gắn nhãn. API chỉ trả cờ `trending` cho từng bệnh, không trả số lượt hay dữ liệu người dùng.
+Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lượt đã xoá vẫn tính trong thống kê tổng hợp. `AI_CONFIDENCE_THRESHOLD` luôn có giá trị (mặc định 0.9, OQ-68, TD-26), nên điều kiện xác suất luôn được áp. Chỉ bệnh có ít nhất 1 lượt mới được gắn nhãn. API chỉ trả cờ `trending` cho từng bệnh, không trả số lượt hay dữ liệu người dùng.
 
 **Ảnh bìa (BR-08):** ảnh `disease_images` có `sort_order` nhỏ nhất (cùng `sort_order` thì `id` nhỏ hơn). Không có ảnh thì `coverImageUrl = null`, giao diện dùng ảnh thay thế. URL đổi từ khoá đối tượng qua `StorageService.resolveUrl` (TD-14).
 
@@ -66,7 +66,7 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
 
 - **Quyền:** USER, ADMIN.
 - **Request:** không có.
-- **Response 200:** mảng, sắp theo `id` tăng dần. Seed tạo theo thứ tự Lúa, Ngô, Cà chua, Ớt, Khoai tây, trùng thứ tự chip ở BR-05.
+- **Response 200:** mảng, sắp theo `id` tăng dần. Seed tạo theo thứ tự Lúa, Ngô, Cà chua, Ớt chuông, Khoai tây, Táo, Nho (OQ-66), trùng thứ tự trong bộ lọc ở BR-05.
 
   ```json
   [
@@ -176,3 +176,4 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
 | 22/11/2026 | 0.2 | Dương duyệt: chốt TD-24, OQ-37, OQ-38. Chuyển REVIEWED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | Code xong (`backend/src/modules/catalog/library/`). API đúng như tài liệu; thêm N4 → N6 | Claude |
 | 25/11/2026 | 0.4 | `/review-code`: sửa N6 (nhãn dock); `escapeLike` chuyển sang `backend/src/common/sql/` | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.5 | Khớp code sau `cea1a47`: L1 có 7 loại cây (OQ-66); ngưỡng luôn có giá trị nên luôn lọc theo xác suất (TD-26, OQ-68) | Claude |

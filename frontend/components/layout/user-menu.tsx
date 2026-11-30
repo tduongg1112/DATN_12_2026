@@ -12,6 +12,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useAuth } from "@/lib/auth"
 import { ROUTES } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
@@ -25,6 +30,8 @@ const ACCOUNT_LABEL = "Tài khoản"
  *   `type-body font-medium` (từ 1024) + `ChevronDown` 16 (DS 6.2).
  * - `bar`: avatar 32 trên thanh trên nền tối của mobile.
  * Panel theo DS 7.4 (dropdown menu).
+ * Tên trợ năng lấy từ nội dung nút: "Tài khoản" (ẩn) + tên đang hiện, để khớp chữ nhìn thấy
+ * (WCAG 2.5.3). Khi chỉ có avatar, nút đóng vai icon button nên có tooltip "Tài khoản" (DS 7.5).
  */
 export function UserMenu({ placement }: { placement: "topbar" | "bar" }) {
   const { profile, signOut } = useAuth()
@@ -32,26 +39,33 @@ export function UserMenu({ placement }: { placement: "topbar" | "bar" }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={ACCOUNT_LABEL}
-        className={cn(
-          "flex min-w-0 shrink-0 cursor-pointer items-center gap-2 rounded-md outline-none",
-          "transition-colors duration-[var(--dur-fast)] ease-standard",
-          topbar
-            ? "h-10 px-1 hover:bg-item-hover focus-visible:ring-focus-brand data-popup-open:bg-item-hover lg:pr-2"
-            : "size-11 justify-center hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse data-popup-open:bg-surface-inverse-hover"
-        )}
-      >
-        <Avatar src={profile?.avatarUrl} name={profile?.fullName} size={32} />
-        {topbar && (
-          <>
-            <span className="hidden max-w-40 truncate type-body font-medium text-fg lg:block">
-              {profile?.fullName}
-            </span>
-            <ChevronDown aria-hidden className="size-4 shrink-0 text-icon-subtle" />
-          </>
-        )}
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              className={cn(
+                "flex min-w-0 shrink-0 cursor-pointer items-center gap-2 rounded-md outline-none",
+                "transition-colors duration-[var(--dur-fast)] ease-standard",
+                topbar
+                  ? "h-10 px-1 hover:bg-item-hover focus-visible:ring-focus-brand data-popup-open:bg-item-hover lg:pr-2"
+                  : "size-11 justify-center hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse data-popup-open:bg-surface-inverse-hover"
+              )}
+            />
+          }
+        >
+          <Avatar src={profile?.avatarUrl} name={profile?.fullName} size={32} />
+          <span className="sr-only">{ACCOUNT_LABEL}</span>
+          {topbar && (
+            <>
+              <span className="hidden max-w-40 truncate type-body font-medium text-fg lg:block">
+                {profile?.fullName}
+              </span>
+              <ChevronDown aria-hidden className="size-4 shrink-0 text-icon-subtle" />
+            </>
+          )}
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{ACCOUNT_LABEL}</TooltipContent>
+      </Tooltip>
       <DropdownMenuContent side="bottom" align="end" className="w-72">
         {profile && (
           <div className="px-2 pt-1.5 pb-2">

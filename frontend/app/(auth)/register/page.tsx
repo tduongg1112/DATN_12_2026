@@ -6,7 +6,7 @@ import { PageSkeleton } from "@/components/ds/states"
 
 export const metadata: Metadata = { title: "Tạo tài khoản" }
 
-/** S2 (design/screens/auth.md). Đọc `?next=` nên bọc Suspense (Next 16). */
+/** S2 (design_system/screens/auth.md). Đọc `?next=` nên bọc Suspense (Next 16). */
 export default function Page() {
   return (
     <Suspense fallback={<PageSkeleton label="Đang tải" />}>

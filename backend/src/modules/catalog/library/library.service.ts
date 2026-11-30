@@ -60,7 +60,10 @@ export class LibraryService {
     private readonly storage: StorageService,
   ) {}
 
-  /** L1 (BR-05): loại cây đang hiển thị, theo thứ tự seed (Lúa, Ngô, Cà chua, Ớt, Khoai tây). */
+  /**
+   * L1 (BR-05): loại cây đang hiển thị, theo thứ tự seed (Lúa, Ngô, Cà chua, Ớt chuông,
+   * Khoai tây, Táo, Nho; OQ-66).
+   */
   async listCrops(): Promise<CropSummary[]> {
     const rows = await this.crops.find({
       select: { id: true, code: true, name: true },

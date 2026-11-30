@@ -78,7 +78,7 @@
 - **Khuôn Biểu mẫu (DS 8, M8):** page header có nút quay lại và tiêu đề ✎ "Thêm cây" / "Sửa thông tin cây"; nội dung là một card rộng tối đa 720 (`--size-form`), căn trái dưới page header như `/profile`, padding 24 (mobile 16, rộng hết). Có sidebar, thanh trên và dock như mọi trang khu người dùng.
 - **Trường** (dọc, cách nhau 20; C4 bước 4, BR-02):
   1. "Tên gọi" (bắt buộc, `*` màu `text-fg-danger`; `autocomplete="off"`, tối đa 100).
-  2. "Loại cây" (bắt buộc): nhãn rồi hàng chip 5 loại cây từ L1 (`FilterChipGroup`), mobile cuộn ngang.
+  2. "Loại cây" (bắt buộc): nhãn rồi hàng chip các loại cây đang hiển thị từ L1 (7 cây, OQ-66) (`FilterChipGroup`), mobile cuộn ngang (DS2-19, Dương chốt 29/11 giữ cuộn ngang).
   3. "Ngày trồng": `input type="date"` kiểu ô nhập DS 7.2, rộng 200 (mobile rộng hết), `max` hôm nay.
   4. "Ảnh đại diện": `ImagePicker`.
   5. "Vị trí hoặc ghi chú": `Textarea` 3 dòng, bộ đếm ký tự (tối đa 255).
@@ -144,7 +144,7 @@ Thứ tự khi có nhiều bước sau một lần lưu: H6 trước, rồi H5.
   - Danh sách cây (P1, 10 cây mỗi lần, Secondary Gray "Xem thêm" ở cuối) dạng hàng chọn một (`role="radiogroup"`): ảnh 1:1 40 bo 8, tên `type-body font-medium`, loại cây `type-footnote text-fg-subtlest`, `HealthStatus` bên phải. Hàng cao tối thiểu 56, bo 8, viền `border-line-subtlest`, cách nhau 8; hover `bg-item-hover`; đang chọn viền `border-line-selected`, nền `bg-brand-subtlest` (card đang chọn, DS 7.8).
   - Chọn cây **khác loại cây** của lượt thì ngay dưới hàng đó hiện alert gọn tone `warning` (DS 7.12) ✎ "Cây này là {loại cây}, khác loại cây của lần chẩn đoán ({loại cây của lượt})." Vẫn cho lưu (OQ-50).
   - Footer: Secondary Gray ✎ "Tạo cây mới" → S2 `?diagnosisId=`; Primary "Lưu" (vô hiệu khi chưa chọn; đang gửi thì `loading`).
-  - Đang tải danh sách: 3 hàng skeleton. Chưa có cây nào: ✎ "Bạn chưa có cây nào." `type-body text-fg-subtle` và chỉ còn nút "Tạo cây mới" (Primary).
+  - Đang tải danh sách: 3 hàng skeleton. Chưa có cây nào: ✎ "Bạn chưa có cây nào." `type-body text-fg-subtle` và chỉ còn nút "Tạo cây mới" (Primary). Tải danh sách lỗi: alert `danger` hiện `message` kèm nút Secondary Gray "Thử lại" (chữ đã duyệt của `diagnosis`); "Tạo cây mới" giữ Secondary Gray (sửa 29/11 sau cross-check).
 - **Sau khi lưu:** toast "Đã lưu vào hồ sơ cây" (BR-22); đóng modal; nút trên page header đổi thành dòng "Đã lưu vào hồ sơ cây {tên}". Rồi H6 / H5 nếu có.
 - **Lỗi:** 409 (đã gắn ở nơi khác) toast `message` (tone `danger`) và tải lại màn; lỗi khác toast `message`, giữ modal.
 
@@ -175,7 +175,7 @@ Chuông ──► S6 ── bấm thông báo có cây ──► S3
 - Code: `frontend/components/plants/` (`plants-list-view.tsx`, `plant-card.tsx`, `plant-form.tsx`, `plant-form-views.tsx`, `plant-detail-view.tsx`, `plant-timeline.tsx`, `plant-sheets.tsx` cho H2, H3, H6, `save-to-plant.tsx` cho S5); `components/ds/sheet.tsx` (`ConfirmDialog` nay dựng trên `Sheet`), `components/ds/image-picker.tsx`; `EmptyState` có thêm nút phụ.
 - `ImagePicker` dùng lại chữ đã duyệt của chẩn đoán: nút "Tải ảnh lên", dòng "JPG, PNG, tối đa 10 MB".
 - S3: "Xoá cây" là nút chữ màu đỏ cuối card thao tác; mục chẩn đoán trên dòng thời gian mở chi tiết lịch sử (`/history/detail?id=`).
-- S4: chip loại cây chỉ có các loại cây đang hiện.
+- S4: chip loại cây gồm các loại cây đang hiện. Cây có loại cây đã bị quản trị viên ẩn thì thêm chip loại cây hiện tại của cây (đang chọn), để vẫn lưu được thay đổi khác; P4 chỉ kiểm loại cây khi đổi sang loại khác (sửa 29/11 sau cross-check).
 - S5: nút "Lưu vào cây trồng của tôi" đặt dưới hàng nút kết quả, ở cả `diagnosis` S5 và `history` S2.
 - Nhãn chỉ cho trình đọc màn hình (chờ Dương xem, ghi ở OQ-51): "Bỏ ảnh", "Ảnh của {tên cây}".
 

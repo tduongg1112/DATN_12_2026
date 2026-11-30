@@ -49,7 +49,12 @@ export function CropPicker({
     body = (
       <div role="alert" className="grid justify-items-start gap-3">
         <p className="m-0 type-body text-fg">{loadError.message}</p>
-        <Button variant="secondary-gray" size="sm" onClick={onReload}>
+        <Button
+          variant="secondary-gray"
+          size="sm"
+          className="max-md:h-10 max-md:px-4 max-md:type-title"
+          onClick={onReload}
+        >
           {T.RETRY}
         </Button>
       </div>

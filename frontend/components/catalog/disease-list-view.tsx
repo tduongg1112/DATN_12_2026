@@ -308,7 +308,9 @@ function RowActions({
       )}
       <IconButton
         size={large ? "icon-lg" : undefined}
-        label={T.EDIT_NAMED(item.name)} href={diseaseEditHref(item.id)}>
+        label={T.EDIT_NAMED(item.name)}
+        href={diseaseEditHref(item.id)}
+      >
         <Pencil aria-hidden />
       </IconButton>
     </div>

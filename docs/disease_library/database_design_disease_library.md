@@ -42,7 +42,7 @@ WHERE dg.status = 'COMPLETED'
   AND dg.result_type = 'DISEASE'
   AND dg.created_at >= :now - make_interval(days => :days)
   AND dg.created_at <= :now
-  AND p.probability >= :threshold          -- bỏ dòng này khi ngưỡng để trống
+  AND p.probability >= :threshold          -- ngưỡng luôn có giá trị (mặc định 0.9, TD-26, OQ-68)
 GROUP BY ml.disease_id
 ORDER BY COUNT(*) DESC, ml.disease_id
 LIMIT :limit;
@@ -113,3 +113,4 @@ Không có thao tác ghi qua API nên không cần giao dịch. Seed dev cập n
 | 22/11/2026 | 0.1 | Sinh từ specs v0.2 (build-first, như `auth`) | Claude |
 | 22/11/2026 | 0.2 | Dương duyệt. Chuyển REVIEWED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | Code xong: ghi các chỗ khác thiết kế (Q2, Q3, ảnh bìa) và kết quả chạy seed dev | Claude |
+| 30/11/2026 | 0.4 | Q "Đang phổ biến": luôn lọc theo ngưỡng (ngưỡng luôn có giá trị, TD-26), khớp code | Claude |

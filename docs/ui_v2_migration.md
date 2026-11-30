@@ -31,7 +31,7 @@
 | M10 | Chấm chưa đọc của thông báo: DS `info`, screens oliu | Theo DS (`bg-indicator-info`) |
 | M11 | `/profile`: DS khuôn Biểu mẫu, screens khuôn Chi tiết | Theo DS: Biểu mẫu 720, có nút quay lại |
 | M12 | Lưới: chẩn đoán 8 + 4, thư viện 4/3/2/1 cột | Bố cục theo DS. Riêng mobile của `/diagnose` giữ "Chụp ảnh" là nút chính như screens |
-| M13 | BR-14 nay 7 loại cây: bộ lọc loại cây có 8 lựa chọn, quá ngưỡng 6 chip của DS 7.7 | **Dương chốt 27/11 (DS2-19):** chip "Tất cả" + chip sổ "Chọn loại cây" mở dropdown (`FilterChipSelect`). Áp cho mọi bộ lọc loại cây: `catalog` S1, `history` S1, `disease_library` S2 (27/11, mục 16). Ô chọn bắt buộc trong form (`diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2) giữ hàng chip |
+| M13 | BR-14 nay 7 loại cây: bộ lọc loại cây có 8 lựa chọn, quá ngưỡng 6 chip của DS 7.7 | **Dương chốt 27/11 (DS2-19):** chip "Tất cả" + chip sổ "Chọn loại cây" mở dropdown (`FilterChipSelect`). Áp cho mọi bộ lọc loại cây: `catalog` S1, `history` S1, `disease_library` S2 (27/11, mục 16). Ô chọn bắt buộc trong form (`diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2) giữ hàng chip: dưới 768 cuộn ngang, từ 768 xuống dòng (Dương chốt 29/11, mục 19) |
 
 **Còn mở, chốt ở phiên U2 của feature tương ứng:**
 
@@ -580,7 +580,7 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
 
 ## 16. U2 bổ sung · lọc loại cây theo DS2-19 (27/11)
 
-- **Quyết định (Dương chốt 27/11):** đổi mọi bộ lọc loại cây sang chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`). Ô chọn loại cây bắt buộc trong form vẫn giữ hàng chip, xuống dòng khi thiếu chỗ (chọn loại cây ở `diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2).
+- **Quyết định (Dương chốt 27/11):** đổi mọi bộ lọc loại cây sang chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`). Ô chọn loại cây bắt buộc trong form vẫn giữ hàng chip, xuống dòng khi thiếu chỗ (chọn loại cây ở `diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2). *Sửa 29/11 (mục 19): xuống dòng từ 768; dưới 768 cuộn ngang.*
 - **Đã đổi:** `history` S1 (`components/history/history-filters.tsx`), `disease_library` S2 `/library` (`components/library/library-list-view.tsx`). `catalog` S1 đã dùng từ mục 14.
   - Đang tải danh sách loại cây: hiện khung chờ ở chỗ chip, tránh chip sổ hiện id thô khi mở link có sẵn bộ lọc (`/library?crop=3`). Tải danh sách lỗi: vẫn hiện bộ lọc, chỉ còn "Tất cả".
   - Chữ "Chọn loại cây" thêm vào `lib/history/text.ts`, `lib/library/text.ts`.
@@ -635,4 +635,21 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - So ảnh: 42 màn (khu người dùng bằng tài khoản USER, khu quản trị bằng ADMIN, cả `/dev/design-check`) ở 1440 và 390, chụp cả trang, giảm chuyển động, chờ mọi ảnh tải xong. Hai lần chụp mốc của cùng code lệch tối đa 96 điểm ảnh. Sau U3: 29/42 trùng khít; 13 ảnh lệch đều do chiều cao dòng của `body` nay theo DS (22px thay 24,8px), làm khối chứa nút quay lại thấp đi 1px và phần dưới dời 1px (đã kiểm bằng phép so có bù 1px), số trang và nút S trong ô bảng dịch dưới 1px. Không element nào mất style hay đổi hình.
   - Không tràn ngang, không lỗi console. Các mục "bị cắt" ở 390 là hàng chip và segmented cuộn ngang theo thiết kế đã duyệt (`diagnosis`, form cây, `history`, `/dev/design-check`), giống hệt mốc.
   - Ảnh sau U3 ở `docs/ui_v2_u3/` (42 ảnh, tên `<khu>-<màn>-<bề rộng>.png`), dùng làm mốc cho vòng góp ý chi tiết của Dương.
+
+## 19. Sửa lỗi sau cross-check (29–30/11)
+
+- **Quyết định (Dương chốt 29/11):**
+  - Chip loại cây bắt buộc trong form (`diagnosis` S1, form cây, form bệnh) **giữ cuộn ngang dưới 768**, từ 768 xuống dòng. Sửa câu DS2-19 (DS mục 13), M13 và mục 16 cho khớp code; trước đó các tài liệu ghi "xuống dòng khi thiếu chỗ" mâu thuẫn với code và với mục 18.
+  - Khoảng chừa cho nút dính đáy trên mobile: `pb-16` (64) thay `pb-14` (56, không có trong thang DS 4.1). Áp cho `diagnosis` S1, S5, `history` S2, `my_plants` S1, S3, `disease_library` S3, `catalog` S2. Dòng "Khoảng cách thuộc thang DS 4.1" của checklist ở các mục 10, 11, 13, 14 ghi "đạt" là chưa đúng tới lần sửa này.
+  - Trang 404 bọc `RequireAuth`: chưa đăng nhập thì chuyển tới `/login` (auth BR-01). `screens/auth.md` đã ghi.
+  - Giữ "Đã chọn {n}" (OQ-44) dù DS 7.10 ghi "Đã chọn {n}/{tổng}".
+- **Đã sửa (giao diện):**
+  - `history` S1: toolbar đổi mốc từ 768 sang 1024 như screens (dưới 1024 mỗi thứ một hàng, ô tìm rộng hết, nhãn ngày trên ô, hai ô ngày chia đôi). Ô tìm và ô ngày theo URL khi URL đổi từ ngoài (bấm "Lịch sử tra cứu" ở sidebar, nút quay lại). Khoảng ngày sai thì không còn hiện danh sách của bộ lọc trước.
+  - `disease_library` S2: `?crop=` không có trong danh sách loại cây thì bỏ lọc, về "Tất cả" (trước đó chip sổ hiện id thô); `?q=` dài hơn 100 ký tự chỉ lấy 100 ký tự đầu; ô tìm theo URL như `history`. S3 rẽ nhánh "không tìm thấy" theo `code`.
+  - "Xem thêm" ở `history` S1 và `disease_library` S2 tính theo số trang đã tải, không theo số mục (mục trùng bị lọc thì nút không bao giờ tắt).
+  - `catalog` S1, S4: nút thao tác cỡ L dưới 1024; S4 lỗi tải nằm trong card, dòng phụ nối bằng "·"; S5 cuộn tới trường lỗi đầu tiên; lỗi theo trường từ API không hiện lặp ở câu lỗi chung.
+  - `my_plants`: thẻ cây cách ảnh 8 (trước 16); S4 cây có loại cây đã ẩn vẫn lưu được; S5 lỗi 409 toast và tải lại, lỗi tải danh sách có nút "Thử lại".
+  - `diagnosis`: kết quả giữ trong bộ nhớ gắn với tài khoản; nút "Tiếp tục" chặn bấm lặp khi đang xuất ảnh; nút "Thử lại" của ô loại cây cỡ L dưới 768; độ tin cậy làm tròn xuống.
+  - Dùng chung: nút đóng toast có tooltip; nút mở menu tài khoản có tooltip "Tài khoản" và tên trợ năng gồm cả tên đang hiện (WCAG 2.5.3); bỏ cỡ avatar 84; trang hồ sơ lỗi tải hiện đúng `message` (vd mất mạng).
+- **Tài liệu đồng bộ sau `cea1a47`** (7 loại cây, ngưỡng 0.9, AI service thật, nhóm tác nhân mới): `CLAUDE.md`, `project_overview.md`, `technical_overview.md`, rules backend, specs, api, database design và screens của các feature liên quan, `data_model.md`, `docs/README.md`.
 

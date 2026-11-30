@@ -184,8 +184,8 @@ function DetailContent({
         }
       />
 
-      {/* Mobile: chừa chỗ cho nút "Chẩn đoán lại" dính đáy (cao 40 + cách 16). */}
-      <div className="grid grid-cols-1 gap-4 max-md:pb-14 lg:grid-cols-12 lg:items-start lg:gap-6">
+      {/* Mobile: chừa chỗ cho nút "Chẩn đoán lại" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1). */}
+      <div className="grid grid-cols-1 gap-4 max-md:pb-16 lg:grid-cols-12 lg:items-start lg:gap-6">
         {/* Card thông tin: cột phải 4 (≥ 1024), đầu trang dưới 1024. */}
         <Card className="min-w-0 lg:col-span-4 lg:col-start-9 lg:row-start-1">
           <div className="grid gap-4 md:max-lg:grid-cols-2 md:max-lg:gap-6">

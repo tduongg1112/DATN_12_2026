@@ -61,8 +61,8 @@ Ghi chú: Function List v0.2 còn có: gửi đẩy qua FCM trong khung 6:00–2
 - Đã chốt 20/11: `plant_logs.plant_id` NOT NULL, CASCADE (DC-07); giữ `status_after`, `image_url` (DC-08) và `planted_date` (DC-09); cột vị trí hoặc ghi chú tên là `plants.note` (DC-10).
 
 ## 5. UI/UX requirements
-- Danh sách: khuôn "Danh sách", thành phần "Thẻ cây". Chi tiết cây: khuôn "Chi tiết". Form thêm/sửa: khuôn "Biểu mẫu". *(design/05, 06)*
-- Nhãn tình trạng có **cả màu lẫn chữ**, theo `design/01-color.md` mục "Trạng thái sức khoẻ cây". Chữ dùng đúng tên ở Bảng 4.8.
+- Danh sách: khuôn "Danh sách", thành phần "Thẻ cây". Chi tiết cây: khuôn "Chi tiết". Form thêm/sửa: khuôn "Biểu mẫu" (DS 8). Bố cục từng màn ở `design_system/screens/my_plants.md` *(trước 26/11 theo `../design/05, 06`)*.
+- Nhãn tình trạng có **cả màu lẫn chữ**, theo DS 2.4 và bảng tone ở `ui-design-rules` (trước 26/11 theo `../design/01-color.md`). Chữ dùng đúng tên ở Bảng 4.8.
 - Hộp thoại xác nhận khi xoá (BR-11).
 
 ## 6. Technical requirements
@@ -96,3 +96,4 @@ Ghi chú ưu tiên: FL xếp PLANT-06 (ghi chú chăm sóc) là Could, nhưng C4
 |---|---|---|---|
 | 20/11/2026 | 0.1 | Tách từ C4 v0.2, ERD-doc, FL v0.2 khi dựng workflow | Claude (chờ Dương duyệt) |
 | 20/11/2026 | 0.2 | Build-first: áp OQ-09, 15, 16, 22, 24, DC-07 → DC-10, TD-01. Thêm US-11, BR-18, BR-19; sửa BR-04, BR-15, BR-16. Chuyển VERIFIED | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.3 | Mục giao diện trỏ `design_system/` thay design cũ (cross-check 28/11) | Claude |
