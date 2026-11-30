@@ -76,8 +76,9 @@
 | OQ-25 | Hoãn: chưa làm chỉ số "Tổng số người dùng" | Bảng 4.12 |
 | OQ-26 | Đã chốt: báo ADMIN bằng thông báo trong ứng dụng, không hiện trên dashboard | — |
 | OQ-05 | Đã chốt 22/11: chọn loại cây bắt buộc, loại cây lấy thẳng từ `diagnoses.crop_id` | BR-09 |
-| OQ-06 [AI] | Đã chốt một phần: một ngưỡng chung. **Giá trị chờ nhóm AI** | Tỷ lệ "Chưa xác định" |
+| OQ-06 [AI] | Đã chốt: một ngưỡng chung, giá trị 0.9 theo model card cho bản build (OQ-68, 26/11) | Tỷ lệ "Chưa xác định" |
 | TD-08 | Đã chốt: mô-đun `dashboard` riêng, SQL chỉ đọc | Mục 6 |
+| OQ-61 → OQ-65, TD-34, TD-35 | Đã chốt (27/11, 30/11): khoảng thời gian, tài khoản được đếm, cách tính chỉ số, chi tiết chỉ số, câu chữ, biểu đồ SVG tự vẽ, hai API. Chi tiết ở `api_dashboard.md` | BR-01 → BR-06 |
 
 Ngoài phạm vi specs này: ADM-06 xuất ảnh cho nhóm AI (Could), hoãn vì đã bỏ OQ-12 và OQ-14.
 
@@ -94,3 +95,4 @@ Ngoài phạm vi specs này: ADM-06 xuất ảnh cho nhóm AI (Could), hoãn vì
 | 20/11/2026 | 0.1 | Tách từ C4 v0.2, ERD-doc, FL v0.2 khi dựng workflow | Claude (chờ Dương duyệt) |
 | 20/11/2026 | 0.2 | Build-first: áp OQ-05, 06, 11, 12, 14, 23, 25, 26, TD-08. Bỏ BR-07; thêm BR-08, BR-09; Bảng 4.12 hoãn "Tổng số người dùng", bỏ "Tỷ lệ đánh giá đúng". Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | OQ-05 đổi (chọn loại cây bắt buộc): BR-09 bỏ cách lấy loại cây theo nhãn hạng 1 | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.4 | Ghi quyết định OQ-61 → OQ-65, TD-34, TD-35 và ngưỡng OQ-68 ở mục 7 | Claude theo quyết định của Dương |

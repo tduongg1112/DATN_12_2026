@@ -1,7 +1,7 @@
 # API — Xem dashboard & báo cáo (`dashboard`)
 
-> **Trạng thái:** DRAFT (build-first 25/11, chờ Dương duyệt) · Sinh từ `specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12 · Định dạng response và lỗi theo TD-05 (đã chốt)
-> Câu có trong specs hoặc C4 được chép nguyên văn. Câu và giá trị **Claude soạn** (nguồn không có) đánh dấu ✎, **chờ duyệt** (OQ-61 → OQ-65). Điểm kỹ thuật chờ duyệt: TD-34, TD-35.
+> **Trạng thái:** REVIEWED (build-first; Dương duyệt 30/11) · Sinh từ `specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12 · Định dạng response và lỗi theo TD-05 (đã chốt)
+> Câu có trong specs hoặc C4 được chép nguyên văn. Câu và giá trị **Claude soạn** (nguồn không có) đánh dấu ✎, Dương duyệt theo đề xuất ngày 30/11 (OQ-61 → OQ-65). Điểm kỹ thuật: TD-34 (chốt 27/11), TD-35 (chốt 30/11).
 > **[AI]** Nhóm chỉ số "Chất lượng mô hình" cần nhóm AI xem (specs mục 8). Ngưỡng độ tin cậy 0.9 theo model card (OQ-68, chốt 26/11 cho bản build; ngưỡng cuối cùng nhóm chốt sau).
 
 ## Phạm vi
@@ -142,7 +142,18 @@ Tiền tố chung: `/api/v1`. Mô-đun backend mới `dashboard` (`backend/src/m
 
 ---
 
-## Quyết định chờ duyệt
+## Ghi chú cài đặt (code 30/11)
+
+- Code: `backend/src/modules/dashboard/` (`dashboard.controller.ts`, `dashboard.service.ts` chứa Q1 → Q9, `dashboard-range.ts`, `dto/dashboard.dto.ts`). Đăng ký ở `app.module.ts`; không mô-đun nào import `dashboard`.
+- `tz` kiểm bằng `Intl.DateTimeFormat` (tên IANA máy chủ biết, tối đa 64 ký tự, chỉ chữ, số, `/`, `_`, `+`, `-`). Q4 truyền `tz` làm tham số, không ghép chuỗi SQL.
+- Giới hạn 366 ngày so theo mili giây, cho phép lệch thêm 1 giờ để khoảng 366 ngày qua lần đổi giờ mùa hè vẫn hợp lệ (múi giờ Việt Nam không có giờ mùa hè nên không ảnh hưởng).
+- S1 chạy Q1 → Q8 song song, không cần giao dịch (database design mục 2). Q3, Q6, Q9 nối dự đoán hạng 1 bằng `JOIN` (lượt `COMPLETED` luôn có hạng 1, BR-13), nên tổng ở S1 khớp số dòng S2.
+- `avgConfidence`, `uncertainRate` làm tròn 4 chữ số; `avgResponseMs` làm tròn số nguyên.
+- Test: `src/modules/dashboard/dashboard-range.spec.ts`, `dto/dashboard.dto.spec.ts` (đơn vị); `test/dashboard.e2e-spec.ts` (19 ca: phân quyền, mọi chỉ số tính tay trên dữ liệu tháng 3/2001, chia ngày theo `tz`, khoảng rỗng, lỗi khoảng thời gian, S2 lọc và phân trang).
+
+## Quyết định đã duyệt
+
+Dương duyệt theo đề xuất: TD-34 ngày 27/11, các mục còn lại ngày 30/11.
 
 | Mã | Nội dung | Đề xuất |
 |---|---|---|
@@ -159,3 +170,5 @@ Tiền tố chung: `/api/v1`. Mô-đun backend mới `dashboard` (`backend/src/m
 | Ngày | Phiên bản | Nội dung | Người |
 |---|---|---|---|
 | 25/11/2026 | 0.1 | Sinh từ specs dashboard v0.3 (build-first). Chờ duyệt OQ-61 → OQ-65, TD-34, TD-35 | Claude |
+| 30/11/2026 | 0.2 | Dương duyệt OQ-61 → OQ-65, TD-35 theo đề xuất. Chuyển REVIEWED | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.3 | Code xong (build-first): mục "Ghi chú cài đặt"; API đúng như tài liệu | Claude |

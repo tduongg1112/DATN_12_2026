@@ -12,6 +12,8 @@ import {
 } from "lucide-react"
 
 import { CATALOG_TEXT } from "@/lib/catalog/text"
+import { rangeSearchParams, type DashboardRange } from "@/lib/dashboard/range"
+import type { DashboardDiagnosesFilter } from "@/lib/types/dashboard"
 
 export interface NavItem {
   href: string
@@ -40,6 +42,8 @@ export const ROUTES = {
   plants: "/plants",
   notifications: "/notifications",
   adminHome: "/admin",
+  /** S2 Chi tiết chỉ số của dashboard (design_system/screens/dashboard.md). */
+  adminDiagnoses: "/admin/diagnoses",
   /** S1 Danh mục bệnh (design_system/screens/catalog.md). */
   catalog: "/admin/catalog",
   catalogCrops: "/admin/catalog/crops",
@@ -62,7 +66,13 @@ export const USER_NAV: NavItem[] = [
 export const ADMIN_NAV: NavGroup[] = [
   {
     items: [
-      { href: ROUTES.adminHome, label: "Dashboard", icon: LayoutDashboard, exact: true },
+      {
+        href: ROUTES.adminHome,
+        label: "Dashboard",
+        icon: LayoutDashboard,
+        exact: true,
+        match: [ROUTES.adminDiagnoses],
+      },
     ],
   },
   {
@@ -83,7 +93,11 @@ export const ADMIN_NAV: NavGroup[] = [
 
 /** Lối chuyển giữa hai khu cho ADMIN (OQ-22), đặt ở cuối sidebar và thanh trên mobile. */
 export const AREA_SWITCH = {
-  toAdmin: { href: ROUTES.adminHome, label: "Khu quản trị", icon: LayoutDashboard },
+  toAdmin: {
+    href: ROUTES.adminHome,
+    label: "Khu quản trị",
+    icon: LayoutDashboard,
+  },
   toUser: { href: ROUTES.home, label: "Khu người dùng", icon: Users },
 } as const satisfies Record<string, Omit<NavItem, "exact" | "match">>
 
@@ -180,6 +194,26 @@ export function historyHref(filter: {
   if (filter.toDate) params.set("to", filter.toDate)
   const query = params.toString()
   return query ? `${ROUTES.history}?${query}` : ROUTES.history
+}
+
+/** Dashboard với khoảng thời gian trên URL, để quay lại từ S2 vẫn giữ khoảng (S1). */
+export function dashboardHref(range: DashboardRange): string {
+  const query = rangeSearchParams(range).toString()
+  return query ? `${ROUTES.adminHome}?${query}` : ROUTES.adminHome
+}
+
+/** S2 Chi tiết chỉ số: khoảng thời gian và bộ lọc trên URL (`&result=&crop=&disease=&page=`). */
+export function dashboardDiagnosesHref(
+  range: DashboardRange,
+  filter: Partial<DashboardDiagnosesFilter> & { page?: number } = {}
+): string {
+  const params = rangeSearchParams(range)
+  if (filter.resultType) params.set("result", filter.resultType)
+  if (filter.cropId) params.set("crop", String(filter.cropId))
+  if (filter.diseaseId) params.set("disease", String(filter.diseaseId))
+  if (filter.page && filter.page > 1) params.set("page", String(filter.page))
+  const query = params.toString()
+  return query ? `${ROUTES.adminDiagnoses}?${query}` : ROUTES.adminDiagnoses
 }
 
 /** Chi tiết một lần tra cứu (fe-coding-rules mục 3). */

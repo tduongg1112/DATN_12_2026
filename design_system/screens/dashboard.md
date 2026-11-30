@@ -1,10 +1,10 @@
 # Design — Xem dashboard & báo cáo (`dashboard`)
 
-> **Trạng thái:** DRAFT (build-first 25/11, chờ Dương duyệt). **Bố cục và thành phần viết lại theo design system web v2 ngày 26/11 (U2), Dương duyệt bố cục 27/11.** Feature chưa build: U2 chỉ sửa file này; code làm theo prompt build feature khi tài liệu được duyệt (`design_system/PROMPT_claude_code.md`, bảng U2). Danh sách màn, câu chữ và hành vi giữ như bản 25/11.
+> **Trạng thái:** REVIEWED (build-first; Dương duyệt tài liệu 30/11). **Bố cục và thành phần viết lại theo design system web v2 ngày 26/11 (U2), Dương duyệt bố cục 27/11.** Feature chưa build: U2 chỉ sửa file này; code làm theo prompt build feature khi tài liệu được duyệt (`design_system/PROMPT_claude_code.md`, bảng U2). Danh sách màn, câu chữ và hành vi giữ như bản 25/11.
 > **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/dashboard.md`. Nguồn nghiệp vụ: `docs/dashboard/specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12. API: `docs/dashboard/api_dashboard.md`.
 > **Khung quản trị (DS 6.3, DS2-02, DS2-12):** sidebar tối, mục "Dashboard" ở đầu menu quản trị. Nội dung dùng hết bề rộng. Dưới 768: thanh trên có nút "Mở menu" (drawer trái), không có dock.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
-> Chữ đánh dấu ✎ là câu Claude soạn, **chờ duyệt** (OQ-65). Chữ không đánh dấu lấy từ C4 (Bảng 4.11, 4.12), specs hoặc đã duyệt ở feature trước. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 27/11.
+> Chữ đánh dấu ✎ là câu Claude soạn, Dương duyệt theo đề xuất 30/11 (OQ-65). Chữ không đánh dấu lấy từ C4 (Bảng 4.11, 4.12), specs hoặc đã duyệt ở feature trước. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 27/11.
 
 ## Danh sách màn hình
 
@@ -111,17 +111,29 @@ S1 ── "Xem chi tiết" / hàng chú giải tỷ lệ / "Tỷ lệ Chưa xác
 S2 ── bấm dòng ──► hộp thoại ảnh lớn · quay lại ──► S1 (giữ khoảng)
 ```
 
-## Chữ Claude soạn (OQ-65, chờ duyệt)
+## Chữ Claude soạn (OQ-65, duyệt 30/11)
 
 - **S1:** "7 ngày" · "30 ngày" · "90 ngày" · "Tuỳ chọn" · "Từ dd/MM/yyyy đến dd/MM/yyyy" · "Khoảng thời gian tối đa 366 ngày" · "lượt" · "Xem chi tiết" · "+{n}% so với kỳ trước" · "−{n}% so với kỳ trước" · "Kỳ trước: {n}" · "Chất lượng mô hình" · "giây" · "Xem các lượt của {loại cây}" · "Tổng" · "Theo danh mục hiện tại"
 - **S2:** "Lượt chẩn đoán" · "Lượt "Chưa xác định"" · "dd/MM/yyyy – dd/MM/yyyy" · "{n} lượt" · "{n}%" · "Mô hình dự đoán: {…}" · "Người dùng đã xoá lượt này" · "Ảnh đã gửi chẩn đoán"
 - **U2 (duyệt 27/11):** "Hạng" (tiêu đề ẩn của cột hạng) · "Số lượt" (tiêu đề cột bảng xếp hạng). Bỏ tiêu đề card ✎ "Người dùng" vì hai chỉ số người dùng chuyển lên hàng KPI
+- **✎ mới khi code (30/11, chờ Dương xem):** "Khoảng thời gian" (tên nhóm cho trình đọc màn hình của `Segmented`) · "Ngày" (tiêu đề cột của bảng số liệu ẩn sau biểu đồ đường) · "{n}% so với kỳ trước" không dấu khi "Người dùng mới" bằng kỳ trước (tag `neutral`, vd "0,0% so với kỳ trước")
 - **Lỗi API mới:** `DASHBOARD_RANGE_INVALID` "Khoảng thời gian không hợp lệ (tối đa 366 ngày)"
 - **Lấy từ C4 hoặc đã duyệt, không phải soạn:** "Dashboard", tên các chỉ số của Bảng 4.12, "Chưa có dữ liệu trong khoảng thời gian này" (C4 4.1), nhãn dạng kết quả (Bảng 4.4), "Chưa đủ chắc chắn để kết luận", "Cây khoẻ mạnh" (OQ-43), "Từ ngày", "Đến ngày", "Ngày bắt đầu phải trước ngày kết thúc" (OQ-44), "Trang trước", "Trang sau" (OQ-60), "Kết quả", "Trạng thái" (`history` U2), "Tên bệnh", "Loại cây", "Số bệnh" (`catalog`)
 
 ## Checklist (DS mục 11)
 
 Chỉ token Semantic (màu biểu đồ qua `chart-*`, `--stripe-brand`); thang chữ DS 3.3; S1 không có nút Primary, S2 không có Primary; trạng thái và dạng kết quả có cả màu lẫn chữ; biểu đồ có chú giải và bảng số liệu cho trình đọc màn hình; mọi phần tử bấm được trong biểu đồ dùng được bằng bàn phím và có focus nhìn thấy; không tràn ngang ở 360; chụp 1440 và 390 vào `docs/dashboard/evidence/`.
+
+## Ghi chú khi code (30/11)
+
+- Code: `frontend/components/dashboard/` (`dashboard-view.tsx` S1, `range-bar.tsx`, `dashboard-diagnoses-view.tsx` S2), `app/admin/page.tsx`, `app/admin/diagnoses/page.tsx`; chữ ở `lib/dashboard/text.ts`, khoảng thời gian ở `lib/dashboard/range.ts`, API ở `lib/api/dashboard.ts`.
+- **Thành phần dùng chung mới:** `ds/line-chart.tsx`, `ds/donut-chart.tsx`, `ds/bar-chart.tsx` (SVG tự vẽ theo DS 7.19, đo bề rộng bằng `hooks/use-element-size.ts` để nét 2, điểm 6, bo 4 không bị kéo giãn). `ds/segmented.tsx` thêm prop `disabled` (khoá bằng `aria-disabled` để không mất focus bàn phím).
+- `BarChart`: sọc của cột đang chọn dựng bằng `pattern` SVG từ hai token Semantic cùng màu với `--stripe-brand` (`highlight` = olive-400, `brand-subtle-pressed` = olive-300), vì gradient CSS không dùng được làm `fill`. Cột gray-200 dùng `fill-neutral` (`bg-neutral`). Mỗi cột là nút trong suốt phủ trên SVG; rê chuột chỉ đậm nhãn, không tô nền (sẽ che cột).
+- `LineChart`: từ 31 điểm trở xuống chấm mọi điểm; nhiều hơn (90 ngày) chỉ chấm điểm đang chọn, tránh rối. Điểm đang chọn có đường dọc mảnh `border-line-subtle`. Bàn phím: thêm `Home`, `End`; ngày đang chọn đọc qua vùng `aria-live`.
+- Header card: không đủ chỗ (vd "Xem các lượt của {loại cây}" ở 390) thì link xuống dòng dưới tiêu đề, căn trái.
+- Ô ngày tuỳ chọn: gõ tay ngày sau hôm nay thì lấy tới hôm nay. Khoá khi đang tải bằng `readOnly` (giữ focus). URL cập nhật muộn không ghi đè ô đang sửa.
+- S2: bảng từ 768 (4 cột vừa ở 768), dưới 768 danh sách thẻ. Trang hiện tại nằm trên URL (`&page=`). Tiêu đề lượt lấy như `history` (OQ-43). Tên loại cây, bệnh ở dòng tóm tắt lấy từ lượt đầu của trang (mọi lượt cùng loại cây hoặc cùng bệnh khi đang lọc); danh sách rỗng thì bỏ vế đó.
+- Evidence: `docs/dashboard/evidence/ui-v2/` (19 ảnh 1440 và 390, chụp bằng tài khoản ADMIN thật, dữ liệu thật). Ảnh S2 dùng bộ lọc loại cây Ngô: CSDL dev có vài lượt thử dùng ảnh chân dung người, không đưa vào repo.
 
 ## Quyết định khi chuyển sang DS v2 (Dương chốt 27/11)
 

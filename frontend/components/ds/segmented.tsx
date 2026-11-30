@@ -13,12 +13,16 @@ export interface SegmentOption<T> {
  * Segmented (DS 7.7): 2–4 lựa chọn loại trừ nhau. Rãnh `bg-neutral`, bo 8, padding 2;
  * mục cao 28, bo 6, chữ `text-fg-subtle font-medium`; mục đang chọn nền trắng, chữ
  * `text-fg`, `shadow-btn`. `role="radiogroup"`, phím mũi tên chuyển lựa chọn.
+ * `disabled`: khoá cả nhóm (vd dashboard đang tải lại khi đổi khoảng thời gian), lựa chọn
+ * đang chọn vẫn hiện là đang chọn. Dùng `aria-disabled` và bỏ qua thao tác thay cho thuộc
+ * tính `disabled`, để nút đang focus không mất focus bàn phím. Thêm ở `dashboard` (30/11).
  */
 export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
   label,
+  disabled = false,
   className,
 }: {
   options: SegmentOption<T>[]
@@ -26,6 +30,7 @@ export function Segmented<T extends string | number>({
   onChange: (value: T) => void
   /** Tên nhóm cho trình đọc màn hình. */
   label: string
+  disabled?: boolean
   className?: string
 }) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
@@ -35,6 +40,7 @@ export function Segmented<T extends string | number>({
   )
 
   function move(delta: number) {
+    if (disabled) return
     const next = (index + delta + options.length) % options.length
     onChange(options[next].value)
     refs.current[next]?.focus()
@@ -44,8 +50,9 @@ export function Segmented<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       className={cn(
-        "inline-flex w-fit max-w-full items-center justify-self-start gap-0.5 overflow-x-auto rounded-md bg-neutral p-0.5 [scrollbar-width:none]",
+        "inline-flex w-fit max-w-full [scrollbar-width:none] items-center gap-0.5 justify-self-start overflow-x-auto rounded-md bg-neutral p-0.5",
         className
       )}
       onKeyDown={(e) => {
@@ -70,11 +77,16 @@ export function Segmented<T extends string | number>({
             role="radio"
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
-            onClick={() => onChange(option.value)}
+            aria-disabled={disabled || undefined}
+            onClick={() => {
+              if (!disabled) onChange(option.value)
+            }}
             className={cn(
               "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-sm px-3 type-body font-medium whitespace-nowrap text-fg-subtle outline-none",
               "transition-[background-color,color,box-shadow] duration-[var(--dur-fast)] ease-standard hover:text-fg focus-visible:ring-focus-neutral",
-              "aria-checked:bg-surface aria-checked:text-fg aria-checked:shadow-btn"
+              "aria-checked:bg-surface aria-checked:text-fg aria-checked:shadow-btn",
+              disabled &&
+                "cursor-not-allowed hover:text-fg-subtle aria-checked:hover:text-fg"
             )}
           >
             {option.label}

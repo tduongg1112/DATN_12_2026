@@ -653,3 +653,9 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - Dùng chung: nút đóng toast có tooltip; nút mở menu tài khoản có tooltip "Tài khoản" và tên trợ năng gồm cả tên đang hiện (WCAG 2.5.3); bỏ cỡ avatar 84; trang hồ sơ lỗi tải hiện đúng `message` (vd mất mạng).
 - **Tài liệu đồng bộ sau `cea1a47`** (7 loại cây, ngưỡng 0.9, AI service thật, nhóm tác nhân mới): `CLAUDE.md`, `project_overview.md`, `technical_overview.md`, rules backend, specs, api, database design và screens của các feature liên quan, `data_model.md`, `docs/README.md`.
 
+## 20. Build `dashboard` (30/11)
+
+- Dương duyệt OQ-61 → OQ-65, TD-35 (30/11); tài liệu `dashboard` chuyển REVIEWED rồi code theo `design_system/screens/dashboard.md` (U2 đã viết theo DS v2 ngày 27/11).
+- **Thành phần dùng chung thêm:** `ds/line-chart.tsx`, `ds/donut-chart.tsx`, `ds/bar-chart.tsx` (DS 7.19, TD-34), `hooks/use-element-size.ts`; `ds/segmented.tsx` có prop `disabled`.
+- Chi tiết cài đặt, câu chữ ✎ mới và evidence: `design_system/screens/dashboard.md` mục "Ghi chú khi code".
+
