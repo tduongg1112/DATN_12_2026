@@ -3,7 +3,7 @@
 > **Đây là nguồn sự thật cho câu hỏi "đã chốt chưa".** Claude không tự chọn phương án cho mục đang "Chưa chốt". Gặp điểm mới thì thêm vào đây với số tiếp theo.
 > Cột "Đề xuất" chỉ chép lại đề xuất **đã có trong tài liệu nguồn**, không phải quyết định.
 > Ký hiệu nguồn: **C4** = Chương 4 v0.2 (05/11) · **ERD-doc** = Phân tích Class & CSDL (08/11, sửa 19/11) · **ERD-png** = `Diagrams chuẩn/Entity Relationship Diagram.png` (19/11) · **UC-png** = `Diagrams chuẩn/UC Tổng quan.png` (18/11) · **SQL** = `04_Khoi_tao_CSDL_PostgreSQL.sql` (08/11) · **FL** = Function List v0.2 (26/10).
-> **26/11:** design system chuyển sang `design_system/DESIGN_SYSTEM_WEB.md` (web v2). Nhãn nguồn `design/xx` trong các mục cũ là bộ `../design/` cũ, giữ nguyên để truy vết. Câu hỏi của DS v2 ghi ở mục 13 của DS; tiến độ chuyển giao diện ở `docs/ui_v2_migration.md`.
+> **26/11:** design system chuyển sang design system web v2, nay ở `design_system/web/DESIGN_SYSTEM_WEB.md` (v2.1 từ 30/11). Nhãn nguồn `design/xx` trong các mục cũ là bộ homai, giữ nguyên để truy vết; bộ này nay chép vào `design_system/mobile/` (DS2-20). Câu hỏi của DS v2 ghi ở mục 13 của DS; tiến độ chuyển giao diện ở `docs/ui_v2_migration.md`.
 > Mục gắn nhãn *[rà soát 20/11]* là điểm phát hiện khi đối chiếu chéo các nguồn lúc dựng workflow. Tài liệu gốc chưa ghi những điểm này.
 
 > **Chế độ build-first (20/11/2026):** Dương chốt các mục dưới đây để bắt đầu code. Mục "Đã chốt (20/11, build-first)" được dùng ngay. Toàn bộ sẽ được review lại ở giai đoạn test. Nguồn gốc ngoài repo (docx, SQL, ảnh ERD/UC) **chưa** được cập nhật theo các quyết định này (DC-12). Trạng thái "Hoãn" nghĩa là bản build này không làm, hoặc chưa cần chọn.

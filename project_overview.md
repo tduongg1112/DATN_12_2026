@@ -141,7 +141,7 @@ Yêu cầu phi chức năng: Chương 4 mục 4.3 mới là khung. Function List
 | SQL / DBML / PlantUML / mã sinh | `../Phân tích Class và ERD/04_…sql`, `07_…dbml`, `_nguon_sinh_tu_dong/` | 08/11 | Bản máy đọc được của CSDL. **Chưa cập nhật** theo các sửa ngày 19/11 |
 | Chương 4 v0.2 | `../doc/Chuong_4_Phan_tich_yeu_cau_va_thiet_ke_he_thong_v0.2.docx` | 05/11 | SRS chính: đặc tả UC01–UC07, Bảng 4.4, 4.6, 4.8, 4.12 |
 | Function List v0.2 | `../Functions List/Function_List_He_thong_QLSKCT_v0.2.xlsx` | 26/10 | Mã chức năng, mức ưu tiên, luồng chẩn đoán, hợp đồng API AI, NFR gợi ý |
-| Design system | `design_system/DESIGN_SYSTEM_WEB.md` (web v2) | 26/11 | Toàn bộ quy tắc giao diện; mô tả màn hình ở `design_system/screens/`. Bản cũ `../design/` chỉ để tra lịch sử |
+| Design system | `design_system/web/DESIGN_SYSTEM_WEB.md` (web v2.1); `design_system/README.md` nói bộ nào dùng khi nào | 30/11 | Toàn bộ quy tắc giao diện web; mô tả màn hình ở `design_system/screens/`. Bộ homai (mobile v1) chép vào `design_system/mobile/`, chỉ dùng khi làm bản app (DS2-29) |
 | Đề cương sơ lược | `../Đề cương sơ lược ĐATN.md` | 09/2026 | Bối cảnh. Phạm vi đã thu hẹp sau đề cương |
 | Bài báo gốc | `../Báo gốc.pdf` | — | Đặc điểm mô hình: đầu vào 224×224×3, phân loại đóng, softmax |
 | Báo cáo mẫu | `../REF/` | — | Định dạng báo cáo, không dùng cho nghiệp vụ |

@@ -59,7 +59,7 @@
 - `pathogen_group` có thêm giá trị `PEST` so với C4 *(ERD D15)*, và `OOMYCETE` (nấm noãn), `NEMATODE` (tuyến trùng) cho dữ liệu thật của nhóm AI *(26/11, OQ-71)*.
 
 ## 5. UI/UX requirements
-- Khuôn "Danh sách" có bảng (DS 8), thiết kế cho desktop trước, vẫn phải xem được trên mobile; điều hướng bằng sidebar trái (DS2-02). Bố cục từng màn ở `design_system/screens/catalog.md` *(trước 26/11 theo `../design/05, 06`)*.
+- Khuôn "Danh sách" có bảng (DS 8), thiết kế cho desktop trước, vẫn phải xem được trên mobile; điều hướng bằng sidebar trái (DS2-02). Bố cục từng màn ở `design_system/screens/catalog.md` *(trước 26/11 theo bộ homai `05, 06`, nay ở `design_system/mobile/`)*.
 - Form bệnh dài, nên chia nhóm trường. Nút "Xem trước".
 - Hộp thoại xác nhận khi ẩn loại cây (BR-12).
 

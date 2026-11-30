@@ -17,7 +17,7 @@ Feature: `$ARGUMENTS`.
 ## 2. Đọc
 - Toàn bộ `docs/$ARGUMENTS/`, `docs/_shared/data_model.md`, và `design_system/screens/$ARGUMENTS.md` nếu feature có giao diện (DS2-05).
 - Rule: `.claude/rules/backend/*`, `.claude/rules/frontend/*`, `frontend/AGENTS.md`.
-- Nếu có giao diện: `design_system/DESIGN_SYSTEM_WEB.md` (mục 6–13); quyết định của đợt chuyển giao diện (vd quy cách sidebar) ở `docs/ui_v2_migration.md`.
+- Nếu có giao diện: `design_system/web/DESIGN_SYSTEM_WEB.md` (mục 6–13); quyết định của đợt chuyển giao diện (vd quy cách sidebar) ở `docs/ui_v2_migration.md`.
 - Code hiện có ở các mô-đun liên quan. Nếu là CR: đọc thêm `test_report_` cũ.
 
 ## 3. Lên kế hoạch, chờ Dương OK

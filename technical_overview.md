@@ -136,7 +136,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 | Git | Monorepo `code/` với nhánh `main` và remote `origin`. Xem lịch sử bằng `git log`. Bản sao `.git` cũ của hai repo riêng được lưu ở `../git-backup-20261108/` |
 | Commit | Conventional Commits. Phát triển trên nhánh `tduong-dev`, merge vào `main` sau bước 11; không bắt buộc nhánh riêng cho feature (Dương chốt 21/11) |
 | Biến môi trường | `.env` bị ignore ở cả gốc lẫn `backend/`. Mẫu ở `backend/.env.example`. Backend kiểm tra biến khi khởi động (`src/config/env.validation.ts`): thiếu hoặc sai thì dừng và nêu tên khoá. Migration và seed chỉ cần `DB_*` (seed cần thêm `ADMIN_*`) |
-| Tài liệu thiết kế | Design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` và mô tả màn hình `design_system/screens/<feature>.md` nằm trong git (DS2-05, 26/11); `design_system/ref/` không vào git. Bản cũ `../design/` chỉ để tra lịch sử. Nguồn SRS vẫn ở thư mục cha, ngoài git |
+| Tài liệu thiết kế | Design system web `design_system/web/DESIGN_SYSTEM_WEB.md` (v2.1) và mô tả màn hình `design_system/screens/<feature>.md` nằm trong git (DS2-05, 26/11); bộ homai (mobile v1) chép vào `design_system/mobile/` ngày 30/11, chỉ dùng khi làm bản app (DS2-20, DS2-29); `design_system/ref/` không vào git. Nguồn SRS vẫn ở thư mục cha, ngoài git |
 
 ## 8. Bộ quy tắc bắt buộc (`.claude/rules/`)
 
@@ -145,7 +145,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 | `backend/be-coding-rules.md` | `backend/**` | Cấu trúc mô-đun NestJS, ESM, config, auth, validation, transaction, gọi AI service, job |
 | `backend/database-rules.md` | entity, migration, seed, `docs/**/database_design_*.md` | Đặt tên, kiểu dữ liệu, khoá, xoá mềm, ON DELETE, migration |
 | `frontend/fe-coding-rules.md` | `frontend/**` | Next.js 16, cấu trúc thư mục, lớp gọi API, lớp dịch vụ thiết bị, xử lý ảnh |
-| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` và mô tả màn hình ở `design_system/screens/`; checklist theo DS mục 11, 12 |
+| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system web v2.1 `design_system/web/DESIGN_SYSTEM_WEB.md` và mô tả màn hình ở `design_system/screens/`; checklist theo DS mục 11, 12 |
 | `tester/testing-rules.md` | `docs/**/test_*.md`, file test | Mẫu test case, độ phủ, evidence, test report |
 
 Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. Vì vậy các skill `/feature-dev`, `/gen-docs`, `/run-tests` luôn yêu cầu đọc rule tương ứng ngay từ đầu.
@@ -187,7 +187,7 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 
 | # | Hiện trạng | Ảnh hưởng |
 |---|---|---|
-| H2 | `../design/08-nextjs-shadcn.md` ghi "frontend repo git riêng" | Đã lỗi thời: `code/` hiện là monorepo. Từ 26/11 `../design/` là bản cũ, design system hiện hành ở `design_system/` trong git |
+| H2 | `design_system/mobile/08-nextjs-shadcn.md` (bộ homai) ghi "frontend repo git riêng" | Đã lỗi thời: `code/` hiện là monorepo. Từ 26/11 giao diện web theo `design_system/web/`; bộ homai chỉ còn là bộ mobile cho bản app (DS2-29), đầu file đã ghi phạm vi |
 
 ## 10. Quyết định kỹ thuật (TechLead)
 

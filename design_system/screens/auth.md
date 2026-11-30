@@ -1,7 +1,7 @@
 # Design — Xác thực tài khoản (`auth`)
 
 > **Trạng thái:** REVIEWED (build-first 21/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), chờ Dương duyệt.** Danh sách màn, câu chữ và hành vi không đổi.
-> **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/auth.md`. Nguồn nghiệp vụ: `docs/auth/specs_auth.md`; API: `docs/auth/api_auth.md`.
+> **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/auth.md`. Nguồn nghiệp vụ: `docs/auth/specs_auth.md`; API: `docs/auth/api_auth.md`.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 21/11 (`open_questions.md` OQ-31 → OQ-35).
 
 ## Danh sách màn hình

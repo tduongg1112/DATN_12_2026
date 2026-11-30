@@ -1,7 +1,8 @@
 # Chuyển giao diện sang Design system Web v2
 
-> **Đã xong 28/11/2026 (U0 → U3).** File này giờ là hồ sơ của đợt chuyển: quyết định (mục 1, quy cách sidebar mục 1.3 mà rule còn trỏ tới), kết quả kiểm tra từng feature và U3 (mục 18).
-> **Mở đầu mọi phiên U1, U2, U3 bằng file này.** Nguồn sự thật về giao diện: `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**). Mô tả màn hình: `design_system/screens/<feature>.md` (DS2-05, đã chuyển vào repo ngày 26/11). Prompt từng giai đoạn: `design_system/PROMPT_claude_code.md`.
+> **Đợt v2 đã xong 28/11/2026 (U0 → U3).** Phần đầu file là hồ sơ của đợt đó: quyết định (mục 1, quy cách sidebar mục 1.3 mà rule còn trỏ tới), kết quả kiểm tra từng feature và U3 (mục 18).
+> **Đợt v2.1 đang làm (từ 30/11): mục 21.** Mở đầu mọi phiên R1, R2, R3 bằng mục 21.
+> **Mở đầu mọi phiên U1, U2, U3 bằng file này.** Nguồn sự thật về giao diện: `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**; chuyển vào `web/` ngày 30/11, DS2-20). Mô tả màn hình: `design_system/screens/<feature>.md` (DS2-05, đã chuyển vào repo ngày 26/11). Prompt từng giai đoạn: `design_system/web/PROMPT_v2_migration.md` (đợt v2), `design_system/web/review_v2.1/PROMPT_v2.1.md` (đợt v2.1).
 > Đợt này **chỉ đổi giao diện**: không đổi nghiệp vụ, API, route, luồng, phân quyền hay câu chữ trong specs.
 > Lập 26/11/2026 ở phiên U0 · Người duyệt: Nguyễn Tùng Dương.
 
@@ -25,7 +26,7 @@
 | M1 | DS 2.4 xếp "Chưa xác định" vào `neutral`; OQ-40 đã chốt `watch` | Giữ ánh xạ cũ, chỉ đổi tên tone: `healthy` → `success`, `watch` → `warning`, `severe` → `danger`, `info` → `info`. "Chưa xác định" là `warning`; "Nguy hại thấp", "Nháp" là `info`; "Công khai", "Hiển thị" là `success`; "Ẩn" là `warning` |
 | M2 | DS 7.14 chỉ cho một hành động; `my_plants` BR-12 có hai | Specs thắng: Primary + Secondary Gray |
 | M3 | Câu chữ ở DS §8 khác câu đã chốt | Giữ câu đã chốt: "Chẩn đoán cây của bạn" (OQ-38), "Hướng xử lý" (OQ-40), "Đánh dấu tất cả đã đọc", "Chỉnh sửa", "Dòng thời gian", "Lịch nhắc" (OQ-51), "Đã chọn {n}" (OQ-44); chi tiết bệnh đủ 4 mục BR-06, có "nhóm tác nhân" và "Các bệnh liên quan" |
-| M4 | DS §8: Primary của màn kết quả là "Lưu vào cây trồng của tôi" | Giữ nút chính theo dạng kết quả như `screens/diagnosis.md` S5; hàng nút lên page header; "Lưu vào cây trồng của tôi" là Secondary Brand |
+| M4 | DS §8: Primary của màn kết quả là "Lưu vào cây trồng của tôi" | Giữ nút chính theo dạng kết quả như `screens/diagnosis.md` S5; hàng nút lên page header; "Lưu vào cây trồng của tôi" là Secondary Brand. **Thay bởi DS2-24 (30/11):** hàng nút chuyển vào card kết quả (DS 6.5 bản 2.1) |
 | M8 | Khuôn Biểu mẫu của DS là một card 720 | Form cây → card 720. Form bệnh (`catalog` S2) giữ lưới 8 + 4 có card "Xuất bản" |
 | M9 | Điều hướng khu quản trị | Menu: "Dashboard", nhóm "Danh mục" gồm "Danh mục bệnh", "Danh mục loại cây", "Nhãn mô hình". Bỏ mục "Khu người dùng" khỏi menu, thay bằng lối chuyển khu ở cuối sidebar. `catalog-nav` bỏ ở U2 `catalog`. Route giữ nguyên |
 | M10 | Chấm chưa đọc của thông báo: DS `info`, screens oliu | Theo DS (`bg-indicator-info`) |
@@ -45,15 +46,15 @@
 
 | Phần | Quy cách |
 |---|---|
-| Khung | Trái, dính, cao hết màn, nền `surface-inverse`. Rộng **240** khi mở, **64** khi thu (token `--size-sidemenu`, `--size-sidemenu-collapsed`). Nội dung bên phải có padding theo DS 6.4 |
+| Khung | *(v2.1, DS 6.5: `<aside>` là cột kéo hết chiều cao trang, phần trong `sticky top-0 h-dvh`.)* Trái, dính, cao hết màn, nền `surface-inverse`. Rộng **240** khi mở, **64** khi thu (token `--size-sidemenu`, `--size-sidemenu-collapsed`). Nội dung bên phải có padding theo DS 6.4 |
 | Mặc định | Chưa chọn thì ≥ 1280 mở, 768–1279 thu. Nút thu/mở ở cuối sidebar; lựa chọn lưu ở trình duyệt (chỉ là tiện ích, đọc lỗi thì về mặc định) |
 | Đầu sidebar | Logo (ô 28 bo 8 nền `bg-highlight`) + "Mambotanic" `type-title`. Khu quản trị thêm tag "Quản trị" (`bg-highlight`). Thu gọn thì chỉ còn ô logo |
 | Mục điều hướng | Cao 40, bo 8, icon 20 + chữ `type-body font-medium`, cách nhau 2. Nghỉ `text-inverse-subtle`; hover `surface-inverse-hover`; đang chọn `surface-inverse-hover` + chữ `text-inverse` + icon olive-400; focus `focus-inverse`. Thu gọn: chỉ icon, có tooltip tên |
 | Nhóm mục | Nhãn `type-footnote font-medium text-inverse-subtle`. Thu gọn: thay bằng vạch ngăn |
 | Cuối sidebar | Lối chuyển khu (ADMIN: "Khu quản trị" ↔ "Khu người dùng"), nút thu/mở |
-| Thanh trên vùng nội dung (≥ 768) | **Dương chốt 26/11:** thông báo và avatar ở góc trên phải. Thanh cao 56, nền `canvas`, dính trên cùng, không kẻ viền; bên phải là chuông (icon button M, badge `bg-indicator-danger`, tối đa "99+") và menu tài khoản (avatar 32 + tên `type-body font-medium` + `ChevronDown` 16 → "Hồ sơ", "Đăng xuất"). Page header và nội dung nằm dưới thanh này |
+| Thanh trên vùng nội dung (≥ 768) | **Thay bởi DS2-24 (30/11, DS 6.5 bản 2.1):** cao 64, nền `surface`, viền dưới `border-subtlest`, breadcrumb bên trái ở màn chi tiết và khu quản trị; chuông và menu tài khoản giữ bên phải. *Bản v2:* **Dương chốt 26/11:** thông báo và avatar ở góc trên phải. Thanh cao 56, nền `canvas`, dính trên cùng, không kẻ viền; bên phải là chuông (icon button M, badge `bg-indicator-danger`, tối đa "99+") và menu tài khoản (avatar 32 + tên `type-body font-medium` + `ChevronDown` 16 → "Hồ sơ", "Đăng xuất"). Page header và nội dung nằm dưới thanh này |
 | Mobile (< 768) | Thanh trên cao 56 nền `surface-inverse`: logo, chuông, avatar. Khu người dùng: dock nổi ở đáy (DS 6.2). Khu quản trị: nút `Menu` mở sidebar dạng drawer trái |
-| Page header | Trong vùng nội dung, theo DS 6.5 (nút quay lại, tiêu đề `type-h3`, nhóm hành động) |
+| Page header | Trong vùng nội dung, theo DS 6.5 (nút quay lại, tiêu đề `type-h3`, nhóm hành động). *v2.1: cách thanh trên 32, tiêu đề `type-page-title`, màn chi tiết không có nút (DS2-22, DS2-24)* |
 
 ### 1.4 Việc ngoài DS (R1–R6)
 
@@ -575,7 +576,7 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - 4 KPI: "Số lượt chẩn đoán", "Người dùng mới", "Người dùng hoạt động", "Độ tin cậy trung bình".
   - Duyệt hai câu mới "Hạng", "Số lượt".
   - Trang tạm `/admin` bỏ `card-stack` ngay ở đợt này.
-- Code dashboard làm theo prompt build feature khi tài liệu được duyệt (`design_system/PROMPT_claude_code.md`).
+- Code dashboard làm theo prompt build feature khi tài liệu được duyệt (`design_system/web/PROMPT_v2_migration.md`).
 - Hàng chip loại cây ở các màn người dùng: Dương chốt 27/11, xử lý ở mục 16.
 
 ## 16. U2 bổ sung · lọc loại cây theo DS2-19 (27/11)
@@ -660,3 +661,46 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
 - Chi tiết cài đặt, câu chữ ✎ mới và evidence: `design_system/screens/dashboard.md` mục "Ghi chú khi code".
 - `/review-code dashboard` (30/11): `ds/bar-chart.tsx` dưới 768 vẽ cột ngang, mỗi hàng cao 44 (7 cột dọc ở 360 chỉ rộng 42 và cắt tên). Thêm hai quy tắc: chuẩn hoá giá trị nhập (fe-coding-rules mục 7), hàng phần tử chia đều theo số mục (ui-design-rules mục 2). Chụp lại `S1-dashboard-390`, `S1-tuy-chon-390`.
 
+## 21. Đợt v2.1 (từ 30/11)
+
+> Đề xuất gốc: `design_system/web/review_v2.1/UI_REVIEW_v2.1.md` và 6 hình mẫu 1440 px trong `mockups/`. Prompt từng phiên: `design_system/web/review_v2.1/PROMPT_v2.1.md` (R0 → R3). Nguồn sự thật: DS web bản 2.1 (`design_system/web/DESIGN_SYSTEM_WEB.md`), quyết định ở DS mục 13 (DS2-20 → DS2-29, P1 → P9). Mỗi phiên mở bằng mục này và cập nhật bảng 21.2 khi xong.
+> Đợt này chỉ đổi giao diện. Ngoại lệ đã ghi vào specs: trang chủ tổng hợp (`specs_disease_library.md` US-05, BR-12 → BR-15). Không đổi API, bảng, cột hay phân quyền.
+
+### 21.1 Quyết định (Dương chốt 30/11)
+
+| # | Chốt | Ghi ở |
+|---|---|---|
+| DS2-20 | Tách `design_system/web/` và `design_system/mobile/` (bộ homai chép từ `../design/`); `screens/`, `assets/`, `ref/` dùng chung; thêm `design_system/README.md` | DS 13, `design_system/README.md` |
+| DS2-21 | Trang chủ hướng C; 4 thẻ bệnh (P6) | DS 8, `specs_disease_library.md`, `screens/disease_library.md` S1 |
+| DS2-22 | Thang chữ 4 cấp (L1 30/600, L2 20/600, L3 16/600, đoạn đọc 16/26, meta 14); đăng nhập, đăng ký cũng L1 (sửa DS2-17) | DS 3.2, 3.3 |
+| DS2-23 | Canvas gray-100, viền card gray-250, bóng `elevation-card` | DS 2.3, 4.4, 7.8 |
+| DS2-24 | Thanh trên trắng 64 có breadcrumb; nút màn chi tiết vào card cột phải. Thay DS2-10, M4 và vị trí nút S3 của `my_plants` | DS 6.5 |
+| DS2-25 | Chip đang chọn olive-400, viền olive-600, dấu tích; chip lựa chọn cao 40 | DS 7.7 |
+| DS2-26 | **Phương án b:** đánh số hai bước, **không khoá** bước tải ảnh; vẫn kiểm tra loại cây lúc bấm "Tiếp tục" (giữ thứ tự C4 UC02) | DS 8, `screens/diagnosis.md` S1 |
+| DS2-27 | Căn cột khai báo một lần; số, %, tag căn giữa; lịch sử tách "Dạng kết quả", "Mức độ nguy hại" (chỉ `DISEASE`) | DS 1, 7.10, `screens/history.md` S1 |
+| DS2-28 | `DateField` tự làm, áp cả 4 ô ngày (lịch sử, dashboard, form cây, ghi chú) | DS 7.2 |
+| DS2-29 | Bộ mobile chỉ là tài liệu cho bản app; web dưới 768 giữ DS web | DS 13, `design_system/mobile/DESIGN_SYSTEM_MOBILE.md` |
+| P1 → P9 | Ảnh kết quả vuông; bỏ gợi ý phóng to; chấp nhận dải đầu lặp "Cây khoẻ mạnh"; hàng nút theo dạng kết quả; giữ nhãn "Tên cây"; 4 thẻ bệnh; bỏ dòng nhắc việc trên thẻ cây; dashboard giữ tên và câu đã duyệt; "{total} lượt tra cứu" theo bộ lọc | DS 13 |
+
+### 21.2 Tiến độ
+
+| Bước | Việc | Trạng thái | Phiên | Ghi chú |
+|---|---|---|---|---|
+| R0 | Chốt DS2-20 → DS2-29; tách thư mục; cập nhật đường dẫn; gộp v2.1 vào DS; `ui-design-rules.md`; specs và screens | Xong, chờ Dương xem diff | 30/11 | Chỉ tài liệu, không sửa `frontend/`. Còn trỏ đường dẫn cũ: chú thích dòng 2 của `frontend/styles/tokens.css` (là code, R1 sửa) |
+| R1 | Nền móng: token, 4 utility chữ (`type-page-title`, `type-section`, `type-subsection`, `type-body-lg`; **không** có `type-display`), card, thanh trên, page header, sidebar, chip, bảng (`align`), sửa bảng ẩn của 3 biểu đồ, `DateField`, `/dev/design-check` | Chưa làm | — | Token mới ngoài review: `--border-inverse` (chip trên nền tối), `--elevation-card-highlight` (card nổi bật kiểu B). Sửa chú thích đường dẫn trong `styles/tokens.css`. Ghi màn hỏng sau R1 vào 21.3 |
+| R2a | `diagnosis` S1 → S5 + `history` S2 | Chưa làm | — | S1 hai bước không khoá (DS2-26 b); S5 và chi tiết tra cứu theo P1 → P5. Hình 03, 04 |
+| R2b | `history` S1 | Chưa làm | — | Cột mới, nút "Chọn" xuống hàng công cụ, `DateField`, P9. Hình 05 |
+| R2c | `disease_library` S1 → S3 | Chưa làm | — | Trang chủ hướng C (US-05, BR-12 → BR-15). **Cùng lượt code:** sửa `docs/disease_library/api_disease_library.md` (trang chủ gọi L2 `pageSize=4`) và OQ-37 trong `docs/_shared/open_questions.md` (6 → 4 thẻ, P6); R0 không sửa hai file này. Xoá kiểu thẻ `feature` nếu hết nơi dùng. Hình 02 |
+| R2d | `my_plants` S1 → S6 | Chưa làm | — | S3 nút vào card thông tin (DS2-24); `DateField` ở form cây và ghi chú; không thêm dòng nhắc việc (P7) |
+| R2e | `dashboard` S1, S2 | Chưa làm | — | 4 nhóm L2, khoảng thời gian lên page header, `DateField`, P8. Kiểm biểu đồ không còn chữ đè trên Chrome và Firefox. Hình 06 |
+| R2f | `catalog` S1 → S6 | Chưa làm | — | Mô tả số lượng ở page header, bảng căn cột |
+| R3 | Rà chéo, chụp màn, dọn | Chưa làm | — | `auth`: kiểm tiêu đề L1. Xoá `type-h0`, `type-h4` và `type-h3` (trừ số độ tin cậy, DS 7.16) nếu hết nơi dùng. Đổi dòng phiên bản DS thành "2.1 · đã áp dụng" |
+
+### 21.3 Ghi chú cho các phiên R
+
+- **R0 đã đối chiếu review với code (30/11):**
+  - "Trạng thái bị lặp" ở review mục 1 không đúng với code: `ResultStatus` chỉ vẽ trên ảnh, trong card là `SeverityPill`. Vẫn chuyển dạng kết quả sang dải đầu card theo P3.
+  - Sidebar "dừng giữa trang" chỉ thấy khi chụp cả trang; khi dùng thật `sticky h-dvh` vẫn phủ khung nhìn. Vẫn sửa theo DS 6.5 để ảnh chụp cả trang đúng.
+  - Ô ngày còn ở `components/plants/plant-form.tsx`, `plant-sheets.tsx` ngoài lịch sử và dashboard; DS2-28 áp cả hai.
+- **Hình mẫu khác quyết định, làm theo DS:** 03 (phần khoá bước 2: DS2-26 b); 04 (gợi ý phóng to: P2; nhãn "Cây trồng đã gắn", "Chưa gắn": P5); 06 ("Số liệu từ …", "Số lượt chẩn đoán theo ngày", cột "#", trục ghi mọi ngày: P8); 01 chỉ lấy khối "Cách hoạt động".
+- **Màn hỏng hoặc lệch sau R1:** (R1 ghi vào đây cho R2 xử lý).

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hệ thiết kế ĐATN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="../code/tokens.css">
+<link rel="stylesheet" href="../code/components.css">
+<style>
+  /* CSS riêng của trang xem trước, không dùng trong app. */
+  .sg { max-width: 1240px; margin: 0 auto; padding: var(--s-6) max(16px, env(safe-area-inset-right, 0px)) var(--s-20) max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: var(--s-5); }
+  .sg-head { display: grid; gap: var(--s-3); padding: var(--s-8) var(--s-2) var(--s-3); }
+  .sg-head h1 { margin: 0; font: var(--type-display); letter-spacing: var(--tracking-tight); text-wrap: balance; max-width: 16ch; }
+  .sg-head p { margin: 0; max-width: 62ch; font: var(--type-body-lg); color: var(--text-secondary); }
+  .sg-section { display: grid; gap: var(--s-6); padding: var(--s-8); border-radius: var(--r-xl); background: var(--surface); }
+  .sg-section > h2 { margin: 0; font: var(--type-h2); letter-spacing: var(--tracking-tight); }
+  .sg-section > p { margin: -12px 0 0; max-width: 68ch; font: var(--type-body-sm); color: var(--text-secondary); }
+  .sg-h3 { margin: 0 0 var(--s-3); font: var(--type-label); color: var(--text-secondary); }
+  .sg-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .sg-muted { padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface-muted); min-width: 0; }
+
+  .sg-swatches { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .sg-swatch { display: flex; flex-direction: column; justify-content: space-between; min-height: 200px; padding: var(--s-5); border-radius: var(--r-xl); }
+  .sg-swatch b { font: var(--type-title); display: block; }
+  .sg-swatch small { font: var(--type-overline); letter-spacing: var(--tracking-overline); text-transform: uppercase; }
+  .sg-swatch code { font: var(--type-caption); }
+  .sg-scale { display: flex; overflow: hidden; border-radius: var(--r-md); }
+  .sg-scale span { flex: 1; min-width: 0; height: 56px; }
+
+  .sg-type { display: grid; gap: var(--s-4); }
+  .sg-type div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--s-4); align-items: baseline; }
+  .sg-type code { font: var(--type-caption); color: var(--text-secondary); }
+
+  .sg-radii { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .sg-radii div { display: grid; place-items: center; width: 96px; height: 96px; background: var(--surface-muted); font: var(--type-caption); color: var(--text-secondary); }
+
+  .sg-icons { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+  .sg-icons span { display: grid; place-items: center; height: 52px; border-radius: 50%; background: var(--surface-muted); }
+
+  .sg-screens { display: flex; flex-wrap: wrap; gap: var(--s-6); justify-content: center; }
+  .sg-phone { position: relative; width: 100%; max-width: 393px; height: 852px; overflow: hidden; border: 6px solid var(--neutral-0); border-radius: 52px; background: var(--neutral-150); box-shadow: 0 0 0 1px var(--neutral-200); }
+  .sg-phone--hero { background: var(--bg-hero); --seam-bg: var(--bg-hero); }
+  .sg-phone--plain { --seam-bg: var(--neutral-150); }
+  .sg-phone__body { height: 100%; overflow: hidden; padding: 52px var(--gutter-mobile) 0; }
+  .sg-phone .dock { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); }
+  .sg-cover { display: grid; place-items: center; width: 84px; height: 104px; flex: none; border-radius: var(--r-md); background: var(--stripe-olive); color: var(--text-on-accent); }
+  .sg-photo { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--stripe-olive); color: var(--olive-800); }
+
+  .sg-desktop { display: grid; gap: var(--s-5); grid-template-columns: auto minmax(0, 1fr); padding: var(--s-5); border-radius: var(--r-xl); background: var(--bg-page); }
+  .sg-desktop__grid { display: grid; gap: var(--s-5); grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .sg-span-4 { grid-column: span 4; } .sg-span-8 { grid-column: span 8; } .sg-span-12 { grid-column: span 12; }
+  @media (max-width: 860px) {
+    .sg-section { padding: var(--s-5); }
+    .sg-desktop { grid-template-columns: minmax(0, 1fr); }
+    .sg-desktop .dock { flex-direction: row; justify-self: center; }
+    .sg-span-4, .sg-span-8 { grid-column: span 12; }
+    .sg-type div { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  }
+</style>
+</head>
+<body>
+<svg id="sprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="i-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol>
+<symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+<symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></symbol>
+<symbol id="i-settings-2" viewBox="0 0 24 24"><path d="M14 17H5" /><path d="M19 7h-9" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>
+<symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="5" r="1" /><circle cx="12" cy="19" r="1" /></symbol>
+<symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" /><path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13" /></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></symbol>
+<symbol id="i-image-up" viewBox="0 0 24 24"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /><path d="m14 19.5 3-3 3 3" /><path d="M17 22v-5.5" /><circle cx="9" cy="9" r="2" /></symbol>
+<symbol id="i-scan-search" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3" /><path d="m16 16-1.9-1.9" /></symbol>
+<symbol id="i-microscope" viewBox="0 0 24 24"><path d="M6 18h8" /><path d="M3 22h18" /><path d="M14 22a7 7 0 1 0 0-14h-1" /><path d="M9 14h2" /><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9" /><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" /><path d="M14.12 3.88 16 2" /><path d="M21 21a4 4 0 0 0-3.81-4" /><path d="M21 5a4 4 0 0 1-3.55 3.97" /><path d="M22 13h-4" /><path d="M3 21a4 4 0 0 1 3.81-4" /><path d="M3 5a4 4 0 0 0 3.55 3.97" /><path d="M6 13H2" /><path d="m8 2 1.88 1.88" /><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" /></symbol>
+<symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-cloud-rain" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M16 14v6" /><path d="M8 14v6" /><path d="M12 16v6" /></symbol>
+<symbol id="i-thermometer" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" /></symbol>
+<symbol id="i-shovel" viewBox="0 0 24 24"><path d="M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z" /><path d="M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z" /><path d="m9 15 7.879-7.878" /></symbol>
+<symbol id="i-spray-can" viewBox="0 0 24 24"><path d="M3 3h.01" /><path d="M7 5h.01" /><path d="M11 7h.01" /><path d="M3 7h.01" /><path d="M7 9h.01" /><path d="M3 11h.01" /><rect width="4" height="4" x="15" y="5" /><path d="m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2" /><path d="m13 14 8-2" /><path d="m13 19 8-2" /></symbol>
+<symbol id="i-flask-conical" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /><path d="M6.453 15h11.094" /><path d="M8.5 2h7" /></symbol>
+<symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="m9 15 2 2 4-4" /></symbol>
+<symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol>
+<symbol id="i-alarm-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2" /><path d="M5 3 2 6" /><path d="m22 6-3-3" /><path d="M6.38 18.7 4 21" /><path d="M17.64 18.67 20 21" /></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></symbol>
+<symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></symbol>
+<symbol id="i-trees" viewBox="0 0 24 24"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z" /><path d="M7 16v6" /><path d="M13 19v3" /><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" /></symbol>
+<symbol id="i-wheat" viewBox="0 0 24 24"><path d="M2 22 16 8" /><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z" /><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z" /><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z" /><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z" /><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z" /><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z" /><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z" /></symbol>
+<symbol id="i-flower-2" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /><circle cx="12" cy="8" r="2" /><path d="M12 10v12" /><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+<symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+<symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+</svg>
+
+<main class="sg">
+
+  <header class="sg-head">
+    <span class="tag" style="justify-self:start">Bản xem trước</span>
+    <h1>Hệ thiết kế cho hệ thống quản lý sức khoẻ cây trồng</h1>
+    <p>Mọi thứ bên dưới được dựng trực tiếp từ <code>tokens.css</code> và <code>components.css</code>. Tên cây, số liệu và lịch trong trang là dữ liệu minh hoạ.</p>
+  </header>
+
+  <section class="sg-section" aria-labelledby="sg-color">
+    <h2 id="sg-color">Màu</h2>
+    <p>Năm màu gốc lấy nguyên từ bộ tham chiếu. Chữ trên oliu và hazel luôn dùng màu tối để đọc được.</p>
+    <div class="sg-swatches">
+      <div class="sg-swatch" style="background:var(--neutral-900);color:var(--text-inverse)"><div><b>Lunar Shadow</b><small>Màu chính</small></div><code>#282828</code></div>
+      <div class="sg-swatch" style="background:var(--neutral-0);box-shadow:inset 0 0 0 1px var(--neutral-200)"><div><b>Clean White</b><small>Nền 1</small></div><code>#FFFFFF</code></div>
+      <div class="sg-swatch" style="background:var(--neutral-100)"><div><b>Gray Whisper</b><small>Nền 2</small></div><code>#F7F7F7</code></div>
+      <div class="sg-swatch" style="background:var(--olive-400)"><div><b>Gentle Olive</b><small>Điểm nhấn 1</small></div><code>#CBD77E</code></div>
+      <div class="sg-swatch" style="background:var(--hazel-400)"><div><b>Winter Hazel</b><small>Điểm nhấn 2</small></div><code>#E6CA9A</code></div>
+    </div>
+    <div class="sg-grid">
+      <div><h3 class="sg-h3">Trung tính</h3><div class="sg-scale"><span style="background:var(--neutral-0);box-shadow:inset 0 0 0 1px var(--neutral-200)"></span><span style="background:var(--neutral-100)"></span><span style="background:var(--neutral-200)"></span><span style="background:var(--neutral-300)"></span><span style="background:var(--neutral-500)"></span><span style="background:var(--neutral-600)"></span><span style="background:var(--neutral-800)"></span><span style="background:var(--neutral-900)"></span></div></div>
+      <div><h3 class="sg-h3">Oliu</h3><div class="sg-scale"><span style="background:var(--olive-25)"></span><span style="background:var(--olive-50)"></span><span style="background:var(--olive-100)"></span><span style="background:var(--olive-200)"></span><span style="background:var(--olive-300)"></span><span style="background:var(--olive-400)"></span><span style="background:var(--olive-700)"></span><span style="background:var(--olive-800)"></span></div></div>
+      <div><h3 class="sg-h3">Hazel và sage</h3><div class="sg-scale"><span style="background:var(--hazel-50)"></span><span style="background:var(--hazel-200)"></span><span style="background:var(--hazel-400)"></span><span style="background:var(--hazel-700)"></span><span style="background:var(--sage-200)"></span></div></div>
+    </div>
+    <div>
+      <h3 class="sg-h3">Trạng thái sức khoẻ cây</h3>
+      <div class="sg-row">
+        <span class="status status--healthy">Khoẻ mạnh</span>
+        <span class="status status--watch">Cần theo dõi</span>
+        <span class="status status--severe">Bệnh nặng</span>
+        <span class="status status--info">Thông tin</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-type">
+    <h2 id="sg-type">Chữ</h2>
+    <p>Be Vietnam Pro thay cho Sora vì Sora thiếu dấu tiếng Việt. Cỡ và độ đậm giữ nguyên như đo được từ bộ tham chiếu.</p>
+    <div class="sg-type">
+      <div><code>display 600</code><span style="font:var(--type-display);letter-spacing:var(--tracking-tight)">Lá khoẻ, cây xanh</span></div>
+      <div><code>h1 600</code><span style="font:var(--type-h1);letter-spacing:var(--tracking-tight)">Chẩn đoán bệnh từ ảnh lá</span></div>
+      <div><code>h2 600</code><span style="font:var(--type-h2)">Theo dõi từng cây của bạn</span></div>
+      <div><code>h3 600</code><span style="font:var(--type-h3)">Đốm nâu trên lúa</span></div>
+      <div><code>title 600</code><span style="font:var(--type-title)">Lịch sử tra cứu</span></div>
+      <div><code>body 400</code><span style="font:var(--type-body)">Chụp một chiếc lá rõ nét, hệ thống sẽ gợi ý bệnh có khả năng cao nhất và cách xử lý.</span></div>
+      <div><code>body-sm 400</code><span style="font:var(--type-body-sm);color:var(--text-secondary)">Cập nhật lần cuối hôm nay, lúc 08:16.</span></div>
+      <div><code>overline 600</code><span style="font:var(--type-overline);letter-spacing:var(--tracking-overline);text-transform:uppercase">Bệnh hay gặp</span></div>
+      <div><code>num-xl 300</code><span style="font:var(--type-num-xl)">816 <span class="unit">lượt</span></span></div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-shape">
+    <h2 id="sg-shape">Hình khối</h2>
+    <p>Bo lớn ở khối chứa, tròn hoàn toàn ở phần tử tương tác. Chiều sâu đến từ lớp tông, gần như không có bóng.</p>
+    <div class="sg-radii">
+      <div style="border-radius:var(--r-xs)">8</div>
+      <div style="border-radius:var(--r-sm)">12</div>
+      <div style="border-radius:var(--r-md)">16</div>
+      <div style="border-radius:var(--r-lg)">24</div>
+      <div style="border-radius:var(--r-xl)">32</div>
+      <div style="border-radius:var(--r-full)">full</div>
+    </div>
+    <div class="sg-muted" style="--seam-bg:var(--neutral-100);max-width:420px">
+      <h3 class="sg-h3">Khớp nối card: notch và seam</h3>
+      <div class="stack">
+        <div class="card card--notch" style="padding-top:var(--s-6)"><p class="card__title">Card có notch</p><p class="card__sub">Thanh nhỏ nằm trong vết lõm ở mép trên</p></div>
+        <div class="seam"></div>
+        <div class="card"><p class="card__title">Card nối bằng seam</p><p class="card__sub">Hai rãnh hai bên, cổ nối ở giữa</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-icons">
+    <h2 id="sg-icons">Icon</h2>
+    <p>Nét đơn 1.5px, đầu tròn, khung 24px. Nền tảng là Lucide, không tô đặc.</p>
+    <div class="sg-icons" id="icon-grid"></div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-comp">
+    <h2 id="sg-comp">Thành phần</h2>
+    <div class="sg-grid">
+      <div class="sg-muted">
+        <h3 class="sg-h3">Nút</h3>
+        <div class="sg-row">
+          <button class="btn btn--primary">Chẩn đoán ngay <svg class="icon icon--sm"><use href="#i-arrow-right"/></svg></button>
+          <button class="btn btn--accent">Lưu kết quả</button>
+          <button class="btn btn--neutral">Để sau</button>
+          <button class="btn btn--ghost">Xem chi tiết <svg class="icon icon--sm"><use href="#i-arrow-right"/></svg></button>
+          <button class="btn btn--primary" disabled>Đang xử lý</button>
+        </div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Nút tròn</h3>
+        <div class="sg-row">
+          <button class="icon-btn" aria-label="Thông báo"><svg class="icon"><use href="#i-bell"/></svg><span class="dot dot--alert"></span></button>
+          <button class="icon-btn icon-btn--outline" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <button class="icon-btn icon-btn--tone" aria-label="Tuỳ chọn"><svg class="icon"><use href="#i-sliders-horizontal"/></svg></button>
+          <button class="icon-btn icon-btn--dark icon-btn--halo" aria-label="Chụp"><svg class="icon"><use href="#i-camera"/></svg></button>
+          <button class="icon-btn icon-btn--accent icon-btn--halo" aria-label="Xác nhận"><svg class="icon"><use href="#i-check"/></svg></button>
+          <button class="icon-btn icon-btn--warm icon-btn--halo" aria-label="Nhắc việc"><svg class="icon"><use href="#i-alarm-clock"/></svg></button>
+        </div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Chip và tag</h3>
+        <div class="chips" role="tablist" aria-label="Lọc theo cây">
+          <button class="chip" role="tab" aria-selected="true">Tất cả</button>
+          <button class="chip" role="tab" aria-selected="false">Lúa</button>
+          <button class="chip" role="tab" aria-selected="false">Cà chua</button>
+        </div>
+        <div class="sg-row" style="margin-top:var(--s-3)"><span class="tag">Bệnh hay gặp</span></div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Dock</h3>
+        <nav class="dock" aria-label="Điều hướng chính">
+          <button class="dock__btn" aria-current="page" aria-label="Trang chủ"><svg class="icon"><use href="#i-house"/></svg><span class="dot"></span></button>
+          <button class="dock__btn" aria-label="Chẩn đoán"><svg class="icon"><use href="#i-scan-line"/></svg></button>
+          <button class="dock__btn" aria-label="Cây của tôi"><svg class="icon"><use href="#i-sprout"/></svg></button>
+          <button class="dock__btn" aria-label="Lịch sử"><svg class="icon"><use href="#i-history"/></svg></button>
+        </nav>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Action pill</h3>
+        <button class="action-pill">
+          <span class="icon-btn icon-btn--accent"><svg class="icon"><use href="#i-spray-can"/></svg></span>
+          <span class="action-pill__label">Phun thuốc cho lúa</span>
+          <span class="icon-btn"><svg class="icon"><use href="#i-arrow-up-right"/></svg></span>
+        </button>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Biểu mẫu</h3>
+        <div style="display:grid;gap:var(--s-3)">
+          <label class="field"><span class="field__label">Email</span><input class="field__input" id="sg-email" type="email" placeholder="ban@email.com"></label>
+          <label class="field field--error"><span class="field__label">Mật khẩu</span><input class="field__input" id="sg-pass" type="password" value="123"><span class="field__help">Mật khẩu cần ít nhất 8 ký tự.</span></label>
+        </div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Độ tin cậy và các bước</h3>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s-2)"><span style="font:var(--type-body-sm)">Độ tin cậy</span><span style="font:var(--type-num-md)">92<span class="unit"> %</span></span></div>
+        <div class="meter" style="--value:.92" role="img" aria-label="Độ tin cậy 92 phần trăm"></div>
+        <ol class="steps" style="margin-top:var(--s-5)" aria-label="Tiến trình xử lý">
+          <li class="steps__dot steps__dot--done"></li><span class="steps__line steps__line--done"></span>
+          <li class="steps__dot steps__dot--done"></li><span class="steps__line"></span>
+          <li class="steps__dot"></li><span class="steps__line"></span>
+          <li class="steps__dot"></li>
+        </ol>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Vùng tải ảnh</h3>
+        <div class="dropzone"><span class="icon-tile" style="background:var(--surface)"><svg class="icon"><use href="#i-image-up"/></svg></span><span style="font:var(--type-title)">Tải ảnh lá lên</span><span style="font:var(--type-caption);color:var(--text-secondary)">JPG hoặc PNG, tối đa 10 MB</span></div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Thông báo nổi</h3>
+        <div class="toast"><svg class="icon icon--sm"><use href="#i-circle-check"/></svg> Đã lưu vào lịch sử</div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Cung sọc</h3>
+        <div style="position:relative;display:grid;place-items:center;max-width:220px;margin:auto">
+          <svg viewBox="0 0 200 200" width="220" style="max-width:100%" role="img" aria-label="Đã hoàn thành 32 phần trăm">
+            <defs><pattern id="arc-stripe" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="32" height="32" style="fill:var(--olive-300)"/><rect width="12" height="32" style="fill:var(--olive-400)"/></pattern></defs>
+            <circle cx="100" cy="100" r="72" fill="none" stroke-width="36" style="stroke:var(--neutral-0)"/>
+            <circle cx="100" cy="100" r="72" fill="none" stroke="url(#arc-stripe)" stroke-width="36" stroke-linecap="round" pathLength="100" stroke-dasharray="32 100" transform="rotate(-70 100 100)"/>
+          </svg>
+          <div style="position:absolute;display:grid;justify-items:center;gap:2px"><span style="font:600 28px/1 var(--font-sans);font-variant-numeric:tabular-nums">17:30</span><span class="unit">Giờ nhắc</span></div>
+        </div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Capsule trên nền xám và trên card</h3>
+        <div class="sg-row" style="justify-content:space-around">
+          <div class="capsule" style="--value:.4;background:var(--neutral-300)"><svg class="icon" aria-hidden="true"><use href="#i-droplets"/></svg></div>
+          <div class="capsule capsule--warm" style="--value:.4"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></div>
+        </div>
+      </div>
+      <div class="sg-muted">
+        <h3 class="sg-h3">Nút gạt và câu hỏi thường gặp</h3>
+        <div class="sg-row" style="justify-content:space-between;margin-bottom:var(--s-3)"><span style="font:var(--type-body-sm)">Nhắc chăm sóc mỗi ngày</span><label class="switch"><input type="checkbox" id="sg-switch" checked aria-label="Nhắc chăm sóc mỗi ngày"><span class="switch__track"></span></label></div>
+        <details class="accordion" open><summary><span class="accordion__index">01</span><span class="accordion__label">Ảnh thế nào thì chẩn đoán tốt?</span><svg class="icon icon--sm"><use href="#i-plus"/></svg></summary><p class="accordion__body">Chụp gần một chiếc lá, đủ sáng, lá chiếm phần lớn khung hình.</p></details>
+        <details class="accordion"><summary><span class="accordion__index">02</span><span class="accordion__label">Dữ liệu của tôi có được lưu không?</span><svg class="icon icon--sm"><use href="#i-plus"/></svg></summary></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-sample">
+    <h2 id="sg-sample">Mẫu ghép</h2>
+    <p>Hai khung này chỉ để kiểm tra phong cách khi các thành phần đứng cạnh nhau, chưa phải màn hình đã chốt.</p>
+    <div class="sg-screens">
+
+      <div class="sg-phone sg-phone--hero" id="sample-home">
+        <div class="sg-phone__body">
+          <div class="app-topbar">
+            <span class="avatar" role="img" aria-label="Ảnh đại diện" style="display:grid;place-items:center;font:var(--type-label)">A</span>
+            <span class="app-topbar__spacer"></span>
+            <button class="icon-btn icon-btn--sm" aria-label="Thêm cây"><svg class="icon icon--sm"><use href="#i-plus"/></svg></button>
+            <button class="icon-btn icon-btn--sm" aria-label="Thông báo"><svg class="icon icon--sm"><use href="#i-bell"/></svg><span class="dot dot--alert"></span></button>
+          </div>
+          <button class="action-pill">
+            <span class="icon-btn icon-btn--accent"><svg class="icon"><use href="#i-spray-can"/></svg></span>
+            <span class="action-pill__label">Phun thuốc cho lúa</span>
+            <span class="icon-btn"><svg class="icon"><use href="#i-arrow-up-right"/></svg></span>
+          </button>
+          <div class="chips" style="margin:var(--s-2) 0">
+            <button class="chip" aria-pressed="true">Tất cả</button>
+            <button class="chip" aria-pressed="false">Lúa</button>
+            <button class="chip" aria-pressed="false">Cà chua</button>
+            <button class="chip" aria-pressed="false">Cà phê</button>
+          </div>
+          <div class="stack">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:var(--s-2)">
+              <div class="card card--notch" style="display:grid;place-items:center;padding:var(--s-4)">
+                <div class="dial" style="--size:224px;--value:.82"><span class="dial__ticks"></span><span class="dial__plate"></span><span class="dial__knob"></span><span class="dial__core">82</span><span class="dial__mark"></span></div>
+              </div>
+              <div style="display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--s-2);justify-items:center">
+                <button class="icon-btn icon-btn--accent icon-btn--halo" style="margin:var(--s-2) 0" aria-label="Chụp lá"><svg class="icon"><use href="#i-camera"/></svg></button>
+                <div class="capsule" style="--value:.46;width:84px;height:100%"><svg class="icon" aria-hidden="true"><use href="#i-droplets"/></svg></div>
+              </div>
+            </div>
+            <div class="seam"></div>
+            <div class="card">
+              <div style="display:flex;gap:var(--s-3);align-items:center">
+                <span class="sg-cover"><svg class="icon icon--lg"><use href="#i-sprout"/></svg></span>
+                <div style="min-width:0;flex:1">
+                  <span class="status status--watch">Cần theo dõi</span>
+                  <p class="card__title" style="margin-top:var(--s-2)">Lúa ruộng sau nhà</p>
+                  <p class="card__sub">Đạo ôn lá, ngày 3 trong 7</p>
+                </div>
+              </div>
+              <div class="scrubber" style="--value:.43;margin-top:var(--s-4)"></div>
+            </div>
+            <div class="seam"></div>
+            <div class="card card--pill" style="border-radius:42px">
+              <span class="icon-tile"><svg class="icon"><use href="#i-scan-line"/></svg></span>
+              <div class="stat-row__text"><p class="stat-row__title">Lần chẩn đoán</p><p class="stat-row__sub">Trong tháng này</p></div>
+              <span class="stat-row__value">12<span class="unit">lần</span></span>
+            </div>
+          </div>
+        </div>
+        <nav class="dock" aria-label="Điều hướng mẫu">
+          <button class="dock__btn" aria-current="page" aria-label="Trang chủ"><svg class="icon"><use href="#i-house"/></svg><span class="dot"></span></button>
+          <button class="dock__btn" aria-label="Chẩn đoán"><svg class="icon"><use href="#i-scan-line"/></svg></button>
+          <button class="dock__btn" aria-label="Cây của tôi"><svg class="icon"><use href="#i-sprout"/></svg></button>
+          <button class="dock__btn" aria-label="Lịch sử"><svg class="icon"><use href="#i-history"/></svg></button>
+        </nav>
+      </div>
+
+      <div class="sg-phone sg-phone--plain" id="sample-result">
+        <div class="sg-phone__body">
+          <div class="app-topbar">
+            <button class="icon-btn icon-btn--sm" aria-label="Quay lại"><svg class="icon icon--sm"><use href="#i-arrow-left"/></svg></button>
+            <span class="app-topbar__spacer" style="text-align:center;font:var(--type-title)">Kết quả chẩn đoán</span>
+            <button class="icon-btn icon-btn--sm" aria-label="Tuỳ chọn"><svg class="icon icon--sm"><use href="#i-ellipsis"/></svg></button>
+          </div>
+          <div class="stack">
+            <div class="photo-card"><div class="sg-photo"><svg class="icon" aria-hidden="true" style="width:56px;height:56px"><use href="#i-leaf"/></svg></div>
+              <div class="photo-card__overlay"><span class="status status--severe" style="background:var(--surface)">Bệnh nặng</span><button class="icon-btn icon-btn--sm" aria-label="Xem ảnh"><svg class="icon icon--sm"><use href="#i-arrow-up-right"/></svg></button></div>
+            </div>
+            <div class="seam"></div>
+            <div class="card">
+              <p style="margin:0;font:var(--type-h3)">Đạo ôn lá lúa</p>
+              <p class="card__sub" style="font-size:13px">Vết bệnh hình thoi, tâm xám, viền nâu</p>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin:var(--s-4) 0 var(--s-2)"><span style="font:var(--type-body-sm)">Độ tin cậy</span><span style="font:var(--type-num-md)">92<span class="unit"> %</span></span></div>
+              <div class="meter" style="--value:.92"></div>
+            </div>
+            <div class="seam"></div>
+            <div class="card">
+              <p class="card__title" style="margin-bottom:var(--s-3)">Cách xử lý</p>
+              <ol class="list">
+                <li class="list-row list-row--active"><span class="list-row__index">1</span><span class="list-row__main">Ngưng bón đạm</span><span class="list-row__meta">Hôm nay</span></li>
+                <li class="list-row"><span class="list-row__index">2</span><span class="list-row__main">Phun thuốc trừ nấm</span><span class="list-row__meta">Ngày 2</span></li>
+                <li class="list-row"><span class="list-row__index">3</span><span class="list-row__main">Kiểm tra lại lá mới</span><span class="list-row__meta">Ngày 7</span></li>
+              </ol>
+            </div>
+          </div>
+          <button class="btn btn--primary" style="position:absolute;left:10px;right:10px;bottom:22px">Tạo lịch nhắc chăm sóc <svg class="icon icon--sm"><use href="#i-arrow-right"/></svg></button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sg-desktop" id="sample-desktop">
+      <nav class="dock dock--rail" aria-label="Điều hướng quản trị mẫu" style="align-self:start">
+        <button class="dock__btn" aria-current="page" aria-label="Tổng quan"><svg class="icon"><use href="#i-layout-dashboard"/></svg></button>
+        <button class="dock__btn" aria-label="Người dùng"><svg class="icon"><use href="#i-users"/></svg></button>
+        <button class="dock__btn" aria-label="Bệnh"><svg class="icon"><use href="#i-bug"/></svg></button>
+        <button class="dock__btn" aria-label="Thống kê"><svg class="icon"><use href="#i-chart-column"/></svg></button>
+      </nav>
+      <div class="sg-desktop__grid">
+        <div class="card sg-span-8">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-4)">
+            <div><p class="card__title">Lượt chẩn đoán</p><p class="card__sub">7 ngày gần nhất</p></div>
+            <div class="sg-row"><button class="icon-btn icon-btn--sm icon-btn--outline" aria-label="Tuần trước"><svg class="icon icon--sm"><use href="#i-arrow-left"/></svg></button><button class="icon-btn icon-btn--sm icon-btn--outline" aria-label="Tuần sau"><svg class="icon icon--sm"><use href="#i-arrow-right"/></svg></button></div>
+          </div>
+          <div class="bars">
+            <div class="bars__col bars__col--active"><div class="bars__bar" style="--v:72%"></div><div class="bars__label">T2</div></div>
+            <div class="bars__col bars__col--active"><div class="bars__bar" style="--v:64%"></div><div class="bars__label">T3</div></div>
+            <div class="bars__col bars__col--active"><div class="bars__bar" style="--v:44%"></div><div class="bars__label">T4</div></div>
+            <div class="bars__col"><div class="bars__bar" style="--v:58%"></div><div class="bars__label">T5</div></div>
+            <div class="bars__col"><div class="bars__bar" style="--v:84%"></div><div class="bars__label">T6</div></div>
+            <div class="bars__col"><div class="bars__bar" style="--v:50%"></div><div class="bars__label">T7</div></div>
+            <div class="bars__col"><div class="bars__bar" style="--v:30%"></div><div class="bars__label">CN</div></div>
+          </div>
+        </div>
+        <div class="card sg-span-4">
+          <p class="card__title" style="margin-bottom:var(--s-4)">Bệnh hay gặp</p>
+          <div class="stat-row"><span class="icon-tile"><svg class="icon"><use href="#i-wheat"/></svg></span><div class="stat-row__text"><p class="stat-row__title">Đạo ôn lá</p><p class="stat-row__sub">Lúa</p></div><span class="stat-row__value">268</span></div>
+          <div class="stat-row"><span class="icon-tile icon-tile--neutral"><svg class="icon"><use href="#i-leaf"/></svg></span><div class="stat-row__text"><p class="stat-row__title">Sương mai</p><p class="stat-row__sub">Cà chua</p></div><span class="stat-row__value">116</span></div>
+        </div>
+        <div class="card sg-span-12">
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Người dùng</th><th>Cây</th><th>Kết quả</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td>Nguyễn An</td><td>Lúa</td><td>Đạo ôn lá</td><td><span class="status status--severe">Bệnh nặng</span></td></tr>
+              <tr><td>Trần Bình</td><td>Cà chua</td><td>Sương mai</td><td><span class="status status--watch">Cần theo dõi</span></td></tr>
+              <tr><td>Lê Chi</td><td>Cà phê</td><td>Không phát hiện bệnh</td><td><span class="status status--healthy">Khoẻ mạnh</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  /* Vẽ lưới icon từ sprite để danh sách luôn khớp với code/icons.svg */
+  document.getElementById('icon-grid').innerHTML = [...document.querySelectorAll('#sprite symbol')]
+    .map(function (s) { return '<span title="' + s.id.slice(2) + '"><svg class="icon"><use href="#' + s.id + '"/></svg></span>'; })
+    .join('');
+</script>
+</body>
+</html>

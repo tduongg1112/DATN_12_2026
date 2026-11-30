@@ -5,7 +5,7 @@ paths:
 
 # Quy tắc code frontend (Next.js)
 
-> Nguồn: **[Repo]** cấu hình hiện có, **[DS]** design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` (từ 26/11), **[D]** design system cũ `../design/` (nguồn của các quy tắc ghi trước 26/11, chỉ để tra lịch sử), **[C4]** Chương 4, **[FL]** Function List v0.2, **[OQ-xx] / [TD-xx]** quyết định ngày 20/11 (build-first) trong `docs/_shared/open_questions.md`, **[Next]** `node_modules/next/dist/docs/`. Quy tắc gắn **(đề xuất)** là mặc định chưa được duyệt. Quy tắc về giao diện: `ui-design-rules.md`.
+> Nguồn: **[Repo]** cấu hình hiện có, **[DS]** design system web `design_system/web/DESIGN_SYSTEM_WEB.md` (v2 từ 26/11, v2.1 từ 30/11), **[D]** bộ homai, nay là bộ mobile `design_system/mobile/` (nguồn của các quy tắc ghi trước 26/11; chỉ dành cho bản app, DS2-29), **[C4]** Chương 4, **[FL]** Function List v0.2, **[OQ-xx] / [TD-xx]** quyết định ngày 20/11 (build-first) trong `docs/_shared/open_questions.md`, **[Next]** `node_modules/next/dist/docs/`. Quy tắc gắn **(đề xuất)** là mặc định chưa được duyệt. Quy tắc về giao diện: `ui-design-rules.md`.
 
 ## 1. Nền tảng
 

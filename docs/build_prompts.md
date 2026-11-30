@@ -95,10 +95,10 @@ Xong: chạy `docker compose up -d`, `npm run migration:run`, `npm run seed`, `n
 ```text
 Chế độ build-first đã được duyệt. Phiên này dựng NỀN FRONTEND, chưa làm màn hình nghiệp vụ.
 
-Đọc trước: CLAUDE.md, frontend/AGENTS.md (Next.js 16: tra node_modules/next/dist/docs/ trước khi dùng API), design_overview.md, ../design/README.md, ../design/08-nextjs-shadcn.md, ../design/05-components.md, ../design/06-layout-responsive.md, ../design/07-motion-states.md, .claude/rules/frontend/*, quyết định TD-02, TD-05 và cách giữ token trong docs/_shared/open_questions.md.
+Đọc trước: CLAUDE.md, frontend/AGENTS.md (Next.js 16: tra node_modules/next/dist/docs/ trước khi dùng API), design_overview.md, design_system/mobile/DESIGN_SYSTEM_MOBILE.md, design_system/mobile/08-nextjs-shadcn.md, design_system/mobile/05-components.md, design_system/mobile/06-layout-responsive.md, design_system/mobile/07-motion-states.md, .claude/rules/frontend/*, quyết định TD-02, TD-05 và cách giữ token trong docs/_shared/open_questions.md.
 
 Phạm vi:
-1. Làm ĐỦ 6 bước trong ../design/08-nextjs-shadcn.md:
+1. Làm ĐỦ 6 bước trong design_system/mobile/08-nextjs-shadcn.md:
    - chép tokens.css, components.css, globals.css
    - font Be Vietnam Pro (có bộ vietnamese), lang="vi"
    - khoá light mode, bỏ phím "d"
@@ -128,7 +128,7 @@ FEATURE = auth
 
 Chế độ build-first đã được duyệt: specs đang ở trạng thái "VERIFIED (build-first)". Phiên này build trọn FEATURE (backend + frontend).
 
-Bước 1 — Nạp ngữ cảnh: làm theo .claude/skills/load-context/SKILL.md với FEATURE. Đọc toàn bộ docs/<FEATURE>/, docs/_shared/data_model.md, các mục "Đã chốt" trong open_questions.md, .claude/rules/ (backend, frontend), frontend/AGENTS.md, design_system/DESIGN_SYSTEM_WEB.md (design system web v2, mục 13 thắng các mục khác) và docs/ui_v2_migration.md. Đọc code nền đã có (common/, lib/api/, components/ui/, components/ds/) để dùng lại, không viết trùng; không dùng wrapper tạm ở mục 5 của docs/ui_v2_migration.md.
+Bước 1 — Nạp ngữ cảnh: làm theo .claude/skills/load-context/SKILL.md với FEATURE. Đọc toàn bộ docs/<FEATURE>/, docs/_shared/data_model.md, các mục "Đã chốt" trong open_questions.md, .claude/rules/ (backend, frontend), frontend/AGENTS.md, design_system/web/DESIGN_SYSTEM_WEB.md (design system web v2.1, mục 13 thắng các mục khác) và docs/ui_v2_migration.md. Đọc code nền đã có (common/, lib/api/, components/ui/, components/ds/) để dùng lại, không viết trùng; không dùng wrapper tạm ở mục 5 của docs/ui_v2_migration.md.
 
 Bước 2 — Tài liệu kỹ thuật bản gọn (thay /gen-docs ở chế độ build-first):
 - Sinh docs/<FEATURE>/api_<FEATURE>.md và database_design_<FEATURE>.md theo docs/_templates/ và quy tắc trong .claude/skills/gen-docs/SKILL.md.

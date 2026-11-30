@@ -15,7 +15,7 @@ Feature: `$ARGUMENTS`.
 ## Đọc
 1. Specs của feature, `docs/_shared/data_model.md`, `docs/_shared/open_questions.md`.
 2. `technical_overview.md` mục 3–6, `design_overview.md`.
-3. `.claude/rules/backend/be-coding-rules.md`, `.claude/rules/backend/database-rules.md`, `.claude/rules/tester/testing-rules.md`. Feature có giao diện: thêm `.claude/rules/frontend/ui-design-rules.md` và `design_system/DESIGN_SYSTEM_WEB.md` (mục 1–9, 13).
+3. `.claude/rules/backend/be-coding-rules.md`, `.claude/rules/backend/database-rules.md`, `.claude/rules/tester/testing-rules.md`. Feature có giao diện: thêm `.claude/rules/frontend/ui-design-rules.md` và `design_system/web/DESIGN_SYSTEM_WEB.md` (mục 1–9, 13).
 4. Các mẫu trong `docs/_templates/`.
 
 ## Sinh tài liệu

@@ -1,5 +1,7 @@
 # Prompt cho Claude Code: chuyển giao diện sang Design system Web v2
 
+> **Hồ sơ đợt v2 (U0 → U3 xong 28/11/2026).** Đổi tên từ `design_system/PROMPT_claude_code.md` ngày 30/11/2026 (DS2-20). Đường dẫn trong file là đường dẫn lúc đó: `design_system/DESIGN_SYSTEM_WEB.md` nay là `design_system/web/DESIGN_SYSTEM_WEB.md`; bộ `../design/` nay chép vào `design_system/mobile/`. Prompt của đợt v2.1: `review_v2.1/PROMPT_v2.1.md`.
+>
 > Đi kèm `DESIGN_SYSTEM_WEB.md` · 26/11/2026.
 > Viết theo cùng kiểu với `docs/build_prompts.md`: mỗi prompt chạy trong một **phiên Claude Code mới**, mở tại `code/` (thư mục gốc git). Phiên nào cũng phải lên kế hoạch trước và chờ Dương OK.
 

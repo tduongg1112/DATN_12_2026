@@ -61,7 +61,7 @@ Thông tin một lượt tra cứu theo **Bảng 4.6**. Chương 4 có ghi chú 
 > Bảng 4.6 còn hai trường nhóm "Theo dõi" không làm ở bản build này: "Đánh giá của người dùng" (bỏ theo OQ-14) và "Ghi chú" (bỏ theo OQ-08, dùng ghi chú chăm sóc của cây).
 
 ## 5. UI/UX requirements
-- Danh sách: khuôn "Danh sách"; chi tiết: khuôn "Chi tiết" (DS 8). Bố cục từng màn ở `design_system/screens/history.md` (DS2-05; trước 26/11 theo `../design/06`).
+- Danh sách: khuôn "Danh sách"; chi tiết: khuôn "Chi tiết" (DS 8). Bố cục từng màn ở `design_system/screens/history.md` (DS2-05; trước 26/11 theo bộ homai `06`, nay ở `design_system/mobile/`).
 - Hộp thoại xác nhận xoá. Toast có nút "Hoàn tác" trong 5 giây.
 - Có trạng thái rỗng (BR-10, BR-11), loading và lỗi.
 

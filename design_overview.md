@@ -1,7 +1,7 @@
 # Design overview — Design context
 
-> Bước 1.3 của framework (UI/UX Designer). Design system đầy đủ nằm ở `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**, bản web v2, 26/11/2026). File này **không chép lại** nội dung đó, chỉ ánh xạ các mục framework yêu cầu sang đúng mục của DS và ghi trạng thái. Khi có mâu thuẫn, DS thắng; quyết định ở DS mục 13 thắng các mục khác của DS.
-> `../design/` (bản homai, thiết kế cho mobile) là bản cũ, chỉ để tra lịch sử. Đợt chuyển giao diện sang DS v2 đã xong (28/11); hồ sơ và quyết định ở `docs/ui_v2_migration.md`.
+> Bước 1.3 của framework (UI/UX Designer). Design system đầy đủ nằm ở `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**, bản web v2.1, 30/11/2026; v2 ngày 26/11). File này **không chép lại** nội dung đó, chỉ ánh xạ các mục framework yêu cầu sang đúng mục của DS và ghi trạng thái. Khi có mâu thuẫn, DS thắng; quyết định ở DS mục 13 thắng các mục khác của DS.
+> Bộ homai (thiết kế cho mobile) chép vào `design_system/mobile/` ngày 30/11, chỉ dùng khi làm bản app (DS2-29); bộ nào dùng khi nào: `design_system/README.md`. Đợt chuyển giao diện sang DS v2 đã xong (28/11); đợt v2.1 đang làm. Hồ sơ và quyết định ở `docs/ui_v2_migration.md`.
 
 ## 1. Ánh xạ mục framework sang design system
 
@@ -37,9 +37,10 @@ Lấy từ DS 6.6, công thức từng màn ở DS mục 8. Mô tả màn hình 
 
 | Việc | Trạng thái |
 |---|---|
-| DS v2 | DRAFT, chờ Dương duyệt. Các câu hỏi đã chốt ghi ở DS mục 13 |
+| DS web | v2.0 đã áp dụng (28/11). **v2.1: DRAFT tới khi R3 xong** (DS2-20 → DS2-29 chốt 30/11; tiến độ ở `docs/ui_v2_migration.md` mục "Đợt v2.1"). Các câu hỏi đã chốt ghi ở DS mục 13 |
+| Bộ mobile | Bộ homai v1 ở `design_system/mobile/`, chỉ là tài liệu cho bản app sau này, không áp vào `frontend/` (DS2-29) |
 | Font Be Vietnam Pro | Đã chốt (DS2-01, 26/11) |
-| Điều hướng | Sidebar trái thu gọn được, thay top nav; thông báo và avatar ở góc trên phải vùng nội dung (DS2-02, 26/11) |
+| Điều hướng | Sidebar trái thu gọn được, thay top nav; thông báo và avatar ở góc trên phải vùng nội dung (DS2-02, 26/11). v2.1: thanh trên nền trắng cao 64, có viền dưới và breadcrumb (DS2-24) |
 | Light mode | Đã chốt, chỉ có light |
 | Tên sản phẩm, logo | Tạm "Mambotanic" và logo tạm (DS2-06). Tên chính thức chốt sau |
 | Minh hoạ trạng thái rỗng | Được dùng (DS2-03, 26/11), theo bảng DS 5.2 |

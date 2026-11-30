@@ -7,8 +7,8 @@
 | Framework VTIT | Dự án này | Lý do |
 |---|---|---|
 | `INSTRUCTION.md` | `CLAUDE.md` ở `code/` | Claude Code tự nạp `CLAUDE.md` mỗi phiên |
-| `project_overview.md`, `technical_overview.md`, `design_overview.md` | Giữ nguyên, đặt ở `code/` | `design_overview.md` chỉ trỏ sang `design_system/DESIGN_SYSTEM_WEB.md`, không chép lại |
-| `.agent/rules/` (backend, frontend 12 file, design, tester) | `.claude/rules/` (5 file) có `paths` | Claude Code tự nạp `.claude/rules/`. `paths` giúp rule backend chỉ nạp khi làm backend, tiết kiệm ngữ cảnh. Rule thiết kế đã có ở `../design/` nên chỉ trỏ tới |
+| `project_overview.md`, `technical_overview.md`, `design_overview.md` | Giữ nguyên, đặt ở `code/` | `design_overview.md` chỉ trỏ sang `design_system/web/DESIGN_SYSTEM_WEB.md`, không chép lại |
+| `.agent/rules/` (backend, frontend 12 file, design, tester) | `.claude/rules/` (5 file) có `paths` | Claude Code tự nạp `.claude/rules/`. `paths` giúp rule backend chỉ nạp khi làm backend, tiết kiệm ngữ cảnh. Rule thiết kế đã có ở design system (nay `design_system/web/`) nên chỉ trỏ tới |
 | `.agent/workflows/` gọi bằng lệnh `/` | `.claude/skills/<lệnh>/SKILL.md` | Cơ chế lệnh `/` của Claude Code. Tên được đổi để không trùng lệnh có sẵn (`/init`, `/review`, `/verify`) |
 | `.agent/skills/` (superpowers, design skill) | Không chép vào repo | Design skill được thay bằng design system ở `design_system/`. Muốn dùng superpowers thì cài plugin (mục 7) |
 | `docs/<feature>/` + `evidence/` | Giữ nguyên, thêm `docs/_shared/` và `docs/_templates/` | CSDL được thiết kế chung cho cả hệ thống, và câu hỏi mở cũng dùng chung |
@@ -110,7 +110,7 @@ Rules và `technical_overview.md` đã cập nhật theo các quyết định đ
 |---|---|---|---|
 | N1 | Chốt DC-01 → DC-12, sửa `_nguon_sinh_tu_dong/model.py` rồi chạy lại để có SQL, DBML, PUML khớp nhau; cập nhật `data_model.md` | `open_questions.md` mục C | DC-01 → DC-11 đã chốt, `data_model.md` đã cập nhật. Sửa nguồn ngoài repo: hoãn (DC-12) |
 | N2 | Chốt TD-02, TD-05, TD-06 (đóng gói, chuẩn API, cổng chạy) | `technical_overview.md` mục 10 | Xong (TD-02 hoãn, kèm ràng buộc code tương thích) |
-| N3 | Cài design system vào `frontend/` (6 bước) | `../design/08-nextjs-shadcn.md` | Xong 21/11 |
+| N3 | Cài design system vào `frontend/` (6 bước) | Bộ homai `08-nextjs-shadcn.md` (nay ở `design_system/mobile/`) | Xong 21/11; thay bằng DS web ở đợt v2 (28/11) |
 | N4 | Migration đầu tiên, script seed, `backend/.env.example` | `.claude/rules/backend/database-rules.md` mục 6 | Xong 21/11 (dựng nền backend) |
 | N5 | Chốt hợp đồng AI service với nhóm AI (OQ-05, OQ-06, TD-04) | `technical_overview.md` mục 5 | Gần xong 26/11: OQ-05 (bắt buộc chọn loại cây), OQ-68 ngưỡng 0.9, OQ-69 top_k 3, TD-36 AI service `ai_service/` chạy mô hình thật. Còn chờ nhóm AI xác nhận kiến trúc bằng ảnh vàng (TD-39) |
 | N6 | Gỡ `@nestjs/observe` (TD-09), đặt cổng backend 4000 (TD-06) | `open_questions.md` mục B | Xong 21/11 |

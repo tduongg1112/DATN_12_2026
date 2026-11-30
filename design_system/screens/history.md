@@ -1,8 +1,9 @@
 # Design — Xem lịch sử tra cứu (`history`)
 
 > **Trạng thái:** REVIEWED (build-first 23/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), Dương duyệt cùng ngày.** Danh sách màn, câu chữ và hành vi không đổi.
-> **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/history.md`. Nguồn nghiệp vụ: `docs/history/specs_history.md` v0.3. API: `docs/history/api_history.md`.
+> **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/history.md`. Nguồn nghiệp vụ: `docs/history/specs_history.md` v0.3. API: `docs/history/api_history.md`.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
+> **v2.1 (30/11, DS2-24, DS2-27, DS2-28, P1 → P5, P9):** S1 đổi cột bảng, chuyển nút "Chọn", dùng `DateField`; S2 bố trí lại theo `diagnosis` S5 bản 2.1. Hành vi và API không đổi. Làm ở R2a (S2) và R2b (S1). Các mục ghi "v2.1" thay mô tả v2 tương ứng.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 23/11 (OQ-44). Chữ không đánh dấu lấy từ C4 UC03 hoặc specs. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 26/11.
 
 ## Danh sách màn hình
@@ -21,12 +22,12 @@
 
 | Thành phần | Nơi | Ghi chú |
 |---|---|---|
-| `PageHeader` | `ds/page-header.tsx` | S1: tiêu đề + nút "Chọn". S2: nút quay lại + tiêu đề + hàng nút (như `diagnosis` S5, DS2-10). Hàng nút phụ thuộc dữ liệu nên trang tự vẽ page header trong nội dung |
+| `PageHeader` | `ds/page-header.tsx` | **v2.1:** S1: tiêu đề + mô tả "{total} lượt tra cứu" (nút "Chọn" xuống hàng công cụ). S2: nút quay lại + tiêu đề + mô tả "Tra cứu lúc …", không có nút (DS2-24). v2: S1 có nút "Chọn", S2 có hàng nút |
 | `Card` | `ui/card.tsx` | S1: một card chứa toolbar và bảng (DS 6.6 khuôn Danh sách, DS 8) |
 | `SearchField` | `ds/search-field.tsx` | Ô tìm DS 7.2, rộng 320 (mobile rộng hết) |
 | `FilterChipSelect` | `ds/filter-chip.tsx` | Lọc loại cây (DS2-19, 27/11): chip "Tất cả" + chip sổ "Chọn loại cây". Thay hàng chip vì BR-14 nay 7 loại cây (8 lựa chọn, quá ngưỡng 6 của DS 7.7) |
 | `Segmented` | `ds/segmented.tsx` | Dạng kết quả (DS 7.7: 2–4 lựa chọn loại trừ nhau, `role="radiogroup"`); S2 đổi ảnh đã chỉnh/ảnh gốc |
-| Ô ngày | `ui/input` (`FIELD_CONTROL_CLASS`) | `input type="date"` kiểu ô nhập DS 7.2 (OQ-42), hai ô cạnh nhau cách 8 |
+| Ô ngày | `ds/date-field.tsx` (mới ở R1) | **v2.1 (DS2-28):** `DateField` dạng `dd/mm/yyyy` có nút lịch (DS 7.2), giá trị ra ngoài vẫn `yyyy-MM-dd`; hai ô cạnh nhau cách 8 (OQ-42). v2: `input type="date"` |
 | `Table` … `TableCell` | `ui/table.tsx` | Bảng DS 7.10 (≥ 1024). **Thêm prop `framed`** (mặc định có khung) để bảng nằm sát mép card, không lồng hai lớp viền |
 | `Checkbox` | `ui/checkbox.tsx` | Ô chọn 16 (DS 7.3), vùng chạm 44 trên mobile |
 | `IconButton` | `ds/icon-button.tsx` | Nút xoá từng mục: Text, icon `Trash2`, có tooltip (DS 7.1) |
@@ -41,34 +42,36 @@
 ## S1. Lịch sử tra cứu
 
 - **Mục đích:** xem mọi lần tra cứu của mình, mới nhất ở trên, nhóm theo thời gian (BR-01, BR-02); tìm, lọc (BR-03); xoá một hoặc nhiều mục (BR-08).
-- **Bố cục desktop (≥ 1024, khuôn Danh sách, DS 8):**
-  1. Page header: tiêu đề "Lịch sử tra cứu"; bên phải nút Tertiary Gray ✎ "Chọn" (bật chế độ chọn nhiều, BR-08). Chỉ hiện khi danh sách có mục.
+- **Bố cục desktop (≥ 1024, khuôn Danh sách, DS 8 bản 2.1; đổi 30/11 theo DS2-27, DS2-28, P9; làm ở R2b; hình `design_system/web/review_v2.1/mockups/05-lich-su-tra-cuu.png`):**
+  1. Page header: tiêu đề L1 "Lịch sử tra cứu"; mô tả ✎ "{total} lượt tra cứu" (`total` của H1 **theo bộ lọc hiện tại**, P9; ẩn khi đang tải lần đầu). **Không còn nút ở page header**: nút "Chọn" chuyển xuống hàng công cụ (DS 6.5).
   2. Một card, padding 0, gồm:
-     - **Toolbar** (padding 24, hai hàng cách 16):
-       - Hàng 1: `SearchField` rộng 320 (nhãn ẩn ✎ "Tìm theo tên bệnh"), cách 16 là lọc loại cây: chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`, DS2-19, Dương chốt 27/11): bấm chip sổ mở panel DS 7.4 liệt kê loại cây; đã chọn thì chip sổ hiện tên loại cây, tô như chip đang chọn; bấm "Tất cả" để bỏ lọc. Đang tải danh sách loại cây thì hiện khung chờ ở chỗ chip.
-       - Hàng 2: `Segmented` dạng kết quả ✎ "Tất cả" · "Phát hiện bệnh" · "Cây khoẻ mạnh" · "Chưa xác định" (chữ theo `ResultStatus`, OQ-40); bên phải khoảng ngày: nhãn ✎ "Từ ngày" + ô ngày, nhãn ✎ "Đến ngày" + ô ngày (nhãn `type-body font-medium text-fg-subtle` đặt bên trái ô, cách 8; ô cao 32, rộng 160). Lỗi khoảng ngày nằm dưới hai ô, `type-footnote text-fg-danger`.
+     - **Hàng công cụ** (padding 20 24, hai hàng cách 16):
+       - Hàng 1: `SearchField` rộng 320 (nhãn ẩn ✎ "Tìm theo tên bệnh"), cách 16 là lọc loại cây: chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`, DS2-19; chip đang chọn theo DS 7.7 bản 2.1). Đẩy sang phải: nút Tertiary Gray M ✎ "Chọn" (icon `ListChecks`; bật chế độ chọn nhiều, BR-08; đang chọn thì là ✎ "Xong", `aria-pressed`). Nút chỉ hiện khi danh sách có mục.
+       - Hàng 2: `Segmented` dạng kết quả ✎ "Tất cả" · "Phát hiện bệnh" · "Cây khoẻ mạnh" · "Chưa xác định" bên trái; bên phải khoảng ngày: nhãn ✎ "Từ ngày" + `DateField`, nhãn ✎ "Đến ngày" + `DateField` (DS 7.2 bản 2.1, DS2-28; nhãn `type-body font-medium text-fg-subtle` bên trái ô, cách 8; ô cao 32, rộng 160). Lỗi khoảng ngày nằm dưới hai ô, `type-footnote text-fg-danger`.
      - **Thanh chọn nhiều** (chỉ khi đang chọn): xem mục "Chế độ chọn nhiều".
-     - **Bảng** (DS 7.10) nằm sát mép card, viền trên `border-line-subtlest`, không khung riêng:
+     - **Bảng** (DS 7.10 bản 2.1) nằm sát mép card, viền trên `border-line-subtlest`, không khung riêng. Mỗi cột khai báo căn **một lần** cho cả header và ô:
 
-       | Cột | Nội dung | Ghi chú |
-       |---|---|---|
-       | (chọn) | `Checkbox` | Chỉ khi đang chọn; tiêu đề cột ẩn ✎ "Chọn" |
-       | ✎ **mới** "Kết quả" | Ảnh đã chỉnh 40 × 40 bo 6 + tiêu đề `type-body font-medium` theo dạng kết quả (OQ-43 ✎: `DISEASE` tên bệnh, `HEALTHY` "Cây khoẻ mạnh", `UNCERTAIN` "Chưa đủ chắc chắn để kết luận"), dưới là dòng meta `type-footnote text-fg-subtlest`: loại cây · tên cây (nếu đã gắn) | Cột rộng nhất; tiêu đề quá dài thì cắt một dòng |
-       | ✎ **mới** "Trạng thái" | `ResultStatus`; `DISEASE` thêm `SeverityPill` bên cạnh (Bảng 4.6: mức độ nguy hại có ở DS) | |
-       | "Thời gian tra cứu" | `HH:mm, dd/MM/yyyy` (DS 9.2) | |
-       | "Độ tin cậy" | Số `type-body font-medium` kèm `%`, căn phải (DS 7.16) | Xác suất hạng 1 × 100, làm tròn **xuống** (như `diagnosis` S5: lượt 0,895 với ngưỡng 0,9 hiện 89%, không hiện 90%) |
-       | (xoá) | `IconButton` Text M `Trash2`, `aria-label` và tooltip ✎ "Xoá lần tra cứu: {tiêu đề}" | Ẩn khi đang chọn; tiêu đề cột ẩn "Xoá" |
+       | Cột | Rộng | Căn | Nội dung |
+       |---|---|---|---|
+       | (chọn) | 48 | giữa | `Checkbox`, chỉ khi đang chọn; tiêu đề cột ẩn ✎ "Chọn" |
+       | ✎ "Kết quả" | còn lại | trái | Ảnh đã chỉnh 48 bo 8 + tiêu đề `type-title` theo dạng kết quả (OQ-43 ✎: `DISEASE` tên bệnh, `HEALTHY` "Cây khoẻ mạnh", `UNCERTAIN` "Chưa đủ chắc chắn để kết luận"), dưới là meta `type-body text-fg-subtlest`: loại cây · tên cây (nếu đã gắn). Tiêu đề quá dài thì cắt một dòng |
+       | ✎ "Dạng kết quả" (đổi từ "Trạng thái") | 170 | giữa | `ResultStatus` |
+       | ✎ "Mức độ nguy hại" (cột mới, DS2-27) | 190 | giữa | `SeverityPill`, **chỉ với lượt `DISEASE`**; `HEALTHY`, `UNCERTAIN` hiện "—" `text-fg-subtlest` (lượt `UNCERTAIN` vẫn có `disease` trong H1 nhưng không dùng, OQ-43) |
+       | "Độ tin cậy" | 120 | giữa | `type-title font-bold tabular-nums` kèm `%`. Xác suất hạng 1 × 100, làm tròn **xuống** (như `diagnosis` S5) |
+       | "Thời gian tra cứu" | 190 | trái | `HH:mm, dd/MM/yyyy` (DS 9.2) |
+       | (thao tác) | 64 | phải | `IconButton` Text M `Trash2`, `aria-label` và tooltip ✎ "Xoá lần tra cứu: {tiêu đề}". Ẩn khi đang chọn; tiêu đề cột `sr-only` "Thao tác" |
 
-       - Header cao 46 nền `surface-sunken`. Dòng cao 52, hover `bg-item-hover`, cả dòng bấm được (con trỏ `pointer`) sang S2; liên kết nằm ở tiêu đề và phủ cả dòng, nút xoá nằm trên lớp liên kết.
-       - **Nhóm thời gian** "Hôm nay", "7 ngày qua", "Trước đó" (C4 bước 2) là một hàng tiêu đề nhóm trong bảng: nền `surface-sunken`, chữ `type-footnote font-medium text-fg-subtlest`, padding 8 16 (DS 8). Nhóm không có mục thì ẩn.
+       - Header cao 48 nền `surface-sunken`, chữ 14 weight 600 `text-fg-control`. Dòng cao 72 (có ảnh 48), hover `bg-item-hover`, cả dòng bấm được (con trỏ `pointer`) sang S2; liên kết nằm ở tiêu đề và phủ cả dòng, nút xoá nằm trên lớp liên kết.
+       - **Nhóm thời gian** "Hôm nay", "7 ngày qua", "Trước đó" (C4 bước 2) là hàng nhóm trong bảng: cao 40, nền `surface-subtle`, chữ 14 weight 600 `text-fg-subtle` (DS 7.10). Nhóm không có mục thì ẩn.
      - **"Xem thêm"** ✎: còn trang sau thì nút Secondary Gray căn giữa dưới bảng, cách 16, cuối card có padding 24 (OQ-37, DS 7.10).
+  - *(v2, thay bởi đoạn trên: nút "Chọn" ở page header; cột "Trạng thái" gộp `ResultStatus` và `SeverityPill`; độ tin cậy căn phải; header 46; dòng 52; ô ngày `input type="date"`.)*
 - **Bố cục dưới 1024** (tablet và mobile): bảng chuyển thành **danh sách thẻ** (DS 7.10 "Danh sách"; bảng 5 cột không đủ chỗ dưới 1024):
-  - Toolbar: ô tìm rộng hết; lọc loại cây (hai chip) và segmented mỗi thứ một hàng, segmented cuộn ngang khi không đủ chỗ; hai ô ngày cạnh nhau chia đôi, nhãn nằm trên ô (mobile: ô cỡ L).
+  - Toolbar: ô tìm rộng hết; lọc loại cây (hai chip) và nút "Chọn" cùng hàng (v2.1); segmented một hàng, cuộn ngang khi không đủ chỗ; hai `DateField` cạnh nhau chia đôi, nhãn nằm trên ô (mobile: ô cỡ L).
   - Mỗi nhóm thời gian là một dải tiêu đề như hàng nhóm của bảng, tràn hết bề ngang card.
-  - Mỗi mục: padding 16 0, cách nhau đường liền `border-line-subtlest`; ảnh 56 bo 8; bên phải ảnh: tiêu đề `type-title` (cắt một dòng) và độ tin cậy `type-body font-medium` ở cuối dòng; hàng tag `ResultStatus` (+ `SeverityPill`); dòng meta `type-footnote text-fg-subtlest`: loại cây · tên cây · thời gian. Cuối mục là nút xoá (Text, icon). Cả mục bấm được, hover `bg-item-hover` bo 8.
+  - Mỗi mục: padding 16 0, cách nhau đường liền `border-line-subtlest`; ảnh 56 bo 8; bên phải ảnh: tiêu đề `type-title` (cắt một dòng) và độ tin cậy `type-body font-medium` ở cuối dòng; hàng tag `ResultStatus` (+ `SeverityPill` với `DISEASE`); dòng meta `type-body text-fg-subtlest` (v2.1, meta 14; v2 là `type-footnote`): loại cây · tên cây · thời gian. Cuối mục là nút xoá (Text, icon). Cả mục bấm được, hover `bg-item-hover` bo 8.
   - Có dock: nội dung chừa 88 ở đáy.
 - **Chế độ chọn nhiều (BR-08). Vị trí thanh thao tác (DS2-18, Dương chốt 26/11):** từ 768 là một hàng trong card, ngay trên bảng (DS 7.10), nền `bg-item-selected`, dính dưới thanh trên khi cuộn; dưới 768 dính đáy ngay trên dock (như bản cũ), bo 12, nền `surface`, `shadow-overlay`.
-  - Bấm "Chọn": nút đổi thành ✎ "Xong" (`aria-pressed`); mỗi dòng hiện ô chọn ở đầu, ẩn nút xoá từng mục; bấm dòng thì chọn hoặc bỏ chọn thay vì mở S2; dòng đang chọn nền `bg-item-selected`.
+  - Bấm "Chọn" (hàng công cụ, v2.1): nút đổi thành ✎ "Xong" (`aria-pressed`); mỗi dòng hiện ô chọn ở đầu, ẩn nút xoá từng mục; bấm dòng thì chọn hoặc bỏ chọn thay vì mở S2; dòng đang chọn nền `bg-item-selected`.
   - Thanh thao tác: ✎ "Đã chọn {n}" `type-body font-medium`; bên phải Secondary Gray S ✎ "Chọn tất cả" (các mục đang hiện) và Primary Negative S "Xoá" (C4 5d), vô hiệu khi chưa chọn mục nào.
   - Tối đa 100 mục mỗi lần xoá (TD-27). Chọn đủ 100 thì các ô còn lại bị khoá, thanh thao tác thêm dòng ✎ "Mỗi lần xoá được tối đa 100 lần tra cứu." `type-footnote text-fg-subtle`.
 - **Hành vi:**
@@ -98,16 +101,15 @@
 
 - **Mục đích:** xem đủ thông tin một lượt theo Bảng 4.6 cột CT (BR-04, BR-05); lưu vào cây (BR-06); chẩn đoán lại (BR-07).
 - **Dữ liệu:** D2 `GET /diagnoses/:id` (có trường `plant`).
-- **Bố cục desktop (≥ 1024, khuôn Chi tiết, DS 8 "Như trang kết quả, cột phải thêm info row"):**
-  - Page header: nút quay lại (về trang trước trong app, giữ bộ lọc; mở thẳng thì về `/history`), tiêu đề ✎ "Chi tiết tra cứu". Hàng nút bên phải như `diagnosis` S5 (DS2-10): Secondary Brand "Lưu vào cây trồng của tôi" (lượt đã gắn cây thì là dòng "Đã lưu vào hồ sơ cây {tên}" có liên kết), Secondary Gray "Chẩn đoán lại" (chỉ `DISEASE`), Primary theo dạng kết quả:
-    - `DISEASE`: "Xem chi tiết bệnh" (khi `detailAvailable`, Bảng 4.6).
-    - `HEALTHY`, `UNCERTAIN`: "Chẩn đoán lại" (C4 7c).
-    - "Chẩn đoán lại" mở `/diagnose?cropId=<loại cây của lượt>` (BR-07).
-  - Lưới 12 cột, khoảng cách 24, **7 + 5**:
-    - **Trái 7 cột, dính khi cuộn:** ảnh vuông bo 12, mặc định là ảnh đã chỉnh, `ResultStatus` ở góc dưới trái cách mép 12. Dưới ảnh cách 12: `Segmented` ✎ "Ảnh đã chỉnh" · ✎ "Ảnh gốc" để đổi ảnh (Bảng 4.6: ảnh gốc chỉ ở CT).
-    - **Phải 5 cột:** card thông tin (`InfoList`, DS 7.9): ✎ "Loại cây", ✎ "Tên cây" (chỉ khi đã gắn), ✎ "Thời gian tra cứu" (`dd/MM/yyyy HH:mm`, DS 9.2 cho info row), với `DISEASE` thêm ✎ "Nhóm tác nhân" (`PATHOGEN_GROUP_LABEL` của thư viện). Rồi các card kết quả **giống hệt** `diagnosis` S5 (`ResultCards`, không có dòng meta vì đã có info row). Cuối cột: "Kết quả chỉ mang tính tham khảo." `type-footnote text-fg-subtlest`. **Không** có dòng "Kết quả đã được lưu vào Lịch sử tra cứu."
-- **Tablet (768–1023):** một cột: ảnh vuông (tối đa 480), segmented, card thông tin, card kết quả, lưu ý. Hàng nút ở page header.
-- **Mobile (< 768):** một cột như tablet, ảnh rộng hết. Nút phụ ở page header xuống dòng dưới tiêu đề; Primary L rộng hết dính đáy ngay trên dock.
+- **Bố cục desktop (≥ 1024, khuôn Chi tiết, DS 8 bản 2.1; đổi 30/11 theo DS2-24, P1 → P5; làm ở R2a; hình `design_system/web/review_v2.1/mockups/04-chi-tiet-tra-cuu.png`):** dùng chung bố cục và `ResultCards` với `diagnosis` S5 bản 2.1 (thứ tự khối, card kết quả có dải đầu, hàng nút theo dạng kết quả P4, card các khả năng, card đọc dài). Khác S5:
+  - Thanh trên: breadcrumb ✎ "Lịch sử tra cứu › Chi tiết tra cứu" (hai tên màn đã có).
+  - Page header: nút quay lại (về trang trước trong app, giữ bộ lọc; mở thẳng thì về `/history`), tiêu đề L1 ✎ "Chi tiết tra cứu", mô tả ✎ "Tra cứu lúc {HH:mm, dd/MM/yyyy}". **Không có nút** (DS2-24).
+  - Card ảnh: ảnh vuông, mặc định là ảnh đã chỉnh; dưới ảnh cách 12 là `Segmented` ✎ "Ảnh đã chỉnh" · ✎ "Ảnh gốc" (Bảng 4.6: ảnh gốc chỉ ở CT). Không có tag trên ảnh (P3), không có gợi ý phóng to (P2).
+  - Card ✎ "Thông tin lượt tra cứu" (L3) ở **vị trí 3** cột phải, sau card kết quả và card các khả năng (P5; thay quyết định 4 "card thông tin đầu cột phải"): ✎ "Loại cây", ✎ "Tên cây" (chỉ khi đã gắn; giữ nhãn Bảng 4.6, P5), ✎ "Thời gian tra cứu" (`dd/MM/yyyy HH:mm`), với `DISEASE` thêm ✎ "Nhóm tác nhân" (`PATHOGEN_GROUP_LABEL` của thư viện).
+  - Cuối cột: "Kết quả chỉ mang tính tham khảo." `type-footnote text-fg-subtlest`. **Không** có dòng "Kết quả đã được lưu vào Lịch sử tra cứu."
+  - Nút (cuối card kết quả, P4): như `diagnosis` S5 bản 2.1. "Chẩn đoán lại" mở `/diagnose?cropId=<loại cây của lượt>` (BR-07).
+- **Tablet, mobile:** như `diagnosis` S5 bản 2.1 (thêm `Segmented` dưới ảnh). Dưới 768 Primary dính đáy ngay trên dock.
+- *(v2, thay bởi đoạn trên: page header có hàng nút; trái 7 cột ảnh dính có `ResultStatus`; phải 5 cột card thông tin đầu tiên rồi các card kết quả.)*
 - **Trạng thái:** page header chỉ có nút quay lại và tiêu đề.
 
   | Trạng thái | Thể hiện | Câu |
@@ -151,6 +153,7 @@ S2 ── "Chẩn đoán lại" ──► /diagnose?cropId=
 - **S1:** "Chọn" · "Xong" · "Tìm theo tên bệnh" (nhãn ẩn) · chip dạng kết quả "Tất cả", "Phát hiện bệnh", "Cây khoẻ mạnh", "Chưa xác định" · "Từ ngày" · "Đến ngày" · "Ngày bắt đầu phải trước ngày kết thúc" · "Xem thêm" · "Xoá lần tra cứu" (nhãn nút icon) · "Đã chọn {n}" · "Chọn tất cả" · "Mỗi lần xoá được tối đa 100 lần tra cứu." · "Đã xoá {n} lần tra cứu" · "Đã khôi phục {n} lần tra cứu" · tiêu đề mục `UNCERTAIN` "Chưa đủ chắc chắn để kết luận" (lấy từ Bảng 4.4, OQ-43)
 - **S2:** "Chi tiết tra cứu" · "Ảnh đã chỉnh" · "Ảnh gốc" · "Loại cây" · "Tên cây" · "Thời gian tra cứu" · "Nhóm tác nhân" · "Về lịch sử tra cứu"
 - **Mới ở U2, Dương duyệt 26/11:** tiêu đề cột bảng "Kết quả", "Trạng thái" (hai cột còn lại dùng câu đã có: "Thời gian tra cứu", "Độ tin cậy")
+- **v2.1 (Dương duyệt 30/11 theo đề xuất review v2.1 mục 7):** "{total} lượt tra cứu" · tiêu đề cột "Dạng kết quả" (thay "Trạng thái"), "Mức độ nguy hại" (cột mới) · "Tra cứu lúc {HH:mm, dd/MM/yyyy}" · "Thông tin lượt tra cứu" · "Thao tác" (tiêu đề cột `sr-only`). **Không dùng** (P5): "Cây trồng đã gắn", "Chưa gắn"
 - **S3:** "Xoá lần tra cứu này?" · "Xoá {n} lần tra cứu?" · "Lần tra cứu sẽ bị xoá khỏi lịch sử. Bạn có thể hoàn tác ngay sau khi xoá." · "Lần tra cứu đã gắn cây cũng được gỡ khỏi dòng thời gian của cây." · "Huỷ"
 - **Lấy từ C4, không phải soạn:** "Lịch sử tra cứu", "Hôm nay", "7 ngày qua", "Trước đó", "Xoá", "Hoàn tác", "Chẩn đoán lại", "Bạn chưa thực hiện chẩn đoán nào", "Chẩn đoán ngay", "Không tìm thấy lần tra cứu phù hợp", "Xoá bộ lọc"
 
@@ -160,7 +163,7 @@ S2 ── "Chẩn đoán lại" ──► /diagnose?cropId=
 
 - Chỉ dùng token Semantic.
 - Tối đa 1 nút Primary mỗi màn: S1 chỉ có Primary ở trạng thái rỗng; khi đang chọn, "Xoá" là Primary Negative; S2 theo dạng kết quả; S3 "Xoá" Primary Negative.
-- Card viền mảnh, không bóng ở trạng thái nghỉ; bảng không lồng hai lớp viền.
+- Card theo DS 7.8 bản 2.1: viền `border-line-card`, bóng `shadow-card` khi nghỉ (DS2-23; v2: viền mảnh, không bóng); bảng không lồng hai lớp viền.
 - Dạng kết quả và mức độ nguy hại có cả màu lẫn chữ.
 - Icon button có `aria-label` và tooltip; ô chọn, segmented, ô ngày dùng được bằng bàn phím; focus nhìn thấy được; hộp thoại giữ focus bên trong.
 - Có đủ loading, rỗng (2 loại), lỗi, mất mạng.
@@ -177,3 +180,10 @@ S2 ── "Chẩn đoán lại" ──► /diagnose?cropId=
 5. **S2:** đổi ảnh bằng `Segmented`, bỏ hai nút có ảnh nhỏ.
 6. **"Xoá bộ lọc"** là Primary.
 7. **`ui/table`** thêm prop `framed`.
+
+## Quyết định đợt v2.1 (Dương chốt 30/11)
+
+- **DS2-27:** cột "Trạng thái" tách thành "Dạng kết quả" và "Mức độ nguy hại" (thay quyết định 2); số, %, tag căn giữa; căn cột khai báo một lần.
+- **DS2-28:** ô ngày dùng `DateField`.
+- **DS2-24:** S1 nút "Chọn" xuống hàng công cụ; S2 không có nút ở page header, nút nằm trong card kết quả.
+- **P5:** S2 card thông tin ở vị trí 3 cột phải (thay quyết định 4), giữ nhãn "Tên cây". **P9:** "{total} lượt tra cứu" theo bộ lọc hiện tại.
