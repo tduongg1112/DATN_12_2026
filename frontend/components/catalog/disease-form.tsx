@@ -31,12 +31,14 @@ import { useFitsViewport } from "@/hooks/use-fits-viewport"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
 import {
-  CATALOG_TEXT as T,
+  CATALOG_TEXT,
   LIMITS,
   PUBLISH_STATUS_DISPLAY,
   SEVERITY_CHOICE,
+  isRequiredMessage,
   isValidDays,
 } from "@/lib/catalog/text"
+import { UI_TEXT, useText } from "@/lib/i18n"
 import { PATHOGEN_GROUP_LABEL } from "@/lib/library/text"
 import { diseaseEditHref, ROUTES } from "@/lib/navigation"
 import type {
@@ -57,13 +59,14 @@ type Mode =
 
 type Errors = Partial<Record<string, string>>
 
-const PATHOGEN_GROUPS = Object.keys(PATHOGEN_GROUP_LABEL) as PathogenGroup[]
-const SEVERITIES = Object.keys(SEVERITY_CHOICE) as Severity[]
+const PATHOGEN_GROUPS = Object.keys(PATHOGEN_GROUP_LABEL.vi) as PathogenGroup[]
+const SEVERITIES = Object.keys(SEVERITY_CHOICE.vi) as Severity[]
+/** Trường nội dung và khoá nhãn trong `CATALOG_TEXT`. */
 const CONTENT_FIELDS = [
-  ["symptoms", T.SYMPTOMS],
-  ["causes", T.CAUSES],
-  ["prevention", T.PREVENTION],
-  ["treatment", T.TREATMENT],
+  ["symptoms", "SYMPTOMS"],
+  ["causes", "CAUSES"],
+  ["prevention", "PREVENTION"],
+  ["treatment", "TREATMENT"],
 ] as const
 /** BR-06: bắt buộc khi công khai. */
 const PUBLISH_FIELDS = ["summary", "symptoms", "treatment"] as const
@@ -110,6 +113,11 @@ function revokeNew(images: GalleryImage[]) {
  * dấu trường và báo câu C4 6.1 một lần trên nhóm nút.
  */
 export function DiseaseForm({ mode }: { mode: Mode }) {
+  const T = useText(CATALOG_TEXT)
+  const errorText = useText(CLIENT_ERRORS)
+  const publishStatus = useText(PUBLISH_STATUS_DISPLAY)
+  const severityChoice = useText(SEVERITY_CHOICE)
+  const pathogenGroupLabel = useText(PATHOGEN_GROUP_LABEL)
   const router = useRouter()
   const crops = useApiRequest("admin-crops", (signal) =>
     catalogApi.crops(signal)
@@ -157,7 +165,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
    * đúng trường.
    */
   const fieldMessage = (name: string) =>
-    errors[name] === T.REQUIRED ? undefined : errors[name]
+    isRequiredMessage(errors[name]) ? undefined : errors[name]
   const invalid = (name: string) => (errors[name] ? true : undefined)
 
   /** Trường cơ bản (luôn bắt buộc); dùng cả cho "Xem trước". */
@@ -229,7 +237,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
           ? null
           : isApiError(error)
             ? error.message
-            : CLIENT_ERRORS.INTERNAL_ERROR
+            : errorText.INTERNAL_ERROR
       )
       setSaving(false)
       const first = Object.keys(fields)[0]
@@ -249,7 +257,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         tone: "success",
       })
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(error) ? error.message : errorText.INTERNAL_ERROR, {
         tone: "danger",
       })
     } finally {
@@ -267,7 +275,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     } catch (error) {
       setDeleteOpen(false)
       setDeleting(false)
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(error) ? error.message : errorText.INTERNAL_ERROR, {
         tone: "danger",
       })
     }
@@ -392,7 +400,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 label={T.PATHOGEN_GROUP}
                 options={PATHOGEN_GROUPS.map((g) => ({
                   value: g,
-                  label: PATHOGEN_GROUP_LABEL[g],
+                  label: pathogenGroupLabel[g],
                 }))}
                 value={values.pathogenGroup}
                 onChange={(g) => set("pathogenGroup", g)}
@@ -412,7 +420,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 label={T.SEVERITY}
                 options={SEVERITIES.map((s) => ({
                   value: s,
-                  label: SEVERITY_CHOICE[s],
+                  label: severityChoice[s],
                 }))}
                 value={values.severity}
                 onChange={(s) => set("severity", s)}
@@ -451,11 +459,11 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
               aria-invalid={invalid("summary")}
               onChange={(e) => set("summary", e.target.value)}
             />
-            {CONTENT_FIELDS.map(([key, label]) => (
+            {CONTENT_FIELDS.map(([key, labelKey]) => (
               <TextareaField
                 key={key}
                 id={`disease-${key}`}
-                label={label}
+                label={T[labelKey]}
                 value={values[key]}
                 maxLength={LIMITS.content}
                 rows={5}
@@ -469,7 +477,8 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
 
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle level="section"
+            <CardTitle
+              level="section"
               id="disease-images"
               className="scroll-mt-[calc(var(--size-topbar)+24px)]"
             >
@@ -504,7 +513,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                   label={T.STATUS}
                   options={(["DRAFT", "PUBLISHED"] as const).map((s) => ({
                     value: s,
-                    label: PUBLISH_STATUS_DISPLAY[s].label,
+                    label: publishStatus[s].label,
                   }))}
                   value={values.status}
                   onChange={(s) => set("status", s)}
@@ -682,13 +691,14 @@ function ChipField({
 
 /** Khung chờ đúng hình S2: 3 card trái + card "Xuất bản" (từ 1024). */
 export function DiseaseFormSkeleton() {
+  const ui = useText(UI_TEXT)
   return (
     <div
       role="status"
       aria-live="polite"
       className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{ui.LOADING}</span>
       <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6" aria-hidden>
         {[4, 3, 1].map((fields, i) => (
           <Card key={i} className="gap-5">

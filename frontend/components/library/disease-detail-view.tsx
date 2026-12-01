@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { useFitsViewport } from "@/hooks/use-fits-viewport"
 import { libraryApi } from "@/lib/api/library"
+import { useText } from "@/lib/i18n"
 import {
   DETAIL_SECTIONS,
   LIBRARY_TEXT,
@@ -34,6 +35,7 @@ import { DiseaseCard } from "./disease-card"
  * đoán và lịch sử. Đọc `?id=` bằng `useSearchParams` nên trang phải bọc `<Suspense>`.
  */
 export function DiseaseDetailView() {
+  const T = useText(LIBRARY_TEXT)
   const searchParams = useSearchParams()
   const id = parsePositiveId(searchParams.get("id"))
   const { data, error, loading, reload } = useApiRequest(
@@ -53,8 +55,8 @@ export function DiseaseDetailView() {
         <EmptyState
           illustration="not-found"
           icon={BookOpen}
-          message={LIBRARY_TEXT.NOT_FOUND}
-          secondaryAction={{ label: LIBRARY_TEXT.SEE_ALL, href: ROUTES.library }}
+          message={T.NOT_FOUND}
+          secondaryAction={{ label: T.SEE_ALL, href: ROUTES.library }}
         />
       </Card>
     )
@@ -82,12 +84,14 @@ export function DiseaseDetailContent({
   disease: DiseaseDetail
   preview?: boolean
 }) {
+  const T = useText(LIBRARY_TEXT)
+  const S = useText(DETAIL_SECTIONS)
   // Mục có giá trị null thì ẩn (BR-06).
   const sections: { title: string; text: string | null }[] = [
-    { title: DETAIL_SECTIONS.SYMPTOMS, text: disease.symptoms },
-    { title: DETAIL_SECTIONS.CAUSES, text: disease.causes },
-    { title: DETAIL_SECTIONS.PREVENTION, text: disease.prevention },
-    { title: DETAIL_SECTIONS.TREATMENT, text: disease.treatment },
+    { title: S.SYMPTOMS, text: disease.symptoms },
+    { title: S.CAUSES, text: disease.causes },
+    { title: S.PREVENTION, text: disease.prevention },
+    { title: S.TREATMENT, text: disease.treatment },
   ]
   const visibleSections = sections.filter((s) => s.text)
   const hasRelated = disease.related.length > 0
@@ -108,7 +112,7 @@ export function DiseaseDetailContent({
             <h2 className="m-0 type-h2 font-bold text-fg">{disease.name}</h2>
             {disease.pathogen && (
               <p className="m-0 type-body text-fg-subtle">
-                {DETAIL_SECTIONS.PATHOGEN}: <i>{disease.pathogen}</i>
+                {S.PATHOGEN}: <i>{disease.pathogen}</i>
               </p>
             )}
           </div>
@@ -144,9 +148,7 @@ export function DiseaseDetailContent({
             className="lg:hidden"
           />
         )}
-        <p className="m-0 type-footnote text-fg-subtlest">
-          {LIBRARY_TEXT.DISCLAIMER}
-        </p>
+        <p className="m-0 type-footnote text-fg-subtlest">{T.DISCLAIMER}</p>
       </div>
 
       <aside
@@ -183,6 +185,7 @@ function DiagnoseButton({
   preview?: boolean
   className?: string
 }) {
+  const T = useText(LIBRARY_TEXT)
   return (
     <div inert={preview} className={cn("flex", className)}>
       <Button
@@ -191,7 +194,7 @@ function DiagnoseButton({
         nativeButton={false}
         render={<Link href={diagnoseHref(disease.crop.id)} />}
       >
-        {LIBRARY_TEXT.DIAGNOSE_YOUR_PLANT}
+        {T.DIAGNOSE_YOUR_PLANT}
       </Button>
     </div>
   )
@@ -199,6 +202,7 @@ function DiagnoseButton({
 
 /** Ảnh 16:9 và dải ảnh nhỏ 64 khi có từ 2 ảnh (BR-06, BR-08). */
 function Gallery({ disease }: { disease: DiseaseDetail }) {
+  const T = useText(LIBRARY_TEXT)
   const [index, setIndex] = React.useState(0)
   const current = disease.images[index] ?? null
 
@@ -223,7 +227,7 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
               key={image.url}
               type="button"
               aria-pressed={i === index}
-              aria-label={image.caption ?? `${disease.name} – ảnh ${i + 1}`}
+              aria-label={image.caption ?? T.IMAGE_LABEL(disease.name, i + 1)}
               onClick={() => setIndex(i)}
               className={cn(
                 "shrink-0 cursor-pointer rounded-md border-2 border-transparent outline-none",
@@ -253,15 +257,17 @@ function DiseaseInfo({
   disease: DiseaseDetail
   stacked?: boolean
 }) {
+  const S = useText(DETAIL_SECTIONS)
+  const pathogenGroups = useText(PATHOGEN_GROUP_LABEL)
   return (
     <InfoList>
-      <InfoRow label={DETAIL_SECTIONS.CROP} stacked={stacked}>
+      <InfoRow label={S.CROP} stacked={stacked}>
         {disease.crop.name}
       </InfoRow>
-      <InfoRow label={DETAIL_SECTIONS.PATHOGEN_GROUP} stacked={stacked}>
-        {PATHOGEN_GROUP_LABEL[disease.pathogenGroup]}
+      <InfoRow label={S.PATHOGEN_GROUP} stacked={stacked}>
+        {pathogenGroups[disease.pathogenGroup]}
       </InfoRow>
-      <InfoRow label={DETAIL_SECTIONS.SEVERITY} stacked={stacked}>
+      <InfoRow label={S.SEVERITY} stacked={stacked}>
         <SeverityPill severity={disease.severity} />
       </InfoRow>
     </InfoList>
@@ -278,10 +284,13 @@ function RelatedCard({
   inert?: boolean
   className?: string
 }) {
+  const S = useText(DETAIL_SECTIONS)
   return (
     <Card className={className} inert={inert}>
       <CardHeader>
-        <CardTitle level="section" as="h3">{DETAIL_SECTIONS.RELATED}</CardTitle>
+        <CardTitle level="section" as="h3">
+          {S.RELATED}
+        </CardTitle>
       </CardHeader>
       <ul className="m-0 grid list-none p-0">
         {items.map((item) => (
@@ -299,13 +308,14 @@ function RelatedCard({
 
 /** Khung chờ đúng hình: ảnh, card tên, card nội dung; cột phải card thông tin (DS 7.15). */
 export function DiseaseDetailSkeleton() {
+  const T = useText(LIBRARY_TEXT)
   return (
     <div
       role="status"
       aria-live="polite"
       className="grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{T.LOADING}</span>
       <div className="grid gap-4 lg:col-span-8 lg:gap-6">
         <Skeleton className="aspect-video rounded-xl" />
         <Card className="gap-3">

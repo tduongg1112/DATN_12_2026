@@ -1,10 +1,18 @@
 import { Button } from "@/components/ui/button"
 import { accountsApi } from "@/lib/api/accounts"
+import { AUTH_TEXT } from "@/lib/auth/messages"
+import { useText } from "@/lib/i18n"
 
 /** Logo chính thức của Google: ngoại lệ duy nhất về màu ngoài token (screens/auth.md S1). */
 function GoogleLogo() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" className="size-4.5" aria-hidden>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      className="size-4.5"
+      aria-hidden
+    >
       <path
         fill="#4285F4"
         d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.87 2.68-6.62z"
@@ -30,6 +38,7 @@ function GoogleLogo() {
  * sang Google rồi quay về /login (TD-22). Tertiary Gray L rộng hết (DS 8, 7.1).
  */
 export function GoogleButton({ next }: { next: string | null }) {
+  const T = useText(AUTH_TEXT)
   return (
     <Button
       variant="tertiary-gray"
@@ -39,7 +48,7 @@ export function GoogleButton({ next }: { next: string | null }) {
       render={<a href={accountsApi.googleLoginUrl(next)} />}
     >
       <GoogleLogo />
-      Tiếp tục với Google
+      {T.GOOGLE_CONTINUE}
     </Button>
   )
 }

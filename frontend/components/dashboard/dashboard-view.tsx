@@ -44,13 +44,17 @@ import {
   toDateInput,
   type DashboardRange,
 } from "@/lib/dashboard/range"
+import { DASHBOARD_TEXT, type DashboardText } from "@/lib/dashboard/text"
+import { RESULT_STATUS_DISPLAY } from "@/lib/diagnosis/text"
 import {
-  DASHBOARD_TEXT as T,
   formatCount,
   formatDecimal,
   formatRate,
-} from "@/lib/dashboard/text"
-import { RESULT_STATUS_DISPLAY } from "@/lib/diagnosis/text"
+  useDocumentTitle,
+  useLocale,
+  useText,
+  type Localized,
+} from "@/lib/i18n"
 import { dashboardDiagnosesHref, dashboardHref } from "@/lib/navigation"
 import type { DashboardOverview } from "@/lib/types/dashboard"
 import type { ResultType } from "@/lib/types/diagnosis"
@@ -81,6 +85,8 @@ const CHART_HEIGHT = "h-50 md:h-60"
  * `<Suspense>`.
  */
 export function DashboardView() {
+  const T = useText(DASHBOARD_TEXT)
+  useDocumentTitle(T.PAGE_TITLE)
   const router = useRouter()
   const searchParams = useSearchParams()
   // Mốc "hiện tại" cố định theo lần mở trang, để khoá yêu cầu không đổi giữa các lần render.
@@ -168,6 +174,7 @@ export function DashboardHeader({
   description?: string
   actions?: React.ReactNode
 }) {
+  const T = useText(DASHBOARD_TEXT)
   return (
     <PageHeader
       title={T.PAGE_TITLE}
@@ -206,6 +213,9 @@ function DashboardContent({
   data: DashboardOverview
   range: DashboardRange
 }) {
+  const T = useText(DASHBOARD_TEXT)
+  const resultStatus = useText(RESULT_STATUS_DISPLAY)
+  const locale = useLocale()
   const empty = data.diagnoses.total === 0
   return (
     <>
@@ -237,7 +247,7 @@ function DashboardContent({
                 formatKey={(key) => formatDateKey(key)}
                 formatShortKey={(key) => formatDateKey(key, true)}
                 formatValue={T.COUNT_UNIT}
-                formatAxis={formatCount}
+                formatAxis={(n) => formatCount(n, locale)}
                 columns={[T.DAY, T.COUNT]}
                 className={CHART_HEIGHT}
               />
@@ -250,14 +260,14 @@ function DashboardContent({
             ) : (
               <DonutChart
                 total={data.diagnoses.total}
-                unit={T.UNIT}
+                unit={T.UNIT(data.diagnoses.total)}
                 label={T.RESULT_RATIO}
-                formatCount={formatCount}
-                formatShare={formatRate}
-                columns={[T.COL_RESULT, T.COUNT, "%"]}
+                formatCount={(n) => formatCount(n, locale)}
+                formatShare={(share) => formatRate(share, 1, locale)}
+                columns={[T.COL_RESULT, T.COUNT, T.SHARE]}
                 segments={RESULT_ORDER.map((type) => ({
                   key: type,
-                  label: RESULT_STATUS_DISPLAY[type].label,
+                  label: resultStatus[type].label,
                   value: data.diagnoses.byResult[type],
                   color: RESULT_COLORS[type],
                   href: dashboardDiagnosesHref(range, { resultType: type }),
@@ -286,6 +296,8 @@ function DashboardContent({
 
 /** Hàng KPI (DS 7.18): 4 card; từ 1024 mỗi card 3 cột, nhỏ hơn 2 × 2. */
 function KpiRow({ data }: { data: DashboardOverview }) {
+  const T = useText(DASHBOARD_TEXT)
+  const locale = useLocale()
   const { newUsers, activeUsers } = data.users
   const avg = data.model.avgConfidence
   return (
@@ -293,14 +305,14 @@ function KpiRow({ data }: { data: DashboardOverview }) {
       <Card className="min-w-0">
         <Kpi
           label={T.DIAGNOSES}
-          value={formatCount(data.diagnoses.total)}
-          unit={T.UNIT}
+          value={formatCount(data.diagnoses.total, locale)}
+          unit={T.UNIT(data.diagnoses.total)}
         />
       </Card>
       <Card className="min-w-0">
         <Kpi
           label={T.NEW_USERS}
-          value={formatCount(newUsers.current)}
+          value={formatCount(newUsers.current, locale)}
           trend={
             newUsers.changePercent === null ? (
               <span className="type-footnote text-fg-subtlest">
@@ -313,12 +325,14 @@ function KpiRow({ data }: { data: DashboardOverview }) {
         />
       </Card>
       <Card className="min-w-0">
-        <Kpi label={T.ACTIVE_USERS} value={formatCount(activeUsers)} />
+        <Kpi label={T.ACTIVE_USERS} value={formatCount(activeUsers, locale)} />
       </Card>
       <Card className="min-w-0">
         <Kpi
           label={T.AVG_CONFIDENCE}
-          value={avg === null ? T.NO_VALUE : formatDecimal(avg * 100)}
+          value={
+            avg === null ? T.NO_VALUE : formatDecimal(avg * 100, 1, locale)
+          }
           unit={avg === null ? undefined : "%"}
         />
       </Card>
@@ -328,25 +342,27 @@ function KpiRow({ data }: { data: DashboardOverview }) {
 
 /** So với kỳ trước: tăng `success`, giảm `danger`, bằng `neutral` (OQ-65). Cho phép xuống dòng trên cột KPI hẹp ở mobile (< 640) để không tràn và không cắt chữ. */
 function Trend({ percent }: { percent: number }) {
+  const T = useText(DASHBOARD_TEXT)
+  const locale = useLocale()
   const wrap =
     "max-sm:h-auto max-sm:min-h-6 max-sm:py-0.5 max-sm:whitespace-normal [&>span:last-child]:max-sm:whitespace-normal"
   if (percent > 0) {
     return (
       <StatusTag tone="success" className={wrap}>
-        {T.TREND_UP(formatDecimal(percent))}
+        {T.TREND_UP(formatDecimal(percent, 1, locale))}
       </StatusTag>
     )
   }
   if (percent < 0) {
     return (
       <StatusTag tone="danger" className={wrap}>
-        {T.TREND_DOWN(formatDecimal(-percent))}
+        {T.TREND_DOWN(formatDecimal(-percent, 1, locale))}
       </StatusTag>
     )
   }
   return (
     <StatusTag tone="neutral" className={wrap}>
-      {T.TREND_SAME(formatDecimal(0))}
+      {T.TREND_SAME(formatDecimal(0, 1, locale))}
     </StatusTag>
   )
 }
@@ -402,13 +418,14 @@ function SeeLink({
  * BR-06: khoảng không có lượt nào thì thay biểu đồ bằng minh hoạ nhỏ. `message` khác chỉ dùng
  * cho card bệnh nhiều nhất khi khoảng có lượt nhưng không có lượt "Phát hiện bệnh".
  */
-function EmptyChart({ message = T.EMPTY }: { message?: string }) {
+function EmptyChart({ message }: { message?: string }) {
+  const T = useText(DASHBOARD_TEXT)
   return (
     <EmptyState
       illustration="dashboard-empty"
       icon={DASHBOARD_EMPTY_ICON}
       size="sm"
-      message={message}
+      message={message ?? T.EMPTY}
     />
   )
 }
@@ -421,6 +438,8 @@ function CropCard({
   data: DashboardOverview
   range: DashboardRange
 }) {
+  const T = useText(DASHBOARD_TEXT)
+  const locale = useLocale()
   const bars = data.diagnoses.byCrop.map((b) => ({
     key: b.crop.id,
     label: b.crop.name,
@@ -467,7 +486,7 @@ function CropCard({
           onSelect={(crop) => setPick({ key: dataKey, crop: Number(crop) })}
           label={T.BY_CROP}
           formatValue={T.COUNT_UNIT}
-          formatNumber={formatCount}
+          formatNumber={(n) => formatCount(n, locale)}
           columns={[T.CROP, T.COUNT]}
           className="h-60"
         />
@@ -487,6 +506,8 @@ function ModelCard({
   data: DashboardOverview
   range: DashboardRange
 }) {
+  const T = useText(DASHBOARD_TEXT)
+  const locale = useLocale()
   const { uncertainRate, avgResponseMs, modelVersion } = data.model
   return (
     <Card className="min-w-0 lg:col-span-4">
@@ -500,14 +521,14 @@ function ModelCard({
               href={dashboardDiagnosesHref(range, { resultType: "UNCERTAIN" })}
               className="rounded-sm text-fg-brand underline-offset-4 outline-none hover:underline focus-visible:ring-focus-brand"
             >
-              {formatRate(uncertainRate)}
+              {formatRate(uncertainRate, 1, locale)}
             </Link>
           )}
         </InfoRow>
         <InfoRow label={T.AVG_RESPONSE} metric>
           {avgResponseMs === null
             ? T.NO_VALUE
-            : `${formatDecimal(avgResponseMs / 1000)} ${T.SECONDS}`}
+            : `${formatDecimal(avgResponseMs / 1000, 1, locale)} ${T.SECONDS}`}
         </InfoRow>
         <InfoRow label={T.MODEL_VERSION} metric>
           {modelVersion === null ? (
@@ -526,26 +547,41 @@ function ModelCard({
 const FLUSH_CARD = "min-w-0 gap-0 overflow-hidden p-0 md:p-0"
 
 /** Cột bảng "Bệnh phát hiện nhiều nhất" (DS 7.10 bản 2.1, DS2-27; tiêu đề ẩn "Hạng", P8). */
-const TOP_COLUMNS = defineTableColumns([
-  {
-    key: "rank",
-    header: T.RANK,
-    align: "center",
-    srOnlyHeader: true,
-    className: "w-16",
-  },
-  { key: "name", header: T.DISEASE_NAME, align: "left" },
-  { key: "crop", header: T.CROP, align: "left" },
-  { key: "count", header: T.COUNT, align: "center", className: "w-28" },
-])
-const TOP = TOP_COLUMNS.byKey
+function topColumns(T: DashboardText) {
+  return defineTableColumns([
+    {
+      key: "rank",
+      header: T.RANK,
+      align: "center",
+      srOnlyHeader: true,
+      className: "w-16",
+    },
+    { key: "name", header: T.DISEASE_NAME, align: "left" },
+    { key: "crop", header: T.CROP, align: "left" },
+    { key: "count", header: T.COUNT, align: "center", className: "w-28" },
+  ])
+}
+const TOP_COLUMNS: Localized<ReturnType<typeof topColumns>> = {
+  vi: topColumns(DASHBOARD_TEXT.vi),
+  en: topColumns(DASHBOARD_TEXT.en),
+}
 
 /** Cột bảng "Số bệnh đang công khai". */
-const PUBLISHED_COLUMNS = defineTableColumns([
-  { key: "crop", header: T.CROP, align: "left" },
-  { key: "count", header: T.DISEASE_COUNT, align: "center", className: "w-28" },
-])
-const PUB = PUBLISHED_COLUMNS.byKey
+function publishedColumns(T: DashboardText) {
+  return defineTableColumns([
+    { key: "crop", header: T.CROP, align: "left" },
+    {
+      key: "count",
+      header: T.DISEASE_COUNT,
+      align: "center",
+      className: "w-28",
+    },
+  ])
+}
+const PUBLISHED_COLUMNS: Localized<ReturnType<typeof publishedColumns>> = {
+  vi: publishedColumns(DASHBOARD_TEXT.vi),
+  en: publishedColumns(DASHBOARD_TEXT.en),
+}
 const FLUSH_HEADER = "p-4 md:px-6 md:pt-6"
 
 /** Bảng xếp hạng tối đa 5 bệnh (từ 768); mobile là danh sách thẻ (DS 7.10). */
@@ -556,6 +592,10 @@ function TopDiseasesCard({
   data: DashboardOverview
   range: DashboardRange
 }) {
+  const T = useText(DASHBOARD_TEXT)
+  const locale = useLocale()
+  const columns = useText(TOP_COLUMNS)
+  const TOP = columns.byKey
   const rows = data.diagnoses.topDiseases
   const rank = (i: number) => String(i + 1).padStart(2, "0")
   const href = (id: number) => dashboardDiagnosesHref(range, { diseaseId: id })
@@ -575,7 +615,7 @@ function TopDiseasesCard({
             <Table framed={false}>
               <TableCaption>{T.TOP_DISEASES}</TableCaption>
               <TableHeader>
-                <TableColumnHeads columns={TOP_COLUMNS.list} />
+                <TableColumnHeads columns={columns.list} />
               </TableHeader>
               <TableBody>
                 {rows.map((row, i) => (
@@ -608,7 +648,7 @@ function TopDiseasesCard({
                       {row.crop.name}
                     </TableCell>
                     <TableCell align={TOP.count.align} className="tabular-nums">
-                      {formatCount(row.count)}
+                      {formatCount(row.count, locale)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -648,6 +688,10 @@ function TopDiseasesCard({
 
 /** Số bệnh đang công khai theo loại cây, theo danh mục hiện tại (không theo khoảng, OQ-63). */
 function PublishedCard({ data }: { data: DashboardOverview }) {
+  const T = useText(DASHBOARD_TEXT)
+  const locale = useLocale()
+  const columns = useText(PUBLISHED_COLUMNS)
+  const PUB = columns.byKey
   return (
     <Card className={cn(FLUSH_CARD, "lg:col-span-4")}>
       <SectionHeader
@@ -658,7 +702,7 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
       <Table framed={false}>
         <TableCaption>{T.PUBLISHED}</TableCaption>
         <TableHeader>
-          <TableColumnHeads columns={PUBLISHED_COLUMNS.list} />
+          <TableColumnHeads columns={columns.list} />
         </TableHeader>
         <TableBody>
           {data.content.publishedByCrop.map((row) => (
@@ -667,7 +711,7 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
                 {row.crop.name}
               </TableCell>
               <TableCell align={PUB.count.align} className="tabular-nums">
-                {formatCount(row.count)}
+                {formatCount(row.count, locale)}
               </TableCell>
             </TableRow>
           ))}
@@ -675,7 +719,7 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
           <TableRow className="bg-surface-subtle font-bold">
             <TableCell align={PUB.crop.align}>{T.TOTAL}</TableCell>
             <TableCell align={PUB.count.align} className="tabular-nums">
-              {formatCount(data.content.publishedTotal)}
+              {formatCount(data.content.publishedTotal, locale)}
             </TableCell>
           </TableRow>
         </TableBody>
@@ -686,6 +730,7 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
 
 /** Khung chờ đúng hình (DS 7.15): 4 nhóm, mỗi nhóm có tiêu đề L2 và lưới card như S1. */
 export function DashboardSkeleton() {
+  const T = useText(DASHBOARD_TEXT)
   const heading = <Skeleton className="h-7 w-48" />
   const block = (className: string) => (
     <Card className={cn("min-w-0", className)}>

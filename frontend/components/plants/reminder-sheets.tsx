@@ -11,13 +11,16 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
-import { PLANTS_TEXT as T } from "@/lib/plants/text"
+import { pickText, useText } from "@/lib/i18n"
+import { PLANTS_TEXT } from "@/lib/plants/text"
 import type { PlantLink, ReminderSuggestion } from "@/lib/types/plants"
 
 import { RecoveredDialog } from "./plant-sheets"
 
 function messageOf(error: unknown): string {
-  return isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
+  return isApiError(error)
+    ? error.message
+    : pickText(CLIENT_ERRORS).INTERNAL_ERROR
 }
 
 /** BR-14: sau 3, 7 hoặc 14 ngày. */
@@ -35,6 +38,7 @@ export function RecheckSheet({
   onOpenChange: (open: boolean) => void
   onSaved: () => void
 }) {
+  const T = useText(PLANTS_TEXT)
   const [days, setDays] = React.useState<number | null>(null)
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -109,6 +113,7 @@ export function SuggestionsSheet({
   onOpenChange: (open: boolean) => void
   onCreated?: () => void
 }) {
+  const T = useText(PLANTS_TEXT)
   const [chosen, setChosen] = React.useState<Set<ReminderSuggestion["type"]>>(
     () => new Set(suggestions.map((s) => s.type))
   )

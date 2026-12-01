@@ -22,10 +22,11 @@ import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { libraryApi } from "@/lib/api/library"
 import { plantsApi } from "@/lib/api/plants"
+import { useText } from "@/lib/i18n"
 import { useBackNavigation } from "@/lib/navigation-history"
 import { plantDetailHref, ROUTES } from "@/lib/navigation"
 import { rememberSuggestions } from "@/lib/plants/follow-ups"
-import { PLANTS_TEXT as T, todayInput } from "@/lib/plants/text"
+import { PLANTS_TEXT, todayInput } from "@/lib/plants/text"
 import type { PlantDetail, PlantFormValues } from "@/lib/types/plants"
 
 type Mode =
@@ -35,6 +36,14 @@ type Mode =
   | { kind: "fromDiagnosis"; diagnosisId: number; cropId: number }
 
 type FieldName = "name" | "cropId" | "plantedDate" | "note"
+
+/**
+ * Câu C4 6.1 ở mọi ngôn ngữ: lỗi "thiếu trường bắt buộc" đã báo trước khi đổi ngôn ngữ vẫn
+ * được nhận ra (không hiện lặp dưới ô).
+ */
+const REQUIRED_MESSAGES: ReadonlySet<string> = new Set(
+  Object.values(PLANTS_TEXT).map((text) => text.REQUIRED)
+)
 
 /**
  * Chip loại cây: các loại đang hiển thị (L1). Sửa cây mà loại cây của cây đã bị quản trị viên
@@ -60,6 +69,8 @@ function cropOptions(
  * căn phải "Huỷ" (Secondary Gray) + "Lưu" (Primary); mobile hai nút L rộng hết, "Lưu" ở trên.
  */
 export function PlantForm({ mode }: { mode: Mode }) {
+  const T = useText(PLANTS_TEXT)
+  const clientErrors = useText(CLIENT_ERRORS)
   const router = useRouter()
   const goBack = useBackNavigation(ROUTES.plants)
   const crops = useApiRequest("crops", (signal) => libraryApi.crops(signal))
@@ -103,8 +114,10 @@ export function PlantForm({ mode }: { mode: Mode }) {
    * Thiếu trường bắt buộc (C4 6.1): chỉ đánh dấu ô (viền đỏ, `aria-invalid`), câu báo lỗi hiện
    * một lần ở `FormError` trên nút "Lưu". Lỗi khác (từ API, ngày trồng) hiện dưới đúng trường.
    */
-  const fieldMessage = (name: FieldName) =>
-    errors[name] === T.REQUIRED ? undefined : errors[name]
+  const fieldMessage = (name: FieldName) => {
+    const message = errors[name]
+    return message && REQUIRED_MESSAGES.has(message) ? undefined : message
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -133,7 +146,7 @@ export function PlantForm({ mode }: { mode: Mode }) {
     } catch (error) {
       setErrors(fieldErrors(error) as Partial<Record<FieldName, string>>)
       setFormError(
-        isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
+        isApiError(error) ? error.message : clientErrors.INTERNAL_ERROR
       )
       setSaving(false)
     }
@@ -233,13 +246,14 @@ export function PlantForm({ mode }: { mode: Mode }) {
 
 /** Khung chờ đúng hình card form (S2 từ kết quả chẩn đoán, S4). */
 export function PlantFormSkeleton() {
+  const T = useText(PLANTS_TEXT)
   return (
     <Card
       role="status"
       aria-live="polite"
       className="w-full max-w-(--size-form) gap-5"
     >
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="grid gap-2" aria-hidden>
           <Skeleton className="h-4 w-24" />

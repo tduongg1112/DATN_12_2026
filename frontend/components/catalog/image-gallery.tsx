@@ -8,13 +8,10 @@ import { IconButton } from "@/components/ds/icon-button"
 import { Tag } from "@/components/ds/status-tag"
 import { Button } from "@/components/ui/button"
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
-import {
-  CATALOG_TEXT as T,
-  LIMITS,
-  MAX_DISEASE_IMAGES,
-} from "@/lib/catalog/text"
+import { CATALOG_TEXT, LIMITS, MAX_DISEASE_IMAGES } from "@/lib/catalog/text"
 import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
+import { useText } from "@/lib/i18n"
 import type { GalleryImage } from "@/lib/types/catalog"
 import { cn } from "@/lib/utils"
 
@@ -41,6 +38,8 @@ export function ImageGallery({
   error,
   disabled = false,
 }: ImageGalleryProps) {
+  const T = useText(CATALOG_TEXT)
+  const D = useText(DIAGNOSIS_TEXT)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const errorId = React.useId()
   const [fileError, setFileError] = React.useState<string | null>(null)
@@ -103,7 +102,7 @@ export function ImageGallery({
           <li key={image.key} className="grid min-w-0 content-start gap-2">
             <CoverImage
               src={image.url}
-              alt={image.caption || `${T.GROUP_IMAGES} ${i + 1}`}
+              alt={image.caption || T.IMAGE_N(i + 1)}
               iconSize={24}
               className="aspect-4/3 rounded-md"
             >
@@ -111,7 +110,7 @@ export function ImageGallery({
                 <Tag className="absolute top-3 left-3">{T.COVER}</Tag>
               )}
               <IconButton
-                label={`${T.REMOVE_IMAGE} ${i + 1}`}
+                label={T.REMOVE_IMAGE_N(i + 1)}
                 variant="secondary-gray"
                 size="icon-sm"
                 className="absolute top-2 right-2 max-md:size-10"
@@ -123,7 +122,7 @@ export function ImageGallery({
             </CoverImage>
             <input
               type="text"
-              aria-label={`${T.CAPTION} ${i + 1}`}
+              aria-label={T.CAPTION_N(i + 1)}
               placeholder={T.CAPTION}
               maxLength={LIMITS.caption}
               value={image.caption}
@@ -133,7 +132,7 @@ export function ImageGallery({
             />
             <div className="flex justify-between gap-2">
               <IconButton
-                label={`${T.MOVE_EARLIER} ${i + 1}`}
+                label={T.MOVE_EARLIER(i + 1)}
                 variant="tertiary-gray"
                 disabled={disabled || i === 0}
                 onClick={() => move(i, -1)}
@@ -141,7 +140,7 @@ export function ImageGallery({
                 <ArrowLeft aria-hidden />
               </IconButton>
               <IconButton
-                label={`${T.MOVE_LATER} ${i + 1}`}
+                label={T.MOVE_LATER(i + 1)}
                 variant="tertiary-gray"
                 disabled={disabled || i === images.length - 1}
                 onClick={() => move(i, 1)}
@@ -174,10 +173,10 @@ export function ImageGallery({
                 disabled={disabled}
                 aria-describedby={message ? errorId : undefined}
               >
-                {DIAGNOSIS_TEXT.UPLOAD}
+                {D.UPLOAD}
               </Button>
               <p className="m-0 type-footnote text-fg-subtlest">
-                {DIAGNOSIS_TEXT.FILE_RULES}
+                {D.FILE_RULES}
               </p>
             </div>
           </li>
@@ -199,7 +198,11 @@ export function ImageGallery({
         }}
       />
       {message && (
-        <p id={errorId} role="alert" className="m-0 type-footnote text-fg-danger">
+        <p
+          id={errorId}
+          role="alert"
+          className="m-0 type-footnote text-fg-danger"
+        >
           {message}
         </p>
       )}

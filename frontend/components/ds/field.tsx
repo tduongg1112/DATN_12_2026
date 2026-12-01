@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils"
 import { Alert } from "./alert"
 import { DateField } from "./date-field"
 import { IconButton } from "./icon-button"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 interface TextFieldProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -61,7 +62,11 @@ export function TextField({
         <input
           id={id}
           required={required}
-          className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS[size], trailing && "pr-11")}
+          className={cn(
+            FIELD_CONTROL_CLASS,
+            FIELD_SIZE_CLASS[size],
+            trailing && "pr-11"
+          )}
           aria-invalid={error ? true : undefined}
           aria-describedby={helpId}
           {...input}
@@ -201,6 +206,7 @@ export function TextareaField({
 export function PasswordField(
   props: Omit<TextFieldProps, "type" | "trailing">
 ) {
+  const ui = useText(UI_TEXT)
   const [visible, setVisible] = React.useState(false)
   const Icon = visible ? EyeOff : Eye
   return (
@@ -209,7 +215,7 @@ export function PasswordField(
       type={visible ? "text" : "password"}
       trailing={
         <IconButton
-          label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          label={visible ? ui.HIDE_PASSWORD : ui.SHOW_PASSWORD}
           size="icon"
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}

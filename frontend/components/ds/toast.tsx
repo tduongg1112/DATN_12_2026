@@ -17,8 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
-
-const CLOSE_LABEL = "Đóng"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
  * Thông báo nổi (DS 7.13). Trình quản lý dùng chung toàn app, nên toast vẫn hiện sau khi
@@ -37,10 +36,25 @@ const TOAST_ACTION_TIMEOUT_MS = 5000
 
 export type ToastTone = "success" | "warning" | "danger" | "info"
 
-const TONE: Record<ToastTone, { tile: string; icon: string; Icon: LucideIcon }> = {
-  success: { tile: "bg-success-subtlest", icon: "text-icon-success", Icon: CircleCheck },
-  warning: { tile: "bg-warning-subtlest", icon: "text-icon-warning", Icon: TriangleAlert },
-  danger: { tile: "bg-danger-subtlest", icon: "text-icon-danger", Icon: CircleAlert },
+const TONE: Record<
+  ToastTone,
+  { tile: string; icon: string; Icon: LucideIcon }
+> = {
+  success: {
+    tile: "bg-success-subtlest",
+    icon: "text-icon-success",
+    Icon: CircleCheck,
+  },
+  warning: {
+    tile: "bg-warning-subtlest",
+    icon: "text-icon-warning",
+    Icon: TriangleAlert,
+  },
+  danger: {
+    tile: "bg-danger-subtlest",
+    icon: "text-icon-danger",
+    Icon: CircleAlert,
+  },
   info: { tile: "bg-info-subtlest", icon: "text-icon-info", Icon: Info },
 }
 
@@ -61,7 +75,11 @@ export function notify(message: string, options: NotifyOptions = {}): void {
   const { action, tone } = options
   const timeout =
     options.timeout ??
-    (tone === "danger" ? 0 : action ? TOAST_ACTION_TIMEOUT_MS : TOAST_TIMEOUT_MS)
+    (tone === "danger"
+      ? 0
+      : action
+        ? TOAST_ACTION_TIMEOUT_MS
+        : TOAST_TIMEOUT_MS)
   const id: string = toastManager.add<ToastData>({
     description: message,
     timeout,
@@ -98,6 +116,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 }
 
 function ToastList() {
+  const ui = useText(UI_TEXT)
   const { toasts } = Toast.useToastManager()
   return toasts.map((toast) => {
     const tone = (toast.data as ToastData | undefined)?.tone
@@ -115,7 +134,10 @@ function ToastList() {
         {toneStyle && (
           <span
             aria-hidden
-            className={cn("grid size-8 shrink-0 place-items-center rounded-full", toneStyle.tile)}
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-full",
+              toneStyle.tile
+            )}
           >
             <toneStyle.Icon className={cn("size-5", toneStyle.icon)} />
           </span>
@@ -129,14 +151,14 @@ function ToastList() {
           <TooltipTrigger
             render={
               <Toast.Close
-                aria-label={CLOSE_LABEL}
+                aria-label={ui.CLOSE}
                 className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-sm text-icon-subtle outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-neutral"
               />
             }
           >
             <X className="size-4" aria-hidden />
           </TooltipTrigger>
-          <TooltipContent side="bottom">{CLOSE_LABEL}</TooltipContent>
+          <TooltipContent side="bottom">{ui.CLOSE}</TooltipContent>
         </Tooltip>
       </Toast.Root>
     )

@@ -1,11 +1,15 @@
 import type { Tone } from "@/components/ds/status-tag"
+import type { Localized } from "@/lib/i18n/locale"
 import type { ResultType } from "@/lib/types/diagnosis"
 
 /**
  * Chữ giao diện của feature `diagnosis` (design_system/screens/diagnosis.md). Câu lấy từ specs
  * hoặc C4 được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 22/11 (OQ-40).
+ * Hai bản `vi`, `en` cùng kiểu (feature `i18n`, TD-40): component lấy bằng
+ * `useText(DIAGNOSIS_TEXT)`, code ngoài React bằng `pickText(DIAGNOSIS_TEXT)`. Bản tiếng Anh
+ * theo DS 9.1, Claude dịch (OQ-80) ✎.
  */
-export const DIAGNOSIS_TEXT = {
+const vi = {
   PAGE_TITLE: "Chẩn đoán",
 
   // v2.1 (R2a; ✎ Dương duyệt 30/11 theo đề xuất review v2.1 mục 7)
@@ -72,6 +76,10 @@ export const DIAGNOSIS_TEXT = {
   CONTINUE: "Tiếp tục",
   /** ✎ chỉ cho trình đọc màn hình */
   IMAGE_AREA: "Vùng ảnh. Kéo hoặc dùng phím mũi tên để dịch ảnh",
+  /** ✎ Lỗi kỹ thuật khi xuất ảnh đã chỉnh (`exportEdited`), không hiện: màn S4 báo lỗi chung. */
+  EXPORT_UNSUPPORTED: "Trình duyệt không hỗ trợ canvas",
+  /** ✎ Như trên. */
+  EXPORT_FAILED: "Không xuất được ảnh",
 
   // S4
   /** C4 bước 8 */
@@ -87,6 +95,8 @@ export const DIAGNOSIS_TEXT = {
   RESULT_TITLE: "Kết quả chẩn đoán",
   /** ✎ chỉ cho trình đọc màn hình */
   RESULT_IMAGE: "Ảnh lá đã gửi chẩn đoán",
+  /** ✎ chỉ cho trình đọc màn hình (khung chờ kết quả, DS 7.15). */
+  LOADING: "Đang tải",
   /** ✎ BR-20 */
   LIKELY: "Có khả năng là",
   /** ✎ */
@@ -118,52 +128,161 @@ export const DIAGNOSIS_TEXT = {
   NOT_FOUND: "Không tìm thấy dữ liệu",
   /** ✎ */
   GO_DIAGNOSE: "Chẩn đoán",
-} as const
+}
+
+const en: typeof vi = {
+  PAGE_TITLE: "Diagnosis",
+
+  STEPS_INTRO: "Complete the two steps below to get your result.",
+  REQUIRED: "Required",
+  CROP_HINT:
+    "Choosing the right crop helps the model recognize diseases more accurately.",
+  SELECTED_PREFIX: "Selected:",
+  UPLOAD_STEP_TITLE: "Upload a leaf photo",
+  GUIDE_HINT: "Good photos give more accurate results.",
+  LOOKUP_AT: (time) => `Diagnosed at ${time}`,
+  LOOKUP_INFO: "Diagnosis details",
+
+  DROP_HINT: "Drag a photo here or",
+  UPLOAD: "Upload photo",
+  FILE_RULES: "JPG, PNG, up to 10 MB",
+  TAKE_PHOTO: "Take photo",
+  GUIDE_TITLE: "Photo tips",
+
+  CLOSE_CAMERA: "Close camera",
+  FRAME_HINT: "Place one leaf in the middle of the frame",
+  SHUTTER: "Capture",
+  CAMERA_STARTING: "Opening camera…",
+  CAMERA_DENIED:
+    "Camera access is needed to photograph the leaf. Allow camera access in your browser settings, or choose Upload photo.",
+  CAMERA_UNAVAILABLE:
+    "The camera can't be opened on this device. Choose Upload photo instead.",
+  CLOSE: "Close",
+
+  EDIT_TITLE: "Edit photo",
+  ROTATE: "Rotate",
+  ZOOM: "Zoom",
+  BRIGHTNESS: "Brightness",
+  CONTRAST: "Contrast",
+  RETAKE: "Retake",
+  CROP_TITLE: "Crop",
+  CROP_REQUIRED: "Please select a crop",
+  CONTINUE: "Continue",
+  IMAGE_AREA: "Photo area. Drag or use the arrow keys to move the photo",
+  EXPORT_UNSUPPORTED: "This browser doesn't support canvas",
+  EXPORT_FAILED: "Couldn't export the photo",
+
+  ANALYZING: "Analyzing...",
+  ANALYZING_SLOW: "Still analyzing, please wait a little longer.",
+  CANCEL: "Cancel",
+  RETRY: "Try again",
+
+  RESULT_TITLE: "Diagnosis result",
+  RESULT_IMAGE: "Leaf photo submitted for diagnosis",
+  LOADING: "Loading",
+  LIKELY: "Likely",
+  CONFIDENCE: "Confidence",
+  SYMPTOMS: "Symptoms",
+  TREATMENT: "Treatment",
+  OTHER_POSSIBILITIES: "Other possibilities",
+  HEALTHY_TITLE: "Healthy plant",
+  CARE_GUIDE: "Care tips to prevent disease",
+  UNCERTAIN_TITLE: "Not certain enough to conclude",
+  REFERENCE_POSSIBILITIES: "Possibilities for reference",
+  REFERENCE_ONLY: "For reference only, not a conclusion.",
+  VIEW_DISEASE: "View disease details",
+  DIAGNOSE_AGAIN: "Diagnose again",
+  DISCLAIMER: "This result is for reference only.",
+  SAVED_TO_HISTORY: "This result has been saved to Diagnosis history.",
+  NOT_FOUND: "Not found",
+  GO_DIAGNOSE: "Diagnose",
+}
+
+export const DIAGNOSIS_TEXT = { vi, en }
+
+/** Kiểu một bản chữ của `DIAGNOSIS_TEXT`, cho hàm thuần nhận chữ qua tham số. */
+export type DiagnosisText = typeof vi
+
+interface CaptureTip {
+  title: string
+  description: string
+}
 
 /**
  * Hướng dẫn chụp ở S1 (FL DIAG-01). Tiêu đề ✎ (duyệt 22/11). `description` là **chữ tạm**
  * Claude soạn 26/11, Dương thay bản thật sau (`docs/_shared/real_data_needed.md` C6).
  */
-export const CAPTURE_GUIDE = [
-  {
-    title: "Chụp một lá",
-    description: "Chỉ để một lá trong khung, lá chiếm phần lớn ảnh.",
-  },
-  {
-    title: "Ảnh rõ nét",
-    description: "Giữ máy yên và lấy nét vào chỗ bị bệnh.",
-  },
-  {
-    title: "Đủ sáng",
-    description: "Chụp nơi có ánh sáng tự nhiên, tránh bóng đổ.",
-  },
-  {
-    title: "Nền đơn giản",
-    description: "Đặt lá trên nền trơn, ít chi tiết.",
-  },
-] as const
+export const CAPTURE_GUIDE: Localized<CaptureTip[]> = {
+  vi: [
+    {
+      title: "Chụp một lá",
+      description: "Chỉ để một lá trong khung, lá chiếm phần lớn ảnh.",
+    },
+    {
+      title: "Ảnh rõ nét",
+      description: "Giữ máy yên và lấy nét vào chỗ bị bệnh.",
+    },
+    {
+      title: "Đủ sáng",
+      description: "Chụp nơi có ánh sáng tự nhiên, tránh bóng đổ.",
+    },
+    {
+      title: "Nền đơn giản",
+      description: "Đặt lá trên nền trơn, ít chi tiết.",
+    },
+  ],
+  en: [
+    {
+      title: "One leaf",
+      description:
+        "Keep only one leaf in the frame, filling most of the photo.",
+    },
+    {
+      title: "Sharp photo",
+      description: "Hold the camera steady and focus on the affected area.",
+    },
+    {
+      title: "Good lighting",
+      description: "Shoot in natural light and avoid shadows.",
+    },
+    {
+      title: "Plain background",
+      description: "Place the leaf on a plain, simple background.",
+    },
+  ],
+}
 
 /** Hướng dẫn chụp lại khi chưa chắc chắn (C4 12d, BR-17). ✎ */
-export const RETAKE_TIPS = [
-  "Chụp gần lá hơn",
-  "Chụp ở nơi đủ sáng",
-  "Chỉ chụp một lá",
-] as const
+export const RETAKE_TIPS: Localized<string[]> = {
+  vi: ["Chụp gần lá hơn", "Chụp ở nơi đủ sáng", "Chỉ chụp một lá"],
+  en: [
+    "Move closer to the leaf",
+    "Shoot in good light",
+    "Photograph only one leaf",
+  ],
+}
 
 /** Dạng kết quả bằng cả màu lẫn chữ. Tông ✎ (OQ-40), tên tone theo DS 2.4 (DS2-07). */
-export const RESULT_STATUS_DISPLAY: Record<
-  ResultType,
-  { label: string; tone: Tone }
+export const RESULT_STATUS_DISPLAY: Localized<
+  Record<ResultType, { label: string; tone: Tone }>
 > = {
-  DISEASE: { label: "Phát hiện bệnh", tone: "danger" },
-  HEALTHY: { label: "Cây khoẻ mạnh", tone: "success" },
-  UNCERTAIN: { label: "Chưa xác định", tone: "warning" },
+  vi: {
+    DISEASE: { label: "Phát hiện bệnh", tone: "danger" },
+    HEALTHY: { label: "Cây khoẻ mạnh", tone: "success" },
+    UNCERTAIN: { label: "Chưa xác định", tone: "warning" },
+  },
+  en: {
+    DISEASE: { label: "Disease detected", tone: "danger" },
+    HEALTHY: { label: "Healthy plant", tone: "success" },
+    UNCERTAIN: { label: "Uncertain", tone: "warning" },
+  },
 }
 
 /**
  * Độ tin cậy: xác suất × 100, số nguyên, không cách (DS 9.2). Làm tròn **xuống**, để lượt
  * dưới ngưỡng (vd 0,895 với ngưỡng 0,9, BR-12) không hiện "90%" trùng số với lượt đạt
- * ngưỡng. `1e-6` bù sai số dấu phẩy động (0,29 × 100 = 28,999…).
+ * ngưỡng. `1e-6` bù sai số dấu phẩy động (0,29 × 100 = 28,999…). Số nguyên 0–100 nên hai
+ * ngôn ngữ viết như nhau.
  */
 export function formatPercent(probability: number): string {
   return `${Math.floor(probability * 100 + 1e-6)}%`
@@ -171,7 +290,7 @@ export function formatPercent(probability: number): string {
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
-/** Thời gian chẩn đoán dạng `HH:mm, dd/MM/yyyy`, giờ máy người dùng. */
+/** Thời gian chẩn đoán dạng `HH:mm, dd/MM/yyyy`, giờ máy người dùng, cả hai ngôn ngữ (DS 9.2). */
 export function formatDiagnosisTime(iso: string): string {
   const d = new Date(iso)
   return `${pad(d.getHours())}:${pad(d.getMinutes())}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`

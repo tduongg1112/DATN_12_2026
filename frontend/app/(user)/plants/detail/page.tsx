@@ -9,7 +9,7 @@ import {
 } from "@/components/plants/plant-detail-view"
 import { PLANTS_TEXT } from "@/lib/plants/text"
 
-export const metadata: Metadata = { title: PLANTS_TEXT.PAGE_TITLE }
+export const metadata: Metadata = { title: PLANTS_TEXT.vi.PAGE_TITLE }
 
 /**
  * S3 Chi tiết cây `/plants/detail?id=…` (khuôn Chi tiết, DS 6.6; design_system/screens/

@@ -1,8 +1,10 @@
 /**
  * Chữ giao diện thông báo (design_system/screens/my_plants.md S6). Câu ✎ do Claude soạn, Dương duyệt
- * 23/11 (OQ-51).
+ * 23/11 (OQ-51). Hai bản `vi`, `en` cùng kiểu (feature `i18n`, TD-40); component lấy bằng
+ * `useText(NOTIFICATIONS_TEXT)`. Bản tiếng Anh ✎ Claude dịch theo DS 9.1 (OQ-80), chờ Dương duyệt.
+ * Tiêu đề và nội dung từng thông báo do backend viết theo ngôn ngữ người nhận, không dịch ở đây.
  */
-export const NOTIFICATIONS_TEXT = {
+const vi = {
   /** ✎ */
   TITLE: "Thông báo",
   /** ✎ nhãn nút chuông */
@@ -14,7 +16,21 @@ export const NOTIFICATIONS_TEXT = {
   EMPTY: "Chưa có thông báo nào.",
   /** ✎ */
   LOAD_MORE: "Xem thêm",
-} as const
+  /** ✎ chỉ cho trình đọc màn hình (khung chờ) */
+  LOADING: "Đang tải",
+}
+
+const en: typeof vi = {
+  TITLE: "Notifications",
+  BELL: (unread) =>
+    unread > 0 ? `Notifications, ${unread} unread` : "Notifications",
+  MARK_ALL: "Mark all as read",
+  EMPTY: "No notifications yet.",
+  LOAD_MORE: "Load more",
+  LOADING: "Loading",
+}
+
+export const NOTIFICATIONS_TEXT = { vi, en }
 
 /** N1: 20 thông báo mỗi lần. */
 export const NOTIFICATIONS_PAGE_SIZE = 20

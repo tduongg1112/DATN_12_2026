@@ -1,28 +1,26 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { UserPageShell } from "@/components/layout/page-shells"
 import { PlantFormSkeleton } from "@/components/plants/plant-form"
-import { NewPlantView } from "@/components/plants/plant-form-views"
-import { ROUTES } from "@/lib/navigation"
+import {
+  NewPlantView,
+  PlantFormShell,
+} from "@/components/plants/plant-form-views"
 import { PLANTS_TEXT } from "@/lib/plants/text"
 
-export const metadata: Metadata = { title: PLANTS_TEXT.ADD }
+export const metadata: Metadata = { title: PLANTS_TEXT.vi.ADD }
 
 /**
  * S2 Thêm cây `/plants/new` (`?diagnosisId=` khi tạo từ kết quả chẩn đoán). Khuôn Biểu mẫu 720
  * (DS 6.6, M8; design_system/screens/my_plants.md). Nút quay lại về trang trước trong app.
+ * Tiêu đề page header theo ngôn ngữ đang chọn nên khung trang do `PlantFormShell` (client) vẽ.
  */
 export default function Page() {
   return (
-    <UserPageShell
-      title={PLANTS_TEXT.ADD}
-      backHref={ROUTES.plants}
-      backBehavior="history"
-    >
+    <PlantFormShell kind="new">
       <Suspense fallback={<PlantFormSkeleton />}>
         <NewPlantView />
       </Suspense>
-    </UserPageShell>
+    </PlantFormShell>
   )
 }

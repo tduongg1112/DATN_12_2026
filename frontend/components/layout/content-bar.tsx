@@ -9,9 +9,9 @@ import { NotificationButton } from "./notification-bell"
 import { useCurrentBreadcrumb } from "./page-breadcrumb"
 import type { AppArea } from "./sidebar"
 import { UserMenu } from "./user-menu"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /** ✎ Tên vùng breadcrumb cho trình đọc màn hình (R1 v2.1, Dương duyệt 30/11). */
-export const BREADCRUMB_LABEL = "Đường dẫn trang"
 
 /**
  * Thanh trên vùng nội dung (≥ 768; DS 6.5 bản 2.1, DS2-24 thay dòng "Thanh trên" của
@@ -32,6 +32,7 @@ export function ContentBar({
   /** Chỉ để trang `/dev/design-check` vẽ thanh tĩnh (bỏ `sticky`). */
   className?: string
 }) {
+  const ui = useText(UI_TEXT)
   const { user } = useAuth()
   const breadcrumb = useCurrentBreadcrumb()
   return (
@@ -49,7 +50,7 @@ export function ContentBar({
       >
         <div className="min-w-0 flex-1">
           {breadcrumb && breadcrumb.length > 0 && (
-            <Breadcrumb items={breadcrumb} label={BREADCRUMB_LABEL} />
+            <Breadcrumb items={breadcrumb} label={ui.BREADCRUMB} />
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">

@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { ApiError } from "@/lib/api"
-import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
+import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
+import { useText } from "@/lib/i18n"
 import type { CropSummary } from "@/lib/types/library"
 import { cn } from "@/lib/utils"
 
@@ -46,6 +47,7 @@ export function CropPicker({
   disabled?: boolean
   className?: string
 }) {
+  const T = useText(DIAGNOSIS_TEXT)
   const errorId = React.useId()
 
   let body: React.ReactNode

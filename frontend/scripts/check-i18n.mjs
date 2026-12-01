@@ -34,10 +34,28 @@ const hits = []
 for (const dir of SCAN) {
   for (const file of walk(dir)) {
     const lines = readFileSync(join(ROOT, file), "utf8").split("\n")
+    // Đang ở giữa một chú thích khối nhiều dòng (`/* …` hoặc `{/* …` chưa đóng ở dòng trước).
+    let inBlock = false
     lines.forEach((line, index) => {
-      if (COMMENT_LINE.test(line)) return
-      if (VIETNAMESE.test(stripComments(line))) {
-        hits.push(`${relative(ROOT, join(ROOT, file))}:${index + 1}: ${line.trim()}`)
+      if (inBlock) {
+        if (line.includes("*/")) {
+          inBlock = false
+          line = line.slice(line.indexOf("*/") + 2).replace(/^\}/, "")
+        } else {
+          return
+        }
+      }
+      if (COMMENT_LINE.test(line)) {
+        if (/\/\*/.test(line) && !/\*\//.test(line)) inBlock = true
+        return
+      }
+      const code = stripComments(line)
+      if (/\/\*/.test(code) && !/\*\//.test(code)) inBlock = true
+      const visible = code.replace(/\{?\/\*.*$/, "")
+      if (VIETNAMESE.test(visible)) {
+        hits.push(
+          `${relative(ROOT, join(ROOT, file))}:${index + 1}: ${line.trim()}`
+        )
       }
     })
   }
@@ -45,7 +63,9 @@ for (const dir of SCAN) {
 
 if (hits.length > 0) {
   console.log(hits.join("\n"))
-  console.log(`\ncheck:i18n: ${hits.length} dòng có chữ tiếng Việt viết thẳng trong component.`)
+  console.log(
+    `\ncheck:i18n: ${hits.length} dòng có chữ tiếng Việt viết thẳng trong component.`
+  )
   process.exit(1)
 }
 console.log("check:i18n: không còn chữ tiếng Việt viết thẳng trong component.")

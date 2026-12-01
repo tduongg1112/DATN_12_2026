@@ -1,10 +1,13 @@
+"use client"
+
 import Link from "next/link"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { HealthStatus } from "@/components/ds/health-status"
 import { Card } from "@/components/ui/card"
+import { useText } from "@/lib/i18n"
 import { plantDetailHref } from "@/lib/navigation"
-import { formatDate, PLANTS_TEXT as T } from "@/lib/plants/text"
+import { formatDate, PLANTS_TEXT } from "@/lib/plants/text"
 import type { PlantCard as PlantCardData } from "@/lib/types/plants"
 
 /**
@@ -21,6 +24,7 @@ const STRETCHED_LINK =
  * Không có dòng nhắc việc (P7: P1 không có dữ liệu nhắc việc).
  */
 export function PlantCard({ plant }: { plant: PlantCardData }) {
+  const T = useText(PLANTS_TEXT)
   const meta = [
     plant.crop.name,
     plant.lastDiagnosedAt &&
@@ -32,7 +36,7 @@ export function PlantCard({ plant }: { plant: PlantCardData }) {
   return (
     <Card
       interactive
-      className="relative h-full gap-3 p-3 md:p-3 has-[a:focus-visible]:ring-focus-brand"
+      className="relative h-full gap-3 p-3 has-[a:focus-visible]:ring-focus-brand md:p-3"
     >
       <CoverImage
         src={plant.avatarUrl}

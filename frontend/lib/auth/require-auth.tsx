@@ -10,6 +10,7 @@ import type { Role } from "@/lib/types/domain"
 
 import { useAuth } from "./auth-provider"
 import { loginUrl } from "./redirect"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /** ADMIN kế thừa quyền của USER (OQ-22), khớp RolesGuard ở backend. */
 function hasRole(role: Role, allowed: readonly Role[]): boolean {
@@ -28,6 +29,7 @@ interface RequireAuthProps {
  * Chưa đăng nhập: chuyển tới màn đăng nhập, nhớ trang định vào.
  */
 export function RequireAuth({ children, roles = ["USER"] }: RequireAuthProps) {
+  const ui = useText(UI_TEXT)
   const { status, user, signedOut } = useAuth()
   const router = useRouter()
 
@@ -48,7 +50,7 @@ export function RequireAuth({ children, roles = ["USER"] }: RequireAuthProps) {
     return (
       <div className="min-h-dvh bg-canvas px-4 pt-4 md:px-6 md:pt-6 lg:px-8">
         <div className="mx-auto w-full max-w-(--size-container)">
-          <PageSkeleton label="Đang kiểm tra phiên đăng nhập" />
+          <PageSkeleton label={ui.CHECKING_SESSION} />
         </div>
       </div>
     )
@@ -61,8 +63,8 @@ export function RequireAuth({ children, roles = ["USER"] }: RequireAuthProps) {
         <EmptyState
           size="page"
           icon={ShieldAlert}
-          message="Bạn không có quyền truy cập trang này."
-          action={{ label: "Về trang chủ", href: ROUTES.home }}
+          message={ui.NO_ACCESS}
+          action={{ label: ui.GO_HOME, href: ROUTES.home }}
         />
       </main>
     )

@@ -1,3 +1,5 @@
+"use client"
+
 import { CircleAlert, RefreshCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -5,6 +7,7 @@ import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 import { illustrationSrc, USE_ILLUSTRATIONS } from "./illustrations"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 interface ErrorStateProps {
   /** Câu tiếng Việt, thường là `ApiError.message` từ backend. */
@@ -21,17 +24,25 @@ interface ErrorStateProps {
 export function ErrorState({
   message,
   onRetry,
-  retryLabel = "Thử lại",
+  retryLabel,
   className,
 }: ErrorStateProps) {
+  const ui = useText(UI_TEXT)
   return (
     <Card
       role="alert"
-      className={cn("items-center gap-0 px-4 py-6 text-center md:py-6", className)}
+      className={cn(
+        "items-center gap-0 px-4 py-6 text-center md:py-6",
+        className
+      )}
     >
       {USE_ILLUSTRATIONS ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={illustrationSrc("error")} alt="" className="h-auto w-20 select-none" />
+        <img
+          src={illustrationSrc("error")}
+          alt=""
+          className="h-auto w-20 select-none"
+        />
       ) : (
         <span
           aria-hidden
@@ -44,7 +55,7 @@ export function ErrorState({
       {onRetry && (
         <Button variant="secondary-gray" className="mt-4" onClick={onRetry}>
           <RefreshCw aria-hidden />
-          {retryLabel}
+          {retryLabel ?? ui.RETRY}
         </Button>
       )}
     </Card>

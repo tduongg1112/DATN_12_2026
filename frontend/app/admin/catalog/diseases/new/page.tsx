@@ -2,29 +2,24 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import {
+  CatalogFormShell,
   DiseaseFormSkeleton,
   NewDiseaseView,
 } from "@/components/catalog/form-views"
-import { AdminPageShell } from "@/components/layout/page-shells"
-import { CATALOG_TEXT as T } from "@/lib/catalog/text"
-import { ROUTES } from "@/lib/navigation"
+import { CATALOG_TEXT } from "@/lib/catalog/text"
 
-export const metadata: Metadata = { title: T.ADD_DISEASE }
+export const metadata: Metadata = { title: CATALOG_TEXT.vi.ADD_DISEASE }
 
-/** S2 Thêm bệnh `/admin/catalog/diseases/new?classCode=` (design_system/screens/catalog.md). */
+/**
+ * S2 Thêm bệnh `/admin/catalog/diseases/new?classCode=` (design_system/screens/catalog.md).
+ * Tiêu đề, breadcrumb theo ngôn ngữ do `CatalogFormShell` vẽ.
+ */
 export default function Page() {
   return (
-    <AdminPageShell
-      title={T.ADD_DISEASE}
-      backHref={ROUTES.catalog}
-      breadcrumb={[
-        { label: T.DISEASES, href: ROUTES.catalog },
-        { label: T.ADD_DISEASE },
-      ]}
-    >
+    <CatalogFormShell page="ADD_DISEASE">
       <Suspense fallback={<DiseaseFormSkeleton />}>
         <NewDiseaseView />
       </Suspense>
-    </AdminPageShell>
+    </CatalogFormShell>
   )
 }

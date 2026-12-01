@@ -1,3 +1,7 @@
+import { pickText } from "@/lib/i18n/locale"
+
+import { DEVICE_TEXT } from "./text"
+
 /**
  * Kiểm tra và nén ảnh phía trình duyệt (design/06; fe-coding-rules mục 6).
  * KHÔNG resize về 224×224: việc đó thuộc AI service (FL DIAG-02).
@@ -7,15 +11,18 @@
 export const IMAGE_RULES = {
   types: ["image/jpeg", "image/png"] as const,
   maxBytes: 10 * 1024 * 1024,
-  message: "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB",
+  /** Câu lỗi theo ngôn ngữ đang dùng, đọc lúc báo lỗi (`DEVICE_TEXT.INVALID_IMAGE`). */
+  get message(): string {
+    return pickText(DEVICE_TEXT).INVALID_IMAGE
+  },
 }
 
-/** Trả câu lỗi theo C4 nếu ảnh không hợp lệ, null nếu hợp lệ. */
+/** Trả câu lỗi theo C4 (ngôn ngữ đang dùng) nếu ảnh không hợp lệ, null nếu hợp lệ. */
 export function validateImageFile(file: Blob): string | null {
   const okType = (IMAGE_RULES.types as readonly string[]).includes(file.type)
   return okType && file.size <= IMAGE_RULES.maxBytes
     ? null
-    : IMAGE_RULES.message
+    : pickText(DEVICE_TEXT).INVALID_IMAGE
 }
 
 export interface CompressOptions {

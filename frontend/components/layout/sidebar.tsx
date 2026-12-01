@@ -6,7 +6,11 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
 import { LogoMark } from "@/components/ds/logo"
 import { Tag } from "@/components/ds/status-tag"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useAuth } from "@/lib/auth"
 import { PRODUCT_NAME } from "@/lib/brand"
 import {
@@ -19,26 +23,19 @@ import {
 import { cn } from "@/lib/utils"
 
 import { SidebarLink } from "./nav-link"
+import { UI_TEXT, useText, type Localized } from "@/lib/i18n"
 
 export type AppArea = "user" | "admin"
 
-/** ✎ Chữ Claude soạn cho sidebar (DS2-02), Dương duyệt 26/11 (docs/ui_v2_migration.md mục 6). */
-const SIDEBAR_TEXT = {
-  COLLAPSE: "Thu gọn thanh bên",
-  EXPAND: "Mở rộng thanh bên",
-  /** DS 6.3: tag cạnh logo ở khu quản trị. */
-  ADMIN_TAG: "Quản trị",
-  USER_NAV_LABEL: "Điều hướng chính",
-  ADMIN_NAV_LABEL: "Điều hướng quản trị",
-}
-
-export const NAV_GROUPS: Record<AppArea, NavGroup[]> = {
-  user: [{ items: USER_NAV }],
-  admin: ADMIN_NAV,
+/** Nhóm mục theo khu, mỗi bản ngôn ngữ một cấu hình (P4 song ngữ). */
+export const NAV_GROUPS: Localized<Record<AppArea, NavGroup[]>> = {
+  vi: { user: [{ items: USER_NAV.vi }], admin: ADMIN_NAV.vi },
+  en: { user: [{ items: USER_NAV.en }], admin: ADMIN_NAV.en },
 }
 
 /** Đầu sidebar: ô logo + tên sản phẩm; khu quản trị thêm tag "Quản trị". */
 function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
+  const ui = useText(UI_TEXT)
   return (
     <div
       className={cn(
@@ -50,8 +47,12 @@ function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
       <LogoMark />
       {!collapsed && (
         <>
-          <span className="min-w-0 truncate type-title text-fg-inverse">{PRODUCT_NAME}</span>
-          {area === "admin" && <Tag variant="highlight">{SIDEBAR_TEXT.ADMIN_TAG}</Tag>}
+          <span className="min-w-0 truncate type-title text-fg-inverse">
+            {PRODUCT_NAME}
+          </span>
+          {area === "admin" && (
+            <Tag variant="highlight">{ui.SIDEBAR.ADMIN_TAG}</Tag>
+          )}
         </>
       )}
       {collapsed && <span className="sr-only">{PRODUCT_NAME}</span>}
@@ -67,13 +68,17 @@ export function NavGroups({
   area: AppArea
   collapsed: boolean
 }) {
+  const ui = useText(UI_TEXT)
+  const navGroups = useText(NAV_GROUPS)
   const pathname = usePathname()
   return (
     <nav
-      aria-label={area === "user" ? SIDEBAR_TEXT.USER_NAV_LABEL : SIDEBAR_TEXT.ADMIN_NAV_LABEL}
+      aria-label={
+        area === "user" ? ui.SIDEBAR.USER_NAV_LABEL : ui.SIDEBAR.ADMIN_NAV_LABEL
+      }
       className="grid content-start gap-0.5"
     >
-      {NAV_GROUPS[area].map((group, index) => (
+      {navGroups[area].map((group, index) => (
         <div
           key={group.label ?? index}
           role={group.label ? "group" : undefined}
@@ -82,7 +87,10 @@ export function NavGroups({
         >
           {group.label &&
             (collapsed ? (
-              <div aria-hidden className="mx-2.5 my-3 h-px bg-surface-inverse-hover" />
+              <div
+                aria-hidden
+                className="mx-2.5 my-3 h-px bg-surface-inverse-hover"
+              />
             ) : (
               <p
                 aria-hidden
@@ -119,9 +127,10 @@ export function AreaSwitchLink({
   collapsed: boolean
 }) {
   const { user } = useAuth()
+  const areas = useText(AREA_SWITCH)
   // Trang dev (`/dev/shells/*`) dùng khung trang mà không đăng nhập: không có lối chuyển khu.
   if (user?.role !== "ADMIN") return null
-  const areaSwitch = area === "user" ? AREA_SWITCH.toAdmin : AREA_SWITCH.toUser
+  const areaSwitch = area === "user" ? areas.toAdmin : areas.toUser
   return (
     <SidebarLink
       href={areaSwitch.href}
@@ -147,7 +156,8 @@ export function AppSidebar({
   collapsed: boolean
   onToggle: () => void
 }) {
-  const toggleLabel = collapsed ? SIDEBAR_TEXT.EXPAND : SIDEBAR_TEXT.COLLAPSE
+  const ui = useText(UI_TEXT)
+  const toggleLabel = collapsed ? ui.SIDEBAR.EXPAND : ui.SIDEBAR.COLLAPSE
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
   // Cột sidebar kéo hết chiều cao trang (nền tối liền cả khi chụp cả trang); phần trong mới
   // dính `sticky top-0 h-dvh` (DS 6.5 bản 2.1, review v2.1 mục 3.8).
@@ -166,7 +176,10 @@ export function AppSidebar({
           <NavGroups area={area} collapsed={collapsed} />
         </div>
         <div className="grid gap-0.5 px-3 pt-2 pb-3">
-          <div aria-hidden className="mx-2.5 mb-2 h-px bg-surface-inverse-hover" />
+          <div
+            aria-hidden
+            className="mx-2.5 mb-2 h-px bg-surface-inverse-hover"
+          />
           <AreaSwitchLink area={area} collapsed={collapsed} />
           <Tooltip disabled={!collapsed}>
             <TooltipTrigger

@@ -24,6 +24,7 @@ import { ROUTES } from "@/lib/navigation"
 
 import { AuthCardHeader, AuthSwitchLine } from "./auth-card"
 import { useAuthRedirect, withNext } from "./use-auth-redirect"
+import { UI_TEXT, useDocumentTitle, useText } from "@/lib/i18n"
 
 type RegisterField = "fullName" | "email" | "password" | "confirmPassword"
 
@@ -32,17 +33,20 @@ type RegisterField = "fullName" | "email" | "password" | "confirmPassword"
  * (DS 6.6): nút quay lại, logo, tiêu đề, form, dòng sang đăng nhập.
  */
 export function RegisterView() {
+  const T = useText(AUTH_TEXT)
+  const ui = useText(UI_TEXT)
+  useDocumentTitle(T.CREATE_ACCOUNT)
   const { ready, next } = useAuthRedirect()
-  if (!ready) return <PageSkeleton label="Đang kiểm tra phiên đăng nhập" />
+  if (!ready) return <PageSkeleton label={ui.CHECKING_SESSION} />
 
   return (
     <>
       <AuthCardHeader
-        title="Tạo tài khoản"
+        title={T.CREATE_ACCOUNT}
         top={
           // Luôn có nút quay lại: app đóng gói không có nút Back của trình duyệt (DS 6.5).
           <IconButton
-            label="Quay lại"
+            label={ui.BACK}
             variant="tertiary-gray"
             href={withNext(ROUTES.login, next)}
           >
@@ -53,8 +57,8 @@ export function RegisterView() {
       <div className="grid gap-6">
         <RegisterForm />
         <AuthSwitchLine
-          prompt="Đã có tài khoản?"
-          linkLabel="Đăng nhập"
+          prompt={T.HAVE_ACCOUNT}
+          linkLabel={T.LOGIN}
           href={withNext(ROUTES.login, next)}
         />
       </div>
@@ -63,6 +67,7 @@ export function RegisterView() {
 }
 
 function RegisterForm() {
+  const T = useText(AUTH_TEXT)
   const { signIn } = useAuth()
   const [values, setValues] = React.useState<Record<RegisterField, string>>({
     fullName: "",
@@ -101,7 +106,7 @@ function RegisterForm() {
         fullName: values.fullName.trim(),
         email: values.email.trim(),
       })
-      notify(AUTH_TEXT.REGISTER_SUCCESS, { tone: "success" })
+      notify(T.REGISTER_SUCCESS, { tone: "success" })
       // Tự đăng nhập (BR-06); useAuthRedirect chuyển trang.
       signIn(accessToken)
     } catch (error) {
@@ -122,7 +127,7 @@ function RegisterForm() {
     <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
       <TextField
         id="fullName"
-        label="Họ tên"
+        label={T.FULL_NAME}
         type="text"
         size="lg"
         autoComplete="name"
@@ -130,7 +135,7 @@ function RegisterForm() {
       />
       <TextField
         id="email"
-        label="Email"
+        label={T.EMAIL}
         type="email"
         size="lg"
         inputMode="email"
@@ -139,22 +144,22 @@ function RegisterForm() {
       />
       <PasswordField
         id="password"
-        label="Mật khẩu"
+        label={T.PASSWORD}
         size="lg"
         autoComplete="new-password"
-        help={AUTH_TEXT.PASSWORD_HINT}
+        help={T.PASSWORD_HINT}
         {...bind("password")}
       />
       <PasswordField
         id="confirmPassword"
-        label="Xác nhận mật khẩu"
+        label={T.CONFIRM_PASSWORD}
         size="lg"
         autoComplete="new-password"
         {...bind("confirmPassword")}
       />
       <FormError message={formError} />
       <Button type="submit" size="lg" className="w-full" loading={submitting}>
-        Đăng ký
+        {T.REGISTER_SUBMIT}
       </Button>
     </form>
   )

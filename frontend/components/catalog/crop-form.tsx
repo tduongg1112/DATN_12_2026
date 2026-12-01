@@ -13,11 +13,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
 import {
-  CATALOG_TEXT as T,
+  CATALOG_TEXT,
   CROP_CODE_PATTERN,
   LIMITS,
+  isRequiredMessage,
   isValidDays,
 } from "@/lib/catalog/text"
+import { UI_TEXT, useText } from "@/lib/i18n"
 import { ROUTES } from "@/lib/navigation"
 import type { AdminCrop, CropFormValues } from "@/lib/types/catalog"
 
@@ -53,6 +55,8 @@ const FIELD_IDS: Record<(typeof FIELD_ORDER)[number], string> = {
  * card tối đa 720, footer "Huỷ" + "Lưu" căn phải. Lưu xong về S4.
  */
 export function CropForm({ crop }: { crop: AdminCrop | null }) {
+  const T = useText(CATALOG_TEXT)
+  const errorText = useText(CLIENT_ERRORS)
   const router = useRouter()
   const [values, setValues] = React.useState<CropFormValues>(() => ({
     code: crop?.code ?? "",
@@ -131,7 +135,7 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
           ? null
           : isApiError(error)
             ? error.message
-            : CLIENT_ERRORS.INTERNAL_ERROR
+            : errorText.INTERNAL_ERROR
       )
       setSaving(false)
       scrollToFirst(fields)
@@ -143,7 +147,7 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
    * trên footer (như form cây của `my_plants`).
    */
   const fieldMessage = (name: keyof CropFormValues) =>
-    errors[name] === T.REQUIRED ? undefined : errors[name]
+    isRequiredMessage(errors[name]) ? undefined : errors[name]
   const invalid = (name: keyof CropFormValues) =>
     errors[name] ? true : undefined
   const currentUrl = values.removeImage ? null : (crop?.imageUrl ?? null)
@@ -280,13 +284,14 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
 
 /** Khung chờ đúng hình card form 720 (S5 sửa). */
 export function CropFormSkeleton() {
+  const ui = useText(UI_TEXT)
   return (
     <Card
       role="status"
       aria-live="polite"
       className="w-full max-w-(--size-form) gap-5"
     >
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{ui.LOADING}</span>
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} className="grid gap-2" aria-hidden>
           <Skeleton className="h-4 w-28" />

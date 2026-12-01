@@ -14,17 +14,20 @@ import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { notificationsApi } from "@/lib/api/notifications"
 import { formatDiagnosisTime } from "@/lib/diagnosis/text"
+import { pickText, useDocumentTitle, useText } from "@/lib/i18n"
 import { plantDetailHref } from "@/lib/navigation"
 import {
   NOTIFICATIONS_PAGE_SIZE,
-  NOTIFICATIONS_TEXT as T,
+  NOTIFICATIONS_TEXT,
   unreadChanged,
 } from "@/lib/notifications"
 import type { NotificationView } from "@/lib/types/notifications"
 import { cn } from "@/lib/utils"
 
 function messageOf(error: unknown): string {
-  return isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
+  return isApiError(error)
+    ? error.message
+    : pickText(CLIENT_ERRORS).INTERNAL_ERROR
 }
 
 /**
@@ -38,6 +41,8 @@ function messageOf(error: unknown): string {
  * `text-fg-subtle` (M10). Thời gian là meta `type-body text-fg-subtlest` (bản 2.1).
  */
 export function NotificationsView() {
+  const T = useText(NOTIFICATIONS_TEXT)
+  useDocumentTitle(T.TITLE)
   const router = useRouter()
   /** Tăng sau "Đánh dấu tất cả đã đọc" để tải lại từ trang 1. */
   const [version, setVersion] = React.useState(0)
@@ -211,9 +216,10 @@ export function NotificationsView() {
 
 /** Khung chờ đúng hình (DS 7.15): card danh sách 4 mục. */
 export function NotificationsSkeleton() {
+  const T = useText(NOTIFICATIONS_TEXT)
   return (
     <Card role="status" aria-live="polite" className="gap-5">
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex gap-3" aria-hidden>
           <Skeleton className="mt-2 size-2 shrink-0 rounded-full" />

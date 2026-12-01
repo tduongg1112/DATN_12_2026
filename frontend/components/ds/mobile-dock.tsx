@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { isNavActive, type NavItem } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
  * Dock nổi ở đáy, **chỉ trên mobile** (< 768) (DS 6.2 [HOM]): viên thuốc nền
@@ -14,16 +15,17 @@ import { cn } from "@/lib/utils"
  */
 export function MobileDock({
   items,
-  label = "Điều hướng chính",
+  label,
 }: {
   items: NavItem[]
   /** Tên vùng điều hướng cho trình đọc màn hình. */
   label?: string
 }) {
+  const ui = useText(UI_TEXT)
   const pathname = usePathname()
   return (
     <nav
-      aria-label={label}
+      aria-label={label ?? ui.MAIN_NAV}
       className="fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] left-1/2 z-[var(--z-dock)] flex -translate-x-1/2 gap-1 rounded-full bg-surface-inverse p-1.5 shadow-overlay md:hidden"
     >
       {items.map((item) => {

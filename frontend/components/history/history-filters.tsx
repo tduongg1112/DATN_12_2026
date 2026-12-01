@@ -8,7 +8,8 @@ import { SearchField } from "@/components/ds/search-field"
 import { Segmented, type SegmentOption } from "@/components/ds/segmented"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RESULT_STATUS_DISPLAY } from "@/lib/diagnosis/text"
-import { HISTORY_TEXT as T } from "@/lib/history/text"
+import { HISTORY_TEXT } from "@/lib/history/text"
+import { useText } from "@/lib/i18n"
 import type { ResultType } from "@/lib/types/diagnosis"
 import type { CropSummary } from "@/lib/types/library"
 import { cn } from "@/lib/utils"
@@ -18,14 +19,7 @@ const QUERY_MAX_LENGTH = 100
 /** `Segmented` không nhận `null`: "Tất cả" dùng giá trị riêng. */
 const ALL_RESULTS = "ALL"
 type ResultOption = ResultType | typeof ALL_RESULTS
-
-const RESULT_OPTIONS: SegmentOption<ResultOption>[] = [
-  { value: ALL_RESULTS, label: T.ALL },
-  ...(["DISEASE", "HEALTHY", "UNCERTAIN"] as const).map((value) => ({
-    value,
-    label: RESULT_STATUS_DISPLAY[value].label,
-  })),
-]
+const RESULT_TYPES: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
 
 interface HistoryFiltersProps {
   text: string
@@ -54,7 +48,16 @@ interface HistoryFiltersProps {
  * không đủ chỗ (rule "hàng cuộn ngang trong grid").
  */
 export function HistoryFilters(props: HistoryFiltersProps) {
+  const T = useText(HISTORY_TEXT)
+  const resultStatus = useText(RESULT_STATUS_DISPLAY)
   const dateErrorId = React.useId()
+  const resultOptions: SegmentOption<ResultOption>[] = [
+    { value: ALL_RESULTS, label: T.ALL },
+    ...RESULT_TYPES.map((value) => ({
+      value,
+      label: resultStatus[value].label,
+    })),
+  ]
 
   return (
     <div className={cn("grid grid-cols-1 gap-4", props.className)}>
@@ -89,7 +92,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
       </div>
       <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-4">
         <Segmented<ResultOption>
-          options={RESULT_OPTIONS}
+          options={resultOptions}
           value={props.resultType ?? ALL_RESULTS}
           onChange={(value) =>
             props.onResultTypeChange(value === ALL_RESULTS ? null : value)

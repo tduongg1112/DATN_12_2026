@@ -1,26 +1,57 @@
 "use client"
 
+import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { Sprout } from "lucide-react"
 
 import { EmptyState, ErrorState } from "@/components/ds/states"
+import { UserPageShell } from "@/components/layout/page-shells"
 import { Card } from "@/components/ui/card"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { plantsApi } from "@/lib/api/plants"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
+import { useDocumentTitle, useText } from "@/lib/i18n"
 import { parsePositiveId, ROUTES } from "@/lib/navigation"
-import { PLANTS_TEXT as T } from "@/lib/plants/text"
+import { PLANTS_TEXT } from "@/lib/plants/text"
 
 import { PlantForm, PlantFormSkeleton } from "./plant-form"
 
+/**
+ * Khung trang S2 Thêm cây, S4 Sửa cây: tiêu đề page header và tiêu đề tab theo ngôn ngữ đang
+ * chọn (`page.tsx` là server component, chỉ giữ bản tiếng Việt trong `metadata`). Nút quay lại
+ * về trang trước trong app, mở thẳng thì về `/plants`.
+ */
+export function PlantFormShell({
+  kind,
+  children,
+}: {
+  kind: "new" | "edit"
+  children: React.ReactNode
+}) {
+  const T = useText(PLANTS_TEXT)
+  const title = kind === "new" ? T.ADD : T.EDIT_TITLE
+  useDocumentTitle(title)
+  return (
+    <UserPageShell
+      title={title}
+      backHref={ROUTES.plants}
+      backBehavior="history"
+    >
+      {children}
+    </UserPageShell>
+  )
+}
+
 function NotFound() {
+  const T = useText(PLANTS_TEXT)
+  const diagnosisText = useText(DIAGNOSIS_TEXT)
   return (
     <Card>
       <EmptyState
         illustration="not-found"
         icon={Sprout}
-        message={DIAGNOSIS_TEXT.NOT_FOUND}
+        message={diagnosisText.NOT_FOUND}
         secondaryAction={{ label: T.BACK_TO_PLANTS, href: ROUTES.plants }}
       />
     </Card>

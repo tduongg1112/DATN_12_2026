@@ -5,7 +5,8 @@ import * as React from "react"
 import { Alert } from "@/components/ds/alert"
 import { Progress } from "@/components/ds/progress"
 import { Button } from "@/components/ui/button"
-import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
+import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
+import { useText } from "@/lib/i18n"
 
 /** Quá 10 giây thì thêm câu trấn an và nút huỷ (design_system/screens/diagnosis.md S4). */
 const SLOW_AFTER_MS = 10_000
@@ -16,6 +17,7 @@ const SLOW_AFTER_MS = 10_000
  * gửi để đếm lại 10 giây.
  */
 export function AnalyzingPanel({ onCancel }: { onCancel: () => void }) {
+  const T = useText(DIAGNOSIS_TEXT)
   const [slow, setSlow] = React.useState(false)
 
   React.useEffect(() => {
@@ -59,6 +61,7 @@ export function AnalysisErrorPanel({
   onRetry?: () => void
   onRetake: () => void
 }) {
+  const T = useText(DIAGNOSIS_TEXT)
   return (
     <div className="grid gap-4">
       <Alert tone="danger" role="alert" title={message} />

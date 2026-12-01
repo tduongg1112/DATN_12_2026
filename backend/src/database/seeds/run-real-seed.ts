@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { IsInt, IsNotEmpty, IsString, IsUrl, Min } from 'class-validator';
 import { DataSource } from 'typeorm';
@@ -32,6 +33,11 @@ class RealSeedEnvironment extends DatabaseEnvironment {
   @IsNotEmpty()
   REAL_DATA_FILE: string = '../data/data_vie.xlsx';
 
+  /** Bản tiếng Anh (TD-41). Không có file thì chỉ nạp bản tiếng Việt. */
+  @IsString()
+  @IsNotEmpty()
+  REAL_DATA_FILE_EN: string = '../data/data_eng.xlsx';
+
   @IsString()
   @IsNotEmpty()
   REAL_DATA_IMAGES_DIR: string = '../data/images';
@@ -40,6 +46,7 @@ class RealSeedEnvironment extends DatabaseEnvironment {
 /**
  * `npm run seed:real [-- --publish]`: nạp dữ liệu thật của nhóm (TD-37) từ REAL_DATA_FILE và ảnh
  * trong REAL_DATA_IMAGES_DIR (tải trước bằng `npm run data:images`). Chạy sau `npm run seed`.
+ * Có REAL_DATA_FILE_EN (mặc định `../data/data_eng.xlsx`) thì nạp thêm bản tiếng Anh (TD-41).
  * `--publish`: công khai mọi bệnh đủ điều kiện dù file ghi DRAFT (Dương chốt 26/11).
  */
 async function main() {
@@ -47,10 +54,20 @@ async function main() {
   const env = validateWith(RealSeedEnvironment, process.env);
   const dataFile = path.resolve(env.REAL_DATA_FILE);
   const imagesDir = path.resolve(env.REAL_DATA_IMAGES_DIR);
+  const englishFile = path.resolve(env.REAL_DATA_FILE_EN);
+  const hasEnglish = existsSync(englishFile);
   console.log(`[seed:real] Đọc ${dataFile}`);
-  const data = await readRealDataFile(dataFile);
   console.log(
-    `[seed:real] File hợp lệ: ${data.crops.length} loại cây, ${data.diseases.length} bệnh, ${data.labels.length} nhãn, ${data.images.length} ảnh bệnh`,
+    hasEnglish
+      ? `[seed:real] Đọc bản tiếng Anh ${englishFile}`
+      : `[seed:real] Không có ${englishFile}: bỏ qua bản tiếng Anh`,
+  );
+  const data = await readRealDataFile(
+    dataFile,
+    hasEnglish ? englishFile : null,
+  );
+  console.log(
+    `[seed:real] File hợp lệ: ${data.crops.length} loại cây, ${data.diseases.length} bệnh, ${data.labels.length} nhãn, ${data.images.length} ảnh bệnh${hasEnglish ? ', có bản tiếng Anh' : ''}`,
   );
 
   const storage = new LocalDiskStorage({
@@ -72,7 +89,7 @@ async function main() {
       }),
     );
     console.log(
-      `[seed:real] Loại cây: mới ${r.cropsCreated}, cập nhật ${r.cropsUpdated}. Bệnh: mới ${r.diseasesCreated}, cập nhật ${r.diseasesUpdated}, công khai ${r.diseasesPublished}. Nhãn: mới ${r.labelsCreated}, cập nhật ${r.labelsUpdated}, ngừng dùng ${r.labelsDeactivated}. Ảnh đã lưu: ${r.imagesSaved}`,
+      `[seed:real] Loại cây: mới ${r.cropsCreated}, cập nhật ${r.cropsUpdated}. Bệnh: mới ${r.diseasesCreated}, cập nhật ${r.diseasesUpdated}, công khai ${r.diseasesPublished}. Nhãn: mới ${r.labelsCreated}, cập nhật ${r.labelsUpdated}, ngừng dùng ${r.labelsDeactivated}. Ảnh đã lưu: ${r.imagesSaved}. Chú thích tiếng Anh ghi thêm cho ảnh đã có: ${r.captionsTranslated}`,
     );
     for (const w of r.warnings) console.warn(`[seed:real] Cảnh báo: ${w}`);
   } catch (err) {
@@ -85,7 +102,9 @@ async function main() {
 
 main().catch((err: unknown) => {
   if (err instanceof RealDataError) {
-    console.error('[seed:real] File dữ liệu thật có lỗi, chưa ghi gì vào CSDL:');
+    console.error(
+      '[seed:real] File dữ liệu thật có lỗi, chưa ghi gì vào CSDL:',
+    );
     for (const i of err.issues) console.error(formatIssue(i));
   } else {
     console.error('[seed:real] Lỗi:', err instanceof Error ? err.message : err);

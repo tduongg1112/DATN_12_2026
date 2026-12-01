@@ -15,38 +15,89 @@ import {
   formatDiagnosisTime,
   formatPercent,
 } from "@/lib/diagnosis/text"
-import { HISTORY_TEXT as T } from "@/lib/history/text"
+import { HISTORY_TEXT } from "@/lib/history/text"
+import { pickText, useText } from "@/lib/i18n"
 import { historyDetailHref } from "@/lib/navigation"
 import type { HistoryItem } from "@/lib/types/history"
 import { cn } from "@/lib/utils"
 
+/** Chữ tiêu đề cho lượt không phải `DISEASE` (lấy từ `DIAGNOSIS_TEXT` theo ngôn ngữ). */
+interface TitleText {
+  HEALTHY_TITLE: string
+  UNCERTAIN_TITLE: string
+}
+
 /**
  * Tiêu đề một lượt theo dạng kết quả (OQ-43): `UNCERTAIN` không lấy tên bệnh hạng 1 làm
- * tiêu đề, vì chưa phải kết luận (diagnosis BR-17).
+ * tiêu đề, vì chưa phải kết luận (diagnosis BR-17). Component truyền `D = useText(DIAGNOSIS_TEXT)`;
+ * không truyền thì lấy theo ngôn ngữ hiện tại lúc gọi (`pickText`).
  */
 export function historyTitle(
-  item: Pick<HistoryItem, "resultType" | "disease">
+  item: Pick<HistoryItem, "resultType" | "disease">,
+  D: TitleText = pickText(DIAGNOSIS_TEXT)
 ): string {
   if (item.resultType === "DISEASE" && item.disease) return item.disease.name
-  if (item.resultType === "HEALTHY") return DIAGNOSIS_TEXT.HEALTHY_TITLE
-  return DIAGNOSIS_TEXT.UNCERTAIN_TITLE
+  if (item.resultType === "HEALTHY") return D.HEALTHY_TITLE
+  return D.UNCERTAIN_TITLE
 }
 
 /**
  * Cột bảng S1, khai báo một lần cho header và ô (DS 7.10 bản 2.1, DS2-27; hình 05): chữ dài,
  * ngày giờ căn trái; tag, % căn giữa; thao tác căn phải. Bề rộng cố định chỉ áp từ 1280; ở
  * 1024–1279 các cột co theo nội dung, cột "Kết quả" lấy phần còn lại (Dương chốt 30/11, R2b).
+ * Tiêu đề cột theo ngôn ngữ đang dùng; căn cột giống nhau ở mọi ngôn ngữ.
  */
-export const HISTORY_COLUMNS = defineTableColumns([
-  { key: "select", header: T.SELECT, align: "center", srOnlyHeader: true, className: "w-12 pr-0" },
-  { key: "result", header: T.COL_RESULT, align: "left" },
-  { key: "resultType", header: T.COL_RESULT_TYPE, align: "center", className: "xl:w-[170px]" },
-  { key: "severity", header: T.COL_SEVERITY, align: "center", className: "xl:w-[190px]" },
-  { key: "confidence", header: DIAGNOSIS_TEXT.CONFIDENCE, align: "center", className: "xl:w-[120px]" },
-  { key: "time", header: T.TIME, align: "left", className: "xl:w-[190px]" },
-  { key: "actions", header: T.COL_ACTIONS, align: "right", srOnlyHeader: true, className: "w-16 pl-0" },
-])
-const COL = HISTORY_COLUMNS.byKey
+function historyColumns(
+  T: (typeof HISTORY_TEXT)["vi"],
+  confidenceHeader: string
+) {
+  return defineTableColumns([
+    {
+      key: "select",
+      header: T.SELECT,
+      align: "center",
+      srOnlyHeader: true,
+      className: "w-12 pr-0",
+    },
+    { key: "result", header: T.COL_RESULT, align: "left" },
+    {
+      key: "resultType",
+      header: T.COL_RESULT_TYPE,
+      align: "center",
+      className: "xl:w-[170px]",
+    },
+    {
+      key: "severity",
+      header: T.COL_SEVERITY,
+      align: "center",
+      className: "xl:w-[190px]",
+    },
+    {
+      key: "confidence",
+      header: confidenceHeader,
+      align: "center",
+      className: "xl:w-[120px]",
+    },
+    { key: "time", header: T.TIME, align: "left", className: "xl:w-[190px]" },
+    {
+      key: "actions",
+      header: T.COL_ACTIONS,
+      align: "right",
+      srOnlyHeader: true,
+      className: "w-16 pl-0",
+    },
+  ])
+}
+
+/** Cột bảng S1 theo ngôn ngữ đang dùng (`list` cho hàng tiêu đề, `byKey` cho căn của ô). */
+export function useHistoryColumns() {
+  const T = useText(HISTORY_TEXT)
+  const confidenceHeader = useText(DIAGNOSIS_TEXT).CONFIDENCE
+  return React.useMemo(
+    () => historyColumns(T, confidenceHeader),
+    [T, confidenceHeader]
+  )
+}
 
 export interface HistoryItemProps {
   item: HistoryItem
@@ -79,7 +130,13 @@ function Tags({ item }: { item: HistoryItem }) {
  * Mức độ nguy hại chỉ với lượt `DISEASE`: lượt `UNCERTAIN` vẫn có `disease` trong H1 nhưng chưa
  * phải kết luận (OQ-43, DS2-27). `dash`: ô bảng hiện "—" khi không có.
  */
-function Severity({ item, dash = false }: { item: HistoryItem; dash?: boolean }) {
+function Severity({
+  item,
+  dash = false,
+}: {
+  item: HistoryItem
+  dash?: boolean
+}) {
   if (item.resultType === "DISEASE" && item.disease) {
     return <SeverityPill severity={item.disease.severity} />
   }
@@ -97,7 +154,8 @@ function Title({
   selecting: boolean
   className: string
 }) {
-  const title = historyTitle(item)
+  const D = useText(DIAGNOSIS_TEXT)
+  const title = historyTitle(item, D)
   return selecting ? (
     <span id={id} className={className}>
       {title}
@@ -134,10 +192,15 @@ function SelectBox({
   )
 }
 
-function DeleteButton({ item, onDelete }: Pick<HistoryItemProps, "item" | "onDelete">) {
+function DeleteButton({
+  item,
+  onDelete,
+}: Pick<HistoryItemProps, "item" | "onDelete">) {
+  const T = useText(HISTORY_TEXT)
+  const D = useText(DIAGNOSIS_TEXT)
   return (
     <IconButton
-      label={`${T.DELETE_ONE}: ${historyTitle(item)}`}
+      label={`${T.DELETE_ONE}: ${historyTitle(item, D)}`}
       className="relative z-10"
       onClick={onDelete}
     >
@@ -148,7 +211,7 @@ function DeleteButton({ item, onDelete }: Pick<HistoryItemProps, "item" | "onDel
 
 /**
  * Một lượt ở bảng S1 (≥ 1024; Bảng 4.6 cột DS; DS 7.10 bản 2.1): dòng cao 72, ảnh 48 bo 8, tên
- * `type-title`, meta 14 `text-fg-subtlest`; cột theo `HISTORY_COLUMNS`. Bấm dòng: sang S2, hoặc
+ * `type-title`, meta 14 `text-fg-subtlest`; cột theo `useHistoryColumns`. Bấm dòng: sang S2, hoặc
  * chọn/bỏ chọn khi đang ở chế độ chọn nhiều.
  */
 export function HistoryTableRow({
@@ -159,6 +222,7 @@ export function HistoryTableRow({
   onToggle,
   onDelete,
 }: HistoryItemProps) {
+  const COL = useHistoryColumns().byKey
   const titleId = React.useId()
   const meta = [item.crop.name, item.plant?.name].filter(Boolean).join(" · ")
 
@@ -201,7 +265,9 @@ export function HistoryTableRow({
               className="truncate type-title text-fg"
             />
             {meta && (
-              <span className="truncate type-body text-fg-subtlest">{meta}</span>
+              <span className="truncate type-body text-fg-subtlest">
+                {meta}
+              </span>
             )}
           </div>
         </div>

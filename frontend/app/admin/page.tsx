@@ -9,7 +9,7 @@ import {
 import { AdminPageShell } from "@/components/layout/page-shells"
 import { DASHBOARD_TEXT } from "@/lib/dashboard/text"
 
-export const metadata: Metadata = { title: DASHBOARD_TEXT.PAGE_TITLE }
+export const metadata: Metadata = { title: DASHBOARD_TEXT.vi.PAGE_TITLE }
 
 /**
  * S1 Dashboard `/admin` (UC07; design_system/screens/dashboard.md), trang mặc định của quản

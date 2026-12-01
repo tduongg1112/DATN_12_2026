@@ -4,6 +4,8 @@ import { Be_Vietnam_Pro } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/providers"
 import { cn } from "@/lib/utils"
+// Metadata chỉ chạy ở server nên dùng bản tiếng Việt; client đổi tiêu đề bằng `useDocumentTitle`.
+import { I18N_TEXT } from "@/lib/i18n/common-text"
 
 // DS 3.1 (DS2-01): font duy nhất, có bộ vietnamese. next/font tự host, không cần gói thêm.
 const beVietnam = Be_Vietnam_Pro({
@@ -15,11 +17,10 @@ const beVietnam = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: {
-    default: "Hệ thống hỗ trợ quản lý sức khoẻ cây trồng",
-    template: "%s · Sức khoẻ cây trồng",
+    default: I18N_TEXT.vi.APP.DEFAULT_TITLE,
+    template: I18N_TEXT.vi.APP.TITLE("%s"),
   },
-  description:
-    "Chẩn đoán bệnh trên lá cây qua hình ảnh, theo dõi và chăm sóc cây trồng.",
+  description: I18N_TEXT.vi.APP.DESCRIPTION,
 }
 
 // viewport-fit=cover cho safe-area. theme-color = --surface-inverse (#282828), cùng màu

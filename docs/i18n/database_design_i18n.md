@@ -115,7 +115,7 @@ ALTER TABLE disease_images ADD COLUMN caption_en VARCHAR(255) NULL;
 ### Seed
 
 - `npm run seed`: không đổi (ADMIN nhận `locale = 'vi'`).
-- `npm run seed:real` (TD-41): đọc thêm `data/data_eng.xlsx`; ghi các cột `*_en` theo bảng ở `specs_i18n.md` mục 4; ô trống giữ giá trị đang có trong CSDL như cột tiếng Việt (TD-37). Đối chiếu với `data_vie.xlsx` trước khi ghi; lệch thì báo theo sheet / dòng / cột và không ghi gì. Ghi chung giao dịch đang có của `seed:real`.
+- `npm run seed:real` (TD-41, làm ở P3 01/12): đọc thêm `data/data_eng.xlsx` (`REAL_DATA_FILE_EN`, không có file thì bỏ qua); ảnh bệnh đã có trong CSDL được ghi thêm `caption_en` khi trùng bệnh, `sort_order` và chú thích tiếng Việt của file (ảnh quản trị viên đã sửa chú thích thì không đụng); ghi các cột `*_en` theo bảng ở `specs_i18n.md` mục 4; ô trống giữ giá trị đang có trong CSDL như cột tiếng Việt (TD-37). Đối chiếu với `data_vie.xlsx` trước khi ghi; lệch thì báo theo sheet / dòng / cột và không ghi gì. Ghi chung giao dịch đang có của `seed:real`.
 - `npm run seed:dev`: không đổi (dữ liệu mẫu không có bản tiếng Anh, hiện fallback tiếng Việt).
 
 ## 5. Điểm chưa chốt

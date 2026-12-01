@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { CATALOG_TEXT } from "@/lib/catalog/text"
+import type { Localized } from "@/lib/i18n"
 import { rangeSearchParams, type DashboardRange } from "@/lib/dashboard/range"
 import type { DashboardDiagnosesFilter } from "@/lib/types/dashboard"
 
@@ -50,56 +50,115 @@ export const ROUTES = {
   catalogLabels: "/admin/catalog/labels",
 } as const
 
+/*
+ * Nhãn điều hướng, hai bản vi/en (P4 song ngữ). Bản tiếng Việt giữ nguyên chữ cũ: tên mục theo
+ * dock và C4; nhóm "Danh mục" và ba mục con theo DS2-12 (trùng `CATALOG_TEXT`, giữ riêng ở đây để
+ * điều hướng không phụ thuộc file chữ của feature `catalog`).
+ */
+const navVi = {
+  HOME: "Trang chủ",
+  DIAGNOSE: "Chẩn đoán",
+  HISTORY: "Lịch sử tra cứu",
+  PLANTS: "Cây trồng của tôi",
+  LIBRARY: "Bệnh cây hay gặp",
+  DASHBOARD: "Dashboard",
+  CATALOG_GROUP: "Danh mục",
+  CATALOG_DISEASES: "Danh mục bệnh",
+  CATALOG_CROPS: "Danh mục loại cây",
+  CATALOG_LABELS: "Nhãn mô hình",
+  TO_ADMIN: "Khu quản trị",
+  TO_USER: "Khu người dùng",
+}
+
+const navEn: typeof navVi = {
+  HOME: "Home",
+  DIAGNOSE: "Diagnose",
+  HISTORY: "Diagnosis history",
+  PLANTS: "My plants",
+  LIBRARY: "Common plant diseases",
+  DASHBOARD: "Dashboard",
+  CATALOG_GROUP: "Catalog",
+  CATALOG_DISEASES: "Disease catalog",
+  CATALOG_CROPS: "Crop catalog",
+  CATALOG_LABELS: "Model labels",
+  TO_ADMIN: "Admin area",
+  TO_USER: "User area",
+}
+
+type NavText = typeof navVi
+
 /** Điều hướng khu người dùng: trang chủ + 4 UC (UC02–UC05). Sidebar (≥ 768) và dock mobile. */
-export const USER_NAV: NavItem[] = [
-  { href: ROUTES.home, label: "Trang chủ", icon: House, exact: true },
-  { href: ROUTES.diagnose, label: "Chẩn đoán", icon: Camera },
-  { href: ROUTES.history, label: "Lịch sử tra cứu", icon: History },
-  { href: ROUTES.plants, label: "Cây trồng của tôi", icon: Sprout },
-  { href: ROUTES.library, label: "Bệnh cây hay gặp", icon: BookOpen },
-]
+function userNav(t: NavText): NavItem[] {
+  return [
+    { href: ROUTES.home, label: t.HOME, icon: House, exact: true },
+    { href: ROUTES.diagnose, label: t.DIAGNOSE, icon: Camera },
+    { href: ROUTES.history, label: t.HISTORY, icon: History },
+    { href: ROUTES.plants, label: t.PLANTS, icon: Sprout },
+    { href: ROUTES.library, label: t.LIBRARY, icon: BookOpen },
+  ]
+}
 
 /**
  * Điều hướng khu quản trị (DS2-12, chốt 26/11): "Dashboard" và nhóm "Danh mục" gồm ba phần
  * của UC06. Lối sang khu người dùng nằm ở cuối sidebar (`AREA_SWITCH`), không nằm trong menu.
  */
-export const ADMIN_NAV: NavGroup[] = [
-  {
-    items: [
-      {
-        href: ROUTES.adminHome,
-        label: "Dashboard",
-        icon: LayoutDashboard,
-        exact: true,
-        match: [ROUTES.adminDiagnoses],
-      },
-    ],
-  },
-  {
-    label: "Danh mục",
-    items: [
-      {
-        href: ROUTES.catalog,
-        label: CATALOG_TEXT.DISEASES,
-        icon: FolderTree,
-        exact: true,
-        match: [`${ROUTES.catalog}/diseases`],
-      },
-      { href: ROUTES.catalogCrops, label: CATALOG_TEXT.CROPS, icon: Sprout },
-      { href: ROUTES.catalogLabels, label: CATALOG_TEXT.LABELS, icon: Tags },
-    ],
-  },
-]
+function adminNav(t: NavText): NavGroup[] {
+  return [
+    {
+      items: [
+        {
+          href: ROUTES.adminHome,
+          label: t.DASHBOARD,
+          icon: LayoutDashboard,
+          exact: true,
+          match: [ROUTES.adminDiagnoses],
+        },
+      ],
+    },
+    {
+      label: t.CATALOG_GROUP,
+      items: [
+        {
+          href: ROUTES.catalog,
+          label: t.CATALOG_DISEASES,
+          icon: FolderTree,
+          exact: true,
+          match: [`${ROUTES.catalog}/diseases`],
+        },
+        { href: ROUTES.catalogCrops, label: t.CATALOG_CROPS, icon: Sprout },
+        { href: ROUTES.catalogLabels, label: t.CATALOG_LABELS, icon: Tags },
+      ],
+    },
+  ]
+}
 
 /** Lối chuyển giữa hai khu cho ADMIN (OQ-22), đặt ở cuối sidebar và thanh trên mobile. */
-export const AREA_SWITCH = {
-  toAdmin: {
-    href: ROUTES.adminHome,
-    label: "Khu quản trị",
-    icon: LayoutDashboard,
-  },
-  toUser: { href: ROUTES.home, label: "Khu người dùng", icon: Users },
-} as const satisfies Record<string, Omit<NavItem, "exact" | "match">>
+function areaSwitch(t: NavText) {
+  return {
+    toAdmin: {
+      href: ROUTES.adminHome,
+      label: t.TO_ADMIN,
+      icon: LayoutDashboard,
+    },
+    toUser: { href: ROUTES.home, label: t.TO_USER, icon: Users },
+  } satisfies Record<string, Omit<NavItem, "exact" | "match">>
+}
+
+/** Mỗi bản ngôn ngữ một cấu hình (cùng đường dẫn, icon); component lấy bằng `useText(...)`. */
+export const USER_NAV: Localized<NavItem[]> = {
+  vi: userNav(navVi),
+  en: userNav(navEn),
+}
+
+export const ADMIN_NAV: Localized<NavGroup[]> = {
+  vi: adminNav(navVi),
+  en: adminNav(navEn),
+}
+
+export const AREA_SWITCH: Localized<ReturnType<typeof areaSwitch>> = {
+  vi: areaSwitch(navVi),
+  en: areaSwitch(navEn),
+}
 
 /** S2 Thêm bệnh; `classCode` chọn sẵn mã lớp khi đi từ S6 "Nhãn mô hình". */
 export function diseaseNewHref(classCode?: string): string {

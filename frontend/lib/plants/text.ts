@@ -1,8 +1,13 @@
+import type { Localized } from "@/lib/i18n"
+import type { ManualStatus } from "@/lib/types/plants"
+
 /**
  * Chữ giao diện của feature `my_plants` (design_system/screens/my_plants.md). Câu lấy từ C4 hoặc
  * specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 23/11 (OQ-51).
+ * Hai bản `vi`, `en` cùng kiểu (feature `i18n`, TD-40); component lấy bằng
+ * `useText(PLANTS_TEXT)`. Bản tiếng Anh ✎ Claude dịch theo DS 9.1 (OQ-80), chờ Dương duyệt.
  */
-export const PLANTS_TEXT = {
+const vi = {
   /** Dock, C4 UC04 bước 1 */
   PAGE_TITLE: "Cây trồng của tôi",
   /** C4 bước 3 */
@@ -155,13 +160,114 @@ export const PLANTS_TEXT = {
   REMOVE_IMAGE: "Bỏ ảnh",
   /** ✎ chỉ cho trình đọc màn hình */
   PLANT_PHOTO: (name: string) => `Ảnh của ${name}`,
-} as const
+  /** ✎ chỉ cho trình đọc màn hình (khung chờ) */
+  LOADING: "Đang tải",
+}
+
+/** Số ngày có số nhiều đúng ngữ pháp tiếng Anh ("1 day", "3 days"). */
+const days = (n: number) => (n === 1 ? "1 day" : `${n} days`)
+
+const en: typeof vi = {
+  PAGE_TITLE: "My plants",
+  ADD: "Add plant",
+  SAVE: "Save",
+  CANCEL: "Cancel",
+  LOAD_MORE: "Load more",
+  LAST_DIAGNOSED: (date) => `Last diagnosed: ${date}`,
+  EMPTY: "You haven't added any plants yet",
+  DIAGNOSE_NOW: "Diagnose now",
+
+  EDIT_TITLE: "Edit plant",
+  NAME: "Name",
+  CROP: "Crop",
+  PLANTED_DATE: "Planting date",
+  AVATAR: "Plant photo",
+  NOTE: "Location or notes",
+  REQUIRED: "Please enter a name and choose a crop",
+  PLANTED_FUTURE: "Planting date can't be in the future",
+  ADDED: "Plant added",
+  UPDATED: "Plant updated",
+
+  DIAGNOSE_AGAIN: "Diagnose again",
+  UPDATE_STATUS: "Update status",
+  ADD_NOTE: "Add note",
+  EDIT: "Edit",
+  DELETE: "Delete plant",
+  DELETED: "Plant deleted",
+  LAST_DIAGNOSED_LABEL: "Last diagnosed",
+  CURRENT_DISEASE: "Current disease",
+  TREATMENT: "Treatment",
+  VIEW_DISEASE: "View disease details",
+  REMINDERS: "Reminders",
+  TIMELINE: "Timeline",
+  CARE_NOTE: "Care note",
+  STATUS_CHANGED: (label) => `Status updated: ${label}`,
+  TIMELINE_EMPTY: "No activity yet.",
+  BACK_TO_PLANTS: "Back to my plants",
+
+  DELETE_TITLE: (name) => `Delete ${name}?`,
+  DELETE_BODY:
+    "This plant's diagnoses stay in your diagnosis history. Its care log and reminders will be deleted.",
+  STATUS_SAVED: "Status updated",
+  NOTE_CONTENT: "Note",
+  NOTE_PLACEHOLDER: "First spray",
+  NOTE_DATE: "Date",
+  NOTE_IMAGE: "Photo (optional)",
+  NOTE_REQUIRED: "Please enter a note",
+  NOTE_DATE_FUTURE: "Date can't be in the future",
+  NOTE_ADDED: "Note added",
+  RECOVERED_TITLE: "Has the plant recovered?",
+  RECOVERED_BODY: (name) =>
+    `This diagnosis came back healthy. Mark ${name} as "Recovered"?`,
+  RECOVERED: "Recovered",
+  LATER: "Not now",
+
+  SAVE_TO_PLANT: "Save to my plants",
+  SAVE_TO_PLANT_SHORT: "Save to plant",
+  SAVED_TO_PLANT: "Saved to plant profile",
+  SAVED_TO_PLANT_NAMED: (name) => `Saved to ${name}`,
+  CREATE_PLANT: "Create plant",
+  NO_PLANTS: "You don't have any plants yet.",
+  CROP_MISMATCH: (plantCrop, diagnosisCrop) =>
+    `This plant is ${plantCrop}, which doesn't match the diagnosed crop (${diagnosisCrop}).`,
+  DIAGNOSE_FOR: (name) => `Diagnosis for ${name}`,
+
+  REMIND_ME: "Remind me to recheck",
+  RECHECK_AFTER: (n) => `In ${days(n)}`,
+  SET_REMINDER: "Set reminder",
+  RECHECK_SET: "Recheck reminder set",
+  NEXT_AT: (time) => `Next: ${time}`,
+  EVERY: (n) => (n === 1 ? "every day" : `every ${n} days`),
+  SUGGEST_TITLE: "Suggested reminders",
+  SUGGEST: {
+    WATERING: (n) =>
+      n === 1 ? "Watering every day" : `Watering every ${n} days`,
+    FERTILIZING: (n) =>
+      n === 1 ? "Fertilizing every day" : `Fertilizing every ${n} days`,
+    RECHECK: (n) => `Recheck in ${days(n)}`,
+  },
+  CREATE_REMINDERS: "Create reminders",
+  SKIP: "Skip",
+  REMINDERS_CREATED: "Reminders created",
+
+  REMOVE_IMAGE: "Remove photo",
+  PLANT_PHOTO: (name) => `Photo of ${name}`,
+  LOADING: "Loading",
+}
+
+export const PLANTS_TEXT = { vi, en }
 
 /** Nhãn lựa chọn "Cập nhật tình trạng" (Bảng 4.8). */
-export const MANUAL_STATUS_LABEL = {
-  TREATING: "Đang điều trị",
-  RECOVERED: "Đã khỏi",
-} as const
+export const MANUAL_STATUS_LABEL: Localized<Record<ManualStatus, string>> = {
+  vi: {
+    TREATING: "Đang điều trị",
+    RECOVERED: "Đã khỏi",
+  },
+  en: {
+    TREATING: "Under treatment",
+    RECOVERED: "Recovered",
+  },
+}
 
 /** OQ-45: 10 cây mỗi lần. */
 export const PLANTS_PAGE_SIZE = 10

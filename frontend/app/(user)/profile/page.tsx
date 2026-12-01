@@ -1,16 +1,11 @@
 import type { Metadata } from "next"
 
-import { UserPageShell } from "@/components/layout/page-shells"
-import { ProfileView } from "@/components/profile/profile-view"
-import { ROUTES } from "@/lib/navigation"
+import { ProfilePage } from "@/components/profile/profile-page"
+import { AUTH_TEXT } from "@/lib/auth/messages"
 
-export const metadata: Metadata = { title: "Hồ sơ" }
+export const metadata: Metadata = { title: AUTH_TEXT.vi.PROFILE }
 
 /** S4 Hồ sơ, khuôn "Biểu mẫu" (DS2-14; design_system/screens/auth.md). USER và ADMIN (OQ-22). */
 export default function Page() {
-  return (
-    <UserPageShell title="Hồ sơ" backHref={ROUTES.home}>
-      <ProfileView />
-    </UserPageShell>
-  )
+  return <ProfilePage />
 }

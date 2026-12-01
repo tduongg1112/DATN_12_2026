@@ -7,13 +7,18 @@ import { useBackNavigation } from "@/lib/navigation-history"
 import { cn } from "@/lib/utils"
 
 import { IconButton } from "./icon-button"
-
-const BACK_LABEL = "Quay lại"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 function HistoryBackButton({ fallback }: { fallback: string }) {
+  const ui = useText(UI_TEXT)
   const goBack = useBackNavigation(fallback)
   return (
-    <IconButton label={BACK_LABEL} variant="tertiary-gray" size="icon-lg" onClick={goBack}>
+    <IconButton
+      label={ui.BACK}
+      variant="tertiary-gray"
+      size="icon-lg"
+      onClick={goBack}
+    >
       <ArrowLeft aria-hidden />
     </IconButton>
   )
@@ -49,6 +54,7 @@ export function PageHeader({
   actions?: React.ReactNode
   className?: string
 }) {
+  const ui = useText(UI_TEXT)
   if (!title && !backHref && !actions) return null
 
   let back: React.ReactNode = null
@@ -56,7 +62,12 @@ export function PageHeader({
     back = <HistoryBackButton fallback={backHref} />
   } else if (backHref) {
     back = (
-      <IconButton label={BACK_LABEL} variant="tertiary-gray" size="icon-lg" href={backHref}>
+      <IconButton
+        label={ui.BACK}
+        variant="tertiary-gray"
+        size="icon-lg"
+        href={backHref}
+      >
         <ArrowLeft aria-hidden />
       </IconButton>
     )
@@ -74,10 +85,14 @@ export function PageHeader({
         {back && <div className="shrink-0">{back}</div>}
         <div className="grid min-w-0 gap-1">
           {title && (
-            <h1 className="m-0 min-w-0 type-page-title break-words text-fg">{title}</h1>
+            <h1 className="m-0 min-w-0 type-page-title break-words text-fg">
+              {title}
+            </h1>
           )}
           {description && (
-            <p className="m-0 max-w-[72ch] type-body text-fg-subtle">{description}</p>
+            <p className="m-0 max-w-[72ch] type-body text-fg-subtle">
+              {description}
+            </p>
           )}
         </div>
       </div>

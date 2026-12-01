@@ -4,7 +4,8 @@ import { SelectField, type SelectOption } from "@/components/ds/select-field"
 import { Button } from "@/components/ui/button"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { catalogApi } from "@/lib/api/catalog"
-import { CATALOG_TEXT as T } from "@/lib/catalog/text"
+import { CATALOG_TEXT, type CatalogText } from "@/lib/catalog/text"
+import { useText } from "@/lib/i18n"
 import type { ModelLabelItem } from "@/lib/types/catalog"
 
 interface ClassCodeFieldProps {
@@ -18,7 +19,11 @@ interface ClassCodeFieldProps {
   disabled?: boolean
 }
 
-function optionLabel(item: ModelLabelItem, current: string | null): string {
+function optionLabel(
+  T: CatalogText,
+  item: ModelLabelItem,
+  current: string | null
+): string {
   if (!item.assigned || item.classCode === current) return item.classCode
   if (item.disease) {
     return item.classCode + T.ASSIGNED_TO_DISEASE(item.disease.name)
@@ -40,6 +45,7 @@ export function ClassCodeField({
   error,
   disabled,
 }: ClassCodeFieldProps) {
+  const T = useText(CATALOG_TEXT)
   const labels = useApiRequest("model-labels", (signal) =>
     catalogApi.modelLabels(signal)
   )
@@ -48,7 +54,7 @@ export function ClassCodeField({
     { value: "", label: T.UNASSIGNED },
     ...items.map((item) => ({
       value: item.classCode,
-      label: optionLabel(item, current),
+      label: optionLabel(T, item, current),
     })),
   ]
   // Mã đang chọn không có trong danh sách (AI lỗi, hoặc mã không còn trong mô hình).

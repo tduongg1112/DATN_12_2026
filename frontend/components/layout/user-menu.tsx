@@ -22,8 +22,7 @@ import { ROUTES } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 
 import { LanguageMenuItem } from "./language-toggle"
-
-const ACCOUNT_LABEL = "Tài khoản"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
  * S3 Menu ảnh đại diện (design_system/screens/auth.md; BR-12, US-05): "Hồ sơ", "Đăng xuất".
@@ -38,6 +37,7 @@ const ACCOUNT_LABEL = "Tài khoản"
  * (WCAG 2.5.3). Khi chỉ có avatar, nút đóng vai icon button nên có tooltip "Tài khoản" (DS 7.5).
  */
 export function UserMenu({ placement }: { placement: "topbar" | "bar" }) {
+  const ui = useText(UI_TEXT)
   const { profile, signOut } = useAuth()
   const topbar = placement === "topbar"
 
@@ -58,34 +58,44 @@ export function UserMenu({ placement }: { placement: "topbar" | "bar" }) {
           }
         >
           <Avatar src={profile?.avatarUrl} name={profile?.fullName} size={32} />
-          <span className="sr-only">{ACCOUNT_LABEL}</span>
+          <span className="sr-only">{ui.ACCOUNT}</span>
           {topbar && (
             <>
               <span className="hidden max-w-40 truncate type-body font-medium text-fg lg:block">
                 {profile?.fullName}
               </span>
-              <ChevronDown aria-hidden className="size-4 shrink-0 text-icon-subtle" />
+              <ChevronDown
+                aria-hidden
+                className="size-4 shrink-0 text-icon-subtle"
+              />
             </>
           )}
         </TooltipTrigger>
-        <TooltipContent side="bottom">{ACCOUNT_LABEL}</TooltipContent>
+        <TooltipContent side="bottom">{ui.ACCOUNT}</TooltipContent>
       </Tooltip>
       <DropdownMenuContent side="bottom" align="end" className="w-72">
         {profile && (
           <div className="px-2 pt-1.5 pb-2">
-            <p className="m-0 truncate type-body font-medium text-fg">{profile.fullName}</p>
-            <p className="m-0 truncate type-body text-fg-subtlest">{profile.email}</p>
+            <p className="m-0 truncate type-body font-medium text-fg">
+              {profile.fullName}
+            </p>
+            <p className="m-0 truncate type-body text-fg-subtlest">
+              {profile.email}
+            </p>
           </div>
         )}
         {profile && <DropdownMenuSeparator />}
-        <DropdownMenuLinkItem closeOnClick render={<Link href={ROUTES.profile} />}>
+        <DropdownMenuLinkItem
+          closeOnClick
+          render={<Link href={ROUTES.profile} />}
+        >
           <UserRound aria-hidden />
-          Hồ sơ
+          {ui.PROFILE}
         </DropdownMenuLinkItem>
         {!topbar && <LanguageMenuItem />}
         <DropdownMenuItem onClick={() => void signOut()}>
           <LogOut aria-hidden />
-          Đăng xuất
+          {ui.SIGN_OUT}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

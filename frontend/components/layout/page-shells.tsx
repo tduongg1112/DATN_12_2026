@@ -17,6 +17,7 @@ import { MobileBar } from "./mobile-bar"
 import { PageBreadcrumbProvider } from "./page-breadcrumb"
 import { AppSidebar, type AppArea } from "./sidebar"
 import { useSidebarCollapsed } from "./sidebar-state"
+import { useText } from "@/lib/i18n"
 
 interface ShellProps {
   title?: string
@@ -52,6 +53,7 @@ function AppFrame({
   breadcrumb?: BreadcrumbItem[]
   children: React.ReactNode
 }) {
+  const userNav = useText(USER_NAV)
   const { user } = useAuth()
   const unreadCount = useUnreadCount(user !== null && user !== undefined)
   const [collapsed, toggle] = useSidebarCollapsed()
@@ -81,7 +83,7 @@ function AppFrame({
             </div>
           </main>
         </div>
-        {area === "user" && <MobileDock items={USER_NAV} />}
+        {area === "user" && <MobileDock items={userNav} />}
       </div>
     </PageBreadcrumbProvider>
   )

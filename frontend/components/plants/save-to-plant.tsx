@@ -15,9 +15,10 @@ import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { plantsApi } from "@/lib/api/plants"
+import { useText } from "@/lib/i18n"
 import { plantDetailHref, plantNewHref } from "@/lib/navigation"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
-import { PLANTS_PAGE_SIZE, PLANTS_TEXT as T } from "@/lib/plants/text"
+import { PLANTS_PAGE_SIZE, PLANTS_TEXT } from "@/lib/plants/text"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
 import type { PlantCard, PlantLink } from "@/lib/types/plants"
 import { cn } from "@/lib/utils"
@@ -33,19 +34,23 @@ import { PlantFollowUps } from "./reminder-sheets"
 export function SaveToPlant({
   result,
   plantLink = null,
-  label = T.SAVE_TO_PLANT,
+  label,
   size,
   className,
 }: {
   result: DiagnosisResult
   plantLink?: PlantLink | null
-  /** Chữ nút; bản rút gọn `SAVE_TO_PLANT_SHORT` khi nút chỉ rộng nửa card (v2.1, P4). */
+  /**
+   * Chữ nút, mặc định `SAVE_TO_PLANT`; bản rút gọn `SAVE_TO_PLANT_SHORT` khi nút chỉ rộng nửa
+   * card (v2.1, P4).
+   */
   label?: string
   /** Cỡ nút (DS 4.3); hàng nút của card kết quả dùng `lg`. */
   size?: "md" | "lg"
   /** Lớp cho nút hoặc dòng "Đã lưu…" (vd `w-full` trong hàng nút của card kết quả). */
   className?: string
 }) {
+  const T = useText(PLANTS_TEXT)
   const [linked, setLinked] = React.useState<{
     id: number
     name: string
@@ -89,7 +94,9 @@ export function SaveToPlant({
           className={cn("min-w-0 justify-start", className)}
         >
           <Check aria-hidden className="text-icon-success" />
-          <span className="truncate">{T.SAVED_TO_PLANT_NAMED(linked.name)}</span>
+          <span className="truncate">
+            {T.SAVED_TO_PLANT_NAMED(linked.name)}
+          </span>
         </Button>
       ) : (
         <Button
@@ -98,7 +105,7 @@ export function SaveToPlant({
           onClick={() => setOpen(true)}
           className={className}
         >
-          {label}
+          {label ?? T.SAVE_TO_PLANT}
         </Button>
       )}
       {open && (
@@ -135,6 +142,9 @@ function PickPlantSheet({
   onLinked: (link: PlantLink) => void
   onConflict: (message: string) => void
 }) {
+  const T = useText(PLANTS_TEXT)
+  const diagnosisText = useText(DIAGNOSIS_TEXT)
+  const clientErrors = useText(CLIENT_ERRORS)
   const firstPage = useApiRequest("plants|pick", (signal) =>
     plantsApi.list({ page: 1, pageSize: PLANTS_PAGE_SIZE }, signal)
   )
@@ -167,7 +177,7 @@ function PickPlantSheet({
         ],
       })
     } catch (e) {
-      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(e) ? e.message : clientErrors.INTERNAL_ERROR, {
         tone: "danger",
       })
     } finally {
@@ -186,7 +196,7 @@ function PickPlantSheet({
         onConflict(e.message)
         return
       }
-      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(e) ? e.message : clientErrors.INTERNAL_ERROR, {
         tone: "danger",
       })
     }
@@ -215,7 +225,11 @@ function PickPlantSheet({
         hasPlants ? (
           <>
             {createLink}
-            <Button disabled={selected === null} loading={saving} onClick={save}>
+            <Button
+              disabled={selected === null}
+              loading={saving}
+              onClick={save}
+            >
               {T.SAVE}
             </Button>
           </>
@@ -235,7 +249,7 @@ function PickPlantSheet({
               className="max-md:h-10 max-md:px-4 max-md:type-title"
               onClick={firstPage.reload}
             >
-              {DIAGNOSIS_TEXT.RETRY}
+              {diagnosisText.RETRY}
             </Button>
           }
         >

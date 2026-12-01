@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/i18n/locale"
+
 /** Dạng lỗi chuẩn của backend (TD-05). */
 export interface FieldError {
   field: string
@@ -12,14 +14,41 @@ export interface ErrorBody {
 }
 
 /**
- * Câu cho lỗi phía client, khi backend không trả được câu tiếng Việt.
+ * Câu cho lỗi phía client, khi backend không trả được câu.
  * Do Claude soạn (chưa có trong specs), chờ Dương duyệt. Lỗi nghiệp vụ luôn
- * dùng `message` backend trả về, đã đúng câu trong specs.
+ * dùng `message` backend trả về, đã đúng câu trong specs và theo ngôn ngữ đang chọn.
  */
-export const CLIENT_ERRORS = {
+const clientErrorsVi = {
   NETWORK_ERROR: "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
   INTERNAL_ERROR: "Đã có lỗi xảy ra, vui lòng thử lại sau",
-} as const
+}
+
+/** Bản tiếng Anh (P4 song ngữ, Claude dịch; `INTERNAL_ERROR` trùng câu backend). */
+const clientErrorsEn: typeof clientErrorsVi = {
+  NETWORK_ERROR:
+    "Can't connect to the server. Check your connection and try again.",
+  INTERNAL_ERROR: "Something went wrong. Please try again later.",
+}
+
+function clientErrorsNow(): typeof clientErrorsVi {
+  return getLocale() === "en" ? clientErrorsEn : clientErrorsVi
+}
+
+/**
+ * Dùng được hai cách (P4 song ngữ): như mọi bộ chữ `{ vi, en }` qua `useText`/`pickText`, hoặc
+ * đọc thẳng `CLIENT_ERRORS.INTERNAL_ERROR` (lấy theo ngôn ngữ **lúc đọc**, hợp với code trong
+ * hàm xử lý sự kiện và ngoài React).
+ */
+export const CLIENT_ERRORS = {
+  vi: clientErrorsVi,
+  en: clientErrorsEn,
+  get NETWORK_ERROR(): string {
+    return clientErrorsNow().NETWORK_ERROR
+  },
+  get INTERNAL_ERROR(): string {
+    return clientErrorsNow().INTERNAL_ERROR
+  },
+}
 
 /** Mọi lỗi từ `lib/api` đều là ApiError. UI hiển thị `message`, rẽ nhánh theo `code`. */
 export class ApiError extends Error {

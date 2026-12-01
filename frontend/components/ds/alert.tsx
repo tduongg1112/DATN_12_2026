@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils"
 
 import { IconButton } from "./icon-button"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 export type AlertTone = "success" | "warning" | "danger" | "info"
 
@@ -57,7 +58,7 @@ export function Alert({
   children,
   action,
   onClose,
-  closeLabel = "Đóng",
+  closeLabel,
   compact = false,
   role,
   className,
@@ -73,6 +74,7 @@ export function Alert({
   role?: "alert" | "status"
   className?: string
 }) {
+  const ui = useText(UI_TEXT)
   const { box, icon, title: titleClass, Icon } = TONE[tone]
   return (
     <div
@@ -85,7 +87,10 @@ export function Alert({
         className
       )}
     >
-      <Icon aria-hidden className={cn("size-5 shrink-0", icon, !compact && "mt-px")} />
+      <Icon
+        aria-hidden
+        className={cn("size-5 shrink-0", icon, !compact && "mt-px")}
+      />
       <div
         className={cn(
           "min-w-0 flex-1",
@@ -100,7 +105,7 @@ export function Alert({
       {action && <div className="flex shrink-0 items-center">{action}</div>}
       {onClose && (
         <IconButton
-          label={closeLabel}
+          label={closeLabel ?? ui.CLOSE}
           size="icon-sm"
           className="shrink-0"
           onClick={onClose}

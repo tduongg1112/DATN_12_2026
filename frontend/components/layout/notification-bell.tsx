@@ -5,10 +5,11 @@ import { Bell } from "lucide-react"
 import { IconButton } from "@/components/ds/icon-button"
 import { CountBadge } from "@/components/ds/status-tag"
 import { ROUTES } from "@/lib/navigation"
-import { NOTIFICATIONS_TEXT as T } from "@/lib/notifications"
+import { NOTIFICATIONS_TEXT } from "@/lib/notifications"
 import { cn } from "@/lib/utils"
 
 import { INVERSE_ICON_BUTTON } from "./nav-link"
+import { useText } from "@/lib/i18n"
 
 /**
  * Chuông thông báo (my_plants BR-19; design_system/screens/my_plants.md S6): mở trang thông
@@ -24,6 +25,7 @@ export function NotificationButton({
   count: number
   tone?: "default" | "inverse"
 }) {
+  const T = useText(NOTIFICATIONS_TEXT)
   return (
     <span className="relative inline-flex shrink-0">
       <IconButton
@@ -35,7 +37,10 @@ export function NotificationButton({
       >
         <Bell aria-hidden />
       </IconButton>
-      <CountBadge count={count} className="pointer-events-none absolute top-0.5 right-0.5" />
+      <CountBadge
+        count={count}
+        className="pointer-events-none absolute top-0.5 right-0.5"
+      />
     </span>
   )
 }

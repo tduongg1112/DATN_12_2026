@@ -9,8 +9,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
+import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
 import { CameraError, device, type CameraSession } from "@/lib/device"
+import { useText } from "@/lib/i18n"
 
 type CameraState =
   | { status: "starting" }
@@ -32,6 +33,7 @@ interface CameraViewProps {
  * Camera chỉ gọi qua `lib/device`.
  */
 export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
+  const T = useText(DIAGNOSIS_TEXT)
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const sessionRef = React.useRef<CameraSession | null>(null)
   const [state, setState] = React.useState<CameraState>(() =>
@@ -175,7 +177,7 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
               render={
                 <button
                   type="button"
-                  className="grid size-12 cursor-pointer place-items-center rounded-full bg-surface-inverse-hover text-icon-inverse outline-none transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-inverse"
+                  className="grid size-12 cursor-pointer place-items-center rounded-full bg-surface-inverse-hover text-icon-inverse transition-colors duration-[var(--dur-fast)] ease-standard outline-none focus-visible:ring-focus-inverse"
                   aria-label={T.UPLOAD}
                   onClick={onUpload}
                 />
@@ -191,7 +193,7 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
               render={
                 <button
                   type="button"
-                  className="size-16 cursor-pointer rounded-full border-4 border-surface-inverse bg-surface ring-2 ring-fg-inverse outline-none transition-opacity duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-inverse disabled:cursor-not-allowed disabled:opacity-60"
+                  className="size-16 cursor-pointer rounded-full border-4 border-surface-inverse bg-surface ring-2 ring-fg-inverse transition-opacity duration-[var(--dur-fast)] ease-standard outline-none focus-visible:ring-focus-inverse disabled:cursor-not-allowed disabled:opacity-60"
                   aria-label={T.SHUTTER}
                   onClick={capture}
                   disabled={state.status !== "ready"}

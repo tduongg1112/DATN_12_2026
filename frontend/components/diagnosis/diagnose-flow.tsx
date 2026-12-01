@@ -3,6 +3,8 @@
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 
+import { PageSkeleton } from "@/components/ds/states"
+import { UserPageShell } from "@/components/layout/page-shells"
 import { Button } from "@/components/ui/button"
 import { Card, CardFooter } from "@/components/ui/card"
 import { useApiRequest } from "@/hooks/use-api-request"
@@ -10,7 +12,12 @@ import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { libraryApi } from "@/lib/api/library"
 import { plantsApi } from "@/lib/api/plants"
-import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
+import {
+  device,
+  DEVICE_TEXT,
+  IMAGE_RULES,
+  validateImageFile,
+} from "@/lib/device"
 import {
   exportEdited,
   INITIAL_EDIT,
@@ -18,9 +25,10 @@ import {
 } from "@/lib/diagnosis/image-edit"
 import { useAuth } from "@/lib/auth"
 import { rememberResult } from "@/lib/diagnosis/result-cache"
-import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
+import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
+import { useDocumentTitle, useText } from "@/lib/i18n"
 import { PLANTS_TEXT } from "@/lib/plants/text"
-import { diagnosisResultHref, parsePositiveId } from "@/lib/navigation"
+import { diagnosisResultHref, parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { CreateDiagnosisInput } from "@/lib/types/diagnosis"
 import { cn } from "@/lib/utils"
 
@@ -53,6 +61,27 @@ const IMAGE_ERROR_CODES = new Set([
 const CROP_ERROR_CODES = new Set(["VALIDATION_ERROR", "CROP_NOT_FOUND"])
 
 /**
+ * Trang `/diagnose` (UC02), khuôn Tác vụ (DS 6.6; design_system/screens/diagnosis.md S1 → S4):
+ * khung trang, page header và tiêu đề tab theo ngôn ngữ đang dùng (feature `i18n`). `?cropId=`
+ * chọn sẵn loại cây, đọc bằng `useSearchParams` nên bọc `<Suspense>`.
+ */
+export function DiagnosePage() {
+  const T = useText(DIAGNOSIS_TEXT)
+  useDocumentTitle(T.PAGE_TITLE)
+  return (
+    <UserPageShell
+      title={T.PAGE_TITLE}
+      description={T.STEPS_INTRO}
+      backHref={ROUTES.home}
+    >
+      <React.Suspense fallback={<PageSkeleton />}>
+        <DiagnoseFlow />
+      </React.Suspense>
+    </UserPageShell>
+  )
+}
+
+/**
  * Luồng chẩn đoán trên `/diagnose` (UC02): S1 chọn ảnh → S2 máy ảnh → S3 chỉnh ảnh, chọn
  * loại cây → S4 đang phân tích → `/diagnose/result?id=`. Ảnh chỉ nằm trong bộ nhớ, tải lại
  * trang thì về S1. `?cropId=` chọn sẵn loại cây (OQ-05). `?plantId=` chẩn đoán từ hồ sơ
@@ -64,6 +93,10 @@ const CROP_ERROR_CODES = new Set(["VALIDATION_ERROR", "CROP_NOT_FOUND"])
  * cột phải là "Hướng dẫn chụp". Dưới 1024 một cột; dưới 768 ở S1 hướng dẫn đứng trước hai nút.
  */
 export function DiagnoseFlow() {
+  const T = useText(DIAGNOSIS_TEXT)
+  const P = useText(PLANTS_TEXT)
+  const D = useText(DEVICE_TEXT)
+  const E = useText(CLIENT_ERRORS)
   const router = useRouter()
   const searchParams = useSearchParams()
   const { user } = useAuth()
@@ -131,7 +164,7 @@ export function DiagnoseFlow() {
       setSubmission({ status: "idle" })
     } catch {
       // Tệp hỏng hoặc trình duyệt không đọc được: cùng câu BR-04.
-      setPickError(IMAGE_RULES.message)
+      setPickError(D.INVALID_IMAGE)
     } finally {
       setPreparing(false)
     }
@@ -204,9 +237,7 @@ export function DiagnoseFlow() {
         }
         setSubmission({
           status: "error",
-          message: isApiError(error)
-            ? error.message
-            : CLIENT_ERRORS.INTERNAL_ERROR,
+          message: isApiError(error) ? error.message : E.INTERNAL_ERROR,
           retryable: !(isApiError(error) && IMAGE_ERROR_CODES.has(error.code)),
         })
       }
@@ -232,7 +263,7 @@ export function DiagnoseFlow() {
     } catch {
       setSubmission({
         status: "error",
-        message: CLIENT_ERRORS.INTERNAL_ERROR,
+        message: E.INTERNAL_ERROR,
         retryable: false,
       })
       return
@@ -287,7 +318,7 @@ export function DiagnoseFlow() {
           ref={cropCardRef}
           className="lg:col-span-8 lg:col-start-1 lg:row-start-1"
           crops={plant ? [plant.crop] : waitingPlant ? undefined : crops.data}
-          note={plant ? PLANTS_TEXT.DIAGNOSE_FOR(plant.name) : null}
+          note={plant ? P.DIAGNOSE_FOR(plant.name) : null}
           loadError={crops.error}
           onReload={crops.reload}
           value={selectedCropId}
