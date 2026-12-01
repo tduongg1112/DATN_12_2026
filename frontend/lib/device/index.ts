@@ -14,6 +14,7 @@ export {
   type CompressOptions,
   type ImageProcessor,
 } from "./image"
+export { DEVICE_TEXT } from "./text"
 
 /**
  * Điểm truy cập duy nhất tới tính năng thiết bị (design/06 "Tính năng thiết bị").

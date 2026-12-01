@@ -6,6 +6,7 @@ import { X } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "./button"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
  * Modal (DS 7.11), dựng trên `@base-ui/react/dialog`.
@@ -34,7 +35,7 @@ export function popupClass(size: PopupSize) {
     // Mobile: sheet đáy
     "inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-2xl p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))]",
     "transition-[translate,opacity,scale] duration-[var(--dur-slow)] ease-standard",
-    "data-starting-style:translate-y-full data-ending-style:translate-y-full",
+    "data-ending-style:translate-y-full data-starting-style:translate-y-full",
     // Từ 768: hộp giữa màn
     "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[calc(100dvh-48px)] md:-translate-1/2 md:rounded-2xl md:p-6",
     "md:data-starting-style:-translate-y-1/2 md:data-starting-style:scale-98 md:data-starting-style:opacity-0",
@@ -70,7 +71,7 @@ function DialogContent({
   children,
   size = "form",
   showCloseButton = true,
-  closeLabel = "Đóng",
+  closeLabel,
   ...props
 }: DialogPrimitive.Popup.Props & {
   size?: Exclude<PopupSize, "alert">
@@ -78,6 +79,7 @@ function DialogContent({
   /** `aria-label` của nút đóng `X`. */
   closeLabel?: string
 }) {
+  const ui = useText(UI_TEXT)
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop className={OVERLAY_CLASS} />
@@ -97,7 +99,7 @@ function DialogContent({
                 className="absolute top-3 right-3 md:top-5 md:right-5"
               />
             }
-            aria-label={closeLabel}
+            aria-label={closeLabel ?? ui.CLOSE}
           >
             <X aria-hidden />
           </DialogPrimitive.Close>

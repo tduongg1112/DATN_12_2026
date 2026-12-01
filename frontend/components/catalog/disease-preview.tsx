@@ -9,7 +9,8 @@ import { IconButton } from "@/components/ds/icon-button"
 import { DiseaseDetailContent } from "@/components/library/disease-detail-view"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { catalogApi } from "@/lib/api/catalog"
-import { CATALOG_TEXT as T } from "@/lib/catalog/text"
+import { CATALOG_TEXT } from "@/lib/catalog/text"
+import { useText } from "@/lib/i18n"
 import type { PathogenGroup, Severity } from "@/lib/types/domain"
 import type { CropSummary, DiseaseDetail } from "@/lib/types/library"
 
@@ -48,6 +49,7 @@ export function DiseasePreview({
   onOpenChange: (open: boolean) => void
   source: PreviewSource
 }) {
+  const T = useText(CATALOG_TEXT)
   const related = useApiRequest(
     open
       ? `related|${source.crop.id}|${source.pathogenGroup}|${source.id ?? 0}`

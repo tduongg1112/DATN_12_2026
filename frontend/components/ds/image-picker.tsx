@@ -9,6 +9,7 @@ import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
 import { cn } from "@/lib/utils"
 
 import { IconButton } from "./icon-button"
+import { useText } from "@/lib/i18n"
 
 interface ImagePickerProps {
   label: string
@@ -37,6 +38,7 @@ export function ImagePicker({
   disabled = false,
   className,
 }: ImagePickerProps) {
+  const T = useText(DIAGNOSIS_TEXT)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const labelId = React.useId()
   const errorId = React.useId()
@@ -109,11 +111,9 @@ export function ImagePicker({
             aria-describedby={error ? `${labelId} ${errorId}` : labelId}
           >
             <ImageUp aria-hidden />
-            {DIAGNOSIS_TEXT.UPLOAD}
+            {T.UPLOAD}
           </Button>
-          <p className="m-0 type-footnote text-fg-subtlest">
-            {DIAGNOSIS_TEXT.FILE_RULES}
-          </p>
+          <p className="m-0 type-footnote text-fg-subtlest">{T.FILE_RULES}</p>
         </div>
       </div>
       <input
@@ -128,7 +128,11 @@ export function ImagePicker({
         }}
       />
       {error && (
-        <p id={errorId} role="alert" className="m-0 type-footnote text-fg-danger">
+        <p
+          id={errorId}
+          role="alert"
+          className="m-0 type-footnote text-fg-danger"
+        >
           {error}
         </p>
       )}

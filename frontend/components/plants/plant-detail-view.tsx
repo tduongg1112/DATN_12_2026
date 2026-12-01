@@ -3,7 +3,14 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowRight, Bell, Droplets, Sprout, Stethoscope } from "lucide-react"
+import {
+  ArrowRight,
+  Bell,
+  Droplets,
+  SprayCan,
+  Sprout,
+  Stethoscope,
+} from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { CoverImage } from "@/components/ds/cover-image"
@@ -33,6 +40,7 @@ import {
   formatDiagnosisTime,
   textLines,
 } from "@/lib/diagnosis/text"
+import { useDocumentTitle, useText } from "@/lib/i18n"
 import {
   diagnosePlantHref,
   diseaseDetailHref,
@@ -41,12 +49,12 @@ import {
   ROUTES,
 } from "@/lib/navigation"
 import { clearSuggestions, pendingSuggestions } from "@/lib/plants/follow-ups"
-import { formatDate, PLANTS_TEXT as T } from "@/lib/plants/text"
+import { formatDate, PLANTS_TEXT } from "@/lib/plants/text"
 import type { PlantDetail, ReminderView } from "@/lib/types/plants"
 import { cn } from "@/lib/utils"
 
 import { CareNoteSheet, StatusSheet } from "./plant-sheets"
-import { PlantFollowUps, RecheckSheet } from "./reminder-sheets"
+import { PlantFollowUps, ReminderSheet } from "./reminder-sheets"
 import { IconTile, PlantTimeline } from "./plant-timeline"
 
 /**
@@ -54,6 +62,9 @@ import { IconTile, PlantTimeline } from "./plant-timeline"
  * nên trang phải bọc `<Suspense>`. Page header vẽ trong nội dung vì tiêu đề là tên cây.
  */
 export function PlantDetailView() {
+  const T = useText(PLANTS_TEXT)
+  const diagnosisText = useText(DIAGNOSIS_TEXT)
+  useDocumentTitle(T.PAGE_TITLE)
   const searchParams = useSearchParams()
   const id = parsePositiveId(searchParams.get("id"))
   const request = useApiRequest(id === null ? null : `plant:${id}`, (signal) =>
@@ -76,7 +87,7 @@ export function PlantDetailView() {
           <EmptyState
             illustration="not-found"
             icon={Sprout}
-            message={DIAGNOSIS_TEXT.NOT_FOUND}
+            message={diagnosisText.NOT_FOUND}
             secondaryAction={{ label: T.BACK_TO_PLANTS, href: ROUTES.plants }}
           />
         </Card>
@@ -121,10 +132,14 @@ function DetailContent({
   onChanged: (plant: PlantDetail) => void
   onReload: () => void
 }) {
+  const T = useText(PLANTS_TEXT)
+  const clientErrors = useText(CLIENT_ERRORS)
   const router = useRouter()
   const [sheet, setSheet] = React.useState<
-    "status" | "note" | "recheck" | "delete" | null
+    "status" | "note" | "reminder" | "delete" | null
   >(null)
+  /** Mỗi lần mở "Đặt lịch nhắc" dựng lại form, để giờ mặc định tính theo lúc mở. */
+  const [reminderForm, setReminderForm] = React.useState(0)
   const [deleting, setDeleting] = React.useState(false)
   /** Gợi ý nhắc vừa nhận khi tạo cây (S2): mở "Gợi ý lịch nhắc" một lần. */
   const [suggestions] = React.useState(() => pendingSuggestions(plant.id))
@@ -137,7 +152,7 @@ function DetailContent({
       notify(T.DELETED, { tone: "success" })
       router.replace(ROUTES.plants)
     } catch (e) {
-      notify(isApiError(e) ? e.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(e) ? e.message : clientErrors.INTERNAL_ERROR, {
         tone: "danger",
       })
       setDeleting(false)
@@ -176,7 +191,7 @@ function DetailContent({
       {/* Mobile: chừa chỗ cho nút "Chẩn đoán lại" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1). */}
       <div className="grid grid-cols-1 gap-4 max-md:pb-16 lg:grid-cols-12 lg:items-start lg:gap-6">
         {/* Card thông tin: cột phải 4 (≥ 1024), đầu trang dưới 1024. Cột phải chỉ dính khi cả
-            card vừa khung nhìn (DS 6.5 bản 2.1). */}
+         * card vừa khung nhìn (DS 6.5 bản 2.1). */}
         <div
           ref={asideRef}
           className={cn(
@@ -201,8 +216,8 @@ function DetailContent({
               </InfoList>
             </div>
             {/* Hàng nút (DS2-24): Primary L rộng hết, hai nút Secondary Gray chia đôi khi card đủ
-                rộng (`@container`, từ 448; hẹp hơn thì xếp dọc để chữ không tràn), đường chia,
-                rồi "Chỉnh sửa" và "Xoá cây" chia đôi. Dưới 768 nút chính dính đáy, không lặp ở đây. */}
+             * rộng (`@container`, từ 448; hẹp hơn thì xếp dọc để chữ không tràn), đường chia,
+             * rồi "Chỉnh sửa" và "Xoá cây" chia đôi. Dưới 768 nút chính dính đáy, không lặp ở đây. */}
             <div className="@container grid gap-2">
               <Button
                 size="lg"
@@ -227,7 +242,10 @@ function DetailContent({
                   variant="secondary-gray"
                   size="lg"
                   className={cn("w-full", !canChangeStatus && "@md:col-span-2")}
-                  onClick={() => setSheet("recheck")}
+                  onClick={() => {
+                    setReminderForm((n) => n + 1)
+                    setSheet("reminder")
+                  }}
                 >
                   {T.REMIND_ME}
                 </Button>
@@ -275,8 +293,12 @@ function DetailContent({
                   </CardAction>
                 )}
               </CardHeader>
-              <div className="grid justify-items-start gap-2">
-                <h3 className="m-0 type-subsection text-fg">{disease.name}</h3>
+              {/* Tag mức độ nguy hại cùng dòng với tên bệnh (Dương yêu cầu 01/12); tên dài thì tag
+               * xuống dòng dưới tên. */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="m-0 min-w-0 type-subsection [overflow-wrap:anywhere] text-fg">
+                  {disease.name}
+                </h3>
                 <SeverityPill severity={disease.severity} />
               </div>
               {treatment.length > 0 && (
@@ -335,10 +357,11 @@ function DetailContent({
         onOpenChange={(open) => setSheet(open ? "note" : null)}
         onSaved={onReload}
       />
-      <RecheckSheet
+      <ReminderSheet
+        key={reminderForm}
         plantId={plant.id}
-        open={sheet === "recheck"}
-        onOpenChange={(open) => setSheet(open ? "recheck" : null)}
+        open={sheet === "reminder"}
+        onOpenChange={(open) => setSheet(open ? "reminder" : null)}
         onSaved={onReload}
       />
       {suggestions.length > 0 && (
@@ -365,6 +388,7 @@ const REMINDER_ICONS = {
   RECHECK: Stethoscope,
   WATERING: Droplets,
   FERTILIZING: Sprout,
+  TREATMENT: SprayCan,
   OTHER: Bell,
 } as const
 
@@ -391,16 +415,21 @@ export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
 }
 
 /**
- * Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem. Mỗi hàng là icon trong ô tròn 40, tiêu
- * đề L3 và dòng meta "Lần tới" (nhắc lặp thêm "mỗi {n} ngày").
+ * Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem, gồm cả lịch nhắc mặc định "Kiểm tra lại"
+ * (BR-20). Mỗi hàng là icon trong ô tròn 40, tiêu đề L3, dòng meta "Lần tới" (nhắc lặp thêm
+ * "mỗi {n} ngày") và ghi chú người dùng nhập (OQ-83) nếu có.
  */
 function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
+  const T = useText(PLANTS_TEXT)
   return (
     <Card>
       <CardTitle level="section">{T.REMINDERS}</CardTitle>
       <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">
         {reminders.map((r) => (
-          <li key={r.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+          <li
+            key={r.id}
+            className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+          >
             <IconTile icon={REMINDER_ICONS[r.type]} />
             <span className="grid min-w-0 gap-0.5">
               <span className="type-subsection text-fg">{r.title}</span>
@@ -412,6 +441,11 @@ function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
                   .filter(Boolean)
                   .join(" · ")}
               </span>
+              {r.note && (
+                <span className="type-body [overflow-wrap:anywhere] whitespace-pre-line text-fg-subtle">
+                  {r.note}
+                </span>
+              )}
             </span>
           </li>
         ))}
@@ -424,17 +458,15 @@ function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
  * Khung chờ đúng hình (DS 7.15): cột trái 2 card, cột phải card ảnh, thông tin và hàng nút.
  */
 export function PlantDetailSkeleton() {
+  const T = useText(PLANTS_TEXT)
   return (
     <div
       role="status"
       aria-live="polite"
       className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
-      <span className="sr-only">Đang tải</span>
-      <Card
-        className="lg:col-span-4 lg:col-start-9 lg:row-start-1"
-        aria-hidden
-      >
+      <span className="sr-only">{T.LOADING}</span>
+      <Card className="lg:col-span-4 lg:col-start-9 lg:row-start-1" aria-hidden>
         <div className="grid gap-4 md:max-lg:grid-cols-2 md:max-lg:gap-6">
           <Skeleton className="aspect-[4/3] rounded-md" />
           <div className="grid content-start gap-2">

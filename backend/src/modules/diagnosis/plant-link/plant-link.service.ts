@@ -75,12 +75,12 @@ export class PlantLinkService {
           healthFromResult(diagnosis.resultType!) ?? 'NOT_DIAGNOSED',
         );
         await manager.update(Diagnosis, diagnosis.id, { plantId: plant.id });
-        // BR-27: gợi ý tưới, bón như khi tạo cây; lượt bệnh thì thêm kiểm tra lại (BR-26).
-        const suggestions = await this.plants.suggestionsFor(manager, plant, {
-          care: true,
-          recheckDiagnosisId:
-            diagnosis.resultType === 'DISEASE' ? diagnosis.id : undefined,
-        });
+        // BR-27: gợi ý tưới, bón như khi tạo cây. Lượt bệnh thì luôn có lịch nhắc mặc định
+        // "Kiểm tra lại" theo bệnh (my_plants BR-20, BR-26; OQ-84), không cần xác nhận.
+        if (diagnosis.resultType === 'DISEASE') {
+          await this.plants.applyDefaultRecheck(manager, plant, diagnosis.id);
+        }
+        const suggestions = await this.plants.suggestionsFor(manager, plant);
         return {
           plant: {
             id: plant.id,

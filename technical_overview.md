@@ -86,12 +86,12 @@ Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình Plan
 
 | Giữa | Cách | Trạng thái |
 |---|---|---|
-| Frontend ↔ Backend | REST/JSON, tiền tố `/api/v1`. JWT access token qua header Bearer, refresh token trong cookie httpOnly (FL AUTH-02). Thành công trả thẳng dữ liệu; lỗi `{statusCode, code, message, errors?}`; Swagger ở `/api/docs` khi dev | Đã chốt (TD-05, TD-12) |
+| Frontend ↔ Backend | REST/JSON, tiền tố `/api/v1`. JWT access token qua header Bearer, refresh token trong cookie httpOnly (FL AUTH-02). Thành công trả thẳng dữ liệu; lỗi `{statusCode, code, message, errors?}`; Swagger ở `/api/docs` khi dev. Mọi request gửi `Accept-Language` (`vi` hoặc `en`); `message` lỗi và nội dung danh mục trả theo ngôn ngữ đó | Đã chốt (TD-05, TD-12, TD-40) |
 | Backend ↔ AI service | HTTP: `POST /predict` (multipart), `GET /labels` (mục 5) | Đã chạy với `ai_service/` (26/11, TD-36); test tự động dùng AI giả |
 | Backend ↔ Google | OAuth đăng nhập, lấy họ tên, email, ảnh đại diện (UC01) | Làm ngay trong `auth` (TD-13) |
 | Backend ↔ lưu ảnh | Qua `StorageService`. Dev: `LocalDiskStorage`. Deploy: AWS S3, bucket riêng tư, presigned URL ngắn hạn | Đã chốt (TD-01, cập nhật 21/11) |
 | Backend ↔ Redis | Lưu bản băm refresh token, xoay vòng, xoá khi đăng xuất | Đã chốt (TD-03) |
-| Bất đồng bộ | Job định kỳ `@nestjs/schedule` quét lịch nhắc đến hạn, tạo thông báo (Class/ERD 4.8) | Chỉ thông báo trong ứng dụng, không khung giờ (OQ-09) |
+| Bất đồng bộ | Job định kỳ `@nestjs/schedule` (mặc định mỗi 1 phút) quét lịch nhắc đến hạn, tạo thông báo (Class/ERD 4.8) | Chỉ thông báo trong ứng dụng, không email, không đẩy, không khung giờ (OQ-09, OQ-82; TD-28) |
 
 ## 4. Xác thực và phân quyền
 
@@ -199,7 +199,7 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | TD-02 | Chưa chọn PWA hay Capacitor. Code tương thích cả hai: gọi API phía client qua `lib/api`, không dùng Server Actions, không dùng Server Components lấy dữ liệu động | Hoãn | — |
 | TD-03 | Redis lưu bản băm refresh token, xoay vòng khi refresh, xoá khi đăng xuất | Đã chốt | — |
 | TD-04 | AI mock trong backend (`AI_MODE=mock\|http`). Vị trí mã AI service: `ai_service/` (TD-36) | Đã chốt (26/11) | — |
-| TD-05 | Tiền tố `/api/v1`; trả thẳng dữ liệu; danh sách `{items, page, pageSize, total}`; lỗi `{statusCode, code, message, errors?}`; Swagger chỉ bật ở dev tại `/api/docs` | Đã chốt | — |
+| TD-05 | Tiền tố `/api/v1`; trả thẳng dữ liệu; danh sách `{items, page, pageSize, total}`; lỗi `{statusCode, code, message, errors?}`; Swagger chỉ bật ở dev tại `/api/docs`; `message` lỗi theo ngôn ngữ của request (sửa 01/12, TD-40) | Đã chốt | — |
 | TD-06 | Frontend 3000, backend 4000, AI service 8000 | Đã chốt | — |
 | TD-07 | Môi trường demo/staging và cách triển khai | Chưa chốt | Bước 10–11 |
 | TD-08 | Mô-đun thứ 5 `dashboard`, truy vấn tổng hợp chỉ đọc qua `DataSource` | Đã chốt | — |
@@ -210,6 +210,8 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | TD-12 | Access token trong bộ nhớ; refresh token trong cookie httpOnly, SameSite=Lax, path `/api/v1/auth` | Đã chốt | — |
 | TD-13 | Google OAuth làm ngay trong `auth` | Đã chốt | — |
 | TD-14 | Cột ảnh `*_url` lưu khoá đối tượng; ảnh ngoài (ảnh Google) lưu URL `https://…`; đổi ra URL qua `StorageService.resolveUrl`, nên đổi sang S3 hoặc Cloudinary không phải sửa dữ liệu | Đã chốt 21/11 | — |
+| TD-40 | Song ngữ Việt – Anh: frontend tự làm `lib/i18n` (không thêm thư viện, route vẫn tĩnh), backend đọc `Accept-Language`, cột `*_en` + `users.locale`, câu lỗi hai bản (`docs/i18n/`) | Đã chốt (01/12) | — |
+| TD-41 | `seed:real` đọc thêm `data/data_eng.xlsx` cho bản tiếng Anh | Đã chốt (01/12) | — |
 
 TD-15 → TD-39 (phát sinh khi làm từng feature và khi nhóm AI giao mô hình) ghi ở `docs/_shared/open_questions.md` mục B. Các mục mở rộng ranh giới mô-đun (TD-24, TD-29, TD-31) đã chép vào be-coding-rules mục 2. Còn chờ duyệt: TD-17, TD-20 (Dương); TD-39 (nhóm AI xác nhận kiến trúc).
 

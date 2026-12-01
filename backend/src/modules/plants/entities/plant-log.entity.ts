@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { CreatedAtColumn, IdColumn } from '../../../database/columns.js';
 import { Plant } from './plant.entity.js';
+import type { ManualStatus } from '../health-rules.js';
 
 export const LOG_TYPES = ['CARE_NOTE', 'STATUS_CHANGE'] as const;
 export type LogType = (typeof LOG_TYPES)[number];
@@ -19,7 +20,7 @@ export type LogType = (typeof LOG_TYPES)[number];
 @Check('ck_plant_logs_log_type', `log_type IN ('CARE_NOTE', 'STATUS_CHANGE')`)
 @Check(
   'ck_plant_logs_content_by_type',
-  `(log_type = 'CARE_NOTE' AND content IS NOT NULL AND status_after IS NULL) OR (log_type = 'STATUS_CHANGE' AND status_after IN ('TREATING', 'RECOVERED'))`,
+  `(log_type = 'CARE_NOTE' AND content IS NOT NULL AND status_after IS NULL) OR (log_type = 'STATUS_CHANGE' AND status_after IN ('TREATING', 'RECOVERED', 'DISEASED'))`,
 )
 export class PlantLog {
   @IdColumn('plant_logs')
@@ -42,9 +43,9 @@ export class PlantLog {
   @Column({ type: 'text', nullable: true })
   content: string | null;
 
-  /** TREATING hoặc RECOVERED, chỉ với STATUS_CHANGE. */
+  /** TREATING, RECOVERED hoặc DISEASED ("Bị bệnh lại", OQ-85), chỉ với STATUS_CHANGE. */
   @Column({ name: 'status_after', type: 'varchar', length: 20, nullable: true })
-  statusAfter: 'TREATING' | 'RECOVERED' | null;
+  statusAfter: ManualStatus | null;
 
   @Column({ name: 'image_url', type: 'varchar', length: 500, nullable: true })
   imageUrl: string | null;

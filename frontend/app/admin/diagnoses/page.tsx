@@ -5,7 +5,9 @@ import { DashboardDiagnosesView } from "@/components/dashboard/dashboard-diagnos
 import { AdminPageShell } from "@/components/layout/page-shells"
 import { DASHBOARD_TEXT } from "@/lib/dashboard/text"
 
-export const metadata: Metadata = { title: DASHBOARD_TEXT.DIAGNOSES_TITLE }
+export const metadata: Metadata = {
+  title: DASHBOARD_TEXT.vi.DIAGNOSES_TITLE,
+}
 
 /**
  * S2 Chi tiết chỉ số `/admin/diagnoses` (UC07 US-03; design_system/screens/dashboard.md).

@@ -1,4 +1,4 @@
-"""Hợp đồng API (technical_overview.md mục 5) với mô hình giả: không cần MODEL_DIR."""
+"""Hợp đồng API (technical_overview.md mục 5) với mô hình giả và lớp lọc giả: không cần MODEL_DIR."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.config import Settings
+from app.gate import GateResult, ImageGate
 from app.main import create_app
 from app.registry import CropModel, ModelRegistry
 
@@ -21,9 +22,26 @@ class FixedLogits(torch.nn.Module):
     def __init__(self, logits: list[float]) -> None:
         super().__init__()
         self.logits = torch.tensor([logits])
+        self.calls = 0
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        self.calls += 1
         return self.logits.expand(x.shape[0], -1)
+
+
+class FakeGate(ImageGate):
+    """Lớp lọc giả: trả kết quả cố định, ghi lại ảnh đã nhận."""
+
+    version = "clip-test"
+    threshold = 0.5
+
+    def __init__(self, leaf_score: float = 0.97) -> None:
+        self.leaf_score = leaf_score
+        self.seen: list[Image.Image] = []
+
+    def check(self, image: Image.Image) -> GateResult:
+        self.seen.append(image)
+        return GateResult(is_leaf=self.leaf_score >= self.threshold, leaf_score=self.leaf_score)
 
 
 def fake_registry() -> ModelRegistry:
@@ -49,11 +67,27 @@ def fake_registry() -> ModelRegistry:
     )
 
 
+def make_settings(gate_enabled: bool = False) -> Settings:
+    return Settings(
+        model_dir=Path("."),
+        crop_model_map={},
+        max_image_bytes=200_000,
+        torch_threads=None,
+        gate_enabled=gate_enabled,
+        gate_weights=Path("khong-co.safetensors"),
+        gate_threshold=0.5,
+    )
+
+
 @pytest.fixture()
 def client() -> TestClient:
-    settings = Settings(model_dir=Path("."), crop_model_map={}, max_image_bytes=200_000, torch_threads=None)
-    with TestClient(create_app(registry=fake_registry(), settings=settings)) as c:
+    """Lớp lọc giả luôn cho qua: các test hợp đồng bên dưới đi qua đủ luồng có lớp lọc."""
+    with TestClient(create_app(registry=fake_registry(), settings=make_settings(), gate=FakeGate())) as c:
         yield c
+
+
+def client_with(gate: ImageGate | None, registry: ModelRegistry | None = None) -> TestClient:
+    return TestClient(create_app(registry=registry or fake_registry(), settings=make_settings(), gate=gate))
 
 
 def jpeg(size: tuple[int, int] = (300, 300)) -> bytes:
@@ -130,3 +164,59 @@ def test_health_liet_ke_mo_hinh(client: TestClient) -> None:
     body = client.get("/health").json()
     assert body["status"] == "ok"
     assert {m["crop_code"] for m in body["models"]} == {"TOMATO", "CHILI"}
+    assert body["gate"] == {"version": "clip-test", "threshold": 0.5}
+
+
+# ---- Lớp lọc ảnh (OQ-86, OQ-87, TD-43) ----
+
+
+def test_lop_loc_chan_thi_tra_422_not_a_leaf_va_khong_chay_mo_hinh() -> None:
+    registry = fake_registry()
+    with client_with(FakeGate(leaf_score=0.12), registry) as c:
+        res = post(c, "TOMATO", jpeg())
+    assert res.status_code == 422
+    assert res.json()["detail"] == {"code": "NOT_A_LEAF", "message": "Ảnh không phải lá cây", "leaf_score": 0.12}
+    assert registry.get("TOMATO").model.calls == 0
+
+
+def test_lop_loc_cho_qua_thi_chay_mo_hinh_voi_anh_da_giai_ma() -> None:
+    gate = FakeGate(leaf_score=0.5)  # bằng ngưỡng thì cho qua
+    registry = fake_registry()
+    with client_with(gate, registry) as c:
+        res = post(c, "TOMATO", jpeg((320, 240)))
+    assert res.status_code == 200
+    assert registry.get("TOMATO").model.calls == 1
+    assert len(gate.seen) == 1
+    assert gate.seen[0].mode == "RGB"
+    assert gate.seen[0].size == (320, 240)
+
+
+@pytest.mark.parametrize(
+    ("crop", "data", "detail"),
+    [
+        ("RICE_X", jpeg(), "Loại cây RICE_X không được hỗ trợ"),
+        ("TOMATO", b"not an image", "Ảnh hỏng hoặc sai định dạng"),
+    ],
+)
+def test_loi_loai_cay_va_anh_hong_bao_truoc_lop_loc(crop: str, data: bytes, detail: str) -> None:
+    gate = FakeGate(leaf_score=0.01)
+    with client_with(gate) as c:
+        res = post(c, crop, data)
+    assert res.status_code == 422
+    assert res.json()["detail"] == detail
+    assert gate.seen == []
+
+
+def test_tat_lop_loc_thi_van_chan_doan_nhu_truoc() -> None:
+    with client_with(None) as c:
+        assert post(c, "TOMATO", jpeg()).status_code == 200
+        assert c.get("/health").json()["gate"] is None
+
+
+def test_bat_lop_loc_ma_thieu_trong_so_thi_khong_khoi_dong() -> None:
+    from app.registry import ModelLoadError
+
+    app = create_app(registry=fake_registry(), settings=make_settings(gate_enabled=True))
+    with pytest.raises(ModelLoadError, match="Thiếu trọng số lớp lọc"):
+        with TestClient(app):
+            pass

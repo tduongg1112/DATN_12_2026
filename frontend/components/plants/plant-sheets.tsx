@@ -11,15 +11,14 @@ import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
-import {
-  MANUAL_STATUS_LABEL,
-  PLANTS_TEXT as T,
-  todayInput,
-} from "@/lib/plants/text"
+import { pickText, useText } from "@/lib/i18n"
+import { MANUAL_STATUS_LABEL, PLANTS_TEXT, todayInput } from "@/lib/plants/text"
 import type { ManualStatus, PlantDetail } from "@/lib/types/plants"
 
 function messageOf(error: unknown): string {
-  return isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR
+  return isApiError(error)
+    ? error.message
+    : pickText(CLIENT_ERRORS).INTERNAL_ERROR
 }
 
 /** H2 Cập nhật tình trạng (BR-08; OQ-47): chỉ các lựa chọn được phép. */
@@ -34,6 +33,8 @@ export function StatusSheet({
   onOpenChange: (open: boolean) => void
   onSaved: (plant: PlantDetail) => void
 }) {
+  const T = useText(PLANTS_TEXT)
+  const statusLabel = useText(MANUAL_STATUS_LABEL)
   const [status, setStatus] = React.useState<ManualStatus | null>(null)
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -80,7 +81,7 @@ export function StatusSheet({
         label={T.UPDATE_STATUS}
         options={plant.allowedStatusChanges.map((s) => ({
           value: s,
-          label: MANUAL_STATUS_LABEL[s],
+          label: statusLabel[s],
         }))}
         value={status}
         onChange={setStatus}
@@ -103,6 +104,7 @@ export function CareNoteSheet({
   onOpenChange: (open: boolean) => void
   onSaved: () => void
 }) {
+  const T = useText(PLANTS_TEXT)
   const [today] = React.useState(() => todayInput())
   const [content, setContent] = React.useState("")
   const [actionDate, setActionDate] = React.useState(today)
@@ -211,6 +213,7 @@ export function RecoveredDialog({
   onOpenChange: (open: boolean) => void
   onRecovered?: (plant: PlantDetail) => void
 }) {
+  const T = useText(PLANTS_TEXT)
   const [saving, setSaving] = React.useState(false)
 
   async function confirm() {

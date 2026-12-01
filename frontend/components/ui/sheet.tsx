@@ -7,6 +7,7 @@ import { cn } from "cn"
 
 import { Button } from "./button"
 import { OVERLAY_CLASS } from "./dialog"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
  * Drawer và sheet (DS 7.11), dựng trên `@base-ui/react/dialog`.
@@ -46,13 +47,14 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
-  closeLabel = "Đóng",
+  closeLabel,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: keyof typeof SIDE_CLASS
   showCloseButton?: boolean
   closeLabel?: string
 }) {
+  const ui = useText(UI_TEXT)
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Backdrop className={OVERLAY_CLASS} />
@@ -77,7 +79,7 @@ function SheetContent({
                 className="absolute top-3 right-3 md:top-4 md:right-4"
               />
             }
-            aria-label={closeLabel}
+            aria-label={closeLabel ?? ui.CLOSE}
           >
             <X aria-hidden />
           </SheetPrimitive.Close>

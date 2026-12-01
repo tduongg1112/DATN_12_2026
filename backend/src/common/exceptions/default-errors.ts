@@ -1,4 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
+import { registerMessages } from '../i18n/messages.js';
 
 /**
  * Câu dự phòng cho lỗi chung, khi feature chưa ném AppException với câu riêng.
@@ -33,6 +34,26 @@ export const VALIDATION_ERROR = {
   code: 'VALIDATION_ERROR',
   message: 'Dữ liệu không hợp lệ',
 } as const;
+
+/** Bản tiếng Anh (TD-40), Claude dịch 01/12 khi Dương duyệt P0 song ngữ. */
+registerMessages(
+  {
+    BAD_REQUEST: DEFAULT_ERRORS[HttpStatus.BAD_REQUEST].message,
+    UNAUTHORIZED: DEFAULT_ERRORS[HttpStatus.UNAUTHORIZED].message,
+    FORBIDDEN: DEFAULT_ERRORS[HttpStatus.FORBIDDEN].message,
+    NOT_FOUND: DEFAULT_ERRORS[HttpStatus.NOT_FOUND].message,
+    INTERNAL_ERROR: DEFAULT_ERRORS[HttpStatus.INTERNAL_SERVER_ERROR].message,
+    VALIDATION_ERROR: VALIDATION_ERROR.message,
+  },
+  {
+    BAD_REQUEST: 'Invalid request',
+    UNAUTHORIZED: 'Please sign in',
+    FORBIDDEN: "You don't have permission to do this",
+    NOT_FOUND: 'Not found',
+    INTERNAL_ERROR: 'Something went wrong. Please try again later.',
+    VALIDATION_ERROR: 'Invalid data',
+  },
+);
 
 export function defaultErrorFor(status: number): {
   code: string;

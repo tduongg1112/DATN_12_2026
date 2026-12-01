@@ -4,6 +4,7 @@ import { CoverImage } from "@/components/ds/cover-image"
 import { SeverityPill } from "@/components/ds/severity-pill"
 import { Tag } from "@/components/ds/status-tag"
 import { Card } from "@/components/ui/card"
+import { useText } from "@/lib/i18n"
 import { LIBRARY_TEXT } from "@/lib/library/text"
 import { diseaseDetailHref } from "@/lib/navigation"
 import type { DiseaseCard as DiseaseCardData } from "@/lib/types/library"
@@ -31,9 +32,10 @@ const STRETCHED_LINK =
 
 /** Nhãn "Đang phổ biến" (BR-04): tag nổi bật (DS 7.6), không viết hoa toàn bộ. */
 function TrendingTag({ className }: { className?: string }) {
+  const T = useText(LIBRARY_TEXT)
   return (
     <Tag variant="highlight" className={className}>
-      {LIBRARY_TEXT.TRENDING}
+      {T.TRENDING}
     </Tag>
   )
 }
@@ -62,7 +64,10 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
         />
         <div className="grid min-w-0 gap-1">
           <h3 className="m-0 line-clamp-2 type-subsection text-fg">
-            <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-md")}>
+            <Link
+              href={href}
+              className={cn(STRETCHED_LINK, "after:rounded-md")}
+            >
               {disease.name}
             </Link>
           </h3>
@@ -87,7 +92,7 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
     <Card
       interactive
       className={cn(
-        "relative h-full gap-3 p-3 md:p-3 has-[a:focus-visible]:ring-focus-brand",
+        "relative h-full gap-3 p-3 has-[a:focus-visible]:ring-focus-brand md:p-3",
         className
       )}
     >
@@ -97,9 +102,7 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
         iconSize={32}
         className="aspect-video rounded-md"
       >
-        {disease.trending && (
-          <TrendingTag className="absolute top-3 left-3" />
-        )}
+        {disease.trending && <TrendingTag className="absolute top-3 left-3" />}
       </CoverImage>
       <div className="grid flex-1 content-start gap-1.5 px-1">
         <h3 className="m-0 line-clamp-2 type-subsection text-fg">
@@ -114,7 +117,10 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
           </p>
         )}
       </div>
-      <SeverityPill severity={disease.severity} className="mx-1 mb-1 self-start" />
+      <SeverityPill
+        severity={disease.severity}
+        className="mx-1 mb-1 self-start"
+      />
     </Card>
   )
 }

@@ -41,6 +41,7 @@ paths:
 - **Bảng: căn cột [v2.1]** (DS 7.10, DS2-27): mỗi cột khai báo `align` **một lần** và dùng chung cho `TableHead` lẫn `TableCell` (mảng cột `{ key, header, align, width }`). Chữ dài, ngày giờ: trái. Tag, mức độ, %, số đếm ngắn: **giữa**. Hành động: phải, tiêu đề cột `sr-only` "Thao tác". Mỗi cột một loại thông tin, không gộp hai tag khác nghĩa vào một cột. Sai: `<TableHead>Độ tin cậy</TableHead>` … `<TableCell className="text-right">`. Đúng: `{ key: "confidence", header: "Độ tin cậy", align: "center" }` rồi vẽ cả hai từ mảng.
 - **Bảng dữ liệu ẩn của biểu đồ [v2.1]** (DS 7.19): không đặt `sr-only` lên `<table>`, vì `<caption>` nằm ngoài hộp của bảng nên không bị ẩn và đè lên biểu đồ (lỗi v2 ở cả ba biểu đồ của dashboard). Sai: `<table className="sr-only"><caption>…</caption>`. Đúng: `<div className="sr-only"><table><caption>…</caption>…</table></div>`. Kiểm bằng grep `className="sr-only"` trên `<table`.
 - **Ô ngày [v2.1]:** dùng `DateField` (DS 7.2, DS2-28), không đặt `input type="date"` hiện trực tiếp (định dạng theo ngôn ngữ trình duyệt, vd `mm/dd/yyyy`). Giá trị ra ngoài vẫn `yyyy-MM-dd`.
+- **Ô giờ:** dùng `TimeField` / `TimeTextField` (DS 7.2, DS2-32), không đặt `input type="time"` hiện trực tiếp (có trình duyệt hiện 12 giờ AM/PM). Giá trị ra ngoài `HH:mm`. Ô ngày và ô giờ đặt cạnh nhau thì lưới phải `items-start`, để dòng lỗi của một ô không đẩy ô kia lệch. Sai: `<div className="grid sm:grid-cols-2">`. Đúng: `<div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-2">`. *(Thêm 01/12, CR `my_plants`.)*
 - **Trạng thái nghiệp vụ** luôn có cả màu lẫn chữ, dùng `StatusTag` theo tone (DS 2.4). **Giữ nguyên ánh xạ nhãn Dương chốt ngày 21/11** (và OQ-38, OQ-40), chỉ đổi tên tone (DS2-07):
 
   | Nhãn | Tone |
@@ -54,7 +55,7 @@ paths:
 - **Chuyển động:** mọi `transition-*`, `animate-*` phải kèm thời lượng token `duration-[var(--dur-fast|base|slow)]` và `ease-standard`. Token về 0 khi `prefers-reduced-motion` (`tokens.css`), còn thời lượng mặc định của Tailwind thì không. Sai: `transition-colors`. Đúng: `transition-colors duration-[var(--dur-fast)] ease-standard`. Chỉ animate `opacity`, `transform`, màu nền, màu viền.
 - **Icon:** Lucide, cỡ 16/20/24, không truyền `strokeWidth`, không phóng to bằng `scale`. Icon button có `aria-label` và tooltip.
 - **Điều hướng:** sidebar trái (DS2-02, quy cách ở `docs/ui_v2_migration.md` mục 1.3); thanh trên vùng nội dung theo DS 6.5 bản 2.1 (cao 64, nền `surface`, viền dưới, breadcrumb ở màn chi tiết và khu quản trị; DS2-24); mobile thanh trên + dock đáy. ADMIN dùng được mọi màn của USER (OQ-22): sidebar có lối chuyển giữa hai khu.
-- **Câu chữ** chép đúng specs và file screens. Câu mới do Claude soạn đánh dấu ✎ trong file screens và chờ Dương duyệt.
+- **Câu chữ** chép đúng specs và file screens. Câu mới do Claude soạn đánh dấu ✎ trong file screens và chờ Dương duyệt. Câu mới có đủ bản tiếng Anh theo DS 9.1 (TD-40).
 - Kiểm tra bố cục ở 1440, 1280, 1024, 768, 390, 360 bằng `/dev/design-check`, `/dev/shells/*` và màn thật khi chạy dev.
 
 ## 3. Checklist trước khi bàn giao màn hình (DS mục 11)
@@ -70,12 +71,13 @@ Phải tick hết mới được báo xong:
 - [ ] [v2.1] Màn chi tiết không có nút ở page header
 - [ ] [v2.1] Bảng khai báo căn cột một lần cho header và ô; số, %, tag căn giữa
 - [ ] [v2.1] Chip đang chọn dùng `bg-chip-selected` và có dấu tích
-- [ ] [v2.1] Không có `sr-only` trên `<table>`; không có `input type="date"` hiện trực tiếp
+- [ ] [v2.1] Không có `sr-only` trên `<table>`; không có `input type="date"` hay `input type="time"` hiện trực tiếp
 - [ ] Trạng thái có cả màu lẫn chữ
 - [ ] Mọi icon button có `aria-label` và tooltip
 - [ ] Focus bàn phím nhìn thấy được trên mọi phần tử tương tác
 - [ ] Có đủ loading (skeleton), rỗng (minh hoạ), lỗi, mất mạng
 - [ ] Không vỡ, không tràn ngang ở 1440, 1280, 1024, 768, 390, 360
+- [ ] Màn hiển thị đủ ở cả hai ngôn ngữ, không tràn chữ ở 390 và 1440 (DS2-30)
 - [ ] Dock mobile không che nút cuối trang
 - [ ] Chụp màn hình ở 1440 và 390 lưu vào `docs/<feature>/evidence/`
 - [ ] Không có class, token hay component cũ ở cột "Cũ" của DS 10.4, không có class màu mặc định của Tailwind (chứng minh bằng grep: các class này không sinh CSS nên lỗi không hiện khi build)

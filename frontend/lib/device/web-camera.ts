@@ -1,12 +1,18 @@
+import { pickText } from "@/lib/i18n/locale"
+
 import { CameraError, type CameraService, type CameraSession } from "./camera"
+import { DEVICE_TEXT } from "./text"
 
 function toCameraError(error: unknown): CameraError {
   const name = error instanceof DOMException ? error.name : ""
   if (name === "NotAllowedError" || name === "SecurityError") {
-    return new CameraError("permission_denied", "Chưa được cấp quyền camera")
+    return new CameraError(
+      "permission_denied",
+      pickText(DEVICE_TEXT).CAMERA_PERMISSION_DENIED
+    )
   }
   if (name === "NotFoundError" || name === "OverconstrainedError") {
-    return new CameraError("not_found", "Không tìm thấy camera")
+    return new CameraError("not_found", pickText(DEVICE_TEXT).CAMERA_NOT_FOUND)
   }
   return new CameraError("unknown", String(error))
 }
@@ -22,7 +28,10 @@ export const webCamera: CameraService = {
 
   async start(video: HTMLVideoElement): Promise<CameraSession> {
     if (!this.isSupported()) {
-      throw new CameraError("not_supported", "Trình duyệt không hỗ trợ camera")
+      throw new CameraError(
+        "not_supported",
+        pickText(DEVICE_TEXT).CAMERA_NOT_SUPPORTED
+      )
     }
     let stream: MediaStream
     try {
@@ -52,7 +61,9 @@ export const webCamera: CameraService = {
           canvas.height = video.videoHeight
           const ctx = canvas.getContext("2d")
           if (!ctx || !canvas.width) {
-            reject(new CameraError("unknown", "Chưa có khung hình từ camera"))
+            reject(
+              new CameraError("unknown", pickText(DEVICE_TEXT).CAMERA_NO_FRAME)
+            )
             return
           }
           ctx.drawImage(video, 0, 0)
@@ -60,7 +71,12 @@ export const webCamera: CameraService = {
             (blob) =>
               blob
                 ? resolve(blob)
-                : reject(new CameraError("unknown", "Không chụp được ảnh")),
+                : reject(
+                    new CameraError(
+                      "unknown",
+                      pickText(DEVICE_TEXT).CAPTURE_FAILED
+                    )
+                  ),
             "image/jpeg",
             0.95
           )

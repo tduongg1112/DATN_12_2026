@@ -32,10 +32,12 @@ import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
 import {
   CATALOG_PAGE_SIZE,
-  CATALOG_TEXT as T,
+  CATALOG_TEXT,
   PUBLISH_STATUS_DISPLAY,
   formatDate,
+  type CatalogText,
 } from "@/lib/catalog/text"
+import { useDocumentTitle, useText, type Localized } from "@/lib/i18n"
 import { diseaseEditHref, diseaseNewHref } from "@/lib/navigation"
 import type { AdminDiseaseItem, PublishStatus } from "@/lib/types/catalog"
 import { cn } from "@/lib/utils"
@@ -55,27 +57,32 @@ const SEARCH_DEBOUNCE_MS = 300
 /** `Segmented` không nhận `null`: "Tất cả" dùng giá trị riêng. */
 const ALL = "ALL"
 type StatusOption = PublishStatus | typeof ALL
-const STATUS_OPTIONS: SegmentOption<StatusOption>[] = [
-  { value: ALL, label: T.ALL },
-  ...(["DRAFT", "PUBLISHED", "HIDDEN"] as const).map((s) => ({
-    value: s,
-    label: PUBLISH_STATUS_DISPLAY[s].label,
-  })),
-]
+const STATUSES = ["DRAFT", "PUBLISHED", "HIDDEN"] as const
 
 /**
  * Cột bảng S1 (DS 7.10 bản 2.1, DS2-27; review v2.1 mục 5.7): khai báo căn một lần cho tiêu đề
  * và ô. Tên, mã lớp, ngày trái; trạng thái, "Nổi bật" giữa; thao tác phải, tiêu đề ẩn.
  */
-const COLUMNS = defineTableColumns([
-  { key: "name", header: T.COL_NAME, align: "left" },
-  { key: "classCode", header: T.COL_CLASS, align: "left" },
-  { key: "status", header: T.COL_STATUS, align: "center" },
-  { key: "featured", header: T.COL_FEATURED, align: "center" },
-  { key: "updated", header: T.COL_UPDATED, align: "left" },
-  { key: "actions", header: T.COL_ACTIONS, align: "right", srOnlyHeader: true },
-])
-const COL = COLUMNS.byKey
+const diseaseColumns = (T: CatalogText) =>
+  defineTableColumns([
+    { key: "name", header: T.COL_NAME, align: "left" },
+    { key: "classCode", header: T.COL_CLASS, align: "left" },
+    { key: "status", header: T.COL_STATUS, align: "center" },
+    { key: "featured", header: T.COL_FEATURED, align: "center" },
+    { key: "updated", header: T.COL_UPDATED, align: "left" },
+    {
+      key: "actions",
+      header: T.COL_ACTIONS,
+      align: "right",
+      srOnlyHeader: true,
+    },
+  ])
+/** Tiêu đề cột theo ngôn ngữ; căn cột giống nhau ở mọi bản. */
+const COLUMNS: Localized<ReturnType<typeof diseaseColumns>> = {
+  vi: diseaseColumns(CATALOG_TEXT.vi),
+  en: diseaseColumns(CATALOG_TEXT.en),
+}
+const COL = COLUMNS.vi.byKey
 
 /**
  * S1 Danh mục bệnh (US-01, US-05; BR-01, 08; design_system/screens/catalog.md, khuôn Danh
@@ -84,6 +91,15 @@ const COL = COLUMNS.byKey
  * theo từng dòng (C4 3c). Trang tự vẽ page header vì nút "Thêm bệnh" ẩn khi danh mục rỗng.
  */
 export function DiseaseListView() {
+  const T = useText(CATALOG_TEXT)
+  const publishStatus = useText(PUBLISH_STATUS_DISPLAY)
+  const errorText = useText(CLIENT_ERRORS)
+  const columns = useText(COLUMNS)
+  useDocumentTitle(T.DISEASES)
+  const statusOptions: SegmentOption<StatusOption>[] = [
+    { value: ALL, label: T.ALL },
+    ...STATUSES.map((s) => ({ value: s, label: publishStatus[s].label })),
+  ]
   const [text, setText] = React.useState("")
   const [q, setQ] = React.useState("")
   const [cropId, setCropId] = React.useState<number | null>(null)
@@ -125,7 +141,7 @@ export function DiseaseListView() {
       })
       list.reload()
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(error) ? error.message : errorText.INTERNAL_ERROR, {
         tone: "danger",
       })
     } finally {
@@ -175,7 +191,7 @@ export function DiseaseListView() {
           <Table framed={false}>
             <TableCaption>{T.DISEASES}</TableCaption>
             <TableHeader>
-              <TableColumnHeads columns={COLUMNS.list} />
+              <TableColumnHeads columns={columns.list} />
             </TableHeader>
             <TableBody>
               {data.items.map((item) => (
@@ -272,7 +288,7 @@ export function DiseaseListView() {
               )}
               <Segmented<StatusOption>
                 label={T.STATUS_FILTER}
-                options={STATUS_OPTIONS}
+                options={statusOptions}
                 value={status ?? ALL}
                 onChange={(s) => {
                   setStatus(s === ALL ? null : s)
@@ -305,6 +321,7 @@ function RowActions({
   /** Danh sách thẻ dưới 1024: nút cỡ L (screens/catalog.md, DS 4.3). */
   large?: boolean
 }) {
+  const T = useText(CATALOG_TEXT)
   return (
     <div className="relative z-10 flex justify-end gap-1">
       {item.status !== "DRAFT" && (
@@ -338,6 +355,7 @@ function RowActions({
 }
 
 function Featured({ featured }: { featured: boolean }) {
+  const T = useText(CATALOG_TEXT)
   return featured ? (
     <Tag variant="highlight">{T.FEATURED}</Tag>
   ) : (
@@ -351,6 +369,7 @@ function Featured({ featured }: { featured: boolean }) {
  * (mã thật dài tới 39 ký tự) để bảng vừa 1024; mã đầy đủ ở `title`, ở S2 và S6.
  */
 function DiseaseRow(props: DiseaseItemProps) {
+  const T = useText(CATALOG_TEXT)
   const { item } = props
   return (
     <TableRow clickable className={LINK_ROW_CLASS}>
@@ -400,6 +419,7 @@ function DiseaseRow(props: DiseaseItemProps) {
 
 /** Một bệnh trong danh sách thẻ (dưới 1024). */
 function DiseaseListItem(props: DiseaseItemProps) {
+  const T = useText(CATALOG_TEXT)
   const { item } = props
   const meta = [
     item.crop.name,

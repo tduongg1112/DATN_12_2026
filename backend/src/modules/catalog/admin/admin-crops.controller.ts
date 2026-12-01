@@ -1,3 +1,5 @@
+import type { Locale } from '../../../common/i18n/locale.js';
+import { ReqLocale } from '../../../common/i18n/req-locale.decorator.js';
 import {
   Body,
   Controller,
@@ -30,8 +32,8 @@ export class AdminCropsController {
 
   /** C1 (US-06, BR-11). */
   @Get()
-  list(): Promise<AdminCropItem[]> {
-    return this.crops.list();
+  list(@ReqLocale() locale: Locale): Promise<AdminCropItem[]> {
+    return this.crops.list(locale);
   }
 
   /** C2. */

@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LOCALE,
+  pickLocalized,
+  type Locale,
+} from '../../common/i18n/locale.js';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -81,6 +86,7 @@ export class DiagnosisService {
     userId: number,
     dto: CreateDiagnosisDto,
     files: DiagnosisUploadFiles | undefined,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<CreateDiagnosisResult> {
     // 1. Kiểm tra loại cây (BR-07, OQ-05), cây nếu chẩn đoán từ hồ sơ cây (BR-24), rồi hai
     //    ảnh (BR-04, BR-06). Chưa ghi gì.
@@ -203,14 +209,18 @@ export class DiagnosisService {
     }
 
     // 7. Trả kết quả như D2, kèm kết quả gắn cây.
-    return { ...(await this.getOwn(userId, diagnosisId)), plantLink };
+    return { ...(await this.getOwn(userId, diagnosisId, locale)), plantLink };
   }
 
   /**
    * D2 (Q5): chỉ lượt của chính mình, COMPLETED, chưa xoá mềm (BR-G03, OQ-23). Kèm cây đã
    * gắn cho "Tên cây" (history, Bảng 4.6).
    */
-  async getOwn(userId: number, id: number): Promise<DiagnosisResult> {
+  async getOwn(
+    userId: number,
+    id: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<DiagnosisResult> {
     const diagnosis = await this.diagnoses.findOne({
       where: { id, userId, status: 'COMPLETED' },
       relations: { crop: true, plant: true },
@@ -234,8 +244,12 @@ export class DiagnosisService {
       crop: {
         id: diagnosis.crop.id,
         code: diagnosis.crop.code,
-        name: diagnosis.crop.name,
-        careGuide: diagnosis.crop.careGuide,
+        name: pickLocalized(diagnosis.crop.name, diagnosis.crop.nameEn, locale),
+        careGuide: pickLocalized(
+          diagnosis.crop.careGuide,
+          diagnosis.crop.careGuideEn,
+          locale,
+        ),
       },
       plant: diagnosis.plant
         ? { id: diagnosis.plant.id, name: diagnosis.plant.name }
@@ -251,12 +265,24 @@ export class DiagnosisService {
           disease: disease
             ? {
                 id: disease.id,
-                name: disease.name,
+                name: pickLocalized(disease.name, disease.nameEn, locale),
                 severity: disease.severity,
                 pathogenGroup: disease.pathogenGroup,
-                summary: disease.summary,
-                symptoms: disease.symptoms,
-                treatment: disease.treatment,
+                summary: pickLocalized(
+                  disease.summary,
+                  disease.summaryEn,
+                  locale,
+                ),
+                symptoms: pickLocalized(
+                  disease.symptoms,
+                  disease.symptomsEn,
+                  locale,
+                ),
+                treatment: pickLocalized(
+                  disease.treatment,
+                  disease.treatmentEn,
+                  locale,
+                ),
                 detailAvailable:
                   disease.status === 'PUBLISHED' &&
                   disease.crop?.status === 'ACTIVE',
@@ -319,9 +345,11 @@ export class DiagnosisService {
       this.logger.error(
         `Lượt chẩn đoán ${diagnosisId}: AI trả nhãn "${code}" chưa có trong model_labels đang dùng`,
       );
-      const notice = unknownLabelNotice(code);
       await this.notifications
-        .notifyAdminsOnce(notice.title, notice.content)
+        .notifyAdminsOnce(
+          (locale) => unknownLabelNotice(code, locale),
+          `unknown-label:${code}`,
+        )
         .catch((e: unknown) =>
           this.logger.error(
             `Không gửi được thông báo nhãn lạ "${code}" cho ADMIN: ${String(e)}`,

@@ -3,6 +3,7 @@
 > **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test) · Sinh từ `specs_diagnosis.md` v0.3 (OQ-05 bắt buộc chọn loại cây) · Định dạng response và lỗi theo TD-05 (đã chốt)
 > Câu có trong specs được chép nguyên văn. Câu **Claude soạn** (nguồn không có) đánh dấu ✎, Dương đã duyệt ngày 22/11 (OQ-40). Điểm kỹ thuật: TD-25, TD-26 (chốt 22/11).
 > **Code:** DONE (build-first, 23/11). Backend `backend/src/modules/diagnosis/` (`diagnosis.controller.ts`, `diagnosis.service.ts`), test `test/diagnosis.e2e-spec.ts`. Chi tiết cài đặt ở mục "Ghi chú cài đặt".
+> **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi của lần build này
 
@@ -116,7 +117,7 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
   | 400 | `CROP_NOT_FOUND` | `cropId` không có hoặc loại cây đang ẩn | ✎ "Vui lòng chọn loại cây" + `errors: [{ field: "cropId", … }]` | BR-07 |
   | 400 | `INVALID_IMAGE_TYPE` / `IMAGE_TOO_LARGE` | Thiếu ảnh hoặc không phải JPG/PNG (`INVALID_IMAGE_TYPE`); quá 10 MB (`IMAGE_TOO_LARGE`, kể cả tệp quá giới hạn cứng 20 MB bị chặn ngay khi nhận) | "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB" | BR-04 |
   | 503 | `AI_UNAVAILABLE` | AI quá 15 giây, báo lỗi, trả sai hợp đồng, hoặc nhãn hạng 1..n không có trong danh mục (BR-11). Lượt chuyển `FAILED`, có `completed_at` | "Hệ thống đang bận, vui lòng thử lại sau" | BR-10, 11 |
-  | 422 | `AI_IMAGE_REJECTED` | AI từ chối ảnh (400/422: ảnh hỏng, loại cây không hỗ trợ). Lượt chuyển `FAILED` | ✎ "Ảnh chưa phân tích được. Hãy chụp lại một lá rõ nét, đủ sáng." | BR-10 (mở rộng) |
+  | 422 | `AI_IMAGE_REJECTED` | AI từ chối ảnh (400/422: ảnh hỏng, loại cây không hỗ trợ, hoặc lớp lọc ảnh chặn vì ảnh không phải lá, BR-28: AI trả `detail.code = NOT_A_LEAF`). Lượt chuyển `FAILED` | ✎ "Ảnh chưa phân tích được. Hãy chụp lại một lá rõ nét, đủ sáng." | BR-10 (mở rộng) |
 
 - **Thử lại sau lỗi (TD-26):** frontend giữ ảnh và gọi lại D1, tạo một lượt mới. Lượt `FAILED` cũ được giữ để thống kê, không hiện ở lịch sử (OQ-23).
 - **Nhãn lạ (BR-11, OQ-26):** ghi log mức ERROR kèm `class_code`, rồi tạo thông báo trong ứng dụng cho mọi ADMIN. Không gửi trùng cho cùng một `class_code`. Cách làm: TD-25. Nội dung thông báo ✎:
@@ -196,3 +197,4 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 | 23/11/2026 | 0.4 | Thêm trường `plant` vào `DiagnosisResult` (feature `history`, `api_history.md` D2) | Claude |
 | 23/11/2026 | 0.3 | Code xong (build-first): làm tròn xác suất trước khi so ngưỡng, `class_code` trùng là sai hợp đồng, mục "Ghi chú cài đặt", nợ kỹ thuật N4, N5 | Claude |
 | 30/11/2026 | 0.6 | Khớp code sau `cea1a47`: bảng request D1 thêm `plantId`; số dự đoán theo OQ-69 (bỏ ví dụ dữ liệu mẫu cũ); TD-26 ghi mặc định 0.9 | Claude |
+| 02/12/2026 | 0.7 | `AI_IMAGE_REJECTED` gồm cả ảnh bị lớp lọc của AI service chặn (BR-28, OQ-87). Backend và frontend không đổi | Claude theo quyết định của Dương |

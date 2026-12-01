@@ -3,6 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { StorageService } from '../../../common/storage/storage.service.js';
 import type { Severity } from '../../catalog/entities/disease.entity.js';
+import {
+  DEFAULT_LOCALE,
+  localizedColumn,
+  type Locale,
+} from '../../../common/i18n/locale.js';
 import { escapeLike } from '../../../common/sql/escape-like.js';
 import { diagnosisNotFound } from '../diagnosis-errors.js';
 import { DiagnosisPrediction } from '../entities/diagnosis-prediction.entity.js';
@@ -43,7 +48,11 @@ export class HistoryService {
   ) {}
 
   /** H1 (Q1, Q2): mới nhất trước; dự đoán hạng 1 cho tên bệnh và độ tin cậy (BR-05). */
-  async list(userId: number, query: ListHistoryQuery): Promise<HistoryPage> {
+  async list(
+    userId: number,
+    query: ListHistoryQuery,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<HistoryPage> {
     const filtered = this.diagnoses
       .createQueryBuilder('d')
       .innerJoin('d.crop', 'c')
@@ -76,7 +85,8 @@ export class HistoryService {
     if (query.q) {
       // OQ-43: chỉ lượt DISEASE; tên bệnh của lượt UNCERTAIN chưa phải kết luận.
       filtered.andWhere(
-        `d.resultType = :disease AND ds.name ILIKE :pattern ESCAPE '\\'`,
+        // specs_i18n BR-12: khớp cả tên tiếng Việt lẫn tên tiếng Anh.
+        `d.resultType = :disease AND (ds.name ILIKE :pattern ESCAPE '\\' OR ds.nameEn ILIKE :pattern ESCAPE '\\')`,
         { disease: 'DISEASE', pattern: `%${escapeLike(query.q)}%` },
       );
     }
@@ -91,12 +101,12 @@ export class HistoryService {
         .addSelect('d.processedImageUrl', 'processedImageUrl')
         .addSelect('c.id', 'cropId')
         .addSelect('c.code', 'cropCode')
-        .addSelect('c.name', 'cropName')
+        .addSelect(localizedColumn('c', 'name', locale), 'cropName')
         .addSelect('pl.id', 'plantId')
         .addSelect('pl.name', 'plantName')
         .addSelect('p.probability', 'probability')
         .addSelect('ds.id', 'diseaseId')
-        .addSelect('ds.name', 'diseaseName')
+        .addSelect(localizedColumn('ds', 'name', locale), 'diseaseName')
         .addSelect('ds.severity', 'diseaseSeverity')
         .orderBy('d.createdAt', 'DESC')
         .addOrderBy('d.id', 'DESC')

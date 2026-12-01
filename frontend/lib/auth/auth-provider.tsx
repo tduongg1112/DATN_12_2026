@@ -12,6 +12,12 @@ import {
   tokenStore,
 } from "@/lib/api"
 import { accountsApi } from "@/lib/api/accounts"
+import {
+  hasLocaleChoice,
+  setLocale,
+  useLocale,
+  type Locale,
+} from "@/lib/i18n"
 import type { UserProfile } from "@/lib/types/account"
 
 import { decodeAccessToken, type SessionUser } from "./session"
@@ -124,6 +130,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfileState(next)
     setProfileStatus("ready")
   }, [])
+
+  // Ngôn ngữ giao diện và `users.locale` (specs_i18n BR-04; docs/i18n/api_i18n.md mục 4):
+  // - trình duyệt chưa có lựa chọn (máy mới): theo tài khoản, rồi lưu trên trình duyệt (c);
+  // - trình duyệt đã có lựa chọn mà khác tài khoản (vừa bấm nút, hoặc đổi trước khi đăng nhập):
+  //   ghi vào tài khoản bằng U2 (b, c). Không chờ, lỗi thì bỏ qua; lần có phiên sau (hồ sơ
+  //   tải lại) sẽ thử ghi lại (design_system/screens/i18n.md).
+  // Hồ sơ chưa có `locale` (backend chưa trả) thì không làm gì.
+  const locale = useLocale()
+  const savingLocale = React.useRef<Locale | null>(null)
+  React.useEffect(() => {
+    const saved = profile?.locale
+    if (status !== "authenticated" || !saved) return
+    if (!hasLocaleChoice()) {
+      setLocale(saved)
+      return
+    }
+    if (locale === saved || savingLocale.current === locale) return
+    savingLocale.current = locale
+    accountsApi.updateLocale(locale).then(
+      (next) => {
+        if (savingLocale.current === locale) savingLocale.current = null
+        setProfile(next)
+      },
+      () => {
+        if (savingLocale.current === locale) savingLocale.current = null
+      }
+    )
+  }, [status, profile, locale, setProfile])
 
   const value = React.useMemo(
     () => ({

@@ -29,7 +29,14 @@ import {
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
-import { CATALOG_TEXT as T } from "@/lib/catalog/text"
+import { CATALOG_TEXT, type CatalogText } from "@/lib/catalog/text"
+import {
+  formatCount,
+  useDocumentTitle,
+  useLocale,
+  useText,
+  type Localized,
+} from "@/lib/i18n"
 import { cropEditHref, diseaseEditHref, diseaseNewHref } from "@/lib/navigation"
 import type { ModelLabelItem, StaleLabelItem } from "@/lib/types/catalog"
 
@@ -48,15 +55,29 @@ type Filter = "all" | "unassigned"
  * Cột bảng S6 (DS 7.10 bản 2.1, DS2-27; review v2.1 mục 5.7): mã lớp, "Gán cho" trái; trạng
  * thái giữa; thao tác phải, tiêu đề ẩn.
  */
-const COLUMNS = defineTableColumns([
-  { key: "classCode", header: T.COL_CLASS, align: "left" },
-  { key: "assignedTo", header: T.ASSIGNED_TO, align: "left" },
-  { key: "status", header: T.COL_STATUS, align: "center" },
-  { key: "actions", header: T.COL_ACTIONS, align: "right", srOnlyHeader: true },
-])
-const COL = COLUMNS.byKey
+const labelColumns = (T: CatalogText) =>
+  defineTableColumns([
+    { key: "classCode", header: T.COL_CLASS, align: "left" },
+    { key: "assignedTo", header: T.ASSIGNED_TO, align: "left" },
+    { key: "status", header: T.COL_STATUS, align: "center" },
+    {
+      key: "actions",
+      header: T.COL_ACTIONS,
+      align: "right",
+      srOnlyHeader: true,
+    },
+  ])
+/** Tiêu đề cột theo ngôn ngữ; căn cột giống nhau ở mọi bản. */
+const COLUMNS: Localized<ReturnType<typeof labelColumns>> = {
+  vi: labelColumns(CATALOG_TEXT.vi),
+  en: labelColumns(CATALOG_TEXT.en),
+}
+const COL = COLUMNS.vi.byKey
 
-function assignedTo(item: ModelLabelItem | StaleLabelItem): string | null {
+function assignedTo(
+  T: CatalogText,
+  item: ModelLabelItem | StaleLabelItem
+): string | null {
   if (item.disease) return `${item.disease.name} – ${item.crop?.name ?? ""}`
   if (item.crop) return T.HEALTHY_OF(item.crop.name)
   return null
@@ -76,6 +97,11 @@ function editHref(item: ModelLabelItem | StaleLabelItem): string | null {
  * mô tả "{n} mã lớp" lấy từ M1 (bản 2.1).
  */
 export function LabelsView() {
+  const T = useText(CATALOG_TEXT)
+  const errorText = useText(CLIENT_ERRORS)
+  const columns = useText(COLUMNS)
+  const locale = useLocale()
+  useDocumentTitle(T.LABELS)
   const labels = useApiRequest("model-labels", (signal) =>
     catalogApi.modelLabels(signal)
   )
@@ -91,7 +117,7 @@ export function LabelsView() {
       setConfirmOpen(false)
       labels.reload()
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(error) ? error.message : errorText.INTERNAL_ERROR, {
         tone: "danger",
       })
     } finally {
@@ -134,8 +160,14 @@ export function LabelsView() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-6">
         <Card className="min-w-0 lg:col-span-4 lg:col-start-9 lg:row-start-1">
           <div className="grid grid-cols-2 gap-4">
-            <Kpi label={T.MODEL_CODES} value={items.length} />
-            <Kpi label={T.UNASSIGNED} value={unassigned.length} />
+            <Kpi
+              label={T.MODEL_CODES}
+              value={formatCount(items.length, locale)}
+            />
+            <Kpi
+              label={T.UNASSIGNED}
+              value={formatCount(unassigned.length, locale)}
+            />
           </div>
           {unassigned.length > 0 && (
             <Alert tone="warning">{T.MUST_ASSIGN}</Alert>
@@ -167,7 +199,7 @@ export function LabelsView() {
                   <Table framed={false}>
                     <TableCaption>{T.LABELS}</TableCaption>
                     <TableHeader>
-                      <TableColumnHeads columns={COLUMNS.list} />
+                      <TableColumnHeads columns={columns.list} />
                     </TableHeader>
                     <TableBody>
                       {shown.map((item) => (
@@ -212,7 +244,7 @@ export function LabelsView() {
                           <AssignedStatus assigned={item.assigned} />
                         </div>
                         <p className="m-0 type-body text-fg-subtle">
-                          {assignedTo(item) ?? "—"}
+                          {assignedTo(T, item) ?? "—"}
                         </p>
                       </div>
                       <div className="shrink-0 self-center">
@@ -243,7 +275,7 @@ export function LabelsView() {
                     {s.classCode}
                   </span>
                   <span className="type-body text-fg-subtle">
-                    {assignedTo(s) ?? "—"}
+                    {assignedTo(T, s) ?? "—"}
                   </span>
                 </li>
               ))}
@@ -277,6 +309,7 @@ export function LabelsView() {
 
 /** Page header S6: tiêu đề "Nhãn mô hình", mô tả "{n} mã lớp" khi đã có danh sách. Không có nút. */
 function LabelsHeader({ count }: { count?: number }) {
+  const T = useText(CATALOG_TEXT)
   return (
     <PageHeader
       title={T.LABELS}
@@ -286,11 +319,13 @@ function LabelsHeader({ count }: { count?: number }) {
 }
 
 function AssignedTo({ item }: { item: ModelLabelItem }) {
-  const text = assignedTo(item)
+  const T = useText(CATALOG_TEXT)
+  const text = assignedTo(T, item)
   return text ? <>{text}</> : <span className="text-fg-subtlest">—</span>
 }
 
 function AssignedStatus({ assigned }: { assigned: boolean }) {
+  const T = useText(CATALOG_TEXT)
   return (
     <StatusTag tone={assigned ? "success" : "warning"}>
       {assigned ? T.ASSIGNED : T.UNASSIGNED}
@@ -303,6 +338,7 @@ function AssignedStatus({ assigned }: { assigned: boolean }) {
  * sang form của bệnh hoặc loại cây đang giữ mã.
  */
 function LabelAction({ item }: { item: ModelLabelItem }) {
+  const T = useText(CATALOG_TEXT)
   if (!item.assigned) {
     return (
       <Button

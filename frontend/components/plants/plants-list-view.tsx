@@ -13,8 +13,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
+import { useDocumentTitle, useText } from "@/lib/i18n"
 import { plantNewHref, ROUTES } from "@/lib/navigation"
-import { PLANTS_PAGE_SIZE, PLANTS_TEXT as T } from "@/lib/plants/text"
+import { PLANTS_PAGE_SIZE, PLANTS_TEXT } from "@/lib/plants/text"
 import type { PlantCard as PlantCardData } from "@/lib/types/plants"
 import { cn } from "@/lib/utils"
 
@@ -30,6 +31,9 @@ const GRID_CLASS =
  * "Thêm cây" ẩn khi chưa có cây (trạng thái rỗng đã có Primary "Thêm cây", DS2-08).
  */
 export function PlantsListView() {
+  const T = useText(PLANTS_TEXT)
+  const clientErrors = useText(CLIENT_ERRORS)
+  useDocumentTitle(T.PAGE_TITLE)
   const firstPage = useApiRequest("plants|1", (signal) =>
     plantsApi.list({ page: 1, pageSize: PLANTS_PAGE_SIZE }, signal)
   )
@@ -59,7 +63,7 @@ export function PlantsListView() {
         ],
       })
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(error) ? error.message : clientErrors.INTERNAL_ERROR, {
         tone: "danger",
       })
     } finally {
@@ -154,9 +158,10 @@ export function PlantsListView() {
 
 /** Khung chờ đúng hình (DS 7.15): 3 thẻ có ảnh 16:9. */
 export function PlantsListSkeleton() {
+  const T = useText(PLANTS_TEXT)
   return (
     <div role="status" aria-live="polite" className={GRID_CLASS}>
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2].map((i) => (
         // Đúng hình thẻ cây bản 2.1: padding 12, tên L2 (28), meta 14.
         <Card key={i} className="gap-3 p-3 md:p-3" aria-hidden>

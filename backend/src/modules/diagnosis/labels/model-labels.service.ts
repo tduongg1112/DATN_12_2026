@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from '../../../common/i18n/locale.js';
 import { Injectable, Logger } from '@nestjs/common';
 import type {
   ModelLabelItem,
@@ -22,11 +23,11 @@ export class ModelLabelsAdminService {
   ) {}
 
   /** M1 (BR-15, 18). */
-  async overview(): Promise<{
+  async overview(locale: Locale = DEFAULT_LOCALE): Promise<{
     items: ModelLabelItem[];
     stale: StaleLabelItem[];
   }> {
-    return this.labels.modelMapping(await this.modelCodes());
+    return this.labels.modelMapping(await this.modelCodes(), locale);
   }
 
   /** M2 (BR-19): tắt nhãn không còn trong mô hình; không tự bật lại nhãn nào (OQ-59). */

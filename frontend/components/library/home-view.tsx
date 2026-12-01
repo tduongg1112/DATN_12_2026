@@ -12,7 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { type ApiRequestState, useApiRequest } from "@/hooks/use-api-request"
 import type { Paginated } from "@/lib/api"
 import { libraryApi } from "@/lib/api/library"
-import { HOME_CARD_COUNT, HOME_TEXT as T, LIBRARY_TEXT } from "@/lib/library/text"
+import { useDocumentTitle, useText } from "@/lib/i18n"
+import { HOME_CARD_COUNT, HOME_TEXT, LIBRARY_TEXT } from "@/lib/library/text"
 import { ROUTES } from "@/lib/navigation"
 import type { DiseaseCard as DiseaseCardData } from "@/lib/types/library"
 import { cn } from "@/lib/utils"
@@ -25,7 +26,8 @@ import { DiseaseCard } from "./disease-card"
  */
 const HERO_IMAGE = { src: "/images/home-hero.jpg", width: 1068, height: 1600 }
 
-const TILE_GRID = "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6"
+const TILE_GRID =
+  "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6"
 
 /**
  * S1 Trang chủ, hướng A (DS2-21, Dương đổi sang A ngày 1/12; specs `disease_library` US-05,
@@ -35,7 +37,11 @@ const TILE_GRID = "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6
  * L1 (số loại cây) và L2 (4 thẻ và tổng số bệnh); mỗi khối có trạng thái riêng.
  */
 export function HomeView() {
-  const crops = useApiRequest("home-crops", (signal) => libraryApi.crops(signal))
+  const T = useText(HOME_TEXT)
+  useDocumentTitle(T.PAGE_TITLE)
+  const crops = useApiRequest("home-crops", (signal) =>
+    libraryApi.crops(signal)
+  )
   const diseases = useApiRequest("home-diseases", (signal) =>
     libraryApi.diseases({ page: 1, pageSize: HOME_CARD_COUNT }, signal)
   )
@@ -45,7 +51,9 @@ export function HomeView() {
       <Hero
         cropCount={crops.data?.length}
         diseaseCount={diseases.data?.total}
-        loading={(!crops.data && !crops.error) || (!diseases.data && !diseases.error)}
+        loading={
+          (!crops.data && !crops.error) || (!diseases.data && !diseases.error)
+        }
       />
       <HowItWorks />
       <CommonDiseases state={diseases} />
@@ -69,9 +77,12 @@ function Hero({
   diseaseCount: number | undefined
   loading: boolean
 }) {
+  const T = useText(HOME_TEXT)
   const stats = [
     cropCount ? { icon: Sprout, label: T.STAT_CROPS(cropCount) } : null,
-    diseaseCount ? { icon: BookOpen, label: T.STAT_DISEASES(diseaseCount) } : null,
+    diseaseCount
+      ? { icon: BookOpen, label: T.STAT_DISEASES(diseaseCount) }
+      : null,
     { icon: ShieldCheck, label: T.STAT_CONFIDENCE },
   ].filter((s): s is { icon: typeof Sprout; label: string } => s !== null)
 
@@ -82,10 +93,15 @@ function Hero({
           <Tag variant="highlight" className="justify-self-start">
             {T.HERO_TAG}
           </Tag>
-          <h1 id="home-hero-title" className="m-0 type-display text-fg max-md:type-h1 max-md:font-bold">
+          <h1
+            id="home-hero-title"
+            className="m-0 type-display text-fg max-md:type-h1 max-md:font-bold"
+          >
             {T.HERO_TITLE}
           </h1>
-          <p className="m-0 max-w-[60ch] type-body-lg text-fg-subtle">{T.HERO_DESCRIPTION}</p>
+          <p className="m-0 max-w-[60ch] type-body-lg text-fg-subtle">
+            {T.HERO_DESCRIPTION}
+          </p>
           <div className="flex flex-wrap gap-3">
             <Button
               size="lg"
@@ -125,7 +141,7 @@ function Hero({
         </div>
         <div className="relative min-h-60 overflow-hidden rounded-xl max-lg:aspect-[4/3] lg:col-span-5 lg:min-h-112">
           {/* Thẻ `img` (fe-coding-rules mục 3: bản tĩnh không dùng loader của next/image). Ảnh
-              trang trí, chữ bên cạnh đã nói đủ nên `alt=""`. */}
+           * trang trí, chữ bên cạnh đã nói đủ nên `alt=""`. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={HERO_IMAGE.src}
@@ -146,6 +162,7 @@ function Hero({
  * `bg-brand-subtle`, tiêu đề L3, mô tả `type-body text-fg-subtle`.
  */
 function HowItWorks() {
+  const T = useText(HOME_TEXT)
   return (
     <section aria-labelledby="home-how-title" className="grid gap-4">
       <h2 id="home-how-title" className="m-0 type-section text-fg">
@@ -163,7 +180,9 @@ function HowItWorks() {
               </span>
               <div className="grid min-w-0 gap-1">
                 <h3 className="m-0 type-subsection text-fg">{step.title}</h3>
-                <p className="m-0 type-body text-fg-subtle">{step.description}</p>
+                <p className="m-0 type-body text-fg-subtle">
+                  {step.description}
+                </p>
               </div>
             </Card>
           </li>
@@ -182,7 +201,9 @@ function CommonDiseases({
 }: {
   state: ApiRequestState<Paginated<DiseaseCardData>>
 }) {
-  if (state.data && (state.data.total === 0 || state.data.items.length === 0)) return null
+  const T = useText(LIBRARY_TEXT)
+  if (state.data && (state.data.total === 0 || state.data.items.length === 0))
+    return null
 
   let body: React.ReactNode
   if (state.error && !state.data) {
@@ -216,10 +237,14 @@ function CommonDiseases({
     <section aria-labelledby="home-diseases-title" className="grid gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 id="home-diseases-title" className="m-0 type-section text-fg">
-          {LIBRARY_TEXT.SECTION_TITLE}
+          {T.SECTION_TITLE}
         </h2>
-        <Button variant="link" nativeButton={false} render={<Link href={ROUTES.library} />}>
-          {LIBRARY_TEXT.SEE_ALL}
+        <Button
+          variant="link"
+          nativeButton={false}
+          render={<Link href={ROUTES.library} />}
+        >
+          {T.SEE_ALL}
           <ArrowRight aria-hidden className="size-4" />
         </Button>
       </div>

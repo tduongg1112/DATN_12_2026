@@ -1,5 +1,6 @@
 import type {
   ManualStatus,
+  NewReminder,
   PlantCard,
   PlantDetail,
   PlantFormValues,
@@ -64,9 +65,9 @@ export const plantsApi = {
   changeStatus: (id: number, status: ManualStatus) =>
     api.post<PlantDetail>(`/plants/${id}/status`, { status }),
 
-  /** R1: "Nhắc tôi kiểm tra lại" sau 3, 7, 14 ngày (BR-14). */
-  createRecheck: (id: number, days: number) =>
-    api.post<ReminderView>(`/plants/${id}/reminders/recheck`, { days }),
+  /** R1: "Đặt lịch nhắc" vào ngày giờ chọn, kèm loại và ghi chú (BR-14, OQ-83). */
+  createReminder: (id: number, reminder: NewReminder) =>
+    api.post<ReminderView>(`/plants/${id}/reminders`, reminder),
 
   /** R2: tạo các nhắc gợi ý đã chọn; backend tính lại, không tạo trùng (BR-16). */
   createSuggested: (id: number, types: ReminderSuggestion["type"][]) =>

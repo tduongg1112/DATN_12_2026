@@ -410,6 +410,8 @@ describe('Auth (e2e)', () => {
         avatarUrl: null,
         role: 'USER',
         hasPassword: true,
+        // Song ngữ (docs/i18n/api_i18n.md mục 4): tài khoản mới mặc định tiếng Việt.
+        locale: 'vi',
       });
     });
 

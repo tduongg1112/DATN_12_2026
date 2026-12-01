@@ -1,3 +1,7 @@
+import { pickText } from "@/lib/i18n/locale"
+
+import { DIAGNOSIS_TEXT } from "./text"
+
 /**
  * Chỉnh ảnh trước khi chẩn đoán (BR-03; design_system/screens/diagnosis.md S3): cắt vuông, xoay
  * 90°, phóng to, độ sáng, độ tương phản. Chỉ dùng canvas, không thêm thư viện.
@@ -170,7 +174,7 @@ export async function exportEdited(
   canvas.width = out
   canvas.height = out
   const ctx = canvas.getContext("2d")
-  if (!ctx) throw new Error("Trình duyệt không hỗ trợ canvas")
+  if (!ctx) throw new Error(pickText(DIAGNOSIS_TEXT).EXPORT_UNSUPPORTED)
   ctx.imageSmoothingQuality = "high"
   ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale)
   drawRotated(ctx, image, state.rotation)
@@ -183,6 +187,6 @@ export async function exportEdited(
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/jpeg", PROCESSED_QUALITY)
   )
-  if (!blob) throw new Error("Không xuất được ảnh")
+  if (!blob) throw new Error(pickText(DIAGNOSIS_TEXT).EXPORT_FAILED)
   return blob
 }

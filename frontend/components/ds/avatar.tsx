@@ -20,10 +20,15 @@ const SIZE_CLASS: Record<AvatarPx, { box: string; text: string; icon: string }> 
   48: { box: "size-12", text: "type-title", icon: "size-6" },
 }
 
+/**
+ * Họ tên là dữ liệu người dùng nhập, không đổi theo ngôn ngữ giao diện (specs_i18n BR-06).
+ * Ánh xạ chữ hoa mặc định của Unicode cho đúng chữ hoa tiếng Việt (ă → Ă, đ → Đ), như
+ * `toLocaleUpperCase("vi")` trước đây.
+ */
 function initialOf(name: string): string {
   const words = name.trim().split(/\s+/)
   const last = words[words.length - 1] ?? ""
-  return last.charAt(0).toLocaleUpperCase("vi")
+  return last.charAt(0).toUpperCase()
 }
 
 /**

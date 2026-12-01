@@ -22,6 +22,7 @@ import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { historyApi } from "@/lib/api/history"
 import { libraryApi } from "@/lib/api/library"
+import { formatCount, useDocumentTitle, useLocale, useText } from "@/lib/i18n"
 import {
   HISTORY_GROUPS,
   historyGroupOf,
@@ -33,7 +34,7 @@ import {
   HISTORY_GROUP_LABEL,
   HISTORY_PAGE_SIZE,
   HISTORY_SELECT_MAX,
-  HISTORY_TEXT as T,
+  HISTORY_TEXT,
   UNDO_TIMEOUT_MS,
 } from "@/lib/history/text"
 import { historyHref, parsePositiveId, ROUTES } from "@/lib/navigation"
@@ -43,17 +44,15 @@ import { cn } from "@/lib/utils"
 
 import { HistoryFilters } from "./history-filters"
 import {
-  HISTORY_COLUMNS,
   HistoryListItem,
   HistoryTableRow,
+  useHistoryColumns,
 } from "./history-row"
 
 /** Chờ 300 ms sau phím cuối mới tìm (như thư viện). */
 const SEARCH_DEBOUNCE_MS = 300
 const RESULT_TYPES: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
 const NO_IDS: ReadonlySet<number> = new Set()
-/** Số đếm theo DS 9.2: ngăn nghìn bằng dấu chấm (`1.234`). */
-const COUNT_FORMAT = new Intl.NumberFormat("vi-VN")
 
 /** Bộ lọc đọc từ URL `?q=&crop=&result=&from=&to=` (design_system/screens/history.md S1). */
 function readFilter(params: URLSearchParams): HistoryFilter {
@@ -86,6 +85,10 @@ function errorMessage(error: unknown): string {
  * chọn nhiều dính đáy ngay trên dock (DS2-18).
  */
 export function HistoryListView() {
+  const T = useText(HISTORY_TEXT)
+  const groupLabel = useText(HISTORY_GROUP_LABEL)
+  const locale = useLocale()
+  useDocumentTitle(T.PAGE_TITLE)
   const router = useRouter()
   const searchParams = useSearchParams()
   const filter = readFilter(searchParams)
@@ -101,7 +104,10 @@ export function HistoryListView() {
 
   // --- Ô tìm (chờ 300 ms) và các bộ lọc khác ghi lên URL -----------------------
   const [text, setText] = React.useState(filter.q)
-  const urlDates = { fromDate: filter.fromDate ?? "", toDate: filter.toDate ?? "" }
+  const urlDates = {
+    fromDate: filter.fromDate ?? "",
+    toDate: filter.toDate ?? "",
+  }
   const [dates, setDates] = React.useState(urlDates)
   const searchTimer = React.useRef<number | undefined>(undefined)
   React.useEffect(() => () => window.clearTimeout(searchTimer.current), [])
@@ -208,8 +214,7 @@ export function HistoryListView() {
   // Đếm theo số trang đã tải: mục trùng bị lọc bỏ thì `loaded.length` có thể không bao giờ
   // tới `serverTotal`, nút "Xem thêm" sẽ không tắt.
   const hasMore =
-    !firstPage.loading &&
-    (extra?.page ?? 1) * HISTORY_PAGE_SIZE < serverTotal
+    !firstPage.loading && (extra?.page ?? 1) * HISTORY_PAGE_SIZE < serverTotal
 
   async function handleLoadMore() {
     const page = (extra?.page ?? 1) + 1
@@ -367,7 +372,7 @@ export function HistoryListView() {
           {groups.map(({ group, items: groupItems }) => (
             <section key={group} aria-labelledby={`history-group-${group}`}>
               <h2 id={`history-group-${group}`} className={GROUP_LABEL_CLASS}>
-                {HISTORY_GROUP_LABEL[group]}
+                {groupLabel[group]}
               </h2>
               <ul className="m-0 grid list-none divide-y divide-line-subtlest px-4 py-0 md:px-6">
                 {groupItems.map((item) => (
@@ -407,7 +412,7 @@ export function HistoryListView() {
   // Mô tả page header: tổng theo bộ lọc hiện tại (P9); chỉ hiện khi đã tải và có lượt.
   const description =
     page && !firstPage.error && total > 0
-      ? T.TOTAL(COUNT_FORMAT.format(total))
+      ? T.TOTAL(formatCount(total, locale))
       : undefined
   // Nút "Chọn" nằm cuối hàng 1 của hàng công cụ (v2.1, DS 6.5), không ở page header.
   const selectButton =
@@ -497,7 +502,7 @@ const GROUP_CELL_CLASS =
 
 /**
  * Bảng S1 (từ 1024; DS 7.10 bản 2.1): nằm sát mép card, cột khai báo một lần ở
- * `HISTORY_COLUMNS` (cột chọn chỉ khi đang chọn, cột thao tác ẩn khi đang chọn). Mỗi nhóm thời
+ * `useHistoryColumns` (cột chọn chỉ khi đang chọn, cột thao tác ẩn khi đang chọn). Mỗi nhóm thời
  * gian là một `tbody` mở đầu bằng hàng nhóm.
  */
 function HistoryTable({
@@ -509,7 +514,9 @@ function HistoryTable({
   selecting: boolean
   children: (item: HistoryItem) => React.ReactNode
 }) {
-  const columns = HISTORY_COLUMNS.list.filter((c) =>
+  const T = useText(HISTORY_TEXT)
+  const groupLabel = useText(HISTORY_GROUP_LABEL)
+  const columns = useHistoryColumns().list.filter((c) =>
     c.key === "select" ? selecting : c.key === "actions" ? !selecting : true
   )
   return (
@@ -527,7 +534,7 @@ function HistoryTable({
                 scope="colgroup"
                 className={GROUP_CELL_CLASS}
               >
-                {HISTORY_GROUP_LABEL[group]}
+                {groupLabel[group]}
               </th>
             </tr>
             {items.map(children)}
@@ -557,9 +564,13 @@ function SelectBar({
   onSelectAll: () => void
   onDelete: () => void
 }) {
+  const T = useText(HISTORY_TEXT)
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <p className="m-0 mr-auto type-body font-medium text-fg" aria-live="polite">
+      <p
+        className="m-0 mr-auto type-body font-medium text-fg"
+        aria-live="polite"
+      >
         {T.SELECTED(count)}
       </p>
       <Button
@@ -592,12 +603,15 @@ function SelectBar({
  * Khung chờ đúng hình (DS 7.15): từ 1024 là header bảng và 5 dòng; dưới 1024 là 4 mục thẻ.
  */
 function HistoryRowsSkeleton() {
+  const T = useText(HISTORY_TEXT)
   return (
     <div role="status" aria-live="polite">
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{T.LOADING}</span>
       <div className="hidden lg:block" aria-hidden>
-        {/* Đúng hình bảng bản 2.1: header 48, dòng 72 có ảnh 48, các cột Dạng kết quả, Mức độ
-            nguy hại, Độ tin cậy, Thời gian tra cứu. */}
+        {/*
+         * Đúng hình bảng bản 2.1: header 48, dòng 72 có ảnh 48, các cột Dạng kết quả, Mức độ
+         * nguy hại, Độ tin cậy, Thời gian tra cứu.
+         */}
         <div className="h-12 bg-surface-sunken" />
         {[0, 1, 2, 3, 4].map((i) => (
           <div
@@ -635,8 +649,21 @@ function HistoryRowsSkeleton() {
   )
 }
 
+/**
+ * Khung chờ của `/history` (fallback của Suspense): khung trang có tiêu đề theo ngôn ngữ đang
+ * dùng, rồi khung chờ cả trang.
+ */
+export function HistoryListFallback() {
+  const T = useText(HISTORY_TEXT)
+  return (
+    <UserPageShell title={T.PAGE_TITLE}>
+      <HistoryListSkeleton />
+    </UserPageShell>
+  )
+}
+
 /** Khung chờ cả trang (Suspense của `/history`): card có toolbar giả và các dòng chờ. */
-export function HistoryListSkeleton() {
+function HistoryListSkeleton() {
   return (
     <Card className="gap-0 p-0 md:p-0">
       <div className="grid gap-4 p-4 md:p-6" aria-hidden>

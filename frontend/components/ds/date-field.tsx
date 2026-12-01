@@ -7,16 +7,7 @@ import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 import { IconButton } from "./icon-button"
-
-/** ✎ Chữ Claude soạn cho `DateField` (R1 v2.1), Dương duyệt 30/11. */
-export const DATE_FIELD_TEXT = {
-  /** Nhãn và tooltip của nút lịch. */
-  PICK: "Chọn ngày",
-  /** Lỗi dưới ô khi gõ chưa đủ hoặc ngày không có thật. */
-  INVALID: "Ngày không hợp lệ",
-  /** Gợi ý định dạng (DS 9.2). */
-  PLACEHOLDER: "dd/mm/yyyy",
-} as const
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -70,7 +61,7 @@ export function DateField({
   invalid = false,
   disabled = false,
   readOnly = false,
-  errorText = DATE_FIELD_TEXT.INVALID,
+  errorText,
   className,
   "aria-describedby": describedBy,
   "aria-label": ariaLabel,
@@ -99,6 +90,9 @@ export function DateField({
   name?: string
   onBlur?: React.FocusEventHandler<HTMLInputElement>
 }) {
+  const ui = useText(UI_TEXT)
+  // Không truyền `errorText` thì dùng câu mặc định; `null` thì tắt dòng lỗi.
+  const errorMessage = errorText === undefined ? ui.DATE.INVALID : errorText
   const autoId = React.useId()
   const inputId = id ?? autoId
   const errorId = `${inputId}-error`
@@ -157,7 +151,7 @@ export function DateField({
     }
   }
 
-  const showError = textInvalid && errorText !== null
+  const showError = textInvalid && errorMessage !== null
   const describedByIds =
     [describedBy, showError ? errorId : null].filter(Boolean).join(" ") ||
     undefined
@@ -171,7 +165,7 @@ export function DateField({
           type="text"
           inputMode="numeric"
           autoComplete="off"
-          placeholder={DATE_FIELD_TEXT.PLACEHOLDER}
+          placeholder={ui.DATE.PLACEHOLDER}
           maxLength={10}
           value={text}
           onChange={handleChange}
@@ -196,7 +190,7 @@ export function DateField({
         />
         <div className="absolute top-1/2 right-1 -translate-y-1/2">
           <IconButton
-            label={DATE_FIELD_TEXT.PICK}
+            label={ui.DATE.PICK}
             size="icon-sm"
             variant="text"
             onClick={openPicker}
@@ -227,7 +221,7 @@ export function DateField({
       </div>
       {showError && (
         <p id={errorId} className="m-0 type-footnote text-fg-danger">
-          {errorText}
+          {errorMessage}
         </p>
       )}
     </div>

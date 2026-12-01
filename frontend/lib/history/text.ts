@@ -1,10 +1,14 @@
+import type { Localized } from "@/lib/i18n"
+
 import type { HistoryGroup } from "./dates"
 
 /**
  * Chữ giao diện của feature `history` (design_system/screens/history.md). Câu lấy từ C4 UC03 hoặc
  * specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 23/11 (OQ-44).
+ * Hai bản `vi`, `en` cùng kiểu (feature `i18n`, TD-40): component lấy bằng
+ * `useText(HISTORY_TEXT)`. Bản tiếng Anh theo DS 9.1 (sentence case), Claude dịch (OQ-80).
  */
-export const HISTORY_TEXT = {
+const vi = {
   /** Dock, C4 bước 1 */
   PAGE_TITLE: "Lịch sử tra cứu",
   /** ✎ */
@@ -68,6 +72,8 @@ export const HISTORY_TEXT = {
   NO_MATCH: "Không tìm thấy lần tra cứu phù hợp",
   /** C4 4.1, BR-11 */
   CLEAR_FILTERS: "Xoá bộ lọc",
+  /** ✎ chữ cho trình đọc màn hình của khung chờ (P4: chuyển từ component vào đây) */
+  LOADING: "Đang tải",
 
   // S2
   /** ✎ */
@@ -97,13 +103,81 @@ export const HISTORY_TEXT = {
     "Lần tra cứu đã gắn cây cũng được gỡ khỏi dòng thời gian của cây.",
   /** ✎ */
   CANCEL: "Huỷ",
-} as const
+}
+
+/** "diagnosis" / "diagnoses" theo số lượng (bản tiếng Anh). */
+const diagnoses = (n: number | string) =>
+  `${n} ${String(n) === "1" ? "diagnosis" : "diagnoses"}`
+
+const en: typeof vi = {
+  PAGE_TITLE: "Diagnosis history",
+  DETAIL_TITLE: "Diagnosis details",
+
+  // S1
+  SELECT: "Select",
+  DONE: "Done",
+  SEARCH_LABEL: "Search by disease name",
+  CLEAR_SEARCH: "Clear search",
+  ALL: "All",
+  CROP_FILTER_LABEL: "Filter by crop",
+  CHOOSE_CROP: "Select crop",
+  RESULT_FILTER_LABEL: "Filter by result type",
+  FROM_DATE: "From",
+  TO_DATE: "To",
+  DATE_RANGE_INVALID: "Start date must be before end date",
+  LOAD_MORE: "Load more",
+  COL_RESULT: "Result",
+  COL_RESULT_TYPE: "Result type",
+  COL_SEVERITY: "Severity",
+  COL_ACTIONS: "Actions",
+  TOTAL: (n) => diagnoses(n),
+  DELETE_ONE: "Delete diagnosis",
+  SELECTED: (n) => `${n} selected`,
+  SELECT_ALL: "Select all",
+  DELETE: "Delete",
+  SELECT_LIMIT: "You can delete up to 100 diagnoses at a time.",
+  DELETED: (n) => `Deleted ${diagnoses(n)}`,
+  UNDO: "Undo",
+  RESTORED: (n) => `Restored ${diagnoses(n)}`,
+  EMPTY: "You haven't diagnosed any plants yet",
+  DIAGNOSE_NOW: "Diagnose now",
+  NO_MATCH: "No matching diagnoses found",
+  CLEAR_FILTERS: "Clear filters",
+  LOADING: "Loading",
+
+  // S2
+  PROCESSED_IMAGE: "Edited photo",
+  ORIGINAL_IMAGE: "Original photo",
+  CROP: "Crop",
+  PLANT: "Plant name",
+  TIME: "Diagnosed at",
+  PATHOGEN_GROUP: "Pathogen group",
+  BACK_TO_HISTORY: "Back to diagnosis history",
+
+  // S3
+  CONFIRM_TITLE: (n) =>
+    n === 1 ? "Delete this diagnosis?" : `Delete ${n} diagnoses?`,
+  CONFIRM_BODY:
+    "The diagnosis will be removed from your history. You can undo right after deleting.",
+  CONFIRM_PLANT_NOTE:
+    "Diagnoses linked to a plant are also removed from that plant's timeline.",
+  CANCEL: "Cancel",
+}
+
+export const HISTORY_TEXT = { vi, en }
 
 /** C4 UC03 bước 2. */
-export const HISTORY_GROUP_LABEL: Record<HistoryGroup, string> = {
-  today: "Hôm nay",
-  week: "7 ngày qua",
-  earlier: "Trước đó",
+export const HISTORY_GROUP_LABEL: Localized<Record<HistoryGroup, string>> = {
+  vi: {
+    today: "Hôm nay",
+    week: "7 ngày qua",
+    earlier: "Trước đó",
+  },
+  en: {
+    today: "Today",
+    week: "Last 7 days",
+    earlier: "Earlier",
+  },
 }
 
 /** Nút "Hoàn tác" hiện 5 giây (BR-08). */

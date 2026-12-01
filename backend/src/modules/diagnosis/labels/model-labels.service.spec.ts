@@ -41,7 +41,7 @@ describe('ModelLabelsAdminService (catalog M1, M2; TD-31 A)', () => {
   it('M1 đối chiếu đúng danh sách AI trả về', async () => {
     const { service, catalog } = setup(() => Promise.resolve(['B', 'A']));
     await service.overview();
-    expect(catalog.modelMapping).toHaveBeenCalledWith(['B', 'A']);
+    expect(catalog.modelMapping).toHaveBeenCalledWith(['B', 'A'], 'vi');
   });
 
   it('M2 tắt nhãn không còn trong mô hình, trả số nhãn đã tắt', async () => {

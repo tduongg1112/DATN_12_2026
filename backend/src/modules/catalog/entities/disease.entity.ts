@@ -37,6 +37,7 @@ export type PublishStatus = (typeof PUBLISH_STATUSES)[number];
 /** Bệnh cây (data_model.md: diseases). Không có source_refs (DC-04). */
 @Entity('diseases')
 @Unique('uq_diseases_crop_name', ['cropId', 'name'])
+@Unique('uq_diseases_crop_name_en', ['cropId', 'nameEn'])
 @Unique('uq_diseases_id_crop', ['id', 'cropId'])
 @Index('ix_diseases_crop_status', ['cropId', 'status'])
 @Check(
@@ -60,8 +61,15 @@ export class Disease {
   @Column({ type: 'varchar', length: 150 })
   name: string;
 
+  /** Bản tiếng Anh của các trường nội dung (OQ-75); NULL thì hiện bản tiếng Việt. */
+  @Column({ name: 'name_en', type: 'varchar', length: 150, nullable: true })
+  nameEn: string | null;
+
   @Column({ type: 'varchar', length: 150, nullable: true })
   pathogen: string | null;
+
+  @Column({ name: 'pathogen_en', type: 'varchar', length: 150, nullable: true })
+  pathogenEn: string | null;
 
   @Column({ name: 'pathogen_group', type: 'varchar', length: 20 })
   pathogenGroup: PathogenGroup;
@@ -73,17 +81,32 @@ export class Disease {
   @Column({ type: 'varchar', length: 500, nullable: true })
   summary: string | null;
 
+  @Column({ name: 'summary_en', type: 'varchar', length: 500, nullable: true })
+  summaryEn: string | null;
+
   @Column({ type: 'text', nullable: true })
   symptoms: string | null;
+
+  @Column({ name: 'symptoms_en', type: 'text', nullable: true })
+  symptomsEn: string | null;
 
   @Column({ type: 'text', nullable: true })
   causes: string | null;
 
+  @Column({ name: 'causes_en', type: 'text', nullable: true })
+  causesEn: string | null;
+
   @Column({ type: 'text', nullable: true })
   prevention: string | null;
 
+  @Column({ name: 'prevention_en', type: 'text', nullable: true })
+  preventionEn: string | null;
+
   @Column({ type: 'text', nullable: true })
   treatment: string | null;
+
+  @Column({ name: 'treatment_en', type: 'text', nullable: true })
+  treatmentEn: string | null;
 
   @Column({ name: 'recheck_days', type: 'smallint', nullable: true })
   recheckDays: number | null;

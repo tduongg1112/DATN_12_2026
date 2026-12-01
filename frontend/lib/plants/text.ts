@@ -1,8 +1,13 @@
+import type { Localized } from "@/lib/i18n"
+import type { ManualStatus, ReminderType } from "@/lib/types/plants"
+
 /**
  * Chữ giao diện của feature `my_plants` (design_system/screens/my_plants.md). Câu lấy từ C4 hoặc
  * specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 23/11 (OQ-51).
+ * Hai bản `vi`, `en` cùng kiểu (feature `i18n`, TD-40); component lấy bằng
+ * `useText(PLANTS_TEXT)`. Bản tiếng Anh ✎ Claude dịch theo DS 9.1 (OQ-80), chờ Dương duyệt.
  */
-export const PLANTS_TEXT = {
+const vi = {
   /** Dock, C4 UC04 bước 1 */
   PAGE_TITLE: "Cây trồng của tôi",
   /** C4 bước 3 */
@@ -123,15 +128,26 @@ export const PLANTS_TEXT = {
   /** ✎ */
   DIAGNOSE_FOR: (name: string) => `Chẩn đoán cho cây ${name}`,
 
-  // Nhắc việc (đợt 2)
-  /** C4 9f */
-  REMIND_ME: "Nhắc tôi kiểm tra lại",
-  /** ✎ */
-  RECHECK_AFTER: (days: number) => `Sau ${days} ngày`,
-  /** ✎ */
-  SET_REMINDER: "Đặt nhắc",
-  /** ✎ */
-  RECHECK_SET: "Đã đặt nhắc kiểm tra lại",
+  // Nhắc việc (đợt 2; CR 01/12, OQ-83)
+  /** Dương đặt 01/12 (OQ-83), thay "Nhắc tôi kiểm tra lại" của C4 9f */
+  REMIND_ME: "Đặt lịch nhắc",
+  /** ✎ OQ-83 */
+  REMINDER_TYPE: "Loại lịch nhắc",
+  /** ✎ OQ-83 */
+  REMINDER_DATE: "Ngày nhắc",
+  /** ✎ OQ-83 */
+  REMINDER_TIME: "Giờ nhắc",
+  /** ✎ OQ-83 */
+  REMINDER_NOTE: "Ghi chú (tuỳ chọn)",
+  /** ✎ OQ-83 */
+  REMINDER_NOTE_PLACEHOLDER:
+    "Ví dụ: Phun thuốc gốc đồng, pha 20 ml cho bình 8 lít",
+  /** ✎ OQ-83 */
+  REMIND_AT_REQUIRED: "Vui lòng chọn ngày và giờ nhắc",
+  /** ✎ OQ-83 */
+  REMIND_AT_PAST: "Thời gian nhắc phải sau thời điểm hiện tại",
+  /** ✎ OQ-83 */
+  REMINDER_SET: "Đã đặt lịch nhắc",
   /** ✎ */
   NEXT_AT: (time: string) => `Lần tới: ${time}`,
   /** ✎ */
@@ -142,7 +158,6 @@ export const PLANTS_TEXT = {
   SUGGEST: {
     WATERING: (days: number) => `Tưới nước mỗi ${days} ngày`,
     FERTILIZING: (days: number) => `Bón phân mỗi ${days} ngày`,
-    RECHECK: (days: number) => `Kiểm tra lại sau ${days} ngày`,
   },
   /** ✎ */
   CREATE_REMINDERS: "Tạo lịch nhắc",
@@ -155,13 +170,148 @@ export const PLANTS_TEXT = {
   REMOVE_IMAGE: "Bỏ ảnh",
   /** ✎ chỉ cho trình đọc màn hình */
   PLANT_PHOTO: (name: string) => `Ảnh của ${name}`,
-} as const
+  /** ✎ chỉ cho trình đọc màn hình (khung chờ) */
+  LOADING: "Đang tải",
+}
 
-/** Nhãn lựa chọn "Cập nhật tình trạng" (Bảng 4.8). */
-export const MANUAL_STATUS_LABEL = {
-  TREATING: "Đang điều trị",
-  RECOVERED: "Đã khỏi",
-} as const
+const en: typeof vi = {
+  PAGE_TITLE: "My plants",
+  ADD: "Add plant",
+  SAVE: "Save",
+  CANCEL: "Cancel",
+  LOAD_MORE: "Load more",
+  LAST_DIAGNOSED: (date) => `Last diagnosed: ${date}`,
+  EMPTY: "You haven't added any plants yet",
+  DIAGNOSE_NOW: "Diagnose now",
+
+  EDIT_TITLE: "Edit plant",
+  NAME: "Name",
+  CROP: "Crop",
+  PLANTED_DATE: "Planting date",
+  AVATAR: "Plant photo",
+  NOTE: "Location or notes",
+  REQUIRED: "Please enter a name and choose a crop",
+  PLANTED_FUTURE: "Planting date can't be in the future",
+  ADDED: "Plant added",
+  UPDATED: "Plant updated",
+
+  DIAGNOSE_AGAIN: "Diagnose again",
+  UPDATE_STATUS: "Update status",
+  ADD_NOTE: "Add note",
+  EDIT: "Edit",
+  DELETE: "Delete plant",
+  DELETED: "Plant deleted",
+  LAST_DIAGNOSED_LABEL: "Last diagnosed",
+  CURRENT_DISEASE: "Current disease",
+  TREATMENT: "Treatment",
+  VIEW_DISEASE: "View disease details",
+  REMINDERS: "Reminders",
+  TIMELINE: "Timeline",
+  CARE_NOTE: "Care note",
+  STATUS_CHANGED: (label) => `Status updated: ${label}`,
+  TIMELINE_EMPTY: "No activity yet.",
+  BACK_TO_PLANTS: "Back to my plants",
+
+  DELETE_TITLE: (name) => `Delete ${name}?`,
+  DELETE_BODY:
+    "This plant's diagnoses stay in your diagnosis history. Its care log and reminders will be deleted.",
+  STATUS_SAVED: "Status updated",
+  NOTE_CONTENT: "Note",
+  NOTE_PLACEHOLDER: "First spray",
+  NOTE_DATE: "Date",
+  NOTE_IMAGE: "Photo (optional)",
+  NOTE_REQUIRED: "Please enter a note",
+  NOTE_DATE_FUTURE: "Date can't be in the future",
+  NOTE_ADDED: "Note added",
+  RECOVERED_TITLE: "Has the plant recovered?",
+  RECOVERED_BODY: (name) =>
+    `This diagnosis came back healthy. Mark ${name} as "Recovered"?`,
+  RECOVERED: "Recovered",
+  LATER: "Not now",
+
+  SAVE_TO_PLANT: "Save to my plants",
+  SAVE_TO_PLANT_SHORT: "Save to plant",
+  SAVED_TO_PLANT: "Saved to plant profile",
+  SAVED_TO_PLANT_NAMED: (name) => `Saved to ${name}`,
+  CREATE_PLANT: "Create plant",
+  NO_PLANTS: "You don't have any plants yet.",
+  CROP_MISMATCH: (plantCrop, diagnosisCrop) =>
+    `This plant is ${plantCrop}, which doesn't match the diagnosed crop (${diagnosisCrop}).`,
+  DIAGNOSE_FOR: (name) => `Diagnosis for ${name}`,
+
+  REMIND_ME: "Set reminder",
+  REMINDER_TYPE: "Reminder type",
+  REMINDER_DATE: "Date",
+  REMINDER_TIME: "Time",
+  REMINDER_NOTE: "Note (optional)",
+  REMINDER_NOTE_PLACEHOLDER:
+    "E.g. Spray copper fungicide, 20 ml per 8-liter tank",
+  REMIND_AT_REQUIRED: "Please choose a date and time",
+  REMIND_AT_PAST: "Reminder time must be in the future",
+  REMINDER_SET: "Reminder set",
+  NEXT_AT: (time) => `Next: ${time}`,
+  EVERY: (n) => (n === 1 ? "every day" : `every ${n} days`),
+  SUGGEST_TITLE: "Suggested reminders",
+  SUGGEST: {
+    WATERING: (n) =>
+      n === 1 ? "Watering every day" : `Watering every ${n} days`,
+    FERTILIZING: (n) =>
+      n === 1 ? "Fertilizing every day" : `Fertilizing every ${n} days`,
+  },
+  CREATE_REMINDERS: "Create reminders",
+  SKIP: "Skip",
+  REMINDERS_CREATED: "Reminders created",
+
+  REMOVE_IMAGE: "Remove photo",
+  PLANT_PHOTO: (name) => `Photo of ${name}`,
+  LOADING: "Loading",
+}
+
+export const PLANTS_TEXT = { vi, en }
+
+/** Nhãn lựa chọn "Cập nhật tình trạng" (Bảng 4.8; "Bị bệnh lại" ✎ OQ-85). */
+export const MANUAL_STATUS_LABEL: Localized<Record<ManualStatus, string>> = {
+  vi: {
+    TREATING: "Đang điều trị",
+    RECOVERED: "Đã khỏi",
+    DISEASED: "Bị bệnh lại",
+  },
+  en: {
+    TREATING: "Under treatment",
+    RECOVERED: "Recovered",
+    DISEASED: "Sick again",
+  },
+}
+
+/**
+ * Loại lịch nhắc trong ô chọn của "Đặt lịch nhắc" (✎ OQ-83), cùng câu với tiêu đề lịch nhắc ở
+ * backend (`REMINDER_TITLES`, template_my_plants.md mục 1).
+ */
+export const REMINDER_TYPE_LABEL: Localized<Record<ReminderType, string>> = {
+  vi: {
+    WATERING: "Tưới nước",
+    FERTILIZING: "Bón phân",
+    TREATMENT: "Phun, bôi thuốc",
+    RECHECK: "Kiểm tra lại cây",
+    OTHER: "Việc khác",
+  },
+  en: {
+    WATERING: "Watering",
+    FERTILIZING: "Fertilizing",
+    TREATMENT: "Spraying or treatment",
+    RECHECK: "Recheck plant",
+    OTHER: "Other task",
+  },
+}
+
+/** Thứ tự loại trong ô chọn (trùng `USER_REMINDER_TYPES` ở backend). */
+export const USER_REMINDER_TYPES: ReminderType[] = [
+  "WATERING",
+  "FERTILIZING",
+  "TREATMENT",
+  "RECHECK",
+  "OTHER",
+]
 
 /** OQ-45: 10 cây mỗi lần. */
 export const PLANTS_PAGE_SIZE = 10

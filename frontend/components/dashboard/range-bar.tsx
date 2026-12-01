@@ -12,18 +12,27 @@ import {
   type PresetDays,
   type RangeBounds,
 } from "@/lib/dashboard/range"
-import { DASHBOARD_TEXT as T } from "@/lib/dashboard/text"
+import { DASHBOARD_TEXT, type DashboardText } from "@/lib/dashboard/text"
 import { parseDateInput } from "@/lib/history/dates"
+import { useText, type Localized } from "@/lib/i18n"
 
 type RangeOption = PresetDays | "custom"
 
-const OPTIONS: SegmentOption<RangeOption>[] = [
-  ...PRESET_DAYS.map((days) => ({
-    value: days,
-    label: { 7: T.RANGE_7, 30: T.RANGE_30, 90: T.RANGE_90 }[days],
-  })),
-  { value: "custom", label: T.RANGE_CUSTOM },
-]
+function rangeOptions(T: DashboardText): SegmentOption<RangeOption>[] {
+  return [
+    ...PRESET_DAYS.map((days) => ({
+      value: days,
+      label: { 7: T.RANGE_7, 30: T.RANGE_30, 90: T.RANGE_90 }[days],
+    })),
+    { value: "custom", label: T.RANGE_CUSTOM },
+  ]
+}
+
+/** Lựa chọn của `Segmented` theo từng ngôn ngữ (dựng một lần, `useText` chọn bản đang dùng). */
+const OPTIONS: Localized<SegmentOption<RangeOption>[]> = {
+  vi: rangeOptions(DASHBOARD_TEXT.vi),
+  en: rangeOptions(DASHBOARD_TEXT.en),
+}
 
 /** Hai ngày `yyyy-MM-dd` của khoảng đang xem (khoảng trên URL). */
 function boundDates(bounds: RangeBounds) {
@@ -50,6 +59,8 @@ export function RangeSegmented({
   onChange: (range: DashboardRange) => void
   disabled: boolean
 }) {
+  const T = useText(DASHBOARD_TEXT)
+  const options = useText(OPTIONS)
   function selectOption(option: RangeOption) {
     // "Tuỳ chọn": bắt đầu từ khoảng đang xem, rồi người dùng sửa hai ô.
     onChange(
@@ -61,7 +72,7 @@ export function RangeSegmented({
 
   return (
     <Segmented<RangeOption>
-      options={OPTIONS}
+      options={options}
       value={range.kind === "custom" ? "custom" : range.days}
       onChange={selectOption}
       label={T.RANGE_LABEL}
@@ -89,6 +100,7 @@ export function CustomRangeFields({
   onChange: (range: DashboardRange) => void
   disabled: boolean
 }) {
+  const T = useText(DASHBOARD_TEXT)
   const urlDates = boundDates(bounds)
   const [draft, setDraft] = React.useState(urlDates)
   // Khoảng trên URL đổi từ ngoài (chọn mốc khác, nút quay lại) thì hai ô theo URL.

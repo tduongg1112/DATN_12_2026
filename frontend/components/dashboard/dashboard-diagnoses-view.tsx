@@ -32,13 +32,18 @@ import {
 import { useApiRequest } from "@/hooks/use-api-request"
 import { dashboardApi } from "@/lib/api/dashboard"
 import { formatDay, rangeBounds, readRange } from "@/lib/dashboard/range"
-import { DASHBOARD_PAGE_SIZE, DASHBOARD_TEXT as T } from "@/lib/dashboard/text"
+import {
+  DASHBOARD_PAGE_SIZE,
+  DASHBOARD_TEXT,
+  type DashboardText,
+} from "@/lib/dashboard/text"
 import {
   DIAGNOSIS_TEXT,
   formatDiagnosisTime,
   formatPercent,
   RESULT_STATUS_DISPLAY,
 } from "@/lib/diagnosis/text"
+import { useDocumentTitle, useText, type Localized } from "@/lib/i18n"
 import {
   dashboardDiagnosesHref,
   dashboardHref,
@@ -59,23 +64,39 @@ const RESULT_TYPES: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
  * Cột bảng S2 (DS 7.10 bản 2.1, DS2-27): khai báo căn một lần cho tiêu đề và ô. "Dạng kết
  * quả", "Độ tin cậy" căn giữa; "Thời gian" căn trái.
  */
-const COLUMNS = defineTableColumns([
-  { key: "result", header: T.COL_RESULT, align: "left" },
-  {
-    key: "resultType",
-    header: T.COL_RESULT_TYPE,
-    align: "center",
-    className: "xl:w-[170px]",
-  },
-  { key: "time", header: T.COL_TIME, align: "left", className: "xl:w-[190px]" },
-  {
-    key: "confidence",
-    header: T.COL_CONFIDENCE,
-    align: "center",
-    className: "xl:w-[120px]",
-  },
-])
-const COL = COLUMNS.byKey
+function diagnosisColumns(T: DashboardText) {
+  return defineTableColumns([
+    { key: "result", header: T.COL_RESULT, align: "left" },
+    {
+      key: "resultType",
+      header: T.COL_RESULT_TYPE,
+      align: "center",
+      className: "xl:w-[170px]",
+    },
+    {
+      key: "time",
+      header: T.COL_TIME,
+      align: "left",
+      className: "xl:w-[190px]",
+    },
+    {
+      key: "confidence",
+      header: T.COL_CONFIDENCE,
+      align: "center",
+      className: "xl:w-[120px]",
+    },
+  ])
+}
+const COLUMNS: Localized<ReturnType<typeof diagnosisColumns>> = {
+  vi: diagnosisColumns(DASHBOARD_TEXT.vi),
+  en: diagnosisColumns(DASHBOARD_TEXT.en),
+}
+
+/** Chữ của `diagnosis` dùng cho tiêu đề lượt (bản theo ngôn ngữ đang dùng). */
+interface TitleText {
+  HEALTHY_TITLE: string
+  UNCERTAIN_TITLE: string
+}
 
 /** Bộ lọc S2 trên URL: `?result=&crop=&disease=` (design_system/screens/dashboard.md). */
 function readFilter(params: URLSearchParams): DashboardDiagnosesFilter {
@@ -89,21 +110,23 @@ function readFilter(params: URLSearchParams): DashboardDiagnosesFilter {
   }
 }
 
-/** Tiêu đề theo dạng kết quả, như `history` (OQ-43). */
-function itemTitle(item: DashboardDiagnosisItem): string {
+/** Tiêu đề theo dạng kết quả, như `history` (OQ-43). `D`: chữ của `diagnosis`. */
+function itemTitle(item: DashboardDiagnosisItem, D: TitleText): string {
   if (item.resultType === "DISEASE" && item.topLabel.disease) {
     return item.topLabel.disease.name
   }
-  if (item.resultType === "HEALTHY") return DIAGNOSIS_TEXT.HEALTHY_TITLE
-  return DIAGNOSIS_TEXT.UNCERTAIN_TITLE
+  if (item.resultType === "HEALTHY") return D.HEALTHY_TITLE
+  return D.UNCERTAIN_TITLE
 }
 
 /** Lượt "Chưa xác định": dự đoán hạng 1 của mô hình (OQ-64), điều nhóm AI cần xem. */
-function predicted(item: DashboardDiagnosisItem): string | null {
+function predicted(
+  item: DashboardDiagnosisItem,
+  T: DashboardText,
+  D: TitleText
+): string | null {
   if (item.resultType !== "UNCERTAIN") return null
-  return T.PREDICTED(
-    item.topLabel.disease?.name ?? DIAGNOSIS_TEXT.HEALTHY_TITLE
-  )
+  return T.PREDICTED(item.topLabel.disease?.name ?? D.HEALTHY_TITLE)
 }
 
 /**
@@ -112,6 +135,10 @@ function predicted(item: DashboardDiagnosisItem): string | null {
  * dùng hay cây trồng. Lượt người dùng đã xoá vẫn có nhưng không có ảnh (history BR-09).
  */
 export function DashboardDiagnosesView() {
+  const T = useText(DASHBOARD_TEXT)
+  const resultStatus = useText(RESULT_STATUS_DISPLAY)
+  const columns = useText(COLUMNS)
+  useDocumentTitle(T.DIAGNOSES_TITLE)
   const router = useRouter()
   const searchParams = useSearchParams()
   const [now] = React.useState(() => new Date())
@@ -160,7 +187,7 @@ export function DashboardDiagnosesView() {
   const first = data?.items[0]
   const summary = [
     T.PERIOD(formatDay(bounds.firstDay), formatDay(bounds.lastDay)),
-    filter.resultType && RESULT_STATUS_DISPLAY[filter.resultType].label,
+    filter.resultType && resultStatus[filter.resultType].label,
     filter.cropId && first?.crop.name,
     filter.diseaseId && first?.topLabel.disease?.name,
     data && T.COUNT_UNIT(data.total),
@@ -198,7 +225,7 @@ export function DashboardDiagnosesView() {
           <Table framed={false}>
             <TableCaption>{title}</TableCaption>
             <TableHeader>
-              <TableColumnHeads columns={COLUMNS.list} />
+              <TableColumnHeads columns={columns.list} />
             </TableHeader>
             <TableBody>
               {data.items.map((item) => (
@@ -284,7 +311,9 @@ function Thumb({
 
 /** Tiêu đề: có ảnh thì là nút mở ảnh lớn, phủ cả dòng; lượt đã xoá thì chỉ là chữ. */
 function Title({ item, onOpen, className }: RowProps & { className: string }) {
-  if (item.deleted) return <span className={className}>{itemTitle(item)}</span>
+  const D = useText(DIAGNOSIS_TEXT)
+  if (item.deleted)
+    return <span className={className}>{itemTitle(item, D)}</span>
   return (
     <button
       type="button"
@@ -294,14 +323,16 @@ function Title({ item, onOpen, className }: RowProps & { className: string }) {
         "cursor-pointer text-left outline-none after:absolute after:inset-0 after:content-['']"
       )}
     >
-      {itemTitle(item)}
+      {itemTitle(item, D)}
     </button>
   )
 }
 
 /** Dòng phụ: dự đoán của mô hình (lượt "Chưa xác định") hoặc "Người dùng đã xoá lượt này". */
 function Notes({ item }: { item: DashboardDiagnosisItem }) {
-  const note = predicted(item)
+  const T = useText(DASHBOARD_TEXT)
+  const D = useText(DIAGNOSIS_TEXT)
+  const note = predicted(item, T, D)
   return (
     <>
       {note && (
@@ -322,6 +353,7 @@ const ROW_FOCUS =
  * `type-title` + loại cây meta 14; dạng kết quả, thời gian, độ tin cậy `type-title font-bold`.
  */
 function DiagnosisRow({ item, onOpen }: RowProps) {
+  const COL = useText(COLUMNS).byKey
   return (
     <TableRow
       clickable={!item.deleted}
@@ -402,6 +434,8 @@ function ImageDialog({
   item: DashboardDiagnosisItem | null
   onClose: () => void
 }) {
+  const T = useText(DASHBOARD_TEXT)
+  const D = useText(DIAGNOSIS_TEXT)
   // Giữ nội dung trong lúc hộp thoại chạy hiệu ứng đóng.
   const [shown, setShown] = React.useState(item)
   if (item && item !== shown) setShown(item)
@@ -417,20 +451,20 @@ function ImageDialog({
           <div className="grid gap-6 md:grid-cols-2">
             <CoverImage
               src={current.imageUrl}
-              alt={itemTitle(current)}
+              alt={itemTitle(current, D)}
               iconSize={48}
               className="aspect-square w-full rounded-xl"
             />
             <InfoList>
               <InfoRow label={T.COL_RESULT} stacked>
-                <span className="font-medium">{itemTitle(current)}</span>
+                <span className="font-medium">{itemTitle(current, D)}</span>
               </InfoRow>
               <InfoRow label={T.COL_RESULT_TYPE} stacked>
                 <div className="grid justify-items-start gap-1">
                   <ResultStatus resultType={current.resultType} />
-                  {predicted(current) && (
+                  {predicted(current, T, D) && (
                     <span className="type-body text-fg-subtle">
-                      {predicted(current)}
+                      {predicted(current, T, D)}
                     </span>
                   )}
                 </div>
@@ -456,6 +490,7 @@ function ImageDialog({
 
 /** Khung chờ 6 dòng (DS 7.15): header bảng 48, dòng có ảnh 72. */
 export function RowsSkeleton() {
+  const T = useText(DASHBOARD_TEXT)
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">{T.LOADING}</span>

@@ -4,6 +4,7 @@ import {
   DEFAULT_ERRORS,
   VALIDATION_ERROR,
 } from '../../common/exceptions/default-errors.js';
+import { registerMessages } from '../../common/i18n/messages.js';
 import { INVALID_IMAGE_MESSAGE } from '../../common/storage/image-validation.js';
 import { AiServiceError } from './ai/ai-client.js';
 
@@ -22,6 +23,15 @@ export const DIAGNOSIS_MESSAGES = {
   /** OQ-29 */
   NOT_FOUND: DEFAULT_ERRORS[HttpStatus.NOT_FOUND].message,
 } as const;
+
+/** Bản tiếng Anh (TD-40, OQ-80): Claude dịch từ bản tiếng Việt, Dương cho làm 01/12. */
+registerMessages(DIAGNOSIS_MESSAGES, {
+  CROP_REQUIRED: 'Please choose a crop',
+  AI_UNAVAILABLE: 'The system is busy. Please try again later.',
+  AI_IMAGE_REJECTED:
+    "We couldn't analyze this photo. Take a new photo of a single leaf that is sharp and well lit.",
+  NOT_FOUND: 'Not found',
+});
 
 /** 400 CROP_NOT_FOUND: loại cây không có hoặc đang ẩn (BR-07). */
 export function cropNotFound(): AppException {

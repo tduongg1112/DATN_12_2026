@@ -1,6 +1,9 @@
+"use client"
+
 import * as React from "react"
 
 import { Skeleton } from "@/components/ui/skeleton"
+import { UI_TEXT, useText } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
@@ -101,9 +104,10 @@ export function RowsSkeleton({
   variant?: "text" | "meta" | "media"
   tableFrom?: "md" | "lg"
 }) {
+  const ui = useText(UI_TEXT)
   return (
     <div role="status" aria-live="polite">
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{ui.LOADING}</span>
       <div
         aria-hidden
         className={cn(

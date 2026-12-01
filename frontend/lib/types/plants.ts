@@ -1,8 +1,15 @@
 import type { ResultType } from "./diagnosis"
 import type { HealthStatus, Severity } from "./domain"
 
-/** Tình trạng người dùng tự cập nhật (C4 UC04 9b). */
-export type ManualStatus = "TREATING" | "RECOVERED"
+/**
+ * Tình trạng người dùng tự cập nhật (C4 UC04 9b). `DISEASED`: "Bị bệnh lại" cho cây đã khỏi
+ * (OQ-85).
+ */
+export type ManualStatus = "TREATING" | "RECOVERED" | "DISEASED"
+
+/** Loại lịch nhắc (data_model ReminderType; `TREATMENT` thêm 01/12, OQ-83). */
+export type ReminderType =
+  "RECHECK" | "WATERING" | "FERTILIZING" | "TREATMENT" | "OTHER"
 
 export interface CropRef {
   id: number
@@ -43,8 +50,10 @@ export interface PlantLogView {
 
 export interface ReminderView {
   id: number
-  type: "RECHECK" | "WATERING" | "FERTILIZING" | "OTHER"
+  type: ReminderType
   title: string
+  /** Ghi chú người dùng nhập khi đặt lịch (OQ-83). */
+  note: string | null
   nextRemindAt: string
   repeatDays: number | null
   source: "USER" | "SYSTEM"
@@ -79,10 +88,17 @@ export interface PlantDetail {
   reminders: ReminderView[]
 }
 
-/** Gợi ý nhắc (đợt 2). */
+/** Gợi ý nhắc tưới, bón (BR-18). "Kiểm tra lại" là lịch mặc định tự tạo (BR-20, OQ-84). */
 export interface ReminderSuggestion {
-  type: "WATERING" | "FERTILIZING" | "RECHECK"
+  type: "WATERING" | "FERTILIZING"
   days: number
+}
+
+/** R1 "Đặt lịch nhắc" (OQ-83). `remindAt`: ISO 8601 có múi giờ. */
+export interface NewReminder {
+  type: ReminderType
+  remindAt: string
+  note: string
 }
 
 /** A1, A2, D1: kết quả gắn lượt vào cây. */

@@ -1,7 +1,10 @@
+"use client"
+
 import { SearchX } from "lucide-react"
 
 import { EmptyState } from "@/components/ds/states"
 import { RequireAuth } from "@/lib/auth"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
  * Trang không tồn tại (design_system/screens/auth.md "Màn dùng chung"): nền `canvas`,
@@ -10,6 +13,7 @@ import { RequireAuth } from "@/lib/auth"
  * Dương chốt 29/11); USER và ADMIN đều xem được trang này.
  */
 export default function NotFound() {
+  const ui = useText(UI_TEXT)
   return (
     <RequireAuth>
       <main className="grid min-h-dvh place-items-center bg-canvas px-4">
@@ -17,8 +21,8 @@ export default function NotFound() {
           size="page"
           illustration="not-found"
           icon={SearchX}
-          message="Không tìm thấy trang."
-          action={{ label: "Về trang chủ", href: "/" }}
+          message={ui.PAGE_NOT_FOUND}
+          action={{ label: ui.GO_HOME, href: "/" }}
         />
       </main>
     </RequireAuth>

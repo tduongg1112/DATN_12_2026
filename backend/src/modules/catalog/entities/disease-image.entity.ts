@@ -24,6 +24,10 @@ export class DiseaseImage {
   @Column({ type: 'varchar', length: 255, nullable: true })
   caption: string | null;
 
+  /** Bản tiếng Anh (OQ-75); NULL thì hiện bản tiếng Việt. */
+  @Column({ name: 'caption_en', type: 'varchar', length: 255, nullable: true })
+  captionEn: string | null;
+
   /** Nhỏ nhất làm ảnh bìa. */
   @Column({ name: 'sort_order', type: 'smallint', default: 0 })
   sortOrder: number;

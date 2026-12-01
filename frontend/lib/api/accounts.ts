@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/locale"
 import type {
   AccessTokenResponse,
   ChangePasswordInput,
@@ -42,6 +43,10 @@ export const accountsApi = {
     form.set("avatar", input.avatar, "avatar.jpg")
     return api.patch<UserProfile>(AUTH_ENDPOINTS.me, form)
   },
+
+  /** U2, chỉ đổi ngôn ngữ giao diện (docs/i18n/api_i18n.md mục 4; specs_i18n BR-04 b, c). */
+  updateLocale: (locale: Locale) =>
+    api.patch<UserProfile>(AUTH_ENDPOINTS.me, { locale }),
 
   /** U3. 204. */
   changePassword: (input: ChangePasswordInput) =>

@@ -15,7 +15,7 @@ paths:
 ## 1. Sinh test case (`test_case_<feature>.md`)
 
 - Mẫu: `docs/_templates/test_case_template.md`.
-- Mã test case **(đề xuất)**: `TC-<MÃ>-<NNN>`. `<MÃ>` lấy theo feature: `AUTH`, `DIAG`, `HIST`, `PLANT`, `LIB`, `CAT`, `DASH`. Ví dụ `TC-DIAG-007`.
+- Mã test case **(đề xuất)**: `TC-<MÃ>-<NNN>`. `<MÃ>` lấy theo feature: `AUTH`, `DIAG`, `HIST`, `PLANT`, `LIB`, `CAT`, `DASH`, `I18N`. Ví dụ `TC-DIAG-007`.
 - Mỗi test case có: mã, tên, loại (API / UI / Unit), mức ưu tiên, **truy vết** (`US-xx`, `BR-xx` trong specs và mã chức năng trong Function List), tiền điều kiện, dữ liệu, các bước, kết quả mong đợi.
 - Phải phủ đủ, theo framework B5:
   - Luồng chính của UC.

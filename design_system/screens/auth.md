@@ -117,7 +117,8 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 - **Mục trong menu:**
   1. Dòng đầu (không bấm được): họ tên `type-body font-medium` + email `type-footnote text-fg-subtlest`, rồi đường chia 1px
   2. "Hồ sơ" ✎ (icon `UserRound`) → `/profile`
-  3. "Đăng xuất" (C4 1c, icon `LogOut`) → A4, xoá phiên phía client, chuyển về `/login` (BR-12)
+  3. *(Chỉ dưới 768, thêm 01/12)* Nút đổi ngôn ngữ: `design_system/screens/i18n.md` T2 (DS 7.20)
+  4. "Đăng xuất" (C4 1c, icon `LogOut`) → A4, xoá phiên phía client, chuyển về `/login` (BR-12)
 - **Trạng thái:** chưa tải xong hồ sơ thì avatar hiện icon `UserRound`. Đăng xuất lỗi mạng vẫn xoá phiên phía client và về `/login`.
 - **Đường chuyển khu (BR-15):** ADMIN có mục "Khu quản trị" / "Khu người dùng" ở cuối sidebar (từ 768); dưới 768, khu người dùng có icon button "Khu quản trị" trên thanh trên, khu quản trị có mục "Khu người dùng" trong drawer.
 

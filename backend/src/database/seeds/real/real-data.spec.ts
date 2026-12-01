@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   cleanAuthor,
   imageCredit,
+  mergeEnglish,
   parseRealData,
   RealDataError,
   type RealDataIssue,
@@ -108,6 +109,8 @@ describe('parseRealData', () => {
         caption: 'Ổ bào tử trên lá ngô. · Ảnh: Donald Groth, CC BY 3.0',
         sortOrder: 0,
         fileStem: 'Maize_0',
+        // Chỉ có khi đọc kèm bản tiếng Anh (TD-41).
+        captionEn: null,
       },
     ]);
   });
@@ -191,5 +194,138 @@ describe('canPublish (catalog BR-06)', () => {
   it('cần đủ mô tả ngắn, triệu chứng, biện pháp xử lý', () => {
     expect(canPublish({ summary: 'a', symptoms: 'b', treatment: 'c' })).toBe(true);
     expect(canPublish({ summary: 'a', symptoms: null, treatment: 'c' })).toBe(false);
+  });
+});
+
+// --- Bản tiếng Anh (TD-41, TC-I18N-030) -------------------------------------------
+
+function fixtureEn(): Fixture {
+  return {
+    crop: [['Maize', 'Maize', 'An annual grass.', 'https://example.org/maize.jpg', 'Keep moist.', 'ACTIVE']],
+    disease: [
+      ['Maize', 'Common rust of maize', 'Puccinia sorghi', 'FUNGUS', 'MEDIUM', 'Brick-red pustules.', 'Long dew periods.', 'Use tolerant hybrids.', 'Monitor leaves.', null, 0, 'DRAFT'],
+    ],
+    image: [['Maize_0', 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Puccinia.jpg', 'Spore pustules on a maize leaf.', 0]],
+    mapping: [
+      ['Maize', 'Maize_0', 0, 'Ngo___Common rust', 'DISEASE', 'Maize_0', 1, 'Common rust of maize'],
+      ['Maize', 'Maize_1', 1, 'Ngo___Healthy', 'HEALTHY', null, null, 'Healthy maize leaf'],
+    ],
+    refs: [
+      ['Crop', 'Maize', 'CORN', 'Maize', null, null, null, null, null, 'source', 'https://example.org/maize.jpg', null, 'src', 'Forest and Kim Starr', 'CC BY 3.0 us | https://cc.org', 3, 21],
+      ['Disease', 'Maize_0', 'CORN-00', 'Common rust of maize', 'A common fungal disease of maize.', null, null, null, null, 'source', 'x', 'c', 's', 'Donald Groth et al. | Wikimedia Commons', 'CC BY 3.0 | https://cc.org', null, null],
+    ],
+  };
+}
+
+/** Như `workbook` nhưng tên cột theo `data_eng.xlsx`. */
+function workbookEn(f: Fixture): ExcelJS.Workbook {
+  const wb = new ExcelJS.Workbook();
+  addSheet(wb, 'Crop', ['code', 'name', 'description', 'image_url', 'care_guide', 'status'], f.crop);
+  addSheet(wb, 'Disease', ['Cropid', 'name', 'pathogen', 'pathogen_group', 'severity', 'symptoms', 'causes', 'prevention', 'treatment', 'recheckDays', 'is_featured', 'status'], f.disease);
+  addSheet(wb, 'DiseaseImage', ['Diseaseid', 'image_url', 'caption', 'sort_order'], f.image);
+  addSheet(wb, 'ModelMapping', ['crop_code', 'label_code', 'class_index', 'class_code', 'label_type', 'disease_code', 'disease_data_row', 'Display name'], f.mapping);
+  addSheet(wb, 'References', ['entity', 'reference_code', 'source_code', 'Name', 'summary', 'symptoms', 'causes', 'prevention', 'treatment', 'content_sources', 'image_url', 'caption', 'image_source', 'author_credit', 'image_license', 'Reference watering interval (days)', 'Reference fertilizing interval (days)'], f.refs);
+  return wb;
+}
+
+function mergeIssues(en: Fixture): RealDataIssue[] {
+  try {
+    mergeEnglish(
+      parseRealData(workbook(fixture())),
+      parseRealData(workbookEn(en), 'en'),
+    );
+  } catch (err) {
+    if (err instanceof RealDataError) return err.issues;
+    throw err;
+  }
+  throw new Error('Không có lỗi');
+}
+
+describe('Bản tiếng Anh (TD-41)', () => {
+  it('đọc data_eng.xlsx bằng tên cột tiếng Anh; ghi công ảnh "Photo:"', () => {
+    const d = parseRealData(workbookEn(fixtureEn()), 'en');
+    expect(d.crops[0]).toMatchObject({
+      key: 'Maize',
+      code: 'CORN',
+      name: 'Maize',
+      wateringIntervalDays: 3,
+      fertilizingIntervalDays: 21,
+      imageCredit: 'Photo: Forest and Kim Starr, CC BY 3.0 us',
+    });
+    expect(d.diseases[0]).toMatchObject({
+      labelCode: 'Maize_0',
+      name: 'Common rust of maize',
+      summary: 'A common fungal disease of maize.',
+    });
+    expect(d.images[0].caption).toBe(
+      'Spore pustules on a maize leaf. · Photo: Donald Groth et al., CC BY 3.0',
+    );
+  });
+
+  it('mergeEnglish gắn bản tiếng Anh vào bản tiếng Việt, giữ nguyên phần tiếng Việt', () => {
+    const vi = parseRealData(workbook(fixture()));
+    const merged = mergeEnglish(vi, parseRealData(workbookEn(fixtureEn()), 'en'));
+    expect(merged.crops[0]).toMatchObject({
+      name: 'Ngô',
+      en: {
+        name: 'Maize',
+        description: 'An annual grass.',
+        careGuide: 'Keep moist.',
+        imageCredit: 'Photo: Forest and Kim Starr, CC BY 3.0 us',
+      },
+    });
+    expect(merged.diseases[0]).toMatchObject({
+      name: 'Gỉ sắt thường trên ngô',
+      en: {
+        name: 'Common rust of maize',
+        pathogen: 'Puccinia sorghi',
+        summary: 'A common fungal disease of maize.',
+        symptoms: 'Brick-red pustules.',
+        treatment: 'Monitor leaves.',
+      },
+    });
+    expect(merged.images[0].caption).toContain('Ổ bào tử trên lá ngô.');
+    expect(merged.images[0].captionEn).toBe(
+      'Spore pustules on a maize leaf. · Photo: Donald Groth et al., CC BY 3.0',
+    );
+    expect(merged.labels).toEqual(vi.labels);
+  });
+
+  it('bản tiếng Việt khi không có file tiếng Anh: en = null, captionEn = null', () => {
+    const vi = parseRealData(workbook(fixture()));
+    expect(vi.crops[0].en).toBeNull();
+    expect(vi.diseases[0].en).toBeNull();
+    expect(vi.images[0].captionEn).toBeNull();
+  });
+
+  it('cột không dịch lệch nhau thì báo lỗi kèm tên file, không gộp', () => {
+    const en = fixtureEn();
+    en.disease[0][4] = 'HIGH';
+    en.image[0][1] = 'https://example.org/khac.jpg';
+    const issues = mergeIssues(en);
+    expect(issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sheet: 'data_eng.xlsx · Disease',
+          message: expect.stringContaining('severity'),
+        }),
+        expect.objectContaining({
+          sheet: 'data_eng.xlsx · DiseaseImage',
+          message: expect.stringContaining('image_url'),
+        }),
+      ]),
+    );
+  });
+
+  it('thiếu hoặc thừa mã so với bản tiếng Việt thì báo lỗi', () => {
+    const en = fixtureEn();
+    en.mapping[1][3] = 'Ngo___Khac';
+    const issues = mergeIssues(en);
+    expect(issues.map((i) => i.message)).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('Thiếu class_code "Ngo___Healthy"'),
+        expect.stringContaining('Thừa class_code "Ngo___Khac"'),
+      ]),
+    );
   });
 });

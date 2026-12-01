@@ -5,3 +5,24 @@ python-multipart==0.0.34
 pillow==13.0.0
 numpy==2.4.6
 torch==2.15.0
+
+# Lớp lọc ảnh CLIP (OQ-86, TD-43), thêm 02/12/2026. Ghim cả gói kéo theo, mọi bản đã ra trước 18/11/2026
+# (hơn 2 tuần). torchvision phải khớp torch ở trên.
+open_clip_torch==4.2.2
+torchvision==0.29.2
+timm==1.0.31
+huggingface_hub==2.4.0
+hf-xet==1.8.0
+safetensors==0.8.0
+tiktoken==0.14.0
+regex==2026.11.15
+ftfy==6.3.1
+wcwidth==0.9.4
+tqdm==4.70.1
+PyYAML==6.0.3
+httpx2==2.16.2
+httpcore2==2.16.2
+truststore==0.10.5
+requests==2.34.2
+charset-normalizer==3.5.2
+urllib3==2.8.0

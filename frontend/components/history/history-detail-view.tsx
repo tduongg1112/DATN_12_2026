@@ -13,13 +13,38 @@ import {
   ResultPhotoCard,
   ResultSkeleton,
 } from "@/components/diagnosis/result-cards"
+import { UserPageShell } from "@/components/layout/page-shells"
 import { Card } from "@/components/ui/card"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { DIAGNOSIS_TEXT, formatDiagnosisTime } from "@/lib/diagnosis/text"
-import { HISTORY_TEXT as T } from "@/lib/history/text"
+import { HISTORY_TEXT } from "@/lib/history/text"
+import { useDocumentTitle, useText } from "@/lib/i18n"
 import { parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
+
+/**
+ * Khung trang S2 (client, để đổi theo ngôn ngữ): breadcrumb "Lịch sử tra cứu › Chi tiết tra cứu"
+ * ở thanh trên (DS 6.5 bản 2.1) và tiêu đề tab trình duyệt (`useDocumentTitle`).
+ */
+export function HistoryDetailShell({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const T = useText(HISTORY_TEXT)
+  useDocumentTitle(T.DETAIL_TITLE)
+  return (
+    <UserPageShell
+      breadcrumb={[
+        { label: T.PAGE_TITLE, href: ROUTES.history },
+        { label: T.DETAIL_TITLE },
+      ]}
+    >
+      {children}
+    </UserPageShell>
+  )
+}
 
 /**
  * Page header của S2 (DS 6.5 bản 2.1, DS2-24): nút quay lại (về trang trước trong app, giữ bộ
@@ -27,6 +52,7 @@ import type { DiagnosisResult } from "@/lib/types/diagnosis"
  * khi đã có dữ liệu. Không có nút: hàng nút nằm cuối card kết quả.
  */
 export function HistoryDetailHeader({ description }: { description?: string }) {
+  const T = useText(HISTORY_TEXT)
   return (
     <PageHeader
       title={T.DETAIL_TITLE}
@@ -43,6 +69,8 @@ export function HistoryDetailHeader({ description }: { description?: string }) {
  * bọc `<Suspense>`.
  */
 export function HistoryDetailView() {
+  const T = useText(HISTORY_TEXT)
+  const D = useText(DIAGNOSIS_TEXT)
   const searchParams = useSearchParams()
   const id = parsePositiveId(searchParams.get("id"))
   const request = useApiRequest(
@@ -64,7 +92,7 @@ export function HistoryDetailView() {
           <EmptyState
             illustration="not-found"
             icon={History}
-            message={DIAGNOSIS_TEXT.NOT_FOUND}
+            message={D.NOT_FOUND}
             secondaryAction={{ label: T.BACK_TO_HISTORY, href: ROUTES.history }}
           />
         </Card>
@@ -96,15 +124,16 @@ export function HistoryDetailView() {
  * ảnh gốc; nút chính của lượt `UNCERTAIN` là "Chẩn đoán lại" (C4 7c); lưu ý chỉ có câu tham khảo.
  */
 function DetailContent({ result }: { result: DiagnosisResult }) {
+  const D = useText(DIAGNOSIS_TEXT)
   return (
     <>
       <HistoryDetailHeader
-        description={DIAGNOSIS_TEXT.LOOKUP_AT(formatDiagnosisTime(result.createdAt))}
+        description={D.LOOKUP_AT(formatDiagnosisTime(result.createdAt))}
       />
       <ResultDetail
         result={result}
-        uncertainLabel={DIAGNOSIS_TEXT.DIAGNOSE_AGAIN}
-        notes={[DIAGNOSIS_TEXT.DISCLAIMER]}
+        uncertainLabel={D.DIAGNOSE_AGAIN}
+        notes={[D.DISCLAIMER]}
         photo={<PhotoSwitcher result={result} />}
       />
     </>
@@ -118,6 +147,8 @@ type PhotoKind = "processed" | "original"
  * bo 8, đổi bằng `Segmented` (DS 7.7) dưới ảnh. Không đặt tag dạng kết quả trên ảnh.
  */
 function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
+  const T = useText(HISTORY_TEXT)
+  const D = useText(DIAGNOSIS_TEXT)
   const [kind, setKind] = React.useState<PhotoKind>("processed")
   const photo =
     kind === "processed"
@@ -139,7 +170,7 @@ function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
         ]}
         value={kind}
         onChange={setKind}
-        label={DIAGNOSIS_TEXT.RESULT_IMAGE}
+        label={D.RESULT_IMAGE}
       />
     </ResultPhotoCard>
   )

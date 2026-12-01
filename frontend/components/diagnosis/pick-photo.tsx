@@ -11,8 +11,14 @@ import {
 
 import { ImageDropzone } from "@/components/ds/image-dropzone"
 import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardHeading, CardTitle } from "@/components/ui/card"
-import { CAPTURE_GUIDE, DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
+import {
+  Card,
+  CardDescription,
+  CardHeading,
+  CardTitle,
+} from "@/components/ui/card"
+import { CAPTURE_GUIDE, DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
+import { useText } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { StepLayout } from "./step-card"
@@ -41,6 +47,7 @@ export function PhotoSource({
   busy: boolean
   className?: string
 }) {
+  const T = useText(DIAGNOSIS_TEXT)
   return (
     <div className={cn("min-w-0", className)}>
       <Card className="hidden md:flex">
@@ -95,6 +102,8 @@ export function PhotoSource({
  * `type-body text-fg-subtle`, các mục cách nhau 20. Mô tả từng mục hiện là chữ tạm (C6).
  */
 export function CaptureGuide({ className }: { className?: string }) {
+  const T = useText(DIAGNOSIS_TEXT)
+  const guide = useText(CAPTURE_GUIDE)
   return (
     <Card className={className}>
       <CardHeading>
@@ -102,7 +111,7 @@ export function CaptureGuide({ className }: { className?: string }) {
         <CardDescription>{T.GUIDE_HINT}</CardDescription>
       </CardHeading>
       <ul className="m-0 grid list-none gap-5 border-t border-line-subtlest p-0 pt-4 md:max-lg:grid-cols-2 md:max-lg:gap-x-6">
-        {CAPTURE_GUIDE.map((item, i) => {
+        {guide.map((item, i) => {
           const Icon = GUIDE_ICONS[i]
           return (
             <li key={item.title} className="flex items-start gap-4">
@@ -111,7 +120,9 @@ export function CaptureGuide({ className }: { className?: string }) {
               </span>
               <div className="grid min-w-0 gap-1">
                 <h3 className="m-0 type-subsection text-fg">{item.title}</h3>
-                <p className="m-0 type-body text-fg-subtle">{item.description}</p>
+                <p className="m-0 type-body text-fg-subtle">
+                  {item.description}
+                </p>
               </div>
             </li>
           )

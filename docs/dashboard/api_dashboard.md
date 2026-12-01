@@ -3,6 +3,7 @@
 > **Trạng thái:** REVIEWED (build-first; Dương duyệt 30/11) · Sinh từ `specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12 · Định dạng response và lỗi theo TD-05 (đã chốt)
 > Câu có trong specs hoặc C4 được chép nguyên văn. Câu và giá trị **Claude soạn** (nguồn không có) đánh dấu ✎, Dương duyệt theo đề xuất ngày 30/11 (OQ-61 → OQ-65). Điểm kỹ thuật: TD-34 (chốt 27/11), TD-35 (chốt 30/11).
 > **[AI]** Nhóm chỉ số "Chất lượng mô hình" cần nhóm AI xem (specs mục 8). Ngưỡng độ tin cậy 0.9 theo model card (OQ-68, chốt 26/11 cho bản build; ngưỡng cuối cùng nhóm chốt sau).
+> **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi
 

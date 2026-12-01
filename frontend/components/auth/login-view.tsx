@@ -21,6 +21,7 @@ import { ROUTES } from "@/lib/navigation"
 import { AuthCardHeader, AuthSwitchLine, LabeledDivider } from "./auth-card"
 import { GoogleButton } from "./google-button"
 import { useAuthRedirect, withNext } from "./use-auth-redirect"
+import { UI_TEXT, useDocumentTitle, useText } from "@/lib/i18n"
 
 type LoginField = "email" | "password"
 
@@ -29,24 +30,25 @@ type LoginField = "email" | "password"
  * Khuôn Xác thực (DS 6.6): logo, tiêu đề, nút Google, "hoặc", form, dòng sang đăng ký.
  */
 export function LoginView() {
+  const T = useText(AUTH_TEXT)
+  const ui = useText(UI_TEXT)
+  useDocumentTitle(T.LOGIN)
   const { ready, next } = useAuthRedirect()
   const searchParams = useSearchParams()
   const googleFailed = searchParams.get("error") === "google"
 
-  if (!ready) return <PageSkeleton label="Đang kiểm tra phiên đăng nhập" />
+  if (!ready) return <PageSkeleton label={ui.CHECKING_SESSION} />
 
   return (
     <>
-      <AuthCardHeader title="Đăng nhập" />
+      <AuthCardHeader title={T.LOGIN} />
       <div className="grid gap-6">
         <GoogleButton next={next} />
-        <LabeledDivider>hoặc</LabeledDivider>
-        <LoginForm
-          initialError={googleFailed ? AUTH_TEXT.GOOGLE_FAILED : null}
-        />
+        <LabeledDivider>{T.OR}</LabeledDivider>
+        <LoginForm initialError={googleFailed ? T.GOOGLE_FAILED : null} />
         <AuthSwitchLine
-          prompt="Chưa có tài khoản?"
-          linkLabel="Tạo tài khoản"
+          prompt={T.NO_ACCOUNT}
+          linkLabel={T.CREATE_ACCOUNT}
           href={withNext(ROUTES.register, next)}
         />
       </div>
@@ -55,6 +57,7 @@ export function LoginView() {
 }
 
 function LoginForm({ initialError }: { initialError: string | null }) {
+  const T = useText(AUTH_TEXT)
   const { signIn } = useAuth()
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
@@ -101,7 +104,7 @@ function LoginForm({ initialError }: { initialError: string | null }) {
     <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
       <TextField
         id="email"
-        label="Email"
+        label={T.EMAIL}
         type="email"
         size="lg"
         inputMode="email"
@@ -112,7 +115,7 @@ function LoginForm({ initialError }: { initialError: string | null }) {
       />
       <PasswordField
         id="password"
-        label="Mật khẩu"
+        label={T.PASSWORD}
         size="lg"
         autoComplete="current-password"
         value={password}
@@ -121,7 +124,7 @@ function LoginForm({ initialError }: { initialError: string | null }) {
       />
       <FormError message={formError} />
       <Button type="submit" size="lg" className="w-full" loading={submitting}>
-        Đăng nhập
+        {T.LOGIN}
       </Button>
     </form>
   )

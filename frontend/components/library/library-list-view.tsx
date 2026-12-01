@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { libraryApi } from "@/lib/api/library"
+import { pickText, useLocale, useText } from "@/lib/i18n"
 import { LIBRARY_PAGE_SIZE, LIBRARY_TEXT } from "@/lib/library/text"
 import { libraryHref, parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { DiseaseCard as DiseaseCardData } from "@/lib/types/library"
@@ -43,6 +44,8 @@ const GRID_CLASS =
  * trang phải bọc `<Suspense>`.
  */
 export function LibraryListView() {
+  const T = useText(LIBRARY_TEXT)
+  const locale = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
   const crops = useApiRequest("crops", (signal) => libraryApi.crops(signal))
@@ -55,7 +58,9 @@ export function LibraryListView() {
   const cropId = cropUnknown ? null : urlCropId
   // URL gõ tay dài quá giới hạn của API thì chỉ lấy 100 ký tự đầu (OQ-37).
   const query = (searchParams.get("q") ?? "").trim().slice(0, QUERY_MAX_LENGTH)
-  const filterKey = `${cropId ?? "all"}|${query}`
+  // Có cả ngôn ngữ: đổi ngôn ngữ thì bỏ các trang "Xem thêm" đã tải bằng ngôn ngữ cũ (trang 1
+  // tự tải lại vì `useApiRequest` gắn ngôn ngữ vào khoá).
+  const filterKey = `${cropId ?? "all"}|${query}|${locale}`
 
   const [text, setText] = React.useState(query)
   const searchTimer = React.useRef<number | undefined>(undefined)
@@ -145,9 +150,14 @@ export function LibraryListView() {
         ],
       })
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
-        tone: "danger",
-      })
+      notify(
+        isApiError(error)
+          ? error.message
+          : pickText(CLIENT_ERRORS).INTERNAL_ERROR,
+        {
+          tone: "danger",
+        }
+      )
     } finally {
       setLoadingMore(false)
     }
@@ -174,9 +184,9 @@ export function LibraryListView() {
         <EmptyState
           illustration="search-empty"
           icon={SearchX}
-          message={LIBRARY_TEXT.NO_MATCH}
+          message={T.NO_MATCH}
           action={{
-            label: LIBRARY_TEXT.DIAGNOSE_BY_IMAGE,
+            label: T.DIAGNOSE_BY_IMAGE,
             href: ROUTES.diagnose,
           }}
         />
@@ -206,7 +216,7 @@ export function LibraryListView() {
             loading={loadingMore}
             onClick={handleLoadMore}
           >
-            {LIBRARY_TEXT.LOAD_MORE}
+            {T.LOAD_MORE}
           </Button>
         )}
       </>
@@ -217,13 +227,13 @@ export function LibraryListView() {
     // `grid-cols-1` (= minmax(0, 1fr)): hàng chip không xuống dòng không được nới rộng trang.
     <div className="grid grid-cols-1 gap-4 lg:gap-6">
       {/* Toolbar (DS 7.2, 7.7): ô tìm rộng 320 (mobile rộng hết), lọc loại cây bằng chip
-          "Tất cả" + chip sổ "Chọn loại cây" (DS2-19). */}
+       * "Tất cả" + chip sổ "Chọn loại cây" (DS2-19). */}
       <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4">
         <SearchField
           value={text}
           onChange={handleTextChange}
-          label={LIBRARY_TEXT.SEARCH_LABEL}
-          clearLabel={LIBRARY_TEXT.CLEAR_SEARCH}
+          label={T.SEARCH_LABEL}
+          clearLabel={T.CLEAR_SEARCH}
           maxLength={QUERY_MAX_LENGTH}
           className="md:flex-none"
         />
@@ -233,9 +243,9 @@ export function LibraryListView() {
             options={cropOptions}
             value={cropId}
             onChange={(next) => applyFilter({ cropId: next, q: text })}
-            label={LIBRARY_TEXT.CROP_FILTER_LABEL}
-            allLabel={LIBRARY_TEXT.ALL_CROPS}
-            placeholder={LIBRARY_TEXT.CHOOSE_CROP}
+            label={T.CROP_FILTER_LABEL}
+            allLabel={T.ALL_CROPS}
+            placeholder={T.CHOOSE_CROP}
             className="min-w-0"
           />
         ) : (
@@ -249,9 +259,10 @@ export function LibraryListView() {
 
 /** Khung chờ đúng hình lưới thẻ có ảnh (DS 7.15). */
 export function LibraryListSkeleton() {
+  const T = useText(LIBRARY_TEXT)
   return (
     <div role="status" aria-live="polite" className={GRID_CLASS}>
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2, 3].map((i) => (
         // Đúng hình thẻ `tile` bản 2.1: padding 12, tên, loại cây, mô tả, tag mức nguy hại.
         <Card key={i} className="gap-3 p-3 md:p-3">

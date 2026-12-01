@@ -12,10 +12,12 @@ import { useRecordPageVisit } from "@/lib/navigation-history"
 import { cn } from "@/lib/utils"
 
 import { ContentBar } from "./content-bar"
+import { LanguageToggle } from "./language-toggle"
 import { MobileBar } from "./mobile-bar"
 import { PageBreadcrumbProvider } from "./page-breadcrumb"
 import { AppSidebar, type AppArea } from "./sidebar"
 import { useSidebarCollapsed } from "./sidebar-state"
+import { useText } from "@/lib/i18n"
 
 interface ShellProps {
   title?: string
@@ -51,6 +53,7 @@ function AppFrame({
   breadcrumb?: BreadcrumbItem[]
   children: React.ReactNode
 }) {
+  const userNav = useText(USER_NAV)
   const { user } = useAuth()
   const unreadCount = useUnreadCount(user !== null && user !== undefined)
   const [collapsed, toggle] = useSidebarCollapsed()
@@ -80,7 +83,7 @@ function AppFrame({
             </div>
           </main>
         </div>
-        {area === "user" && <MobileDock items={USER_NAV} />}
+        {area === "user" && <MobileDock items={userNav} />}
       </div>
     </PageBreadcrumbProvider>
   )
@@ -140,12 +143,20 @@ export function AdminPageShell({
  * và bóng `shadow-card` (DS 7.8 bản 2.1), bo 16,
  * padding 32 (mobile 24). Logo, tiêu đề và nội dung do từng màn vẽ trong card
  * (design_system/screens/auth.md).
+ * Nút đổi ngôn ngữ ở góc trên phải màn, ngoài card, cách mép 16 (< 768) hoặc 24 (≥ 768) cộng
+ * safe-area (DS 7.20, design_system/screens/i18n.md T3). Nút nằm trên một hàng riêng để không
+ * đè lên card khi màn thấp; card căn giữa phần còn lại.
  */
 export function FormShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 pt-[calc(32px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
-      <div className="w-full max-w-110 rounded-2xl border border-line-card bg-surface p-6 shadow-card md:p-8">
-        {children}
+    <main className="flex min-h-dvh flex-col bg-canvas px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:px-6 md:pt-[calc(24px+env(safe-area-inset-top,0px))]">
+      <div className="flex justify-end">
+        <LanguageToggle />
+      </div>
+      <div className="flex flex-1 items-center justify-center pt-4">
+        <div className="w-full max-w-110 rounded-2xl border border-line-card bg-surface p-6 shadow-card md:p-8">
+          {children}
+        </div>
       </div>
     </main>
   )

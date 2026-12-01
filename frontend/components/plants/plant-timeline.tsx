@@ -1,14 +1,17 @@
+"use client"
+
 import Link from "next/link"
 import { Activity, NotebookPen, type LucideIcon } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { ResultStatus } from "@/components/ds/result-status"
 import { formatPercent } from "@/lib/diagnosis/text"
+import { useText } from "@/lib/i18n"
 import { historyDetailHref } from "@/lib/navigation"
 import {
   formatDate,
   MANUAL_STATUS_LABEL,
-  PLANTS_TEXT as T,
+  PLANTS_TEXT,
   todayInput,
 } from "@/lib/plants/text"
 import type { PlantDetail } from "@/lib/types/plants"
@@ -31,6 +34,7 @@ type Entry =
  * chẩn đoán, cập nhật tình trạng là ngày tạo theo giờ máy.
  */
 export function PlantTimeline({ plant }: { plant: PlantDetail }) {
+  const T = useText(PLANTS_TEXT)
   const entries: Entry[] = [
     ...plant.diagnoses.map((item) => ({
       kind: "diagnosis" as const,
@@ -128,11 +132,13 @@ function DiagnosisEntry({ item }: { item: PlantDetail["diagnoses"][number] }) {
 
 /** Ghi chú chăm sóc hoặc cập nhật tình trạng. */
 function LogEntry({ item }: { item: PlantDetail["logs"][number] }) {
+  const T = useText(PLANTS_TEXT)
+  const statusLabel = useText(MANUAL_STATUS_LABEL)
   if (item.logType === "STATUS_CHANGE" && item.statusAfter) {
     return (
       <p className="m-0 flex items-center gap-3 py-2 type-subsection text-fg">
         <IconTile icon={Activity} />
-        {T.STATUS_CHANGED(MANUAL_STATUS_LABEL[item.statusAfter])}
+        {T.STATUS_CHANGED(statusLabel[item.statusAfter])}
       </p>
     )
   }

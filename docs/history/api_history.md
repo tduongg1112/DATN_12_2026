@@ -3,6 +3,7 @@
 > **Trạng thái:** REVIEWED (build-first 23/11, review lại ở giai đoạn test) · Sinh từ `specs_history.md` v0.3 · Định dạng response và lỗi theo TD-05 (đã chốt)
 > Câu có trong specs hoặc C4 được chép nguyên văn. Câu và giá trị **Claude soạn** (nguồn không có) đánh dấu ✎, Dương đã duyệt ngày 23/11 (OQ-42, OQ-43, OQ-44). Điểm kỹ thuật: TD-27 (chốt 23/11).
 > **Code:** DONE (build-first, 23/11). Backend `backend/src/modules/diagnosis/history/` (`history.controller.ts`, `history.service.ts`), test `test/history.e2e-spec.ts`. Frontend `frontend/components/history/`.
+> **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi của lần build này
 

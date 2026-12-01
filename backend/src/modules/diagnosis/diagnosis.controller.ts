@@ -7,6 +7,8 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
+import type { Locale } from '../../common/i18n/locale.js';
+import { ReqLocale } from '../../common/i18n/req-locale.decorator.js';
 import type { AuthUser } from '../../common/auth/auth-user.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
@@ -37,9 +39,10 @@ export class DiagnosisController {
   create(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateDiagnosisDto,
+    @ReqLocale() locale: Locale,
     @UploadedFiles() files?: DiagnosisUploadFiles,
   ): Promise<CreateDiagnosisResult> {
-    return this.diagnosis.create(user.id, dto, files);
+    return this.diagnosis.create(user.id, dto, files, locale);
   }
 
   /** D2 (US-05, US-08). */
@@ -47,7 +50,8 @@ export class DiagnosisController {
   getOne(
     @CurrentUser() user: AuthUser,
     @Param() params: DiagnosisIdParam,
+    @ReqLocale() locale: Locale,
   ): Promise<DiagnosisResult> {
-    return this.diagnosis.getOwn(user.id, params.id);
+    return this.diagnosis.getOwn(user.id, params.id, locale);
   }
 }

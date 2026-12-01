@@ -16,7 +16,9 @@ import { cn } from "@/lib/utils"
 
 import { Alert } from "./alert"
 import { DateField } from "./date-field"
+import { TimeField } from "./time-field"
 import { IconButton } from "./icon-button"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 interface TextFieldProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -61,7 +63,11 @@ export function TextField({
         <input
           id={id}
           required={required}
-          className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS[size], trailing && "pr-11")}
+          className={cn(
+            FIELD_CONTROL_CLASS,
+            FIELD_SIZE_CLASS[size],
+            trailing && "pr-11"
+          )}
           aria-invalid={error ? true : undefined}
           aria-describedby={helpId}
           {...input}
@@ -123,6 +129,52 @@ export function DateTextField({
         onValueChange={onValueChange}
         min={min}
         max={max}
+        invalid={Boolean(error)}
+        aria-describedby={helpId}
+      />
+      {error ? (
+        <FieldError id={helpId}>{error}</FieldError>
+      ) : (
+        help && <FieldDescription id={helpId}>{help}</FieldDescription>
+      )}
+    </Field>
+  )
+}
+
+/**
+ * Ô giờ có nhãn cho biểu mẫu (DS 7.2, DS2-32): như `DateTextField` nhưng ô là `TimeField` dạng
+ * `hh:mm` 24 giờ có nút đồng hồ. Giá trị vào ra là `HH:mm` hoặc `""`.
+ */
+export function TimeTextField({
+  id,
+  label,
+  value,
+  onValueChange,
+  error,
+  help,
+  required,
+  className,
+}: {
+  id: string
+  label: string
+  value: string
+  onValueChange: (value: string) => void
+  error?: string
+  help?: string
+  required?: boolean
+  className?: string
+}) {
+  const message = error ?? help
+  const helpId = message ? `${id}-help` : undefined
+  return (
+    <Field invalid={Boolean(error)} className={className}>
+      <FieldLabel htmlFor={id} required={required}>
+        {label}
+      </FieldLabel>
+      <TimeField
+        id={id}
+        value={value}
+        onValueChange={onValueChange}
         invalid={Boolean(error)}
         aria-describedby={helpId}
       />
@@ -201,6 +253,7 @@ export function TextareaField({
 export function PasswordField(
   props: Omit<TextFieldProps, "type" | "trailing">
 ) {
+  const ui = useText(UI_TEXT)
   const [visible, setVisible] = React.useState(false)
   const Icon = visible ? EyeOff : Eye
   return (
@@ -209,7 +262,7 @@ export function PasswordField(
       type={visible ? "text" : "password"}
       trailing={
         <IconButton
-          label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          label={visible ? ui.HIDE_PASSWORD : ui.SHOW_PASSWORD}
           size="icon"
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}

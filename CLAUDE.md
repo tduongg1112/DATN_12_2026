@@ -58,7 +58,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 7. **Bảo mật.** Không đọc, in hay commit `.env`. Khoá cấu hình mới ghi vào `.env.example`. Không hard-code secret, mật khẩu, token.
 8. **Giao diện** theo `design_system/web/DESIGN_SYSTEM_WEB.md` (design system web v2.1), ở mọi bề rộng; mô tả màn hình ở `design_system/screens/<feature>.md`. Bộ `design_system/mobile/` chỉ dành cho bản app sau này, không áp vào `frontend/` (DS2-29). Gặp mâu thuẫn với thói quen mặc định thì design system thắng.
 9. **Không tự sửa** `.claude/`, `CLAUDE.md` và 3 file overview. Muốn sửa thì đề xuất trong bước `/review-code`, Dương duyệt mới sửa.
-10. **Ngôn ngữ.** Tài liệu, chú thích nghiệp vụ và chữ trên giao diện viết bằng tiếng Việt có dấu. Tên biến, hàm, bảng, cột, endpoint viết bằng tiếng Anh.
+10. **Ngôn ngữ.** Tài liệu và chú thích nghiệp vụ viết bằng tiếng Việt có dấu. Giao diện có hai ngôn ngữ (feature `i18n`, TD-40): bản tiếng Việt là bản gốc, chép đúng specs; bản tiếng Anh là bản dịch cùng nghĩa, đặt cạnh bản tiếng Việt trong cùng file chữ. Không viết chữ hiển thị thẳng trong component. Tên biến, hàm, bảng, cột, endpoint viết bằng tiếng Anh.
 
 ## 5. Quy trình và lệnh
 
@@ -80,7 +80,7 @@ Gặp CR (yêu cầu thay đổi) hoặc sửa lỗi trên feature đã xong: v�
 
 ## 6. Quy ước chung
 
-- **Feature**: tên thư mục dạng snake_case, gồm `auth`, `diagnosis`, `history`, `my_plants`, `disease_library`, `catalog`, `dashboard`. Bảng ánh xạ sang UC và Function List ở `docs/README.md`.
+- **Feature**: tên thư mục dạng snake_case, gồm `auth`, `diagnosis`, `history`, `my_plants`, `disease_library`, `catalog`, `dashboard`, và `i18n` (song ngữ Việt – Anh, cắt ngang mọi feature, từ 01/12). Bảng ánh xạ sang UC và Function List ở `docs/README.md`.
 - **Mã truy vết**: UC theo Chương 4 (UC01–UC07). Chức năng theo Function List v0.2 (AUTH-01, DIAG-04…). Trong specs, user story đánh số `US-xx`, quy tắc nghiệp vụ `BR-xx`. Câu hỏi mở `OQ-xx`, quyết định kỹ thuật `TD-xx`, lệch nguồn dữ liệu `DC-xx`.
 - **Git**: nhánh `main`. Commit theo Conventional Commits (`feat:`, `fix:`, `docs:`…), commit đầu tiên của repo đã theo kiểu này. Phát triển trực tiếp trên nhánh `tduong-dev`, không bắt buộc nhánh riêng cho feature (Dương chốt 21/11). Commit không thêm dòng `Co-Authored-By` của Claude. Chỉ commit hoặc push khi Dương yêu cầu.
 - **Người duyệt** mọi cổng chặn: Nguyễn Tùng Dương. Nhóm AI (Phan Lê Huy, Nguyễn Chí Hiếu) duyệt các phần đụng tới mô hình và AI service.

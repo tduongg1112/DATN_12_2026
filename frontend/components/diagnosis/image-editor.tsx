@@ -14,7 +14,8 @@ import {
   rotateEdit,
   type EditState,
 } from "@/lib/diagnosis/image-edit"
-import { DIAGNOSIS_TEXT as T } from "@/lib/diagnosis/text"
+import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
+import { formatDecimal, useLocale, useText } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type SetEdit = React.Dispatch<React.SetStateAction<EditState>>
@@ -43,6 +44,7 @@ export function ImageEditor({
   disabled?: boolean
   className?: string
 }) {
+  const T = useText(DIAGNOSIS_TEXT)
   const boxRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const dragRef = React.useRef<{ x: number; y: number } | null>(null)
@@ -157,6 +159,8 @@ export function EditTools({
   image: ImageBitmap
   onRetake: () => void
 }) {
+  const T = useText(DIAGNOSIS_TEXT)
+  const locale = useLocale()
   return (
     <div className="grid gap-4">
       <div
@@ -188,7 +192,7 @@ export function EditTools({
           label={T.ZOOM}
           value={edit.zoom}
           limits={EDIT_LIMITS.zoom}
-          format={(v) => `${v.toFixed(1)}×`}
+          format={(v) => `${formatDecimal(v, 1, locale)}×`}
           onValue={(zoom) =>
             onChange((prev) => normalizeEdit({ ...prev, zoom }, image))
           }

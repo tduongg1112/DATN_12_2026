@@ -3,6 +3,7 @@
 > **Trạng thái:** REVIEWED (build-first 23/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), Dương duyệt cùng ngày.** Danh sách màn, câu chữ và hành vi không đổi.
 > **v2.1 (30/11, DS2-24, DS2-25, DS2-28, P7):** S3 chuyển nút vào card thông tin; chip loại cây cỡ 40; ô ngày dùng `DateField`; thẻ cây theo DS 7.8 bản 2.1, không thêm dòng nhắc việc. Hành vi và API không đổi. **Đã làm ở R2d (1/12)**, xem "Ghi chú khi code bản 2.1".
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/my_plants.md`. Nguồn nghiệp vụ: `docs/my_plants/specs_my_plants.md` v0.2, phần hoãn của `specs_diagnosis.md` (BR-22 → BR-27) và `specs_history.md` (BR-06). API: `docs/my_plants/api_my_plants.md`.
+> **CR 01/12 (Dương yêu cầu; OQ-83 → OQ-85, DS2-32):** S3 card "Bệnh đang mắc": tag mức độ nguy hại cùng dòng với tên bệnh; nút "Nhắc tôi kiểm tra lại" đổi thành "Đặt lịch nhắc" và H4 thành form loại, ngày, giờ, ghi chú; card "Lịch nhắc" có icon loại mới và dòng ghi chú; H2 có thêm "Bị bệnh lại"; H5 chỉ còn tưới, bón. Xem "Ghi chú khi code CR 01/12".
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 > Chữ đánh dấu ✎ là câu Claude soạn, Dương đã duyệt ngày 23/11 (OQ-51). Chữ không đánh dấu lấy từ C4 (UC02, UC03, UC04, Bảng 4.8) hoặc specs. **Đợt** theo TD-30.
 
@@ -12,7 +13,7 @@
 |---|---|---|---|---|---|
 | S1 | Cây trồng của tôi | `/plants` | Danh sách | 1 | US-01 · BR-01, 04, 12 |
 | S2 | Thêm cây | `/plants/new` (`?diagnosisId=` khi tạo từ kết quả) | Biểu mẫu 720 (M8) | 1 | US-02 · BR-02, 03 · diagnosis BR-22, 27 |
-| S3 | Chi tiết cây | `/plants/detail?id=` | Chi tiết | 1 (+ phần nhắc ở 2) | US-03 → 06, 08, 09 · BR-05 → 09, 11, 14 |
+| S3 | Chi tiết cây | `/plants/detail?id=` | Chi tiết | 1 (+ phần nhắc ở 2) | US-03 → 06, 08, 09, 12 · BR-05 → 09, 11, 14, 20 |
 | S4 | Sửa cây | `/plants/edit?id=` | như S2 | 1 | US-07 · BR-10 |
 | S5 | Lưu vào cây trồng của tôi | modal trên `/diagnose/result` và `/history/detail` | Modal nhập liệu 520 / sheet mobile (DS 7.11) | 1 | diagnosis US-06, BR-22, 23 · history BR-06 |
 | S6 | Thông báo | `/notifications` + chuông trên thanh trên vùng nội dung | Danh sách | 2 | US-10 · BR-17, 19 |
@@ -102,7 +103,7 @@
 > **Cập nhật v2.1 (30/11, DS2-24; đã làm ở R2d 1/12).** Thay page header và vị trí nút của v2 (quyết định 3 bên dưới). Giữ đúng các nút và câu chữ đang có, chỉ đổi chỗ:
 > - Thanh trên: breadcrumb "Cây trồng của tôi › {tên cây}" (chỉ hiện khi đã tải xong cây; đang tải, 404, lỗi thì thanh trên không có breadcrumb).
 > - Page header chỉ còn nút quay lại, tên cây L1 `type-page-title` và `HealthStatus` ngay cạnh tên. **Không có nút.**
-> - Card thông tin ở cột phải (dính khi cuộn), dưới `InfoList` (info row DS 7.9 bản 2.1): Primary L rộng hết "Chẩn đoán lại" → `/diagnose?plantId=`; hàng 2 nút Secondary Gray chia đôi "Cập nhật tình trạng" (chỉ khi được chuyển, OQ-47; không có thì nút còn lại rộng hết) và "Nhắc tôi kiểm tra lại"; đường chia `border-subtlest`; rồi "Chỉnh sửa" (Tertiary Gray) → S4 và "Xoá cây" (Tertiary Negative) → H1, chia đôi. Mọi nút cỡ L. Cột phải hẹp (4 cột) nên hai hàng nút chỉ chia đôi khi card đủ rộng (hàng Secondary Gray từ 448, hàng Tertiary từ 256), hẹp hơn thì xếp dọc để chữ không tràn (như hàng nút của `diagnosis` S5).
+> - Card thông tin ở cột phải (dính khi cuộn), dưới `InfoList` (info row DS 7.9 bản 2.1): Primary L rộng hết "Chẩn đoán lại" → `/diagnose?plantId=`; hàng 2 nút Secondary Gray chia đôi "Cập nhật tình trạng" (chỉ khi được chuyển, OQ-47; không có thì nút còn lại rộng hết) và "Đặt lịch nhắc" (trước 01/12: "Nhắc tôi kiểm tra lại"); đường chia `border-subtlest`; rồi "Chỉnh sửa" (Tertiary Gray) → S4 và "Xoá cây" (Tertiary Negative) → H1, chia đôi. Mọi nút cỡ L. Cột phải hẹp (4 cột) nên hai hàng nút chỉ chia đôi khi card đủ rộng (hàng Secondary Gray từ 448, hàng Tertiary từ 256), hẹp hơn thì xếp dọc để chữ không tràn (như hàng nút của `diagnosis` S5).
 > - Cột phải chỉ dính khi cả card vừa khung nhìn (DS 6.5 bản 2.1, như `diagnosis` S5); cao hơn thì cuộn cùng trang.
 > - "Thêm ghi chú" giữ ở header card "Dòng thời gian".
 > - Các card trái ("Bệnh đang mắc", "Lịch nhắc", "Dòng thời gian") tiêu đề L2 `type-section`; mục trong card dùng L3 `type-subsection` + `type-body`; meta `type-body text-fg-subtlest`. Cụ thể: tên bệnh và "Hướng xử lý" L3 (v2: `type-h4`, `type-body font-medium`); tiêu đề nhắc L3, dòng "Lần tới" meta 14 (v2: `type-footnote`).
@@ -112,13 +113,13 @@
 - **Page header:** nút quay lại (về trang trước trong app; mở thẳng thì về `/plants`); tiêu đề là tên cây `type-h3`, ngay sau tiêu đề là `HealthStatus` (DS 8). Bên phải: Tertiary Gray "Chỉnh sửa" → S4, Primary "Chẩn đoán lại" (C4 bước 8, 9a) → `/diagnose?plantId=`.
 - **Bố cục desktop (≥ 1024, khuôn Chi tiết, lưới 12 cột, khoảng cách 24):**
   - **Trái 8 cột** (nội dung):
-    1. Card ✎ "Bệnh đang mắc" (chỉ khi có `currentDisease`, OQ-46): tên bệnh `type-h4`, `SeverityPill`; ✎ "Hướng xử lý" (tiêu đề `type-body font-medium`) là danh sách đánh số như `diagnosis` S5; card header bên phải là link "Xem chi tiết bệnh" kèm `ArrowRight` 16 khi `detailAvailable` (DS 7.8).
-    2. Card ✎ "Lịch nhắc" (đợt 2, chỉ khi có nhắc đang bật, OQ-49): mỗi hàng là icon 20 trong ô tròn 40 nền `bg-neutral-subtlest` (`Stethoscope` kiểm tra lại, `Droplets` tưới, `Sprout` bón), tiêu đề `type-body font-medium`, dòng ✎ "Lần tới: HH:mm, dd/MM/yyyy" (nhắc lặp thêm ✎ "mỗi {n} ngày") `type-footnote text-fg-subtlest`. Hàng cách nhau đường liền `border-line-subtlest`. Chỉ xem.
+    1. Card ✎ "Bệnh đang mắc" (chỉ khi có `currentDisease`, OQ-46): tên bệnh `type-h4`, `SeverityPill` **cùng dòng, ngay sau tên bệnh, cách 12** (01/12; tên dài thì tag xuống dòng dưới); ✎ "Hướng xử lý" (tiêu đề `type-body font-medium`) là danh sách đánh số như `diagnosis` S5; card header bên phải là link "Xem chi tiết bệnh" kèm `ArrowRight` 16 khi `detailAvailable` (DS 7.8).
+    2. Card ✎ "Lịch nhắc" (đợt 2, chỉ khi có nhắc đang bật, OQ-49; gồm lịch nhắc mặc định BR-20): mỗi hàng là icon 20 trong ô tròn 40 nền `bg-neutral-subtlest` (`Stethoscope` kiểm tra lại, `Droplets` tưới, `Sprout` bón, `SprayCan` phun, bôi thuốc, `Bell` việc khác), tiêu đề `type-body font-medium`, dòng ✎ "Lần tới: HH:mm, dd/MM/yyyy" (nhắc lặp thêm ✎ "mỗi {n} ngày") `type-footnote text-fg-subtlest`, rồi ghi chú (nếu có, 01/12) `type-body text-fg-subtle` giữ xuống dòng. Hàng cách nhau đường liền `border-line-subtlest`. Chỉ xem.
     3. Card ✎ "Dòng thời gian" (`PlantTimeline`); card header bên phải là Secondary Gray S "Thêm ghi chú" (H3). Xem mục "Dòng thời gian".
   - **Phải 4 cột:** một card thông tin:
     - Ảnh đại diện 4:3 bo 8 (DS 5.3; không có ảnh: minh hoạ `image-missing`). `alt` ✎ "Ảnh của {tên cây}".
     - `InfoList` xếp nhãn trên giá trị (cột hẹp): ✎ "Loại cây", "Ngày trồng", "Vị trí hoặc ghi chú", "Chẩn đoán gần nhất". Hàng không có giá trị thì ẩn.
-    - Các nút Secondary Gray rộng hết, cách nhau 8: "Cập nhật tình trạng" (chỉ khi được chuyển, OQ-47) → H2; "Nhắc tôi kiểm tra lại" (đợt 2) → H4.
+    - Các nút Secondary Gray rộng hết, cách nhau 8: "Cập nhật tình trạng" (chỉ khi được chuyển, OQ-47) → H2; "Đặt lịch nhắc" (đợt 2; tên mới 01/12) → H4.
     - Cuối card, cách 16: Tertiary Negative "Xoá cây" rộng hết → H1.
 - **Tablet (768–1023):** một cột: card thông tin (ảnh và các hàng thông tin chia hai cột), bệnh đang mắc, lịch nhắc, dòng thời gian. Hàng nút ở page header.
 - **Mobile (< 768):** một cột như tablet, ảnh trên thông tin. "Chỉnh sửa" ở page header (xuống dòng dưới tiêu đề); "Chẩn đoán lại" là Primary L rộng hết dính đáy ngay trên dock.
@@ -132,7 +133,7 @@
 - Mỗi mục là hàng danh sách (DS 7.10), cách nhau đường liền `border-line-subtlest`:
   - **Lượt chẩn đoán:** ảnh 1:1 56 bo 8, tiêu đề như `history` (OQ-43) `type-body font-medium`, `ResultStatus`, độ tin cậy `type-body font-medium` bên phải. Cả hàng bấm được (hover `bg-item-hover` bo 8) sang `/history/detail?id=`.
   - **Ghi chú chăm sóc:** icon `NotebookPen` 20 trong ô tròn 40 nền `bg-neutral-subtlest`, ✎ "Ghi chú chăm sóc" `type-body font-medium`, nội dung `type-body` giữ xuống dòng, ảnh 1:1 64 bo 8 nếu có (mở ảnh lớn ở tab mới như hiện tại).
-  - **Cập nhật tình trạng:** icon `Activity` trong ô tròn 40, ✎ "Cập nhật tình trạng: {Đang điều trị | Đã khỏi}".
+  - **Cập nhật tình trạng:** icon `Activity` trong ô tròn 40, ✎ "Cập nhật tình trạng: {Đang điều trị | Đã khỏi | Bị bệnh lại}".
 - Rỗng: ✎ "Chưa có hoạt động nào." `type-body text-fg-subtle` trong card.
 
 ### Hộp thoại và sheet của S3
@@ -142,10 +143,10 @@ Khung theo DS 7.11 (đã có ở `ds/sheet.tsx`): modal 520 (nhập liệu) ho�
 | # | Mở từ | Nội dung | Kết quả |
 |---|---|---|---|
 | H1 Xoá cây (BR-11) | "Xoá cây" | `ConfirmDialog`: tiêu đề ✎ "Xoá cây {tên}?"; nội dung ✎ "Các lần chẩn đoán của cây vẫn được giữ trong lịch sử tra cứu. Nhật ký chăm sóc và lịch nhắc của cây sẽ bị xoá."; Secondary Gray "Huỷ", Primary Negative "Xoá cây" | Toast "Đã xoá cây", về S1 |
-| H2 Cập nhật tình trạng (BR-08) | "Cập nhật tình trạng" | Modal: chip "Đang điều trị", "Đã khỏi" (chỉ các lựa chọn được phép, OQ-47); Primary ✎ "Lưu" | Toast ✎ "Đã cập nhật tình trạng" (tone `success`); dòng thời gian có mục mới |
+| H2 Cập nhật tình trạng (BR-08) | "Cập nhật tình trạng" | Modal: chip "Đang điều trị", "Đã khỏi", ✎ "Bị bệnh lại" (chỉ các lựa chọn được phép, OQ-47, OQ-85: cây "Đã khỏi" chỉ có "Bị bệnh lại"); Primary ✎ "Lưu" | Toast ✎ "Đã cập nhật tình trạng" (tone `success`); dòng thời gian có mục mới; "Bị bệnh lại" thì card "Bệnh đang mắc" hiện lại và "Lịch nhắc" có lịch mặc định |
 | H3 Thêm ghi chú (BR-09) | "Thêm ghi chú" | Modal: ✎ "Nội dung" (`Textarea`, gợi ý "Phun thuốc lần 1" theo C4, bộ đếm 1000), ✎ "Ngày thực hiện" (`DateField` từ v2.1, DS2-28; mặc định hôm nay, `max` hôm nay), ✎ "Ảnh (tuỳ chọn)" (`ImagePicker`); Primary "Lưu". Thiếu nội dung: ✎ "Vui lòng nhập nội dung ghi chú" dưới ô | Toast ✎ "Đã thêm ghi chú" |
-| H4 Nhắc tôi kiểm tra lại (BR-14, đợt 2) | "Nhắc tôi kiểm tra lại" | Modal: chip ✎ "Sau 3 ngày", "Sau 7 ngày", "Sau 14 ngày"; Primary ✎ "Đặt nhắc" | Toast ✎ "Đã đặt nhắc kiểm tra lại"; card "Lịch nhắc" có mục mới |
-| H5 Gợi ý lịch nhắc (BR-18, diagnosis BR-26, đợt 2) | Sau S2, S5, chẩn đoán từ hồ sơ cây | Modal: tiêu đề ✎ "Gợi ý lịch nhắc"; mỗi gợi ý là `Checkbox` (mặc định đã chọn) với nhãn bên phải ✎ "Tưới nước mỗi {n} ngày", "Bón phân mỗi {n} ngày", "Kiểm tra lại sau {n} ngày"; Secondary Gray ✎ "Bỏ qua", Primary ✎ "Tạo lịch nhắc" | Toast ✎ "Đã tạo lịch nhắc" |
+| H4 Đặt lịch nhắc (BR-14, OQ-83; thay "Nhắc tôi kiểm tra lại" từ 01/12) | "Đặt lịch nhắc" | Modal: ✎ "Loại lịch nhắc" (`SelectField`, mặc định "Tưới nước"; thứ tự Tưới nước · Bón phân · Phun, bôi thuốc · Kiểm tra lại cây · Việc khác); hàng ✎ "Ngày nhắc" (`DateTextField`, `min` hôm nay, `max` +365 ngày) và ✎ "Giờ nhắc" (`TimeTextField`, DS2-32) cạnh nhau cách 8 từ 640 (dưới 640 xếp dọc), mặc định tròn giờ kế tiếp; ✎ "Ghi chú (tuỳ chọn)" (`Textarea` 3 dòng, bộ đếm 500, gợi ý ✎ "Ví dụ: Phun thuốc gốc đồng, pha 20 ml cho bình 8 lít"); Secondary Gray "Huỷ", Primary "Lưu". Lỗi dưới ô: ✎ "Vui lòng chọn ngày và giờ nhắc", ✎ "Thời gian nhắc phải sau thời điểm hiện tại"; lỗi theo trường của backend (`type`, `remindAt` → ô giờ, `note`) | Toast ✎ "Đã đặt lịch nhắc"; card "Lịch nhắc" có mục mới |
+| H5 Gợi ý lịch nhắc (BR-18, diagnosis BR-27, đợt 2) | Sau S2 và sau S5 khi tạo cây mới (chỉ khi có gợi ý) | Modal: tiêu đề ✎ "Gợi ý lịch nhắc"; mỗi gợi ý là `Checkbox` (mặc định đã chọn) với nhãn bên phải ✎ "Tưới nước mỗi {n} ngày", "Bón phân mỗi {n} ngày" (từ 01/12 không còn "Kiểm tra lại sau {n} ngày": lịch nhắc mặc định tự tạo, BR-20); Secondary Gray ✎ "Bỏ qua", Primary ✎ "Tạo lịch nhắc" | Toast ✎ "Đã tạo lịch nhắc" |
 | H6 Đã khỏi? (Bảng 4.8, OQ-48) | Lượt khoẻ được gắn vào cây đang bệnh hoặc đang điều trị | Alert dialog: tiêu đề ✎ "Cây đã khỏi bệnh?"; nội dung ✎ "Lần chẩn đoán này cho kết quả khoẻ mạnh. Chuyển {tên} sang "Đã khỏi"?"; Secondary Gray ✎ "Để sau", Primary "Đã khỏi" | Đồng ý: gọi P6 `RECOVERED` |
 
 Thứ tự khi có nhiều bước sau một lần lưu: H6 trước, rồi H5.
@@ -212,6 +213,12 @@ Chuông ──► S6 ── bấm thông báo có cây ──► S3
 - **S5, S6:** chỉ đổi class chữ (xem các khối v2.1 ở trên).
 - **`/profile`:** đã rà, không cần sửa (tiêu đề card mặc định L2, dòng lỗi `type-footnote` đúng DS 3.3).
 
+## Ghi chú khi code CR 01/12
+
+- Code: `components/plants/reminder-sheets.tsx` (`ReminderSheet` thay `RecheckSheet`), `plant-detail-view.tsx` (tag cùng dòng, icon `SprayCan`, dòng ghi chú, `key` mới mỗi lần mở H4 để giờ mặc định tính lại), `components/ds/time-field.tsx` + `TimeTextField` trong `components/ds/field.tsx` (DS2-32), chữ ở `lib/plants/text.ts` (`REMINDER_TYPE_LABEL`, `USER_REMINDER_TYPES`, `MANUAL_STATUS_LABEL.DISEASED`) và `lib/i18n/common-text.ts` (`UI_TEXT.TIME`).
+- Thời điểm nhắc ghép từ ngày và giờ theo giờ máy, gửi `toISOString()`; ô giờ và ô ngày căn đầu (`items-start`) để dòng lỗi của một ô không đẩy ô kia lệch.
+- Đã kiểm ở 1440, 390, 360 (không tràn ngang), cả tiếng Anh; ảnh ở `docs/my_plants/evidence/CR-0112_*.png`.
+
 ## Chữ Claude soạn (OQ-51, duyệt 23/11)
 
 - **S1:** "Chẩn đoán gần nhất: dd/MM/yyyy"
@@ -222,8 +229,9 @@ Chuông ──► S6 ── bấm thông báo có cây ──► S3
 - **Chẩn đoán từ cây:** "Chẩn đoán cho cây {tên}"
 - **S6:** "Thông báo" · "Thông báo, {n} chưa đọc" · "Đánh dấu tất cả đã đọc" · "Chưa có thông báo nào."
 - **Lỗi API mới:** `PLANT_STATUS_NOT_ALLOWED` "Không thể chuyển sang tình trạng này" · "Vui lòng nhập nội dung ghi chú" · "Ngày thực hiện không được sau hôm nay" · "Nội dung tối đa 1000 ký tự"
+- **CR 01/12 (✎, chờ duyệt):** "Bị bệnh lại" · "Loại lịch nhắc" · "Tưới nước", "Bón phân", "Phun, bôi thuốc", "Kiểm tra lại cây", "Việc khác" · "Ngày nhắc" · "Giờ nhắc" · "Ghi chú (tuỳ chọn)" · "Ví dụ: Phun thuốc gốc đồng, pha 20 ml cho bình 8 lít" · "Vui lòng chọn loại lịch nhắc" · "Vui lòng chọn ngày và giờ nhắc" · "Thời gian nhắc phải sau thời điểm hiện tại" · "Chỉ đặt được lịch nhắc trong vòng 365 ngày tới" · "Ghi chú tối đa 500 ký tự" · "Đã đặt lịch nhắc" · ô giờ: "hh:mm", "Chọn giờ", "Giờ không hợp lệ". "Đặt lịch nhắc" do Dương đặt.
 - **Nội dung thông báo nhắc:** `code/docs/my_plants/template_my_plants.md`
-- **Lấy từ C4, không phải soạn:** "Cây trồng của tôi", "Thêm cây", "Lưu", "Đã thêm cây", "Chẩn đoán lại", "Cập nhật tình trạng", "Đang điều trị", "Đã khỏi", "Thêm ghi chú", "Phun thuốc lần 1", "Chỉnh sửa", "Đã cập nhật", "Xoá cây", "Đã xoá cây", "Nhắc tôi kiểm tra lại", "Bạn chưa thêm cây nào", "Chẩn đoán ngay", "Vui lòng nhập tên gọi và chọn loại cây", "Lưu vào cây trồng của tôi", "Đã lưu vào hồ sơ cây", các nhãn tình trạng Bảng 4.8
+- **Lấy từ C4, không phải soạn:** "Cây trồng của tôi", "Thêm cây", "Lưu", "Đã thêm cây", "Chẩn đoán lại", "Cập nhật tình trạng", "Đang điều trị", "Đã khỏi", "Thêm ghi chú", "Phun thuốc lần 1", "Chỉnh sửa", "Đã cập nhật", "Xoá cây", "Đã xoá cây", "Nhắc tôi kiểm tra lại" (thay bằng "Đặt lịch nhắc" từ 01/12), "Bạn chưa thêm cây nào", "Chẩn đoán ngay", "Vui lòng nhập tên gọi và chọn loại cây", "Lưu vào cây trồng của tôi", "Đã lưu vào hồ sơ cây", các nhãn tình trạng Bảng 4.8
 
 ## Checklist (DS mục 11)
 

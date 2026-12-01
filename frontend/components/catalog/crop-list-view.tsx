@@ -26,7 +26,14 @@ import {
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
-import { CATALOG_TEXT as T } from "@/lib/catalog/text"
+import { CATALOG_TEXT, type CatalogText } from "@/lib/catalog/text"
+import {
+  formatCount,
+  useDocumentTitle,
+  useLocale,
+  useText,
+  type Localized,
+} from "@/lib/i18n"
 import { cropEditHref, cropNewHref } from "@/lib/navigation"
 import type { AdminCropItem } from "@/lib/types/catalog"
 import { cn } from "@/lib/utils"
@@ -43,15 +50,26 @@ import {
  * Cột bảng S4 (DS 7.10 bản 2.1, DS2-27; review v2.1 mục 5.7): tên, mã, mã lớp khoẻ mạnh trái;
  * số bệnh, trạng thái giữa; thao tác phải, tiêu đề ẩn.
  */
-const COLUMNS = defineTableColumns([
-  { key: "name", header: T.COL_CROP_NAME, align: "left" },
-  { key: "code", header: T.COL_CODE, align: "left" },
-  { key: "diseaseCount", header: T.COL_DISEASE_COUNT, align: "center" },
-  { key: "healthy", header: T.COL_HEALTHY, align: "left" },
-  { key: "status", header: T.COL_STATUS, align: "center" },
-  { key: "actions", header: T.COL_ACTIONS, align: "right", srOnlyHeader: true },
-])
-const COL = COLUMNS.byKey
+const cropColumns = (T: CatalogText) =>
+  defineTableColumns([
+    { key: "name", header: T.COL_CROP_NAME, align: "left" },
+    { key: "code", header: T.COL_CODE, align: "left" },
+    { key: "diseaseCount", header: T.COL_DISEASE_COUNT, align: "center" },
+    { key: "healthy", header: T.COL_HEALTHY, align: "left" },
+    { key: "status", header: T.COL_STATUS, align: "center" },
+    {
+      key: "actions",
+      header: T.COL_ACTIONS,
+      align: "right",
+      srOnlyHeader: true,
+    },
+  ])
+/** Tiêu đề cột theo ngôn ngữ; căn cột giống nhau ở mọi bản. */
+const COLUMNS: Localized<ReturnType<typeof cropColumns>> = {
+  vi: cropColumns(CATALOG_TEXT.vi),
+  en: cropColumns(CATALOG_TEXT.en),
+}
+const COL = COLUMNS.vi.byKey
 
 /**
  * S4 Danh mục loại cây (US-06; BR-11, 12; C4 2d, 3d1; design_system/screens/catalog.md): page
@@ -59,6 +77,10 @@ const COL = COLUMNS.byKey
  * (Dương chốt 27/11). Ẩn loại cây còn bệnh công khai thì hỏi xác nhận trước.
  */
 export function CropListView() {
+  const T = useText(CATALOG_TEXT)
+  const errorText = useText(CLIENT_ERRORS)
+  const columns = useText(COLUMNS)
+  useDocumentTitle(T.CROPS)
   const list = useApiRequest("admin-crops", (signal) =>
     catalogApi.crops(signal)
   )
@@ -76,7 +98,7 @@ export function CropListView() {
       setConfirm(null)
       list.reload()
     } catch (error) {
-      notify(isApiError(error) ? error.message : CLIENT_ERRORS.INTERNAL_ERROR, {
+      notify(isApiError(error) ? error.message : errorText.INTERNAL_ERROR, {
         tone: "danger",
       })
     } finally {
@@ -110,7 +132,7 @@ export function CropListView() {
           <Table framed={false}>
             <TableCaption>{T.CROPS}</TableCaption>
             <TableHeader>
-              <TableColumnHeads columns={COLUMNS.list} />
+              <TableColumnHeads columns={columns.list} />
             </TableHeader>
             <TableBody>
               {list.data.map((crop) => (
@@ -190,6 +212,7 @@ function RowActions({
   /** Danh sách thẻ dưới 1024: nút cỡ L (screens/catalog.md, DS 4.3). */
   large?: boolean
 }) {
+  const T = useText(CATALOG_TEXT)
   return (
     <div className="relative z-10 flex justify-end gap-1">
       <IconButton
@@ -221,6 +244,7 @@ function RowActions({
 }
 
 function HealthyCode({ code }: { code: string | null }) {
+  const T = useText(CATALOG_TEXT)
   return code ? (
     <span className="type-code text-fg-subtle">{code}</span>
   ) : (
@@ -233,6 +257,7 @@ function HealthyCode({ code }: { code: string | null }) {
  * cột "Tên" (DS 7.10 bản 2.1).
  */
 function CropRow(props: CropItemProps) {
+  const locale = useLocale()
   const { crop } = props
   return (
     <TableRow clickable media className={LINK_ROW_CLASS}>
@@ -251,7 +276,7 @@ function CropRow(props: CropItemProps) {
         <span className="type-code text-fg-subtle">{crop.code}</span>
       </TableCell>
       <TableCell align={COL.diseaseCount.align} className="tabular-nums">
-        {crop.diseaseCount}
+        {formatCount(crop.diseaseCount, locale)}
       </TableCell>
       <TableCell align={COL.healthy.align} className="whitespace-nowrap">
         <HealthyCode code={crop.healthyClassCode} />
@@ -268,6 +293,8 @@ function CropRow(props: CropItemProps) {
 
 /** Một loại cây trong danh sách thẻ (dưới 1024). */
 function CropListItem(props: CropItemProps) {
+  const T = useText(CATALOG_TEXT)
+  const locale = useLocale()
   const { crop } = props
   return (
     <li className={LIST_ITEM_CLASS}>
@@ -289,7 +316,7 @@ function CropListItem(props: CropItemProps) {
         <p className="m-0 type-body [overflow-wrap:anywhere] text-fg-subtlest">
           {[
             crop.code,
-            `${T.COL_DISEASE_COUNT} ${crop.diseaseCount}`,
+            `${T.COL_DISEASE_COUNT} ${formatCount(crop.diseaseCount, locale)}`,
             `${T.COL_HEALTHY} ${crop.healthyClassCode ?? T.UNASSIGNED}`,
           ].join(" · ")}
         </p>

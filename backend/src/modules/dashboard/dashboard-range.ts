@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../../common/exceptions/app.exception.js';
+import { registerMessages } from '../../common/i18n/messages.js';
 
 /*
  * Khoảng thời gian của dashboard (docs/dashboard/api_dashboard.md "Quy ước chung", OQ-61).
@@ -23,6 +24,11 @@ const MAX_RANGE_MS = DASHBOARD_MAX_DAYS * DAY_MS + HOUR_MS;
 export const DASHBOARD_MESSAGES = {
   RANGE_INVALID: 'Khoảng thời gian không hợp lệ (tối đa 366 ngày)',
 } as const;
+
+/** Bản tiếng Anh (TD-40, OQ-80): Claude dịch từ bản tiếng Việt, Dương cho làm 01/12. */
+registerMessages(DASHBOARD_MESSAGES, {
+  RANGE_INVALID: 'Invalid date range (up to 366 days)',
+});
 
 export function dashboardRangeInvalid(): AppException {
   return new AppException(

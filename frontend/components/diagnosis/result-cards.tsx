@@ -13,14 +13,16 @@ import { Card, CardBand, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useFitsViewport } from "@/hooks/use-fits-viewport"
 import {
-  DIAGNOSIS_TEXT as T,
+  DIAGNOSIS_TEXT,
   formatPercent,
   RESULT_STATUS_DISPLAY,
   RETAKE_TIPS,
   textLines,
+  type DiagnosisText,
 } from "@/lib/diagnosis/text"
 import { formatInfoDateTime } from "@/lib/history/dates"
 import { HISTORY_TEXT } from "@/lib/history/text"
+import { useText } from "@/lib/i18n"
 import { PATHOGEN_GROUP_LABEL } from "@/lib/library/text"
 import { diagnoseHref, diseaseDetailHref } from "@/lib/navigation"
 import { PLANTS_TEXT } from "@/lib/plants/text"
@@ -37,7 +39,10 @@ import { SaveToPlant } from "../plants/save-to-plant"
 /** Hiện tối đa 4 dòng đầu của triệu chứng (design_system/screens/diagnosis.md S5). */
 const SYMPTOM_LINES = 4
 
-const BAND_ICON: Record<ResultType, React.ComponentType<{ "aria-hidden"?: boolean }>> = {
+const BAND_ICON: Record<
+  ResultType,
+  React.ComponentType<{ "aria-hidden"?: boolean }>
+> = {
   DISEASE: CircleAlert,
   HEALTHY: CircleCheck,
   UNCERTAIN: CircleHelp,
@@ -51,11 +56,12 @@ export interface ResultLink {
 /**
  * Nút của màn kết quả. `DISEASE`: "Xem chi tiết bệnh" (khi mở được) + "Chẩn đoán lại".
  * Còn lại một nút chính: màn kết quả chẩn đoán dùng "Chụp lại" cho `UNCERTAIN` (C4 12d);
- * lịch sử dùng "Chẩn đoán lại" (C4 7c).
+ * lịch sử dùng "Chẩn đoán lại" (C4 7c). `T` là bản chữ theo ngôn ngữ đang dùng.
  */
 export function resultLinks(
   result: DiagnosisResult,
-  uncertainLabel: string
+  uncertainLabel: string,
+  T: DiagnosisText
 ): { primary: ResultLink | null; secondary: ResultLink | null } {
   const again = diagnoseHref(result.crop.id)
   const disease = result.predictions[0]?.disease ?? null
@@ -131,10 +137,11 @@ export function ResultDetail({
   /** Kết quả gắn cây ngay lúc chẩn đoán từ hồ sơ cây (chỉ có khi vừa chẩn đoán xong). */
   plantLink?: PlantLink | null
 }) {
-  const { primary, secondary } = resultLinks(result, uncertainLabel)
+  const T = useText(DIAGNOSIS_TEXT)
+  const { primary, secondary } = resultLinks(result, uncertainLabel, T)
   const [rightRef, sticky] = useFitsViewport<HTMLDivElement>()
-  const reading = readingCards(result)
-  const possibilities = possibilitiesCard(result)
+  const reading = readingCards(result, T)
+  const possibilities = possibilitiesCard(result, T)
 
   return (
     <>
@@ -168,7 +175,9 @@ export function ResultDetail({
             plantLink={plantLink}
             className="max-lg:order-2"
           />
-          {possibilities && <div className="min-w-0 max-lg:order-3">{possibilities}</div>}
+          {possibilities && (
+            <div className="min-w-0 max-lg:order-3">{possibilities}</div>
+          )}
           <LookupInfoCard result={result} className="max-lg:order-5" />
           <div className="grid gap-1 max-lg:order-6">
             {notes.map((note) => (
@@ -208,9 +217,12 @@ function ResultSummaryCard({
   plantLink: PlantLink | null
   className?: string
 }) {
+  const T = useText(DIAGNOSIS_TEXT)
+  const plants = useText(PLANTS_TEXT)
+  const retakeTips = useText(RETAKE_TIPS)
+  const status = useText(RESULT_STATUS_DISPLAY)[result.resultType]
   const top = result.predictions[0]
   const disease = top?.disease ?? null
-  const status = RESULT_STATUS_DISPLAY[result.resultType]
   const Icon = BAND_ICON[result.resultType]
   const cropTag = <Tag>{result.crop.name}</Tag>
 
@@ -245,7 +257,7 @@ function ResultSummaryCard({
       <>
         <h2 className="m-0 type-h2 font-bold text-fg">{T.UNCERTAIN_TITLE}</h2>
         <div className="flex flex-wrap gap-2">{cropTag}</div>
-        <BulletList items={RETAKE_TIPS} />
+        <BulletList items={retakeTips} />
       </>
     )
   }
@@ -276,7 +288,7 @@ function ResultSummaryCard({
             <SaveToPlant
               result={result}
               plantLink={plantLink}
-              label={PLANTS_TEXT.SAVE_TO_PLANT_SHORT}
+              label={plants.SAVE_TO_PLANT_SHORT}
               size="lg"
               className="w-full"
             />
@@ -305,7 +317,10 @@ function ResultSummaryCard({
  * ẩn card); `UNCERTAIN` là "Các khả năng để tham khảo" (mọi dự đoán, kèm dòng "Chỉ để tham
  * khảo, chưa phải kết luận.", BR-17). Mỗi dòng: tên, % đậm, thanh mảnh cao 6 (DS 7.16).
  */
-function possibilitiesCard(result: DiagnosisResult): React.ReactNode {
+function possibilitiesCard(
+  result: DiagnosisResult,
+  T: DiagnosisText
+): React.ReactNode {
   const uncertain = result.resultType === "UNCERTAIN"
   const items = uncertain ? result.predictions : result.predictions.slice(1)
   if (items.length === 0) return null
@@ -328,7 +343,8 @@ function possibilitiesCard(result: DiagnosisResult): React.ReactNode {
  * (trống thì ẩn); `UNCERTAIN` không có.
  */
 function readingCards(
-  result: DiagnosisResult
+  result: DiagnosisResult,
+  T: DiagnosisText
 ): { key: string; node: React.ReactNode }[] {
   const disease = result.predictions[0]?.disease ?? null
   if (result.resultType === "DISEASE" && disease) {
@@ -389,8 +405,10 @@ function LookupInfoCard({
   result: DiagnosisResult
   className?: string
 }) {
+  const T = useText(DIAGNOSIS_TEXT)
+  const H = useText(HISTORY_TEXT)
+  const pathogenGroup = useText(PATHOGEN_GROUP_LABEL)
   const disease = result.predictions[0]?.disease ?? null
-  const H = HISTORY_TEXT
   const rows: { term: string; value: string }[] = [
     { term: H.CROP, value: result.crop.name },
     ...(result.plant ? [{ term: H.PLANT, value: result.plant.name }] : []),
@@ -399,7 +417,7 @@ function LookupInfoCard({
       ? [
           {
             term: H.PATHOGEN_GROUP,
-            value: PATHOGEN_GROUP_LABEL[disease.pathogenGroup],
+            value: pathogenGroup[disease.pathogenGroup],
           },
         ]
       : []),
@@ -423,6 +441,7 @@ function LookupInfoCard({
  * mảnh cao 6 (rãnh `bg-neutral`, phần đầy `bg-indicator-neutral`; trang trí, số đã đủ nghĩa).
  */
 function PredictionList({ items }: { items: DiagnosisPrediction[] }) {
+  const T = useText(DIAGNOSIS_TEXT)
   return (
     <ul className="m-0 grid list-none gap-3 p-0">
       {items.map((p) => {
@@ -437,7 +456,10 @@ function PredictionList({ items }: { items: DiagnosisPrediction[] }) {
                 {percent}
               </span>
             </div>
-            <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-neutral">
+            <div
+              aria-hidden
+              className="h-1.5 overflow-hidden rounded-full bg-neutral"
+            >
               <span
                 className="block h-full rounded-full bg-indicator-neutral"
                 style={{ width: percent }}
@@ -486,7 +508,9 @@ export function NumberedList({ items }: { items: string[] }) {
  */
 export function ResultPhotoCard({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="gap-3 p-4 md:max-w-128 md:p-4 lg:max-w-none">{children}</Card>
+    <Card className="gap-3 p-4 md:max-w-128 md:p-4 lg:max-w-none">
+      {children}
+    </Card>
   )
 }
 
@@ -496,13 +520,14 @@ export function ResultPhotoCard({ children }: { children: React.ReactNode }) {
  * chi tiết lịch sử.
  */
 export function ResultSkeleton() {
+  const T = useText(DIAGNOSIS_TEXT)
   return (
     <div
       role="status"
       aria-live="polite"
       className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
     >
-      <span className="sr-only">Đang tải</span>
+      <span className="sr-only">{T.LOADING}</span>
       <div className="lg:col-span-7">
         <ResultPhotoCard>
           <Skeleton className="aspect-square rounded-md" />

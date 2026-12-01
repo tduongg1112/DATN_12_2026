@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { NotificationsView } from "@/components/notifications/notifications-view"
 import { NOTIFICATIONS_TEXT } from "@/lib/notifications"
 
-export const metadata: Metadata = { title: NOTIFICATIONS_TEXT.TITLE }
+export const metadata: Metadata = { title: NOTIFICATIONS_TEXT.vi.TITLE }
 
 /**
  * S6 Thông báo `/notifications` (my_plants US-10), khuôn "Danh sách". Khu người dùng; ADMIN

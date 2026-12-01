@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LOCALE,
+  localizedColumn,
+  type Locale,
+} from '../../common/i18n/locale.js';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -73,12 +78,14 @@ export class ModelLabelService {
    */
   async modelMapping(
     modelCodes: string[],
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<{ items: ModelLabelItem[]; stale: StaleLabelItem[] }> {
     const codes = [...new Set(modelCodes)].sort();
     const rows = await this.labels.query<MappingRow[]>(
       `SELECT l.class_code, l.label_type, l.is_active,
-              c.id AS crop_id, c.name AS crop_name,
-              d.id AS disease_id, d.name AS disease_name, d.status AS disease_status
+              c.id AS crop_id, ${localizedColumn('c', 'name', locale)} AS crop_name,
+              d.id AS disease_id, ${localizedColumn('d', 'name', locale)} AS disease_name,
+              d.status AS disease_status
          FROM model_labels l
          JOIN crops c ON c.id = l.crop_id
          LEFT JOIN diseases d ON d.id = l.disease_id

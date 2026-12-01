@@ -24,8 +24,9 @@ import type {
   ReminderSource,
   ReminderType,
 } from '../entities/reminder.entity.js';
-import type { ManualStatus } from '../health-rules.js';
+import { MANUAL_STATUSES, type ManualStatus } from '../health-rules.js';
 import { PLANT_MESSAGES as M } from '../plant-messages.js';
+import { checkRemindAt, REMINDER_NOTE_MAX } from '../reminder-rules.js';
 
 /* DTO của docs/my_plants/api_my_plants.md (P1 → P7, A2 dùng lại form P2). */
 
@@ -183,9 +184,9 @@ export class UpdatePlantDto {
   note?: string | null;
 }
 
-/** P6. */
+/** P6. `DISEASED`: "Bị bệnh lại" (OQ-85). */
 export class UpdatePlantStatusDto {
-  @IsIn(['TREATING', 'RECOVERED'], INVALID)
+  @IsIn(MANUAL_STATUSES, INVALID)
   status: ManualStatus;
 }
 
@@ -206,17 +207,70 @@ export class CreatePlantLogDto {
   actionDate?: string;
 }
 
-/** R1 (BR-14): sau 3, 7 hoặc 14 ngày. */
-export class RecheckReminderDto {
-  @IsIn([3, 7, 14], INVALID)
-  days: number;
+/** Loại lịch nhắc người dùng chọn được ở "Đặt lịch nhắc" (OQ-83), theo thứ tự hiện trong ô chọn. */
+export const USER_REMINDER_TYPES = [
+  'WATERING',
+  'FERTILIZING',
+  'TREATMENT',
+  'RECHECK',
+  'OTHER',
+] as const;
+
+/** ISO 8601 có múi giờ, vd `2026-12-05T07:00:00+07:00` hoặc `2026-12-05T00:00:00.000Z`. */
+const ISO_DATETIME =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * Thời điểm nhắc (OQ-83), chọn đúng một câu: thiếu hoặc sai dạng thì "Vui lòng chọn ngày và
+ * giờ nhắc"; không sau hiện tại, hoặc quá 365 ngày tới thì câu riêng.
+ */
+@ValidatorConstraint({ name: 'remindAt' })
+export class RemindAtRule implements ValidatorConstraintInterface {
+  private problem(value: unknown): 'REQUIRED' | 'PAST' | 'TOO_FAR' | null {
+    if (typeof value !== 'string' || !ISO_DATETIME.test(value)) {
+      return 'REQUIRED';
+    }
+    const at = new Date(value);
+    if (Number.isNaN(at.getTime())) return 'REQUIRED';
+    return checkRemindAt(at, new Date());
+  }
+
+  validate(value: unknown): boolean {
+    return this.problem(value) === null;
+  }
+
+  defaultMessage(args: ValidationArguments): string {
+    switch (this.problem(args.value)) {
+      case 'PAST':
+        return M.REMIND_AT_PAST;
+      case 'TOO_FAR':
+        return M.REMIND_AT_TOO_FAR;
+      default:
+        return M.REMIND_AT_REQUIRED;
+    }
+  }
 }
 
-/** R2: các loại nhắc gợi ý người dùng đã chọn. */
+/** R1 (BR-14, OQ-83): "Đặt lịch nhắc": loại, ngày giờ, ghi chú tuỳ chọn. */
+export class CreateReminderDto {
+  @IsIn(USER_REMINDER_TYPES, { message: M.REMINDER_TYPE_REQUIRED })
+  type: (typeof USER_REMINDER_TYPES)[number];
+
+  @Validate(RemindAtRule)
+  remindAt: string;
+
+  @IsOptional()
+  @MaxLength(REMINDER_NOTE_MAX, { message: M.REMINDER_NOTE_TOO_LONG })
+  @IsString(INVALID)
+  @Transform(emptyToUndefined)
+  note?: string;
+}
+
+/** R2: các loại nhắc gợi ý (tưới, bón) người dùng đã chọn. */
 export class SuggestedRemindersDto {
-  @IsIn(['WATERING', 'FERTILIZING', 'RECHECK'], { ...INVALID, each: true })
+  @IsIn(['WATERING', 'FERTILIZING'], { ...INVALID, each: true })
   @ArrayUnique({}, INVALID)
-  @ArrayMaxSize(3, INVALID)
+  @ArrayMaxSize(2, INVALID)
   @ArrayMinSize(1, INVALID)
   @IsArray(INVALID)
   types: ReminderSuggestion['type'][];
@@ -289,6 +343,8 @@ export interface ReminderView {
   id: number;
   type: ReminderType;
   title: string;
+  /** Ghi chú người dùng nhập khi đặt lịch (OQ-83). */
+  note: string | null;
   nextRemindAt: Date;
   repeatDays: number | null;
   source: ReminderSource;
@@ -323,9 +379,9 @@ export interface PlantDetail {
   reminders: ReminderView[];
 }
 
-/** Gợi ý nhắc (đợt 2). Đợt 1 luôn rỗng. */
+/** Gợi ý nhắc tưới, bón (BR-18). "Kiểm tra lại" không còn là gợi ý (BR-20, OQ-84). */
 export interface ReminderSuggestion {
-  type: 'WATERING' | 'FERTILIZING' | 'RECHECK';
+  type: 'WATERING' | 'FERTILIZING';
   days: number;
 }
 

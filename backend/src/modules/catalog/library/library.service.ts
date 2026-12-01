@@ -3,6 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, type SelectQueryBuilder } from 'typeorm';
 import { AppException } from '../../../common/exceptions/app.exception.js';
 import { DEFAULT_ERRORS } from '../../../common/exceptions/default-errors.js';
+import {
+  DEFAULT_LOCALE,
+  localizedColumn,
+  pickLocalized,
+  type Locale,
+} from '../../../common/i18n/locale.js';
 import { escapeLike } from '../../../common/sql/escape-like.js';
 import { StorageService } from '../../../common/storage/storage.service.js';
 import { Crop } from '../entities/crop.entity.js';
@@ -64,34 +70,43 @@ export class LibraryService {
    * L1 (BR-05): loại cây đang hiển thị, theo thứ tự seed (Lúa, Ngô, Cà chua, Ớt chuông,
    * Khoai tây, Táo, Nho; OQ-66).
    */
-  async listCrops(): Promise<CropSummary[]> {
+  async listCrops(locale: Locale = DEFAULT_LOCALE): Promise<CropSummary[]> {
     const rows = await this.crops.find({
-      select: { id: true, code: true, name: true },
+      select: { id: true, code: true, name: true, nameEn: true },
       where: { status: 'ACTIVE' },
       order: { id: 'ASC' },
     });
-    return rows.map(({ id, code, name }) => ({ id, code, name }));
+    return rows.map(({ id, code, name, nameEn }) => ({
+      id,
+      code,
+      name: pickLocalized(name, nameEn, locale),
+    }));
   }
 
   /**
    * L2 (BR-03, 05, 08): nổi bật trước, rồi "Đang phổ biến", rồi `published_at` giảm dần.
    * Trang chủ và "Xem tất cả" dùng cùng thứ tự (OQ-37).
    */
-  async listDiseases(query: ListDiseasesQuery): Promise<Page<DiseaseCard>> {
+  async listDiseases(
+    query: ListDiseasesQuery,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<Page<DiseaseCard>> {
     const trending = await this.trends.trendingDiseaseIds();
     const filtered = this.visibleDiseases();
     if (query.cropId !== undefined) {
       filtered.andWhere('d.cropId = :cropId', { cropId: query.cropId });
     }
     if (query.q) {
-      filtered.andWhere(`d.name ILIKE :pattern ESCAPE '\\'`, {
-        pattern: `%${escapeLike(query.q)}%`,
-      });
+      // specs_i18n BR-12: khớp cả tên tiếng Việt lẫn tên tiếng Anh.
+      filtered.andWhere(
+        `(d.name ILIKE :pattern ESCAPE '\\' OR d.nameEn ILIKE :pattern ESCAPE '\\')`,
+        { pattern: `%${escapeLike(query.q)}%` },
+      );
     }
 
     const [total, rows] = await Promise.all([
       filtered.clone().getCount(),
-      this.selectCards(filtered.clone(), trending)
+      this.selectCards(filtered.clone(), trending, locale)
         .orderBy('d.isFeatured', 'DESC')
         .addOrderBy('trending', 'DESC')
         .addOrderBy('d.publishedAt', 'DESC', 'NULLS LAST')
@@ -110,7 +125,10 @@ export class LibraryService {
   }
 
   /** L3 (BR-06, 07, 08). */
-  async getDisease(id: number): Promise<DiseaseDetail> {
+  async getDisease(
+    id: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<DiseaseDetail> {
     const disease = await this.diseases.findOne({
       where: { id, status: 'PUBLISHED', crop: { status: 'ACTIVE' } },
       relations: { crop: true },
@@ -122,33 +140,40 @@ export class LibraryService {
         where: { diseaseId: id },
         order: { sortOrder: 'ASC', id: 'ASC' },
       }),
-      this.relatedFor({
-        cropId: disease.cropId,
-        pathogenGroup: disease.pathogenGroup,
-        excludeId: disease.id,
-      }),
+      this.relatedFor(
+        {
+          cropId: disease.cropId,
+          pathogenGroup: disease.pathogenGroup,
+          excludeId: disease.id,
+        },
+        locale,
+      ),
     ]);
 
     return {
       id: disease.id,
-      name: disease.name,
-      pathogen: disease.pathogen,
+      name: pickLocalized(disease.name, disease.nameEn, locale),
+      pathogen: pickLocalized(disease.pathogen, disease.pathogenEn, locale),
       pathogenGroup: disease.pathogenGroup,
       crop: {
         id: disease.crop.id,
         code: disease.crop.code,
-        name: disease.crop.name,
+        name: pickLocalized(disease.crop.name, disease.crop.nameEn, locale),
       },
       severity: disease.severity,
-      summary: disease.summary,
-      symptoms: disease.symptoms,
-      causes: disease.causes,
-      prevention: disease.prevention,
-      treatment: disease.treatment,
+      summary: pickLocalized(disease.summary, disease.summaryEn, locale),
+      symptoms: pickLocalized(disease.symptoms, disease.symptomsEn, locale),
+      causes: pickLocalized(disease.causes, disease.causesEn, locale),
+      prevention: pickLocalized(
+        disease.prevention,
+        disease.preventionEn,
+        locale,
+      ),
+      treatment: pickLocalized(disease.treatment, disease.treatmentEn, locale),
       images: await Promise.all(
         images.map(async (img) => ({
           url: (await this.storage.resolveUrl(img.imageUrl)) ?? img.imageUrl,
-          caption: img.caption,
+          caption: pickLocalized(img.caption, img.captionEn, locale),
         })),
       ),
       related,
@@ -159,13 +184,20 @@ export class LibraryService {
    * BR-07: cùng loại cây hoặc cùng nhóm tác nhân; cùng loại cây xếp trước. Dùng cho L3 và
    * trang xem trước của quản trị (catalog B7, OQ-58), nên nhận tiêu chí thay cho bệnh.
    */
-  async relatedFor(criteria: {
-    cropId: number;
-    pathogenGroup: PathogenGroup;
-    excludeId?: number;
-  }): Promise<DiseaseCard[]> {
+  async relatedFor(
+    criteria: {
+      cropId: number;
+      pathogenGroup: PathogenGroup;
+      excludeId?: number;
+    },
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<DiseaseCard[]> {
     const trending = await this.trends.trendingDiseaseIds();
-    const rows = await this.selectCards(this.visibleDiseases(), trending)
+    const rows = await this.selectCards(
+      this.visibleDiseases(),
+      trending,
+      locale,
+    )
       .andWhere('d.id <> :selfId', { selfId: criteria.excludeId ?? 0 })
       .andWhere('(d.cropId = :sameCropId OR d.pathogenGroup = :sameGroup)', {
         sameCropId: criteria.cropId,
@@ -194,15 +226,16 @@ export class LibraryService {
   private selectCards(
     qb: SelectQueryBuilder<Disease>,
     trending: number[],
+    locale: Locale,
   ): SelectQueryBuilder<Disease> {
     return qb
       .select('d.id', 'id')
-      .addSelect('d.name', 'name')
+      .addSelect(localizedColumn('d', 'name', locale), 'name')
       .addSelect('d.severity', 'severity')
-      .addSelect('d.summary', 'summary')
+      .addSelect(localizedColumn('d', 'summary', locale), 'summary')
       .addSelect('c.id', 'cropId')
       .addSelect('c.code', 'cropCode')
-      .addSelect('c.name', 'cropName')
+      .addSelect(localizedColumn('c', 'name', locale), 'cropName')
       .addSelect('d.id = ANY(:trending)', 'trending')
       .setParameter('trending', trending);
   }

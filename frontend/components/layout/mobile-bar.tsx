@@ -15,9 +15,9 @@ import { INVERSE_ICON_BUTTON } from "./nav-link"
 import { NotificationButton } from "./notification-bell"
 import { AreaSwitchLink, NavGroups, type AppArea } from "./sidebar"
 import { UserMenu } from "./user-menu"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 /** ✎ Chữ Claude soạn, Dương duyệt 26/11 (docs/ui_v2_migration.md mục 6). */
-const MENU_LABEL = "Mở menu"
 
 /**
  * Thanh trên mobile (< 768, DS 6.2): cao 56, nền `surface-inverse`, gồm logo, chuông, avatar.
@@ -31,6 +31,8 @@ export function MobileBar({
   area: AppArea
   unreadCount: number
 }) {
+  const ui = useText(UI_TEXT)
+  const areas = useText(AREA_SWITCH)
   const { user } = useAuth()
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = React.useState(false)
@@ -47,7 +49,7 @@ export function MobileBar({
       {area === "admin" ? (
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <IconButton
-            label={MENU_LABEL}
+            label={ui.OPEN_MENU}
             size="icon-lg"
             className={INVERSE_ICON_BUTTON}
             tooltipSide="bottom"
@@ -79,13 +81,13 @@ export function MobileBar({
       {user && <NotificationButton count={unreadCount} tone="inverse" />}
       {user?.role === "ADMIN" && area === "user" && (
         <IconButton
-          label={AREA_SWITCH.toAdmin.label}
-          href={AREA_SWITCH.toAdmin.href}
+          label={areas.toAdmin.label}
+          href={areas.toAdmin.href}
           size="icon-lg"
           className={INVERSE_ICON_BUTTON}
           tooltipSide="bottom"
         >
-          <AREA_SWITCH.toAdmin.icon aria-hidden />
+          <areas.toAdmin.icon aria-hidden />
         </IconButton>
       )}
       <UserMenu placement="bar" />

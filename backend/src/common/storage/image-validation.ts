@@ -1,11 +1,18 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../exceptions/app.exception.js';
+import { registerMessages } from '../i18n/messages.js';
 
 export type ImageContentType = 'image/jpeg' | 'image/png';
 
 /** Câu thông báo đúng C4 UC02 4a, 5a1 (specs_diagnosis BR-04). */
 export const INVALID_IMAGE_MESSAGE =
   'Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB';
+
+/** Bản tiếng Anh (TD-40, OQ-80): Claude dịch từ bản tiếng Việt, Dương cho làm 01/12. */
+registerMessages(
+  { INVALID_IMAGE: INVALID_IMAGE_MESSAGE },
+  { INVALID_IMAGE: 'Only JPG and PNG images up to 10 MB are supported' },
+);
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
