@@ -882,13 +882,16 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 - **Tooltip điểm dữ liệu:** dùng tooltip sáng (7.5).
 - Mỗi biểu đồ kèm bảng dữ liệu cho trình đọc màn hình. **Bọc bảng trong `<div className="sr-only">`, không đặt `sr-only` lên `<table>`**: `<caption>` nằm ngoài hộp của bảng nên không bị ẩn và đè lên biểu đồ (lỗi v2 ở `ds/line-chart.tsx`, `ds/donut-chart.tsx`, `ds/bar-chart.tsx`, sửa ở R1).
 
-### 7.20 Nút đổi ngôn ngữ [ĐATN] (DS2-30, 01/12)
+### 7.20 Nút đổi ngôn ngữ [ĐATN] (DS2-30, sửa theo DS2-31, 01/12)
 
 - Một nút bật/tắt, không dùng dropdown vì chỉ có hai ngôn ngữ (OQ-75 → OQ-81).
-- **Nhãn là tên ngôn ngữ sẽ chuyển sang**, viết bằng chính ngôn ngữ đó: "English" khi đang tiếng Việt, "Tiếng Việt" khi đang tiếng Anh. Đặt `lang` của nhãn theo ngôn ngữ đó (`lang="en"`, `lang="vi"`) để trình đọc màn hình đọc đúng. Icon `Languages` 16.
+- **Nút hiện cờ và mã của ngôn ngữ đang dùng** (DS2-31, thay kiểu nhãn "English"/"Tiếng Việt" + icon `Languages` của DS2-30): đang tiếng Việt thì cờ Việt Nam + "VIE", đang tiếng Anh thì cờ Anh + "ENG". Bấm là đổi sang ngôn ngữ kia.
+  - Cờ: `components/ds/flags.tsx` (`FlagVN`, `FlagGB`), SVG tự vẽ, khung 20 × 14, bo `rounded-xs`, viền `line-subtlest`, `aria-hidden`. Không dùng emoji cờ (Windows hiện thành hai chữ cái). Màu cờ là màu quốc kỳ: **ngoại lệ** của luật chỉ dùng token Semantic, như màu logo Google.
+  - Mã: `type-body`, cách cờ 8.
+  - Tooltip (7.5) và tên truy cập nói việc nút sẽ làm, viết bằng ngôn ngữ đang dùng: "Chuyển sang tiếng Anh" / "Switch to Vietnamese". Tên truy cập bắt đầu bằng mã đang hiện ("VIE, Chuyển sang tiếng Anh") để khớp chữ nhìn thấy.
 - **Vị trí:**
-  - Thanh trên vùng nội dung (≥ 768, mục 6.5): nút Tertiary Gray M, icon + nhãn `type-body`, bên trái chuông.
-  - Dưới 768: một mục của menu tài khoản (7.4), sau "Hồ sơ", trước "Đăng xuất". Thanh trên tối 56 không thêm nút.
+  - Thanh trên vùng nội dung (≥ 768, mục 6.5): nút Tertiary Gray M, cờ + mã, bên trái chuông.
+  - Dưới 768: một mục của menu tài khoản (7.4), sau "Hồ sơ", trước "Đăng xuất": cờ + mã bên trái, câu gợi ý ("Chuyển sang tiếng Anh") `type-body text-fg-subtlest` bên phải, vì menu không có tooltip. Thanh trên tối 56 không thêm nút.
   - Màn đăng nhập, đăng ký: nút Tertiary Gray M ở góc trên phải màn, ngoài card, cách mép 16 (< 768) hoặc 24 (≥ 768), cộng safe-area.
 - **Hành vi:** bấm là đổi ngay, không tải lại trang, không toast, focus ở lại trên nút. Dữ liệu từ API tải lại theo ngôn ngữ mới; trong lúc tải giữ nội dung cũ, không hiện skeleton toàn trang.
 - Mô tả màn và câu chữ: `../screens/i18n.md`.
@@ -1380,6 +1383,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | DS2-27 | Căn cột bảng; cột "Mức độ nguy hại" ở lịch sử | Số và tag căn giữa; tách cột; đổi "Trạng thái" → "Dạng kết quả" | Theo đề xuất (7.10). Sửa nguyên tắc mục 1 (số căn giữa, không căn phải). Cột "Mức độ nguy hại" chỉ hiện với lượt `DISEASE`, còn lại "—" (OQ-43) | Đã chốt (30/11) |
 | DS2-28 | Ô ngày | Tự làm `DateField` | Tự làm `DateField` (7.2), áp cả 4 chỗ: `history` S1, dashboard "Tuỳ chọn", form cây và ghi chú của `my_plants` | Đã chốt (30/11) |
 | DS2-29 | Phạm vi bộ mobile | Chỉ tài liệu | Chỉ là tài liệu cho bản app sau này, không áp vào code; web dưới 768 giữ DS web mục 6. Khi làm app mới chốt cách tách theo nền tảng | Đã chốt (30/11) |
+| DS2-31 | Nút đổi ngôn ngữ dùng cờ và mã ngôn ngữ thay cho chữ "English"/"Tiếng Việt" (Dương yêu cầu 01/12, sau UAT P4) | Hai lựa chọn cạnh nhau; một nút hiện ngôn ngữ đang dùng; một nút hiện ngôn ngữ sẽ chuyển sang. Cờ tiếng Anh: Anh hay Mỹ | **Một nút hiện ngôn ngữ đang dùng**: cờ Việt Nam + "VIE" hoặc cờ Anh + "ENG", bấm để đổi; tooltip nói việc sẽ làm. **Cờ Anh** cho tiếng Anh. Áp vào 7.20; cờ SVG ở `components/ds/flags.tsx` | Đã chốt (01/12) |
 | DS2-30 | Song ngữ Việt – Anh: định dạng số, ngày và nút đổi ngôn ngữ (`docs/i18n_plan.md`, OQ-75 → OQ-81) | Số theo ngôn ngữ; ngày giữ `dd/MM/yyyy` ở cả hai ngôn ngữ; một nút bật/tắt ở thanh trên (≥ 768), trong menu tài khoản (< 768) và góc trên phải màn đăng nhập, đăng ký | Theo đề xuất. Áp vào 6.5, 7.20, 9.1, 9.2; mô tả màn ở `../screens/i18n.md` | Đã chốt (01/12) |
 
 **Câu phụ chốt cùng DS2-21, DS2-24 (Dương chốt 30/11, theo đề xuất):**

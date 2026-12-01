@@ -7,15 +7,25 @@ import type { Locale } from "./locale"
  * `pickText(I18N_TEXT)`. Bản tiếng Anh theo DS 9.1 (sentence case), Claude dịch (OQ-80).
  */
 
-interface LanguageSwitch {
-  /** Ngôn ngữ sẽ chuyển sang khi bấm nút. */
+/** Nút đổi ngôn ngữ (DS 7.20, DS2-31): hiện cờ và mã của ngôn ngữ **đang dùng**, bấm để đổi. */
+interface LanguageButton {
+  /** Cờ của ngôn ngữ đang dùng: `vn` (tiếng Việt), `gb` (tiếng Anh). */
+  flag: "vn" | "gb"
+  /** Mã ngôn ngữ đang dùng (ISO 639-2), hiện trên nút. */
+  code: string
+  /** Ngôn ngữ sẽ chuyển sang khi bấm. */
   target: Locale
-  /** Nhãn nút: tên ngôn ngữ sẽ chuyển sang, viết bằng chính ngôn ngữ đó (DS 7.20). */
-  label: string
+  /** Tooltip và tên truy cập: việc nút sẽ làm, viết bằng ngôn ngữ đang dùng. */
+  hint: string
 }
 
 const vi = {
-  SWITCH: { target: "en", label: "English" } as LanguageSwitch,
+  LANGUAGE: {
+    flag: "vn",
+    code: "VIE",
+    target: "en",
+    hint: "Chuyển sang tiếng Anh",
+  } as LanguageButton,
   /** Tiêu đề tab trình duyệt (`app/layout.tsx` metadata, bản tiếng Việt giữ ở đó cho HTML tĩnh). */
   APP: {
     DEFAULT_TITLE: "Hệ thống hỗ trợ quản lý sức khoẻ cây trồng",
@@ -26,7 +36,12 @@ const vi = {
 }
 
 const en: typeof vi = {
-  SWITCH: { target: "vi", label: "Tiếng Việt" },
+  LANGUAGE: {
+    flag: "gb",
+    code: "ENG",
+    target: "vi",
+    hint: "Switch to Vietnamese",
+  },
   APP: {
     DEFAULT_TITLE: "Plant health management system",
     TITLE: (page) => `${page} · Plant health`,
