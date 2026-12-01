@@ -105,11 +105,13 @@ Toàn bộ quy tắc ở tầng ứng dụng (Bảng 6.5) được liệt kê �
 ## 8. Job nhắc việc
 
 - Dùng `@nestjs/schedule` [ERD 4.8]. Job tìm các `reminders` có `is_active = true` và `next_remind_at <= now()`. Với mỗi bản ghi: tạo `notifications`, đặt `last_sent_at`. Nhắc lặp thì cộng thêm `repeat_days`, nhắc một lần thì đặt `is_active = false`.
-- **Kênh duy nhất: thông báo trong ứng dụng** (bảng `notifications`). Không email, không đẩy, không khung giờ gửi [OQ-09].
+- **Kênh duy nhất: thông báo trong ứng dụng** (bảng `notifications`). Không email, không đẩy, không khung giờ gửi [OQ-09; Dương chốt lại 02/12 ở OQ-82 sau khi thử thêm email ngày 01/12]. Nhắc có ghi chú thì nối ghi chú vào nội dung thông báo [OQ-83].
 - Tiêu đề lịch nhắc và nội dung thông báo viết theo `users.locale` của người nhận lúc tạo; mẫu câu ở `docs/i18n/template_i18n.md` [OQ-77].
-- Nhắc `SYSTEM` chỉ là **gợi ý**: backend trả gợi ý, chỉ tạo `reminders` khi người dùng xác nhận [OQ-15]. `RECHECK` theo `diseases.recheck_days` khi gắn kết quả `DISEASE`; `WATERING`, `FERTILIZING` theo chu kỳ của `crops` khi tạo cây. Không tạo trùng khi cây đã có nhắc cùng loại đang bật.
+- Nhắc `SYSTEM` `WATERING`, `FERTILIZING` chỉ là **gợi ý** theo chu kỳ của `crops` khi tạo cây: backend trả gợi ý, chỉ tạo `reminders` khi người dùng xác nhận; không tạo trùng khi cây đã có nhắc cùng loại đang bật [OQ-15].
+- Nhắc `SYSTEM` `RECHECK` là **lịch nhắc mặc định**, tự tạo không cần xác nhận khi lượt `DISEASE` được áp vào cây (A1, A2, D1, chỉ lượt mới nhất theo OQ-48) hoặc cây "Bị bệnh lại" (P6 `DISEASED`), sau `diseases.recheck_days` ngày (NULL thì `DEFAULT_RECHECK_DAYS` = 7), trong cùng giao dịch. Đã có lịch mặc định đang bật thì dời mốc, không tạo dòng mới; nhắc `USER` giữ nguyên. Chỉ làm qua `PlantsService.applyDefaultRecheck` / `upsertDefaultRecheck` [OQ-84].
+- Lịch nhắc người dùng đặt (R1): loại trong `USER_REMINDER_TYPES`, thời điểm ISO 8601 có múi giờ, sau hiện tại và trong 365 ngày, ghi chú ≤ 500 ký tự lưu `reminders.note`; nhắc một lần, `source = USER` [OQ-83].
 - Cây chuyển sang `RECOVERED` thì tắt các nhắc `RECHECK` của cây đó [ERD 4.8].
-- Job chạy mỗi `REMINDER_JOB_INTERVAL_MINUTES` phút (mặc định 5; `REMINDER_JOB_ENABLED=false` để tắt, ví dụ khi test) bằng `setInterval` qua `SchedulerRegistry`. Mỗi lần tối đa 100 nhắc, khoá `FOR UPDATE SKIP LOCKED`, mỗi nhắc một giao dịch nhỏ. Nhắc lặp trễ nhiều chu kỳ chỉ gửi một thông báo rồi dời `next_remind_at` qua hiện tại [TD-28].
+- Job chạy mỗi `REMINDER_JOB_INTERVAL_MINUTES` phút (mặc định 1 từ 01/12, trước là 5, vì lịch nhắc đặt theo giờ phút [OQ-83]; `REMINDER_JOB_ENABLED=false` để tắt, ví dụ khi test) bằng `setInterval` qua `SchedulerRegistry`. Mỗi lần tối đa 100 nhắc, khoá `FOR UPDATE SKIP LOCKED`, mỗi nhắc một giao dịch nhỏ. Nhắc lặp trễ nhiều chu kỳ chỉ gửi một thông báo rồi dời `next_remind_at` qua hiện tại [TD-28].
 
 ## 9. Dashboard [TD-08]
 

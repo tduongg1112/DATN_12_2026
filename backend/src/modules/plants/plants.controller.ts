@@ -20,9 +20,9 @@ import { Roles } from '../../common/decorators/roles.decorator.js';
 import {
   CreatePlantDto,
   CreatePlantLogDto,
+  CreateReminderDto,
   ListPlantsQuery,
   PlantIdParam,
-  RecheckReminderDto,
   SuggestedRemindersDto,
   UpdatePlantDto,
   UpdatePlantStatusDto,
@@ -115,14 +115,14 @@ export class PlantsController {
     return this.plants.changeStatus(user.id, params.id, dto.status, locale);
   }
 
-  /** R1 (US-09): "Nhắc tôi kiểm tra lại". */
-  @Post(':id/reminders/recheck')
-  createRecheck(
+  /** R1 (US-09, OQ-83): "Đặt lịch nhắc" vào ngày giờ chọn, kèm loại và ghi chú. */
+  @Post(':id/reminders')
+  createReminder(
     @CurrentUser() user: AuthUser,
     @Param() params: PlantIdParam,
-    @Body() dto: RecheckReminderDto,
+    @Body() dto: CreateReminderDto,
   ): Promise<ReminderView> {
-    return this.plants.createRecheckReminder(user.id, params.id, dto.days);
+    return this.plants.createReminder(user.id, params.id, dto);
   }
 
   /** R2 (US-11): tạo các nhắc gợi ý đã xác nhận. */

@@ -20,7 +20,7 @@ const JOB_NAME = 'reminders';
 interface DueRow {
   id: number;
   reminder_type: ReminderType;
-  title: string;
+  note: string | null;
   next_remind_at: Date;
   repeat_days: number | null;
   user_id: number;
@@ -34,7 +34,7 @@ interface DueRow {
  * Mỗi nhắc một giao dịch nhỏ, khoá `FOR UPDATE SKIP LOCKED` để hai lần chạy (hoặc hai máy
  * chủ) không gửi trùng. Một nhắc lỗi thì giao dịch của nó huỷ, nhắc đó bị bỏ qua tới hết lần
  * chạy, các nhắc khác vẫn gửi (database_design_my_plants mục 3, J1). Chỉ thông báo trong ứng
- * dụng (OQ-09).
+ * dụng (OQ-09; Dương chốt lại 02/12 ở OQ-82: không email).
  */
 @Injectable()
 export class ReminderJob implements OnModuleInit, OnModuleDestroy {
@@ -106,7 +106,7 @@ export class ReminderJob implements OnModuleInit, OnModuleDestroy {
     try {
       return await this.dataSource.transaction(async (manager) => {
         const [due] = await manager.query<DueRow[]>(
-          `SELECT r.id, r.reminder_type, r.title, r.next_remind_at, r.repeat_days,
+          `SELECT r.id, r.reminder_type, r.note, r.next_remind_at, r.repeat_days,
                   p.user_id, p.name AS plant_name, u.locale
              FROM reminders r
              JOIN plants p ON p.id = r.plant_id
@@ -140,7 +140,7 @@ export class ReminderJob implements OnModuleInit, OnModuleDestroy {
     const notice = reminderNotice(
       due.reminder_type,
       due.plant_name,
-      due.title,
+      due.note,
       due.locale,
     );
     await manager.insert(Notification, {

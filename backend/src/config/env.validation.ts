@@ -172,10 +172,13 @@ export class EnvironmentVariables extends DatabaseEnvironment {
   LIBRARY_TRENDING_DAYS: number = 30;
 
   // --- Job gửi nhắc việc (my_plants BR-15, TD-28) ---
-  /** TD-28: mỗi 5 phút. Dùng setInterval qua SchedulerRegistry, không cần thư viện cron. */
+  /**
+   * TD-28: dùng setInterval qua SchedulerRegistry, không cần thư viện cron. Mặc định mỗi 1 phút
+   * từ 01/12 (trước là 5) vì người dùng đặt lịch nhắc đúng giờ phút (OQ-83).
+   */
   @IsInt()
   @Min(1)
-  REMINDER_JOB_INTERVAL_MINUTES: number = 5;
+  REMINDER_JOB_INTERVAL_MINUTES: number = 1;
 
   /** `false` thì không tự chạy (vd khi test e2e gọi job trực tiếp). */
   @IsBoolean()

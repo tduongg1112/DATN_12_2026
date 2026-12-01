@@ -24,7 +24,8 @@
 | Triệu chứng / Nguyên nhân / Phòng ngừa / Cách xử lý | Symptoms / Causes / Prevention / Treatment |
 | Bệnh đang mắc | Current disease |
 | Tình trạng: Chưa chẩn đoán / Khoẻ mạnh / Đang có bệnh / Đang điều trị / Đã khỏi | Status: Not diagnosed / Healthy / Diseased / Under treatment / Recovered |
-| Lịch nhắc; Nhắc tôi kiểm tra lại; Kiểm tra lại | Reminders; Remind me to recheck; Recheck |
+| Lịch nhắc; Đặt lịch nhắc (thay "Nhắc tôi kiểm tra lại" từ 01/12); Kiểm tra lại | Reminders; Set reminder (replaces "Remind me to recheck"); Recheck |
+| Phun, bôi thuốc; Việc khác; Bị bệnh lại (01/12) | Spraying or treatment; Other task; Sick again |
 | Tưới nước / Bón phân | Watering / Fertilizing |
 | Thông báo; Đánh dấu tất cả đã đọc | Notifications; Mark all as read |
 | Dòng thời gian; Ghi chú chăm sóc | Timeline; Care note |

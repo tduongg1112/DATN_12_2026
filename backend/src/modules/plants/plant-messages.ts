@@ -26,6 +26,16 @@ export const PLANT_MESSAGES = {
   STATUS_NOT_ALLOWED: 'Không thể chuyển sang tình trạng này',
   /** ✎ */
   DIAGNOSIS_ALREADY_LINKED: 'Lần tra cứu này đã được lưu vào hồ sơ cây',
+  /** ✎ OQ-83 */
+  REMINDER_TYPE_REQUIRED: 'Vui lòng chọn loại lịch nhắc',
+  /** ✎ OQ-83 */
+  REMIND_AT_REQUIRED: 'Vui lòng chọn ngày và giờ nhắc',
+  /** ✎ OQ-83 */
+  REMIND_AT_PAST: 'Thời gian nhắc phải sau thời điểm hiện tại',
+  /** ✎ OQ-83 */
+  REMIND_AT_TOO_FAR: 'Chỉ đặt được lịch nhắc trong vòng 365 ngày tới',
+  /** ✎ OQ-83 */
+  REMINDER_NOTE_TOO_LONG: 'Ghi chú tối đa 500 ký tự',
   /** OQ-29 */
   NOT_FOUND: DEFAULT_ERRORS[HttpStatus.NOT_FOUND].message,
 } as const;
@@ -42,6 +52,11 @@ registerMessages(PLANT_MESSAGES, {
   STATUS_NOT_ALLOWED: "Can't change to this status",
   DIAGNOSIS_ALREADY_LINKED:
     'This diagnosis is already saved to a plant profile',
+  REMINDER_TYPE_REQUIRED: 'Please choose a reminder type',
+  REMIND_AT_REQUIRED: 'Please choose a date and time',
+  REMIND_AT_PAST: 'Reminder time must be in the future',
+  REMIND_AT_TOO_FAR: 'Reminders can be set up to 365 days ahead',
+  REMINDER_NOTE_TOO_LONG: 'Note can be up to 500 characters',
   NOT_FOUND: 'Not found',
 });
 

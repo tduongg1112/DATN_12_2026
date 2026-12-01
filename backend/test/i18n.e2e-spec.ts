@@ -421,11 +421,16 @@ describe('Song ngữ i18n (e2e)', () => {
 
     it('R1: tiêu đề lịch nhắc theo ngôn ngữ của tài khoản', async () => {
       const res = await request(http)
-        .post(api(`/plants/${plantId}/reminders/recheck`))
+        .post(api(`/plants/${plantId}/reminders`))
         .set('Authorization', `Bearer ${userToken}`)
-        .send({ days: 3 })
+        .send({
+          type: 'TREATMENT',
+          remindAt: new Date(
+            Date.now() + 3 * 24 * 60 * 60 * 1000,
+          ).toISOString(),
+        })
         .expect(201);
-      expect(res.body.title).toBe('Recheck plant');
+      expect(res.body.title).toBe('Spraying or treatment');
     });
 
     it('TC-I18N-022, 024: job viết thông báo tiếng Anh; đổi ngôn ngữ sau đó thì thông báo cũ giữ nguyên', async () => {

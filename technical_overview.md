@@ -91,7 +91,7 @@ Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình Plan
 | Backend ↔ Google | OAuth đăng nhập, lấy họ tên, email, ảnh đại diện (UC01) | Làm ngay trong `auth` (TD-13) |
 | Backend ↔ lưu ảnh | Qua `StorageService`. Dev: `LocalDiskStorage`. Deploy: AWS S3, bucket riêng tư, presigned URL ngắn hạn | Đã chốt (TD-01, cập nhật 21/11) |
 | Backend ↔ Redis | Lưu bản băm refresh token, xoay vòng, xoá khi đăng xuất | Đã chốt (TD-03) |
-| Bất đồng bộ | Job định kỳ `@nestjs/schedule` quét lịch nhắc đến hạn, tạo thông báo (Class/ERD 4.8) | Chỉ thông báo trong ứng dụng, không khung giờ (OQ-09) |
+| Bất đồng bộ | Job định kỳ `@nestjs/schedule` (mặc định mỗi 1 phút) quét lịch nhắc đến hạn, tạo thông báo (Class/ERD 4.8) | Chỉ thông báo trong ứng dụng, không email, không đẩy, không khung giờ (OQ-09, OQ-82; TD-28) |
 
 ## 4. Xác thực và phân quyền
 

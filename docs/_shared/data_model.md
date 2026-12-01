@@ -18,7 +18,7 @@
 | LabelType | `model_labels.label_type` | `HEALTHY` nhãn khoẻ mạnh của một loại cây, `DISEASE` nhãn của một bệnh |
 | HealthStatus | `plants.health_status` | `NOT_DIAGNOSED`, `HEALTHY`, `DISEASED`, `TREATING`, `RECOVERED` |
 | LogType | `plant_logs.log_type` | `CARE_NOTE` ghi chú chăm sóc, `STATUS_CHANGE` cập nhật tình trạng điều trị |
-| ReminderType | `reminders.reminder_type` | `RECHECK`, `WATERING`, `FERTILIZING`, `OTHER` |
+| ReminderType | `reminders.reminder_type` | `RECHECK`, `WATERING`, `FERTILIZING`, `TREATMENT` (phun, bôi thuốc; thêm 01/12, OQ-83), `OTHER` |
 | ReminderSource | `reminders.source` | `USER`, `SYSTEM` |
 | DiagnosisStatus | `diagnoses.status` | `PROCESSING`, `COMPLETED`, `FAILED` |
 | ResultType | `diagnoses.result_type` | `DISEASE` phát hiện bệnh, `HEALTHY` cây khoẻ mạnh, `UNCERTAIN` chưa xác định |
@@ -137,12 +137,12 @@ UNIQUE `(crop_id, name)`; UNIQUE `(crop_id, name_en)` (thêm 01/12; PostgreSQL c
 | plant_id | BIGINT | FK → plants, NOT NULL | CASCADE (DC-07) |
 | log_type | VARCHAR(20) | NOT NULL, CHECK LogType | |
 | content | TEXT | NULL | Bắt buộc với `CARE_NOTE` |
-| status_after | VARCHAR(20) | NULL | `TREATING`/`RECOVERED`, chỉ với `STATUS_CHANGE` |
+| status_after | VARCHAR(20) | NULL | `TREATING`/`RECOVERED`/`DISEASED` ("Bị bệnh lại", thêm 01/12, OQ-85), chỉ với `STATUS_CHANGE` |
 | image_url | VARCHAR(500) | NULL | Ảnh kèm ghi chú |
 | action_date | DATE | NOT NULL, DEFAULT CURRENT_DATE | |
 | created_at | TIMESTAMPTZ | | |
 
-CHECK `((log_type = 'CARE_NOTE' AND content IS NOT NULL AND status_after IS NULL) OR (log_type = 'STATUS_CHANGE' AND status_after IN ('TREATING','RECOVERED')))`.
+CHECK `((log_type = 'CARE_NOTE' AND content IS NOT NULL AND status_after IS NULL) OR (log_type = 'STATUS_CHANGE' AND status_after IN ('TREATING','RECOVERED','DISEASED')))` (sửa 01/12, migration `1796176800000-reminder-schedule`).
 
 ### reminders — Lịch nhắc
 | Cột | Kiểu | Ràng buộc | Mô tả |
@@ -252,7 +252,7 @@ Không có chức năng xoá tài khoản, nên mọi FK tới `users` là RESTR
 | Gắn lượt chẩn đoán vào cây: cây phải của cùng người dùng; cảnh báo nếu loại cây khác loại cây của nhãn hạng 1 | Service chẩn đoán, cây trồng |
 | `health_status` đổi theo Bảng 4.8; kết quả `UNCERTAIN` không làm đổi; xoá mềm hoặc hoàn tác lượt chẩn đoán không làm đổi (OQ-24) | Service cây trồng |
 | Cập nhật `TREATING`, `RECOVERED` ghi kèm một `PlantLog STATUS_CHANGE` trong cùng giao dịch | Service cây trồng |
-| Nhắc `SYSTEM` là gợi ý, chỉ tạo khi người dùng xác nhận: `RECHECK` theo `diseases.recheck_days` khi gắn kết quả `DISEASE`; `WATERING`, `FERTILIZING` theo chu kỳ của `crops` khi tạo cây. Không tạo trùng khi cây đã có nhắc cùng loại đang bật; tắt nhắc `RECHECK` khi cây `RECOVERED` (OQ-15) | Service nhắc việc |
+| Nhắc `SYSTEM` `WATERING`, `FERTILIZING` là gợi ý theo chu kỳ của `crops` khi tạo cây, chỉ tạo khi người dùng xác nhận; không tạo trùng khi cây đã có nhắc cùng loại đang bật (OQ-15). Nhắc `SYSTEM` `RECHECK` là **lịch nhắc mặc định**, tự tạo khi lượt `DISEASE` được áp vào cây hoặc cây "Bị bệnh lại", sau `diseases.recheck_days` ngày (NULL thì 7); đã có lịch mặc định đang bật thì dời mốc (OQ-84). Tắt nhắc `RECHECK` khi cây `RECOVERED`. Nhắc đến hạn chỉ gửi thông báo trong ứng dụng (OQ-09, OQ-82) | Service nhắc việc |
 | Người dùng chỉ đọc, sửa dữ liệu có `user_id` của chính mình | Guard xác thực (JWT) |
 | Sai mật khẩu 5 lần liên tiếp thì `locked_until` = hiện tại + 15 phút; hai giá trị trong cấu hình (OQ-02) | Service tài khoản |
 | *(Song ngữ, 01/12)* Đọc nội dung danh mục theo ngôn ngữ của request: `en` thì lấy cột `*_en`, cột đó NULL thì lấy cột gốc tiếng Việt; `vi` luôn lấy cột gốc. API quản trị danh mục trả cả hai bản để sửa (OQ-75, OQ-79) | Service danh mục và mọi truy vấn đọc tên cây, tên bệnh, nội dung bệnh |

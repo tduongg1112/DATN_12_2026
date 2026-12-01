@@ -7,22 +7,24 @@ import { ReminderJob } from './reminder.job.js';
 interface Row {
   id: number;
   reminder_type: 'RECHECK';
-  title: string;
+  note: string | null;
   next_remind_at: Date;
   repeat_days: number | null;
   user_id: number;
   plant_name: string;
+  locale: 'vi' | 'en';
 }
 
 const NOW = new Date('2026-11-29T08:00:00Z');
 const row = (id: number): Row => ({
   id,
   reminder_type: 'RECHECK',
-  title: 'Kiểm tra lại',
+  note: null,
   next_remind_at: new Date('2026-11-29T07:00:00Z'),
   repeat_days: null,
   user_id: 7,
   plant_name: `Cây ${id}`,
+  locale: 'vi',
 });
 
 /**

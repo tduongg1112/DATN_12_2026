@@ -3,7 +3,14 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowRight, Bell, Droplets, Sprout, Stethoscope } from "lucide-react"
+import {
+  ArrowRight,
+  Bell,
+  Droplets,
+  SprayCan,
+  Sprout,
+  Stethoscope,
+} from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { CoverImage } from "@/components/ds/cover-image"
@@ -47,7 +54,7 @@ import type { PlantDetail, ReminderView } from "@/lib/types/plants"
 import { cn } from "@/lib/utils"
 
 import { CareNoteSheet, StatusSheet } from "./plant-sheets"
-import { PlantFollowUps, RecheckSheet } from "./reminder-sheets"
+import { PlantFollowUps, ReminderSheet } from "./reminder-sheets"
 import { IconTile, PlantTimeline } from "./plant-timeline"
 
 /**
@@ -129,8 +136,10 @@ function DetailContent({
   const clientErrors = useText(CLIENT_ERRORS)
   const router = useRouter()
   const [sheet, setSheet] = React.useState<
-    "status" | "note" | "recheck" | "delete" | null
+    "status" | "note" | "reminder" | "delete" | null
   >(null)
+  /** Mỗi lần mở "Đặt lịch nhắc" dựng lại form, để giờ mặc định tính theo lúc mở. */
+  const [reminderForm, setReminderForm] = React.useState(0)
   const [deleting, setDeleting] = React.useState(false)
   /** Gợi ý nhắc vừa nhận khi tạo cây (S2): mở "Gợi ý lịch nhắc" một lần. */
   const [suggestions] = React.useState(() => pendingSuggestions(plant.id))
@@ -233,7 +242,10 @@ function DetailContent({
                   variant="secondary-gray"
                   size="lg"
                   className={cn("w-full", !canChangeStatus && "@md:col-span-2")}
-                  onClick={() => setSheet("recheck")}
+                  onClick={() => {
+                    setReminderForm((n) => n + 1)
+                    setSheet("reminder")
+                  }}
                 >
                   {T.REMIND_ME}
                 </Button>
@@ -281,8 +293,12 @@ function DetailContent({
                   </CardAction>
                 )}
               </CardHeader>
-              <div className="grid justify-items-start gap-2">
-                <h3 className="m-0 type-subsection text-fg">{disease.name}</h3>
+              {/* Tag mức độ nguy hại cùng dòng với tên bệnh (Dương yêu cầu 01/12); tên dài thì tag
+               * xuống dòng dưới tên. */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="m-0 min-w-0 type-subsection [overflow-wrap:anywhere] text-fg">
+                  {disease.name}
+                </h3>
                 <SeverityPill severity={disease.severity} />
               </div>
               {treatment.length > 0 && (
@@ -341,10 +357,11 @@ function DetailContent({
         onOpenChange={(open) => setSheet(open ? "note" : null)}
         onSaved={onReload}
       />
-      <RecheckSheet
+      <ReminderSheet
+        key={reminderForm}
         plantId={plant.id}
-        open={sheet === "recheck"}
-        onOpenChange={(open) => setSheet(open ? "recheck" : null)}
+        open={sheet === "reminder"}
+        onOpenChange={(open) => setSheet(open ? "reminder" : null)}
         onSaved={onReload}
       />
       {suggestions.length > 0 && (
@@ -371,6 +388,7 @@ const REMINDER_ICONS = {
   RECHECK: Stethoscope,
   WATERING: Droplets,
   FERTILIZING: Sprout,
+  TREATMENT: SprayCan,
   OTHER: Bell,
 } as const
 
@@ -397,8 +415,9 @@ export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
 }
 
 /**
- * Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem. Mỗi hàng là icon trong ô tròn 40, tiêu
- * đề L3 và dòng meta "Lần tới" (nhắc lặp thêm "mỗi {n} ngày").
+ * Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem, gồm cả lịch nhắc mặc định "Kiểm tra lại"
+ * (BR-20). Mỗi hàng là icon trong ô tròn 40, tiêu đề L3, dòng meta "Lần tới" (nhắc lặp thêm
+ * "mỗi {n} ngày") và ghi chú người dùng nhập (OQ-83) nếu có.
  */
 function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
   const T = useText(PLANTS_TEXT)
@@ -422,6 +441,11 @@ function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
                   .filter(Boolean)
                   .join(" · ")}
               </span>
+              {r.note && (
+                <span className="type-body [overflow-wrap:anywhere] whitespace-pre-line text-fg-subtle">
+                  {r.note}
+                </span>
+              )}
             </span>
           </li>
         ))}

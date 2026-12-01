@@ -10,7 +10,8 @@
 | `RECHECK` | Kiểm tra lại cây | Recheck plant |
 | `WATERING` | Tưới nước | Watering |
 | `FERTILIZING` | Bón phân | Fertilizing |
-| `OTHER` | Lịch nhắc | Reminder |
+| `TREATMENT` (01/12, OQ-83) | Phun, bôi thuốc | Spraying or treatment |
+| `OTHER` | Việc khác *(01/12; trước là "Lịch nhắc")* | Other task *(trước là "Reminder")* |
 
 ## 2. Thông báo khi nhắc đến hạn (`notifications`, job J1)
 
@@ -19,7 +20,10 @@
 | `RECHECK` | Đến lúc kiểm tra lại {plant} | Time to recheck {plant} | Hãy chụp lại {plant} để theo dõi tiến triển của cây. | Take a new photo of {plant} to track its progress. |
 | `WATERING` | Đến lịch tưới nước cho {plant} | Time to water {plant} | Đã đến lịch tưới nước cho {plant}. | {plant} is due for watering. |
 | `FERTILIZING` | Đến lịch bón phân cho {plant} | Time to fertilize {plant} | Đã đến lịch bón phân cho {plant}. | {plant} is due for fertilizing. |
-| `OTHER` | Lịch nhắc cho {plant} | Reminder for {plant} | `reminders.title` | `reminders.title` |
+| `TREATMENT` (01/12) | Đến lịch phun, bôi thuốc cho {plant} | Time to treat {plant} | Đã đến lịch phun, bôi thuốc cho {plant}. | {plant} is due for spraying or treatment. |
+| `OTHER` | Lịch nhắc cho {plant} | Reminder for {plant} | Bạn có một lịch nhắc cho {plant}. *(01/12; trước là `reminders.title`)* | You have a reminder for {plant}. |
+
+Nhắc có ghi chú (OQ-83): nối sau nội dung " Ghi chú: {note}" / " Note: {note}", cắt còn 500 ký tự (thêm "…").
 
 ## 3. Thông báo nhãn lạ gửi ADMIN (`diagnosis` BR-11, OQ-26)
 
@@ -46,3 +50,4 @@ Kiểm tra trùng theo cả hai bản nội dung của cùng `{code}` (BR-11, `d
 | Ngày | Phiên bản | Nội dung | Người |
 |---|---|---|---|
 | 01/12/2026 | 0.1 | Soạn mới | Claude |
+| 01/12/2026 | 0.2 | CR `my_plants`: loại `TREATMENT`, tiêu đề và nội dung `OTHER` mới, ghi chú nối vào nội dung (OQ-83) | Claude |

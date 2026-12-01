@@ -13,13 +13,14 @@ describe('healthFromResult (Bảng 4.8, diagnosis BR-25)', () => {
   });
 });
 
-describe('canChangeStatus, allowedStatusChanges (OQ-47)', () => {
+describe('canChangeStatus, allowedStatusChanges (OQ-47, OQ-85)', () => {
   it.each([
     ['DISEASED', ['TREATING', 'RECOVERED']],
     ['TREATING', ['RECOVERED']],
     ['HEALTHY', ['RECOVERED']],
     ['NOT_DIAGNOSED', []],
-    ['RECOVERED', []],
+    // OQ-85 (CR 01/12): cây đã khỏi được chọn "Bị bệnh lại".
+    ['RECOVERED', ['DISEASED']],
   ] as const)('%s → %o', (current, expected) => {
     expect(allowedStatusChanges(current)).toEqual(expected);
   });
@@ -27,6 +28,18 @@ describe('canChangeStatus, allowedStatusChanges (OQ-47)', () => {
   it('không chuyển "Đang điều trị" khi đang điều trị hoặc đã khoẻ', () => {
     expect(canChangeStatus('TREATING', 'TREATING')).toBe(false);
     expect(canChangeStatus('HEALTHY', 'TREATING')).toBe(false);
+  });
+
+  it('"Bị bệnh lại" chỉ từ "Đã khỏi"', () => {
+    for (const current of [
+      'NOT_DIAGNOSED',
+      'HEALTHY',
+      'DISEASED',
+      'TREATING',
+    ] as const) {
+      expect(canChangeStatus(current, 'DISEASED')).toBe(false);
+    }
+    expect(canChangeStatus('RECOVERED', 'DISEASED')).toBe(true);
   });
 });
 

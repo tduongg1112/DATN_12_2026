@@ -608,6 +608,7 @@ Có 7 kiểu × 3 cỡ × 3 dạng (chữ / chữ + icon / chỉ icon). Mọi ki
   - Giá trị ra ngoài vẫn là `yyyy-MM-dd` như hiện nay (API không đổi).
   - Áp cho mọi ô ngày: "Từ ngày", "Đến ngày" của `history` S1 và dashboard "Tuỳ chọn"; ngày trong form cây và ngày ghi chú của `my_plants`.
   - Khoảng ngày gồm 2 ô "Từ ngày", "Đến ngày" đặt cạnh nhau, cách 8 (OQ-42).
+- **Giờ → `TimeField`** [ĐATN] (DS2-32, 01/12): cùng cách với `DateField` vì ô `input type="time"` gốc hiện theo ngôn ngữ trình duyệt (có máy hiện 12 giờ AM/PM). `components/ds/time-field.tsx`: ô chữ có mặt nạ `hh:mm` 24 giờ ở cả hai ngôn ngữ (tự chèn `:`, kiểm 00:00–23:59, lỗi "Giờ không hợp lệ" dưới ô), nút icon `Clock` cuối ô gọi `showPicker()` của một `input type="time"` ẩn. Giá trị ra ngoài là `HH:mm` hoặc `""`. Bản có nhãn: `TimeTextField` trong `components/ds/field.tsx`. Ngày và giờ của cùng một thời điểm đặt cạnh nhau cách 8, căn đầu ô; dưới 640 xếp dọc. Dùng ở "Đặt lịch nhắc" của `my_plants`.
 - **Search:** icon `Search` 16 ở đầu, nút xoá `X` hiện khi có chữ, rộng 320 trong toolbar (mobile: rộng hết). Chờ 300 ms sau phím cuối mới tìm.
 - Mật khẩu: nút `Eye` / `EyeOff` cuối ô, có `aria-label`.
 
@@ -1385,6 +1386,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | DS2-29 | Phạm vi bộ mobile | Chỉ tài liệu | Chỉ là tài liệu cho bản app sau này, không áp vào code; web dưới 768 giữ DS web mục 6. Khi làm app mới chốt cách tách theo nền tảng | Đã chốt (30/11) |
 | DS2-31 | Nút đổi ngôn ngữ dùng cờ và mã ngôn ngữ thay cho chữ "English"/"Tiếng Việt" (Dương yêu cầu 01/12, sau UAT P4) | Hai lựa chọn cạnh nhau; một nút hiện ngôn ngữ đang dùng; một nút hiện ngôn ngữ sẽ chuyển sang. Cờ tiếng Anh: Anh hay Mỹ | **Một nút hiện ngôn ngữ đang dùng**: cờ Việt Nam + "VIE" hoặc cờ Anh + "ENG", bấm để đổi; tooltip nói việc sẽ làm. **Cờ Anh** cho tiếng Anh. Áp vào 7.20; cờ SVG ở `components/ds/flags.tsx` | Đã chốt (01/12) |
 | DS2-30 | Song ngữ Việt – Anh: định dạng số, ngày và nút đổi ngôn ngữ (`docs/i18n_plan.md`, OQ-75 → OQ-81) | Số theo ngôn ngữ; ngày giữ `dd/MM/yyyy` ở cả hai ngôn ngữ; một nút bật/tắt ở thanh trên (≥ 768), trong menu tài khoản (< 768) và góc trên phải màn đăng nhập, đăng ký | Theo đề xuất. Áp vào 6.5, 7.20, 9.1, 9.2; mô tả màn ở `../screens/i18n.md` | Đã chốt (01/12) |
+| DS2-32 | Ô chọn giờ cho "Đặt lịch nhắc" (CR `my_plants` 01/12, OQ-83); DS chưa có ô giờ | `input type="time"` gốc (định dạng theo trình duyệt, có thể 12 giờ); ô chữ mặt nạ `hh:mm` như `DateField`; thêm thư viện chọn giờ | **Ô chữ mặt nạ `hh:mm` 24 giờ + nút `Clock` mở bảng chọn của trình duyệt**, cùng cách DS2-28, không thêm thư viện. Áp vào 7.2 | Claude làm theo CR 01/12, chờ Dương duyệt |
 
 **Câu phụ chốt cùng DS2-21, DS2-24 (Dương chốt 30/11, theo đề xuất):**
 

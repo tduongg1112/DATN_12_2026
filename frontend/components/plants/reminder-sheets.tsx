@@ -2,18 +2,32 @@
 
 import * as React from "react"
 
-import { FormError } from "@/components/ds/field"
-import { FilterChipGroup } from "@/components/ds/filter-chip"
+import {
+  DateTextField,
+  FormError,
+  TextareaField,
+  TimeTextField,
+} from "@/components/ds/field"
+import { SelectField } from "@/components/ds/select-field"
 import { Sheet } from "@/components/ds/sheet"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import { CLIENT_ERRORS, isApiError } from "@/lib/api"
+import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
 import { pickText, useText } from "@/lib/i18n"
-import { PLANTS_TEXT } from "@/lib/plants/text"
-import type { PlantLink, ReminderSuggestion } from "@/lib/types/plants"
+import {
+  PLANTS_TEXT,
+  REMINDER_TYPE_LABEL,
+  todayInput,
+  USER_REMINDER_TYPES,
+} from "@/lib/plants/text"
+import type {
+  PlantLink,
+  ReminderSuggestion,
+  ReminderType,
+} from "@/lib/types/plants"
 
 import { RecoveredDialog } from "./plant-sheets"
 
@@ -23,11 +37,31 @@ function messageOf(error: unknown): string {
     : pickText(CLIENT_ERRORS).INTERNAL_ERROR
 }
 
-/** BR-14: sau 3, 7 hoặc 14 ngày. */
-const RECHECK_DAYS = [3, 7, 14] as const
+const pad = (n: number) => String(n).padStart(2, "0")
 
-/** H4 "Nhắc tôi kiểm tra lại" (BR-14). */
-export function RecheckSheet({
+/** Giá trị mặc định: tròn giờ kế tiếp (qua nửa đêm thì sang ngày mai), theo giờ máy. */
+function nextWholeHour(now: Date = new Date()): { date: string; time: string } {
+  const next = new Date(now)
+  next.setMinutes(0, 0, 0)
+  next.setHours(next.getHours() + 1)
+  return { date: todayInput(next), time: `${pad(next.getHours())}:00` }
+}
+
+/** OQ-83: đặt lịch trong vòng 365 ngày tới (backend kiểm lại). */
+function maxDateInput(now: Date = new Date()): string {
+  const d = new Date(now)
+  d.setDate(d.getDate() + 365)
+  return todayInput(d)
+}
+
+type ReminderField = "type" | "date" | "time" | "note"
+
+/**
+ * H4 "Đặt lịch nhắc" (BR-14, OQ-83): loại lịch nhắc, ngày và giờ cụ thể, ghi chú tuỳ chọn.
+ * Thời điểm ghép theo giờ máy rồi gửi ISO 8601 (UTC); backend kiểm sau hiện tại và trong 365
+ * ngày. Lỗi `remindAt` của backend hiện dưới ô giờ.
+ */
+export function ReminderSheet({
   plantId,
   open,
   onOpenChange,
@@ -39,22 +73,59 @@ export function RecheckSheet({
   onSaved: () => void
 }) {
   const T = useText(PLANTS_TEXT)
-  const [days, setDays] = React.useState<number | null>(null)
+  const typeLabel = useText(REMINDER_TYPE_LABEL)
+  const [initial] = React.useState(() => nextWholeHour())
+  const [type, setType] = React.useState<ReminderType>("WATERING")
+  const [date, setDate] = React.useState(initial.date)
+  const [time, setTime] = React.useState(initial.time)
+  const [note, setNote] = React.useState("")
+  const [errors, setErrors] = React.useState<
+    Partial<Record<ReminderField, string>>
+  >({})
+  const [formError, setFormError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+
+  function reset() {
+    const next = nextWholeHour()
+    setType("WATERING")
+    setDate(next.date)
+    setTime(next.time)
+    setNote("")
+    setErrors({})
+    setFormError(null)
+  }
 
   async function save() {
-    if (days === null) return
+    const found: Partial<Record<ReminderField, string>> = {}
+    const at = date && time ? new Date(`${date}T${time}:00`) : null
+    if (!date) found.date = T.REMIND_AT_REQUIRED
+    else if (!time) found.time = T.REMIND_AT_REQUIRED
+    else if (!at || Number.isNaN(at.getTime()))
+      found.time = T.REMIND_AT_REQUIRED
+    else if (at.getTime() <= Date.now()) found.time = T.REMIND_AT_PAST
+    setErrors(found)
+    setFormError(null)
+    if (Object.keys(found).length > 0 || !at) return
+
     setSaving(true)
-    setError(null)
     try {
-      await plantsApi.createRecheck(plantId, days)
-      notify(T.RECHECK_SET, { tone: "success" })
-      setDays(null)
+      await plantsApi.createReminder(plantId, {
+        type,
+        remindAt: at.toISOString(),
+        note,
+      })
+      notify(T.REMINDER_SET, { tone: "success" })
+      reset()
       onSaved()
       onOpenChange(false)
     } catch (e) {
-      setError(messageOf(e))
+      const byField = fieldErrors(e)
+      setErrors({
+        type: byField.type,
+        time: byField.remindAt,
+        note: byField.note,
+      })
+      if (Object.keys(byField).length === 0) setFormError(messageOf(e))
     } finally {
       setSaving(false)
     }
@@ -75,30 +146,72 @@ export function RecheckSheet({
           >
             {T.CANCEL}
           </Button>
-          <Button disabled={days === null} loading={saving} onClick={save}>
-            {T.SET_REMINDER}
+          <Button loading={saving} onClick={save}>
+            {T.SAVE}
           </Button>
         </>
       }
     >
-      <FilterChipGroup<number | null>
-        label={T.REMIND_ME}
-        options={RECHECK_DAYS.map((d) => ({
-          value: d,
-          label: T.RECHECK_AFTER(d),
+      <SelectField
+        id="reminder-type"
+        label={T.REMINDER_TYPE}
+        value={type}
+        options={USER_REMINDER_TYPES.map((value) => ({
+          value,
+          label: typeLabel[value],
         }))}
-        value={days}
-        onChange={setDays}
-        className="flex-wrap"
+        onChange={(value) => {
+          setType(value as ReminderType)
+          setErrors((x) => ({ ...x, type: undefined }))
+        }}
+        error={errors.type}
       />
-      <FormError message={error} />
+      {/* Ngày và giờ cạnh nhau, cách 8 (như khoảng ngày, DS 7.2); sheet mobile xếp dọc. */}
+      <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-2">
+        <DateTextField
+          id="reminder-date"
+          label={T.REMINDER_DATE}
+          value={date}
+          min={todayInput()}
+          max={maxDateInput()}
+          error={errors.date}
+          onValueChange={(value) => {
+            setDate(value)
+            setErrors((x) => ({ ...x, date: undefined, time: undefined }))
+          }}
+        />
+        <TimeTextField
+          id="reminder-time"
+          label={T.REMINDER_TIME}
+          value={time}
+          error={errors.time}
+          onValueChange={(value) => {
+            setTime(value)
+            setErrors((x) => ({ ...x, time: undefined }))
+          }}
+        />
+      </div>
+      <TextareaField
+        id="reminder-note"
+        label={T.REMINDER_NOTE}
+        rows={3}
+        maxLength={500}
+        value={note}
+        placeholder={T.REMINDER_NOTE_PLACEHOLDER}
+        error={errors.note}
+        onChange={(e) => {
+          setNote(e.target.value)
+          setErrors((x) => ({ ...x, note: undefined }))
+        }}
+      />
+      <FormError message={formError} />
     </Sheet>
   )
 }
 
 /**
- * H5 "Gợi ý lịch nhắc" (BR-18; diagnosis BR-26, 27): mặc định chọn hết; người dùng xác nhận
- * thì mới tạo (OQ-15).
+ * H5 "Gợi ý lịch nhắc" tưới, bón (BR-18; diagnosis BR-27): mặc định chọn hết; người dùng xác
+ * nhận thì mới tạo (OQ-15). "Kiểm tra lại" không còn ở đây: hệ thống tự tạo (BR-20, OQ-84).
  */
 export function SuggestionsSheet({
   plantId,

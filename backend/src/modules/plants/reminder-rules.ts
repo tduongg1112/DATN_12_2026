@@ -3,29 +3,43 @@ import type { Locale } from '../../common/i18n/locale.js';
 import type { ReminderType } from './entities/reminder.entity.js';
 
 /*
- * Nhắc việc (my_plants BR-14 → BR-18; docs/my_plants/template_my_plants.md). Hàm thuần để
- * unit test được.
+ * Nhắc việc (my_plants BR-14 → BR-18, BR-20; docs/my_plants/template_my_plants.md). Hàm thuần
+ * để unit test được.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** BR-14: "Nhắc tôi kiểm tra lại" sau 3, 7 hoặc 14 ngày. */
-export const RECHECK_DAY_OPTIONS = [3, 7, 14] as const;
+/**
+ * OQ-84 (01/12): lịch nhắc mặc định "Kiểm tra lại" sau `diseases.recheck_days` ngày; bệnh chưa
+ * có số ngày thì dùng 7 ngày ✎.
+ */
+export const DEFAULT_RECHECK_DAYS = 7;
 
-/** Tiêu đề lịch nhắc (template mục 1, ✎ OQ-51): không chứa tên cây. */
+/** OQ-83 (01/12): "Ghi chú (tuỳ chọn)" của lịch nhắc, tối đa 500 ký tự ✎. */
+export const REMINDER_NOTE_MAX = 500;
+
+/** OQ-83: thời điểm nhắc trong vòng 365 ngày tới ✎. */
+export const REMINDER_MAX_AHEAD_DAYS = 365;
+
+/** `notifications.content` VARCHAR(500). */
+const NOTIFICATION_CONTENT_MAX = 500;
+
+/** Tiêu đề lịch nhắc (template mục 1, ✎ OQ-51, OQ-83): không chứa tên cây. */
 export const REMINDER_TITLES: Record<ReminderType, string> = {
   RECHECK: 'Kiểm tra lại cây',
   WATERING: 'Tưới nước',
   FERTILIZING: 'Bón phân',
-  OTHER: 'Lịch nhắc',
+  TREATMENT: 'Phun, bôi thuốc',
+  OTHER: 'Việc khác',
 };
 
-/** Bản tiếng Anh (docs/i18n/template_i18n.md mục 1, Dương duyệt 01/12). */
+/** Bản tiếng Anh (docs/i18n/template_i18n.md mục 1). */
 export const REMINDER_TITLES_EN: Record<ReminderType, string> = {
   RECHECK: 'Recheck plant',
   WATERING: 'Watering',
   FERTILIZING: 'Fertilizing',
-  OTHER: 'Reminder',
+  TREATMENT: 'Spraying or treatment',
+  OTHER: 'Other task',
 };
 
 /** Tiêu đề lịch nhắc theo ngôn ngữ của người nhận lúc tạo (specs_i18n BR-10, OQ-77). */
@@ -33,63 +47,93 @@ export function reminderTitle(type: ReminderType, locale: Locale): string {
   return (locale === 'en' ? REMINDER_TITLES_EN : REMINDER_TITLES)[type];
 }
 
+/** Câu thông báo khi nhắc đến hạn, trước khi ghép ghi chú. */
+function baseNotice(
+  type: ReminderType,
+  plant: string,
+  locale: Locale,
+): { title: string; content: string } {
+  if (locale === 'en') {
+    switch (type) {
+      case 'RECHECK':
+        return {
+          title: `Time to recheck ${plant}`,
+          content: `Take a new photo of ${plant} to track its progress.`,
+        };
+      case 'WATERING':
+        return {
+          title: `Time to water ${plant}`,
+          content: `${plant} is due for watering.`,
+        };
+      case 'FERTILIZING':
+        return {
+          title: `Time to fertilize ${plant}`,
+          content: `${plant} is due for fertilizing.`,
+        };
+      case 'TREATMENT':
+        return {
+          title: `Time to treat ${plant}`,
+          content: `${plant} is due for spraying or treatment.`,
+        };
+      default:
+        return {
+          title: `Reminder for ${plant}`,
+          content: `You have a reminder for ${plant}.`,
+        };
+    }
+  }
+  switch (type) {
+    case 'RECHECK':
+      return {
+        title: `Đến lúc kiểm tra lại ${plant}`,
+        content: `Hãy chụp lại ${plant} để theo dõi tiến triển của cây.`,
+      };
+    case 'WATERING':
+      return {
+        title: `Đến lịch tưới nước cho ${plant}`,
+        content: `Đã đến lịch tưới nước cho ${plant}.`,
+      };
+    case 'FERTILIZING':
+      return {
+        title: `Đến lịch bón phân cho ${plant}`,
+        content: `Đã đến lịch bón phân cho ${plant}.`,
+      };
+    case 'TREATMENT':
+      return {
+        title: `Đến lịch phun, bôi thuốc cho ${plant}`,
+        content: `Đã đến lịch phun, bôi thuốc cho ${plant}.`,
+      };
+    default:
+      return {
+        title: `Lịch nhắc cho ${plant}`,
+        content: `Bạn có một lịch nhắc cho ${plant}.`,
+      };
+  }
+}
+
+/** Cắt chuỗi vừa `max` ký tự, thêm "…" khi bị cắt. */
+function fit(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
+}
+
 /**
- * Thông báo khi nhắc đến hạn (template mục 2, ✎ OQ-51), ghép với tên cây hiện tại lúc gửi.
- * RECHECK theo C4 UC04 10f: nhắc chụp lại cây để theo dõi tiến triển.
+ * Thông báo khi nhắc đến hạn (template mục 2, ✎ OQ-51, OQ-83), ghép với **tên cây hiện tại**
+ * lúc gửi. RECHECK theo C4 UC04 10f: nhắc chụp lại cây để theo dõi tiến triển. Có ghi chú thì
+ * nối sau câu chính ("Ghi chú: …"); nội dung vừa cột 500 ký tự.
  */
 export function reminderNotice(
   type: ReminderType,
   plantName: string,
-  reminderTitle: string,
+  note: string | null = null,
   locale: Locale = 'vi',
 ): { title: string; content: string } {
-  if (locale === 'en') return reminderNoticeEn(type, plantName, reminderTitle);
-  switch (type) {
-    case 'RECHECK':
-      return {
-        title: `Đến lúc kiểm tra lại ${plantName}`,
-        content: `Hãy chụp lại ${plantName} để theo dõi tiến triển của cây.`,
-      };
-    case 'WATERING':
-      return {
-        title: `Đến lịch tưới nước cho ${plantName}`,
-        content: `Đã đến lịch tưới nước cho ${plantName}.`,
-      };
-    case 'FERTILIZING':
-      return {
-        title: `Đến lịch bón phân cho ${plantName}`,
-        content: `Đã đến lịch bón phân cho ${plantName}.`,
-      };
-    default:
-      return { title: `Lịch nhắc cho ${plantName}`, content: reminderTitle };
-  }
-}
-
-/** Bản tiếng Anh của `reminderNotice` (docs/i18n/template_i18n.md mục 2, Dương duyệt 01/12). */
-function reminderNoticeEn(
-  type: ReminderType,
-  plantName: string,
-  reminderTitle: string,
-): { title: string; content: string } {
-  switch (type) {
-    case 'RECHECK':
-      return {
-        title: `Time to recheck ${plantName}`,
-        content: `Take a new photo of ${plantName} to track its progress.`,
-      };
-    case 'WATERING':
-      return {
-        title: `Time to water ${plantName}`,
-        content: `${plantName} is due for watering.`,
-      };
-    case 'FERTILIZING':
-      return {
-        title: `Time to fertilize ${plantName}`,
-        content: `${plantName} is due for fertilizing.`,
-      };
-    default:
-      return { title: `Reminder for ${plantName}`, content: reminderTitle };
-  }
+  const base = baseNotice(type, plantName, locale);
+  const label = locale === 'en' ? 'Note' : 'Ghi chú';
+  const content = note ? `${base.content} ${label}: ${note}` : base.content;
+  return {
+    title: base.title,
+    content: fit(content, NOTIFICATION_CONTENT_MAX),
+  };
 }
 
 /** Thời điểm sau `days` ngày tính từ `from`. */
@@ -112,16 +156,31 @@ export function nextRepeatAfter(
   return new Date(current.getTime() + steps * period);
 }
 
-/** Ứng viên gợi ý trước khi lọc trùng. */
+/**
+ * Thời điểm người dùng chọn cho lịch nhắc (OQ-83): phải sau `now` và trong vòng
+ * `REMINDER_MAX_AHEAD_DAYS` ngày. Trả lý do sai, hoặc `null` khi hợp lệ.
+ */
+export function checkRemindAt(
+  remindAt: Date,
+  now: Date,
+): 'PAST' | 'TOO_FAR' | null {
+  if (remindAt.getTime() <= now.getTime()) return 'PAST';
+  if (remindAt.getTime() > addDays(now, REMINDER_MAX_AHEAD_DAYS).getTime()) {
+    return 'TOO_FAR';
+  }
+  return null;
+}
+
+/** Ứng viên gợi ý tưới, bón trước khi lọc trùng. */
 export interface SuggestionInput {
   wateringDays?: number | null;
   fertilizingDays?: number | null;
-  recheckDays?: number | null;
 }
 
 /**
- * Gợi ý nhắc (BR-16, BR-18; diagnosis BR-26): chỉ loại có số ngày, và cây **chưa** có nhắc
- * cùng loại đang bật. Thứ tự: tưới, bón, kiểm tra lại.
+ * Gợi ý nhắc tưới, bón khi tạo cây (BR-16, BR-18): chỉ loại có số ngày, và cây **chưa** có
+ * nhắc cùng loại đang bật. Thứ tự: tưới, bón. "Kiểm tra lại" không còn là gợi ý: từ 01/12 hệ
+ * thống tự tạo lịch nhắc mặc định (BR-20, OQ-84).
  */
 export function buildSuggestions(
   input: SuggestionInput,
@@ -131,7 +190,6 @@ export function buildSuggestions(
     [
       ['WATERING', input.wateringDays],
       ['FERTILIZING', input.fertilizingDays],
-      ['RECHECK', input.recheckDays],
     ];
   return candidates
     .filter(

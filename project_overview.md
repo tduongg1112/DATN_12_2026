@@ -19,12 +19,12 @@
 | Web app responsive dùng trên máy tính và điện thoại | Lịch chăm sóc theo giai đoạn sinh trưởng |
 | Chẩn đoán bệnh từ ảnh lá, lịch sử tra cứu, cây trồng của tôi, thư viện bệnh | Bản đồ dịch hại, cảnh báo theo vùng |
 | Quản trị danh mục cây, bệnh, nhãn mô hình; dashboard | Vai trò cán bộ khuyến nông, hỗ trợ chuyên gia |
-| Nhắc kiểm tra lại, tưới, bón (hệ thống gợi ý, người dùng xác nhận) và thông báo trong ứng dụng (OQ-09, OQ-15, OQ-16) | Chatbot LLM/RAG, tra cứu bệnh theo triệu chứng |
+| Đặt lịch nhắc theo loại, ngày giờ, ghi chú (OQ-83); lịch nhắc kiểm tra lại mặc định theo bệnh (OQ-84); gợi ý nhắc tưới, bón (người dùng xác nhận); thông báo trong ứng dụng (OQ-09, OQ-15, OQ-16) | Chatbot LLM/RAG, tra cứu bệnh theo triệu chứng |
 | | Nhận dạng sâu hại hoặc côn trùng, ảnh vệ tinh hoặc drone, IoT |
 
 *Nguồn: Chương 4 mục 4.1; Function List v0.2, sheet "Đã loại khỏi phạm vi"; Đề cương mục 6.*
 
-**Hoãn hoặc bỏ ở bản build này (quyết định 20/11):** đánh giá kết quả chẩn đoán DIAG-07 (OQ-14); đồng ý chia sẻ ảnh và xuất ảnh cho nhóm AI ADM-06 (OQ-12); xuất báo cáo dashboard (OQ-11); quên mật khẩu AUTH-05 (OQ-03); bật/tắt nhắc theo từng cây NOTI-04 (OQ-09); mục "Dành cho cây của bạn" (OQ-10); chỉ số "Tổng số người dùng" (OQ-25); thông báo qua email hoặc đẩy (OQ-09).
+**Hoãn hoặc bỏ ở bản build này (quyết định 20/11):** đánh giá kết quả chẩn đoán DIAG-07 (OQ-14); đồng ý chia sẻ ảnh và xuất ảnh cho nhóm AI ADM-06 (OQ-12); xuất báo cáo dashboard (OQ-11); quên mật khẩu AUTH-05 (OQ-03); bật/tắt nhắc theo từng cây NOTI-04 (OQ-09); mục "Dành cho cây của bạn" (OQ-10); chỉ số "Tổng số người dùng" (OQ-25); thông báo qua email hoặc đẩy (OQ-09; 01/12 có làm email rồi bỏ ngày 02/12, OQ-82).
 
 ## 3. Đối tượng sử dụng (user roles)
 
@@ -58,11 +58,11 @@ Ranh giới với nhóm AI: nhóm AI cung cấp endpoint suy luận, danh sách 
           │             │     → chọn loại cây (bắt buộc, OQ-05) → AI service trả top-3 + xác suất
           │             │     → backend ánh xạ nhãn + áp ngưỡng → Phát hiện bệnh | Cây khoẻ mạnh | Chưa xác định
           │             │     → tự lưu vào Lịch sử tra cứu
-          │             │     → (tuỳ chọn) Lưu vào cây trồng → cập nhật tình trạng cây → gợi ý nhắc kiểm tra lại (người dùng xác nhận)
+          │             │     → (tuỳ chọn) Lưu vào cây trồng → cập nhật tình trạng cây → tự tạo lịch nhắc kiểm tra lại theo bệnh (OQ-84)
           │             │     → (tuỳ chọn) Xem chi tiết bệnh
           │             ├─► Lịch sử tra cứu (lượt đã hoàn tất): xem, tìm, lọc, gắn vào cây, chẩn đoán lại, xoá (hoàn tác 5 giây)
           │             ├─► Cây trồng của tôi: thêm/sửa/xoá cây, dòng thời gian, cập nhật điều trị, ghi chú, chẩn đoán lại,
-          │             │     nhắc việc (gợi ý tưới/bón), xem thông báo trong ứng dụng
+          │             │     đặt lịch nhắc (loại, ngày giờ, ghi chú), gợi ý tưới/bón, "Bị bệnh lại", xem thông báo trong ứng dụng
           │             ├─► Hồ sơ: sửa họ tên, ảnh đại diện, đổi mật khẩu (AUTH-04)
           │             └─► Thư viện bệnh: lọc theo cây, tìm, xem chi tiết, chẩn đoán từ trang bệnh
           │
@@ -124,7 +124,7 @@ Theo Function List v0.2 (26/10/2026): 38 chức năng, gồm 18 Must, 10 Should,
 | BR-G08 | Tình trạng sức khoẻ cây thay đổi theo Bảng 4.8. Kết quả "Chưa xác định" không làm đổi tình trạng. Xoá mềm hoặc hoàn tác lượt chẩn đoán cũng không làm đổi | C4 Bảng 4.8; OQ-24 |
 | BR-G09 | Giao diện tiếng Việt (mặc định) và tiếng Anh, đổi bằng một nút (feature `i18n`, 01/12). Bản tiếng Việt xưng "bạn", câu ngắn. Kết quả AI dùng "có khả năng" (bản tiếng Anh: "likely"), không khẳng định tuyệt đối | design/00, DS 9.1; FL NFR |
 | BR-G10 | ADMIN dùng được mọi chức năng của USER và có thêm khu quản trị. BR-G03 vẫn áp dụng với ADMIN | UC-png 18/11; OQ-22 |
-| BR-G11 | Thông báo chỉ gửi trong ứng dụng. Nhắc do hệ thống gợi ý chỉ được tạo khi người dùng xác nhận | OQ-09, OQ-15 |
+| BR-G11 | Thông báo chỉ gửi trong ứng dụng (không email, không đẩy). Nhắc tưới, bón do hệ thống gợi ý chỉ được tạo khi người dùng xác nhận; nhắc kiểm tra lại theo bệnh được tạo tự động khi cây được chẩn đoán ra bệnh hoặc bị bệnh lại | OQ-09, OQ-15, OQ-82, OQ-84 (sửa 01/12, 02/12) |
 | BR-G12 | Lịch sử tra cứu và thống kê chỉ tính lượt chẩn đoán đã hoàn tất (`COMPLETED`) | OQ-23 |
 
 Yêu cầu phi chức năng: Chương 4 mục 4.3 mới là khung. Function List v0.2 có gợi ý ban đầu, **chưa chốt**: từ lúc gửi ảnh tới khi có kết quả không quá 3 giây trên mạng 4G; suy luận trên server không quá 1 giây/ảnh bằng CPU; mật khẩu băm bcrypt, xác thực JWT; từ màn hình chính tới kết quả không quá 3 thao tác.

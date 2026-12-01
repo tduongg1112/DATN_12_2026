@@ -41,6 +41,7 @@ paths:
 - **Bảng: căn cột [v2.1]** (DS 7.10, DS2-27): mỗi cột khai báo `align` **một lần** và dùng chung cho `TableHead` lẫn `TableCell` (mảng cột `{ key, header, align, width }`). Chữ dài, ngày giờ: trái. Tag, mức độ, %, số đếm ngắn: **giữa**. Hành động: phải, tiêu đề cột `sr-only` "Thao tác". Mỗi cột một loại thông tin, không gộp hai tag khác nghĩa vào một cột. Sai: `<TableHead>Độ tin cậy</TableHead>` … `<TableCell className="text-right">`. Đúng: `{ key: "confidence", header: "Độ tin cậy", align: "center" }` rồi vẽ cả hai từ mảng.
 - **Bảng dữ liệu ẩn của biểu đồ [v2.1]** (DS 7.19): không đặt `sr-only` lên `<table>`, vì `<caption>` nằm ngoài hộp của bảng nên không bị ẩn và đè lên biểu đồ (lỗi v2 ở cả ba biểu đồ của dashboard). Sai: `<table className="sr-only"><caption>…</caption>`. Đúng: `<div className="sr-only"><table><caption>…</caption>…</table></div>`. Kiểm bằng grep `className="sr-only"` trên `<table`.
 - **Ô ngày [v2.1]:** dùng `DateField` (DS 7.2, DS2-28), không đặt `input type="date"` hiện trực tiếp (định dạng theo ngôn ngữ trình duyệt, vd `mm/dd/yyyy`). Giá trị ra ngoài vẫn `yyyy-MM-dd`.
+- **Ô giờ:** dùng `TimeField` / `TimeTextField` (DS 7.2, DS2-32), không đặt `input type="time"` hiện trực tiếp (có trình duyệt hiện 12 giờ AM/PM). Giá trị ra ngoài `HH:mm`. Ô ngày và ô giờ đặt cạnh nhau thì lưới phải `items-start`, để dòng lỗi của một ô không đẩy ô kia lệch. Sai: `<div className="grid sm:grid-cols-2">`. Đúng: `<div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-2">`. *(Thêm 01/12, CR `my_plants`.)*
 - **Trạng thái nghiệp vụ** luôn có cả màu lẫn chữ, dùng `StatusTag` theo tone (DS 2.4). **Giữ nguyên ánh xạ nhãn Dương chốt ngày 21/11** (và OQ-38, OQ-40), chỉ đổi tên tone (DS2-07):
 
   | Nhãn | Tone |
@@ -70,7 +71,7 @@ Phải tick hết mới được báo xong:
 - [ ] [v2.1] Màn chi tiết không có nút ở page header
 - [ ] [v2.1] Bảng khai báo căn cột một lần cho header và ô; số, %, tag căn giữa
 - [ ] [v2.1] Chip đang chọn dùng `bg-chip-selected` và có dấu tích
-- [ ] [v2.1] Không có `sr-only` trên `<table>`; không có `input type="date"` hiện trực tiếp
+- [ ] [v2.1] Không có `sr-only` trên `<table>`; không có `input type="date"` hay `input type="time"` hiện trực tiếp
 - [ ] Trạng thái có cả màu lẫn chữ
 - [ ] Mọi icon button có `aria-label` và tooltip
 - [ ] Focus bàn phím nhìn thấy được trên mọi phần tử tương tác

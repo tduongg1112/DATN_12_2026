@@ -4,6 +4,7 @@ import { createValidationPipe } from '../../../common/pipes/validation.pipe.js';
 import {
   CreatePlantDto,
   CreatePlantLogDto,
+  CreateReminderDto,
   ListPlantsQuery,
   UpdatePlantDto,
   UpdatePlantStatusDto,
@@ -127,7 +128,7 @@ describe('UpdatePlantDto (P4, BR-10)', () => {
 });
 
 describe('UpdatePlantStatusDto (P6)', () => {
-  it('chỉ nhận TREATING, RECOVERED', async () => {
+  it('nhận tình trạng người dùng chọn được; không nhận HEALTHY', async () => {
     await expect(
       run(UpdatePlantStatusDto, { status: 'TREATING' }),
     ).resolves.toEqual({ status: 'TREATING' });
@@ -151,5 +152,84 @@ describe('CreatePlantLogDto (P7, BR-09)', () => {
       content: 'Nội dung tối đa 1000 ký tự',
       actionDate: 'Ngày thực hiện không được sau hôm nay',
     });
+  });
+});
+
+describe('UpdatePlantStatusDto "Bị bệnh lại" (OQ-85)', () => {
+  it('nhận DISEASED', async () => {
+    await expect(
+      run(UpdatePlantStatusDto, { status: 'DISEASED' }),
+    ).resolves.toMatchObject({ status: 'DISEASED' });
+  });
+});
+
+describe('CreateReminderDto (R1, BR-14, OQ-83)', () => {
+  const inHours = (h: number) =>
+    new Date(Date.now() + h * 60 * 60 * 1000).toISOString();
+
+  it('hợp lệ: loại, thời điểm có múi giờ, ghi chú tuỳ chọn (cắt khoảng trắng, rỗng bỏ qua)', async () => {
+    await expect(
+      run(CreateReminderDto, {
+        type: 'TREATMENT',
+        remindAt: inHours(2),
+        note: '  Phun gốc  ',
+      }),
+    ).resolves.toMatchObject({ type: 'TREATMENT', note: 'Phun gốc' });
+    const dto = await run(CreateReminderDto, {
+      type: 'OTHER',
+      remindAt: '2026-12-01T07:00:00+07:00'.replace(
+        '2026-12-01',
+        new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 10),
+      ),
+      note: '   ',
+    });
+    expect(dto.note).toBeUndefined();
+  });
+
+  it('loại không có trong danh sách: câu chọn loại', async () => {
+    expect(
+      await errorsOf(CreateReminderDto, {
+        type: 'SPRAY',
+        remindAt: inHours(2),
+      }),
+    ).toEqual({ type: 'Vui lòng chọn loại lịch nhắc' });
+  });
+
+  it('thiếu hoặc sai dạng thời điểm (không có múi giờ): câu chọn ngày giờ', async () => {
+    for (const remindAt of [undefined, '', '2026-12-05', '2026-12-05T07:00']) {
+      expect(
+        await errorsOf(CreateReminderDto, { type: 'WATERING', remindAt }),
+      ).toEqual({ remindAt: 'Vui lòng chọn ngày và giờ nhắc' });
+    }
+  });
+
+  it('thời điểm đã qua: câu riêng', async () => {
+    expect(
+      await errorsOf(CreateReminderDto, {
+        type: 'WATERING',
+        remindAt: inHours(-1),
+      }),
+    ).toEqual({ remindAt: 'Thời gian nhắc phải sau thời điểm hiện tại' });
+  });
+
+  it('quá 365 ngày tới: câu riêng', async () => {
+    expect(
+      await errorsOf(CreateReminderDto, {
+        type: 'WATERING',
+        remindAt: inHours(24 * 366),
+      }),
+    ).toEqual({ remindAt: 'Chỉ đặt được lịch nhắc trong vòng 365 ngày tới' });
+  });
+
+  it('ghi chú quá 500 ký tự', async () => {
+    expect(
+      await errorsOf(CreateReminderDto, {
+        type: 'RECHECK',
+        remindAt: inHours(2),
+        note: 'a'.repeat(501),
+      }),
+    ).toEqual({ note: 'Ghi chú tối đa 500 ký tự' });
   });
 });

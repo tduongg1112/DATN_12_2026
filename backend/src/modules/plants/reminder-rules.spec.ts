@@ -1,11 +1,14 @@
 import {
   addDays,
   buildSuggestions,
+  checkRemindAt,
+  DEFAULT_RECHECK_DAYS,
   nextRepeatAfter,
   REMINDER_TITLES,
   reminderTitle,
   reminderNotice,
 } from './reminder-rules.js';
+import { REMINDER_TYPES } from './entities/reminder.entity.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -33,17 +36,13 @@ describe('nextRepeatAfter (BR-15, TD-28)', () => {
   });
 });
 
-describe('buildSuggestions (BR-16, BR-18; diagnosis BR-26)', () => {
-  it('chỉ loại có số ngày; thứ tự tưới, bón, kiểm tra lại', () => {
+describe('buildSuggestions (BR-16, BR-18)', () => {
+  it('chỉ gợi ý tưới, bón có số ngày; thứ tự tưới rồi bón', () => {
     expect(
-      buildSuggestions(
-        { wateringDays: 2, fertilizingDays: 14, recheckDays: 7 },
-        new Set(),
-      ),
+      buildSuggestions({ wateringDays: 2, fertilizingDays: 14 }, new Set()),
     ).toEqual([
       { type: 'WATERING', days: 2 },
       { type: 'FERTILIZING', days: 14 },
-      { type: 'RECHECK', days: 7 },
     ]);
     expect(
       buildSuggestions({ wateringDays: null, fertilizingDays: 20 }, new Set()),
@@ -53,37 +52,78 @@ describe('buildSuggestions (BR-16, BR-18; diagnosis BR-26)', () => {
   it('bỏ loại cây đã có nhắc đang bật', () => {
     expect(
       buildSuggestions(
-        { wateringDays: 2, fertilizingDays: 14, recheckDays: 7 },
+        { wateringDays: 2, fertilizingDays: 14 },
         new Set(['WATERING', 'RECHECK'] as const),
       ),
     ).toEqual([{ type: 'FERTILIZING', days: 14 }]);
   });
 });
 
+describe('Lịch nhắc mặc định (BR-20, OQ-84)', () => {
+  it('bệnh chưa có recheck_days thì dùng 7 ngày', () => {
+    expect(DEFAULT_RECHECK_DAYS).toBe(7);
+  });
+});
+
+describe('checkRemindAt (OQ-83)', () => {
+  const now = new Date('2026-12-01T08:00:00Z');
+
+  it('sau hiện tại và trong 365 ngày: hợp lệ', () => {
+    expect(checkRemindAt(new Date(now.getTime() + 60_000), now)).toBeNull();
+    expect(checkRemindAt(addDays(now, 365), now)).toBeNull();
+  });
+
+  it('bằng hoặc trước hiện tại: PAST', () => {
+    expect(checkRemindAt(now, now)).toBe('PAST');
+    expect(checkRemindAt(new Date(now.getTime() - 1), now)).toBe('PAST');
+  });
+
+  it('quá 365 ngày: TOO_FAR', () => {
+    expect(checkRemindAt(new Date(addDays(now, 365).getTime() + 1), now)).toBe(
+      'TOO_FAR',
+    );
+  });
+});
+
 describe('Nội dung nhắc (template_my_plants.md)', () => {
-  it('tiêu đề nhắc không chứa tên cây', () => {
-    expect(REMINDER_TITLES).toMatchObject({
+  it('tiêu đề nhắc không chứa tên cây, đủ 5 loại', () => {
+    expect(REMINDER_TITLES).toEqual({
       RECHECK: 'Kiểm tra lại cây',
       WATERING: 'Tưới nước',
       FERTILIZING: 'Bón phân',
+      TREATMENT: 'Phun, bôi thuốc',
+      OTHER: 'Việc khác',
     });
   });
 
-  it('thông báo ghép tên cây hiện tại; vừa cột (tiêu đề 150, nội dung 500)', () => {
-    expect(reminderNotice('RECHECK', 'Cà chua ban công', 'x')).toEqual({
+  it('thông báo ghép tên cây hiện tại', () => {
+    expect(reminderNotice('RECHECK', 'Cà chua ban công')).toEqual({
       title: 'Đến lúc kiểm tra lại Cà chua ban công',
       content: 'Hãy chụp lại Cà chua ban công để theo dõi tiến triển của cây.',
     });
+    expect(reminderNotice('TREATMENT', 'Ớt')).toEqual({
+      title: 'Đến lịch phun, bôi thuốc cho Ớt',
+      content: 'Đã đến lịch phun, bôi thuốc cho Ớt.',
+    });
+    expect(reminderNotice('OTHER', 'Ớt')).toEqual({
+      title: 'Lịch nhắc cho Ớt',
+      content: 'Bạn có một lịch nhắc cho Ớt.',
+    });
+  });
+
+  it('có ghi chú thì nối sau câu chính', () => {
+    expect(reminderNotice('WATERING', 'Ớt', 'Tưới gốc, tránh lá').content).toBe(
+      'Đã đến lịch tưới nước cho Ớt. Ghi chú: Tưới gốc, tránh lá',
+    );
+  });
+
+  it('tên dài và ghi chú dài tối đa vẫn vừa cột (tiêu đề 150, nội dung 500)', () => {
     const longName = 'a'.repeat(100);
-    for (const type of [
-      'RECHECK',
-      'WATERING',
-      'FERTILIZING',
-      'OTHER',
-    ] as const) {
-      const n = reminderNotice(type, longName, 'b'.repeat(150));
+    for (const type of REMINDER_TYPES) {
+      const n = reminderNotice(type, longName, 'b'.repeat(500));
       expect(n.title.length).toBeLessThanOrEqual(150);
       expect(n.content.length).toBeLessThanOrEqual(500);
+      expect(n.content.endsWith('…')).toBe(true);
     }
   });
 
@@ -96,36 +136,22 @@ describe('Nội dung nhắc (template_my_plants.md)', () => {
 describe('Bản tiếng Anh (docs/i18n/template_i18n.md, specs_i18n BR-10)', () => {
   it('tiêu đề lịch nhắc theo ngôn ngữ', () => {
     expect(reminderTitle('RECHECK', 'en')).toBe('Recheck plant');
-    expect(reminderTitle('WATERING', 'en')).toBe('Watering');
+    expect(reminderTitle('TREATMENT', 'en')).toBe('Spraying or treatment');
+    expect(reminderTitle('OTHER', 'en')).toBe('Other task');
     expect(reminderTitle('FERTILIZING', 'vi')).toBe('Bón phân');
   });
 
-  it('thông báo đến hạn bằng tiếng Anh, ghép tên cây', () => {
-    expect(reminderNotice('RECHECK', 'Balcony tomato', 'x', 'en')).toEqual({
+  it('thông báo đến hạn bằng tiếng Anh, ghép tên cây và ghi chú', () => {
+    expect(reminderNotice('RECHECK', 'Balcony tomato', null, 'en')).toEqual({
       title: 'Time to recheck Balcony tomato',
       content: 'Take a new photo of Balcony tomato to track its progress.',
     });
-    expect(reminderNotice('FERTILIZING', 'A', 'x', 'en')).toEqual({
+    expect(reminderNotice('FERTILIZING', 'A', 'NPK 16-16-8', 'en')).toEqual({
       title: 'Time to fertilize A',
-      content: 'A is due for fertilizing.',
+      content: 'A is due for fertilizing. Note: NPK 16-16-8',
     });
-    expect(reminderNotice('OTHER', 'A', 'Reminder', 'en')).toEqual({
-      title: 'Reminder for A',
-      content: 'Reminder',
-    });
-  });
-
-  it('tên cây dài tối đa vẫn vừa cột (150, 500)', () => {
-    const longName = 'n'.repeat(100);
-    for (const type of [
-      'RECHECK',
-      'WATERING',
-      'FERTILIZING',
-      'OTHER',
-    ] as const) {
-      const n = reminderNotice(type, longName, 'b'.repeat(150), 'en');
-      expect(n.title.length).toBeLessThanOrEqual(150);
-      expect(n.content.length).toBeLessThanOrEqual(500);
-    }
+    expect(reminderNotice('TREATMENT', 'A', null, 'en').title).toBe(
+      'Time to treat A',
+    );
   });
 });

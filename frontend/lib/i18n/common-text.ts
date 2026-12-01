@@ -71,6 +71,12 @@ const uiVi = {
     /** DS 9.2: giữ dd/mm/yyyy ở cả hai ngôn ngữ (DS2-30). */
     PLACEHOLDER: "dd/mm/yyyy",
   },
+  /** ✎ Ô giờ `TimeField` (DS 7.2, DS2-32): 24 giờ `hh:mm` ở cả hai ngôn ngữ. */
+  TIME: {
+    PICK: "Chọn giờ",
+    INVALID: "Giờ không hợp lệ",
+    PLACEHOLDER: "hh:mm",
+  },
   SHOW_PASSWORD: "Hiện mật khẩu",
   HIDE_PASSWORD: "Ẩn mật khẩu",
   /** ✎ Tên vùng điều hướng cho trình đọc màn hình. */
@@ -115,6 +121,11 @@ const uiEn: typeof uiVi = {
     PICK: "Pick a date",
     INVALID: "Invalid date",
     PLACEHOLDER: "dd/mm/yyyy",
+  },
+  TIME: {
+    PICK: "Pick a time",
+    INVALID: "Invalid time",
+    PLACEHOLDER: "hh:mm",
   },
   SHOW_PASSWORD: "Show password",
   HIDE_PASSWORD: "Hide password",

@@ -15,6 +15,7 @@ import { CropService, type ActiveCrop } from '../catalog/crop.service.js';
 import type {
   CreatePlantDto,
   CreatePlantLogDto,
+  CreateReminderDto,
   CurrentDisease,
   PlantCard,
   PlantDetail,
@@ -44,7 +45,12 @@ import {
 } from './plant-messages.js';
 import { UsersService } from '../accounts/users.service.js';
 import { PlantReadsQuery } from './plant-reads.query.js';
-import { addDays, buildSuggestions, reminderTitle } from './reminder-rules.js';
+import {
+  addDays,
+  buildSuggestions,
+  DEFAULT_RECHECK_DAYS,
+  reminderTitle,
+} from './reminder-rules.js';
 
 /** Thông tin một lượt chẩn đoán cần để áp vào cây (do `diagnosis` truyền vào). */
 export interface DiagnosisForPlant {
@@ -123,9 +129,7 @@ export class PlantsService {
       await this.deleteQuietly(saved?.key);
       throw error;
     }
-    const suggestions = await this.suggestionsFor(this.plants.manager, plant, {
-      care: true,
-    });
+    const suggestions = await this.suggestionsFor(this.plants.manager, plant);
     return {
       plant: await this.getDetail(userId, plant.id, locale),
       suggestions,
@@ -265,8 +269,9 @@ export class PlantsService {
   }
 
   /**
-   * P6 (BR-08, BR-16; OQ-47): một giao dịch đổi tình trạng, ghi `STATUS_CHANGE`; "Đã khỏi"
-   * thì tắt các nhắc kiểm tra lại đang bật.
+   * P6 (BR-08, BR-16; OQ-47, OQ-85): một giao dịch đổi tình trạng, ghi `STATUS_CHANGE`; "Đã
+   * khỏi" thì tắt các nhắc kiểm tra lại đang bật; "Bị bệnh lại" thì đặt lịch nhắc mặc định theo
+   * bệnh của lượt bệnh gần nhất (BR-20).
    */
   async changeStatus(
     userId: number,
@@ -274,6 +279,7 @@ export class PlantsService {
     status: ManualStatus,
     locale: Locale = DEFAULT_LOCALE,
   ): Promise<PlantDetail> {
+    const ownerLocale = await this.users.getLocale(userId);
     await this.plants.manager.transaction(async (manager) => {
       const plant = await manager.getRepository(Plant).findOne({
         where: { id: plantId, userId },
@@ -294,6 +300,18 @@ export class PlantsService {
           Reminder,
           { plantId: plant.id, reminderType: 'RECHECK', isActive: true },
           { isActive: false },
+        );
+      }
+      if (status === 'DISEASED') {
+        const rows = await this.reads.diagnosesOf(plant.id);
+        const latestDisease = rows.find(
+          (r) => r.result_type === 'DISEASE' && r.disease_id !== null,
+        );
+        await this.upsertDefaultRecheck(
+          manager,
+          plant.id,
+          latestDisease?.disease_recheck_days ?? null,
+          ownerLocale,
         );
       }
     });
@@ -388,7 +406,6 @@ export class PlantsService {
 
     const next = healthFromResult(diagnosis.resultType);
     let suggestRecovered = false;
-    let suggestions: ReminderSuggestion[] = [];
     if (
       next &&
       (await this.reads.isLatestForPlant(
@@ -398,12 +415,10 @@ export class PlantsService {
         diagnosis.createdAt,
       ))
     ) {
-      // diagnosis BR-26: lượt bệnh được áp vào cây thì gợi ý nhắc kiểm tra lại.
+      // BR-20, diagnosis BR-26 (OQ-84): lượt bệnh được áp vào cây thì luôn có lịch nhắc mặc
+      // định "Kiểm tra lại" theo bệnh của lượt, không cần xác nhận.
       if (diagnosis.resultType === 'DISEASE') {
-        suggestions = await this.suggestionsFor(manager, plant, {
-          care: false,
-          recheckDiagnosisId: diagnosis.id,
-        });
+        await this.applyDefaultRecheck(manager, plant, diagnosis.id);
       }
       suggestRecovered = shouldSuggestRecovered(
         plant.healthStatus,
@@ -421,53 +436,67 @@ export class PlantsService {
         healthStatus: plant.healthStatus,
       },
       suggestRecovered,
-      suggestions,
+      // A1, D1 không gợi ý tưới, bón; "Kiểm tra lại" đã tự tạo ở trên (BR-20).
+      suggestions: [],
     };
   }
 
-  // --- Nhắc việc (đợt 2: R1, R2; BR-14, 16, 18) --------------------------------------
+  /**
+   * BR-20 (OQ-84): lịch nhắc mặc định "Kiểm tra lại" sau `recheck_days` của bệnh hạng 1 của
+   * lượt `diagnosisId`, trong giao dịch của bên gọi (A1, A2, D1). Dùng khi lượt bệnh được áp
+   * vào cây.
+   */
+  async applyDefaultRecheck(
+    manager: EntityManager,
+    plant: { id: number; userId: number },
+    diagnosisId: number,
+  ): Promise<void> {
+    await this.upsertDefaultRecheck(
+      manager,
+      plant.id,
+      await this.reads.recheckDaysOf(manager, diagnosisId),
+      await this.users.getLocale(plant.userId),
+    );
+  }
+
+  // --- Nhắc việc (R1, R2; BR-14, 16, 18, 20) ------------------------------------------
 
   /**
-   * Gợi ý nhắc cho một cây, trong giao dịch của bên gọi: tưới, bón theo chu kỳ của loại cây
-   * (`care`, BR-18) và kiểm tra lại theo `recheck_days` của bệnh của lượt (diagnosis BR-26).
-   * Bỏ loại mà cây đã có nhắc đang bật (BR-16).
+   * Gợi ý nhắc tưới, bón theo chu kỳ của loại cây (BR-18), trong giao dịch của bên gọi (P2,
+   * A2). Bỏ loại mà cây đã có nhắc đang bật (BR-16).
    */
   async suggestionsFor(
     manager: EntityManager,
     plant: { id: number; cropId: number },
-    opts: { care: boolean; recheckDiagnosisId?: number },
   ): Promise<ReminderSuggestion[]> {
-    const care = opts.care
-      ? await this.crops.careIntervals(plant.cropId)
-      : null;
-    const recheckDays =
-      opts.recheckDiagnosisId === undefined
-        ? null
-        : await this.reads.recheckDaysOf(manager, opts.recheckDiagnosisId);
+    const care = await this.crops.careIntervals(plant.cropId);
     return buildSuggestions(
       {
-        wateringDays: care?.wateringDays,
-        fertilizingDays: care?.fertilizingDays,
-        recheckDays,
+        wateringDays: care.wateringDays,
+        fertilizingDays: care.fertilizingDays,
       },
       await this.activeReminderTypes(manager, plant.id),
     );
   }
 
-  /** R1 (BR-14): nhắc kiểm tra lại một lần sau 3, 7 hoặc 14 ngày, `source = USER`. */
-  async createRecheckReminder(
+  /**
+   * R1 (BR-14, OQ-83): "Đặt lịch nhắc" một lần vào ngày giờ người dùng chọn, kèm loại và ghi
+   * chú, `source = USER`. Không chặn trùng với nhắc khác.
+   */
+  async createReminder(
     userId: number,
     plantId: number,
-    days: number,
+    dto: CreateReminderDto,
   ): Promise<ReminderView> {
     const plant = await this.requireOwn(userId, plantId);
     const locale = await this.users.getLocale(userId);
     const saved = await this.reminders.save(
       this.reminders.create({
         plantId: plant.id,
-        reminderType: 'RECHECK',
-        title: reminderTitle('RECHECK', locale),
-        nextRemindAt: addDays(new Date(), days),
+        reminderType: dto.type,
+        title: reminderTitle(dto.type, locale),
+        note: dto.note ?? null,
+        nextRemindAt: new Date(dto.remindAt),
         repeatDays: null,
         source: 'USER',
       }),
@@ -476,9 +505,9 @@ export class PlantsService {
   }
 
   /**
-   * R2 (BR-16, BR-18; diagnosis BR-26, 27): tính lại gợi ý tại thời điểm gọi và chỉ tạo loại
-   * vừa được gợi ý vừa được chọn, `source = SYSTEM`. Khoá dòng cây để bấm hai lần không tạo
-   * trùng. "Kiểm tra lại" lấy theo bệnh đang mắc (cây đang bệnh hoặc đang điều trị).
+   * R2 (BR-16, BR-18; diagnosis BR-27): tính lại gợi ý tưới, bón tại thời điểm gọi và chỉ tạo
+   * loại vừa được gợi ý vừa được chọn, `source = SYSTEM`. Khoá dòng cây để bấm hai lần không
+   * tạo trùng.
    */
   async createSuggestedReminders(
     userId: number,
@@ -493,22 +522,9 @@ export class PlantsService {
       });
       if (!plant) throw plantNotFound();
 
-      const care = await this.crops.careIntervals(plant.cropId);
-      let recheckDays: number | null = null;
-      if (SHOWS_CURRENT_DISEASE.includes(plant.healthStatus)) {
-        const rows = await this.reads.diagnosesOf(plant.id);
-        recheckDays =
-          rows.find((r) => r.result_type === 'DISEASE' && r.disease_id !== null)
-            ?.disease_recheck_days ?? null;
-      }
-      const chosen = buildSuggestions(
-        {
-          wateringDays: care.wateringDays,
-          fertilizingDays: care.fertilizingDays,
-          recheckDays,
-        },
-        await this.activeReminderTypes(manager, plant.id),
-      ).filter((s) => types.includes(s.type));
+      const chosen = (await this.suggestionsFor(manager, plant)).filter((s) =>
+        types.includes(s.type),
+      );
 
       const now = new Date();
       const repo = manager.getRepository(Reminder);
@@ -521,7 +537,7 @@ export class PlantsService {
               reminderType: s.type,
               title: reminderTitle(s.type, locale),
               nextRemindAt: addDays(now, s.days),
-              repeatDays: s.type === 'RECHECK' ? null : s.days,
+              repeatDays: s.days,
               source: 'SYSTEM',
             }),
           ),
@@ -550,11 +566,53 @@ export class PlantsService {
     return new Set(active.map((r) => r.reminderType));
   }
 
+  /**
+   * BR-20 (OQ-84): cây đã có lịch nhắc mặc định (`RECHECK`, `SYSTEM`) đang bật thì dời mốc theo
+   * lần mới, không thì tạo. Bệnh chưa có `recheck_days` thì dùng `DEFAULT_RECHECK_DAYS`.
+   * Nhắc kiểm tra lại người dùng tự đặt (`USER`) giữ nguyên.
+   */
+  private async upsertDefaultRecheck(
+    manager: EntityManager,
+    plantId: number,
+    recheckDays: number | null,
+    locale: Locale,
+  ): Promise<void> {
+    const repo = manager.getRepository(Reminder);
+    const nextRemindAt = addDays(
+      new Date(),
+      recheckDays ?? DEFAULT_RECHECK_DAYS,
+    );
+    const title = reminderTitle('RECHECK', locale);
+    const existing = await repo.findOne({
+      select: { id: true },
+      where: {
+        plantId,
+        reminderType: 'RECHECK',
+        source: 'SYSTEM',
+        isActive: true,
+      },
+      order: { id: 'ASC' },
+    });
+    if (existing) {
+      await repo.update(existing.id, { nextRemindAt, title });
+      return;
+    }
+    await repo.insert({
+      plantId,
+      reminderType: 'RECHECK',
+      title,
+      nextRemindAt,
+      repeatDays: null,
+      source: 'SYSTEM',
+    });
+  }
+
   private toReminderView(r: Reminder): ReminderView {
     return {
       id: r.id,
       type: r.reminderType,
       title: r.title,
+      note: r.note,
       nextRemindAt: r.nextRemindAt,
       repeatDays: r.repeatDays,
       source: r.source,

@@ -14,10 +14,12 @@ import {
 } from '../../../database/columns.js';
 import { Plant } from './plant.entity.js';
 
+/** `TREATMENT` ("Phun, bôi thuốc") thêm 01/12 (OQ-83). */
 export const REMINDER_TYPES = [
   'RECHECK',
   'WATERING',
   'FERTILIZING',
+  'TREATMENT',
   'OTHER',
 ] as const;
 export type ReminderType = (typeof REMINDER_TYPES)[number];
@@ -31,7 +33,7 @@ export type ReminderSource = (typeof REMINDER_SOURCES)[number];
 @Index('ix_reminders_due', ['nextRemindAt'], { where: 'is_active' })
 @Check(
   'ck_reminders_reminder_type',
-  `reminder_type IN ('RECHECK', 'WATERING', 'FERTILIZING', 'OTHER')`,
+  `reminder_type IN ('RECHECK', 'WATERING', 'FERTILIZING', 'TREATMENT', 'OTHER')`,
 )
 @Check('ck_reminders_repeat_days', `repeat_days > 0`)
 @Check('ck_reminders_source', `source IN ('USER', 'SYSTEM')`)

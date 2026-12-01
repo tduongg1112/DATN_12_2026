@@ -65,7 +65,7 @@
 | BR-23 | Cây phải thuộc cùng người dùng. Cảnh báo nếu loại cây của cây khác loại cây của nhãn hạng 1 | ERD 6.5 |
 | BR-24 | Chẩn đoán từ hồ sơ cây: loại cây chọn sẵn theo hồ sơ, kết quả tự gắn vào cây, người dùng không phải chọn lại | C4 1b, 7b, 14b |
 | BR-25 | Kết quả gắn vào cây: `DISEASE` thì cây thành `DISEASED`, `HEALTHY` thì thành `HEALTHY`, `UNCERTAIN` thì không đổi (chi tiết ở `specs_my_plants.md` BR-04) | C4 Bảng 4.4, 4.8 |
-| BR-26 | Gắn kết quả `DISEASE`: nếu bệnh có `recheck_days` và cây chưa có nhắc `RECHECK` đang bật thì **gợi ý** nhắc kiểm tra lại sau `recheck_days` ngày. Người dùng xác nhận thì mới tạo nhắc với `source = SYSTEM` | ERD 7.4; OQ-15 |
+| BR-26 | Gắn kết quả `DISEASE` (lượt được áp vào cây, `specs_my_plants.md` OQ-48): hệ thống **tự tạo** lịch nhắc mặc định "Kiểm tra lại cây" sau `recheck_days` ngày của bệnh (chưa có số ngày thì 7 ngày), `source = SYSTEM`, không cần xác nhận; cây đã có lịch mặc định đang bật thì dời mốc (`specs_my_plants.md` BR-20). *Trước 01/12: chỉ gợi ý, người dùng xác nhận mới tạo* | ERD 7.4; OQ-15, OQ-84 |
 | BR-27 | Tạo cây mới từ kết quả: `health_status` lấy theo kết quả (`DISEASED` hoặc `HEALTHY`). Gợi ý nhắc tưới, bón như khi tạo cây (`specs_my_plants.md` BR-18) | ERD 4.6; OQ-15 |
 
 ## 4. Data requirements
@@ -95,7 +95,7 @@
 | OQ-06 [AI] | Đã chốt: một ngưỡng chung, chờ 15 giây. Ngưỡng **0.9** theo model card cho bản build này (OQ-68, 26/11); ngưỡng an toàn cuối cùng nhóm họp chốt sau | BR-10, BR-12 |
 | OQ-07 | Hoãn: bản build dùng `diseases.severity` như BR-18 | BR-18 |
 | OQ-14 | Đã chốt: bỏ đánh giá kết quả (DIAG-07) ở bản build này | Không có US đánh giá |
-| OQ-15 | Đã chốt: hệ thống gợi ý, người dùng xác nhận | BR-26, BR-27 |
+| OQ-15 | Đã chốt: hệ thống gợi ý, người dùng xác nhận. Sửa 01/12 (OQ-84): nhắc kiểm tra lại tự tạo; tưới, bón vẫn gợi ý | BR-26, BR-27 |
 | OQ-22 | Đã chốt: ADMIN dùng được chẩn đoán | Mục 1 |
 | OQ-26 | Đã chốt: log ERROR và thông báo cho mọi ADMIN | BR-11 |
 | OQ-86 → OQ-88 [AI] | Đã chốt 02/12: lớp lọc CLIP chạy cục bộ, không dùng Gemini; ảnh bị chặn dùng câu `AI_IMAGE_REJECTED` có sẵn; chặn cả quả, thân, hoa | BR-28 |
@@ -120,4 +120,5 @@ Ngoài phạm vi specs này (Could): DIAG-08 heatmap (phụ thuộc phần diễ
 | 20/11/2026 | 0.2 | Build-first: áp OQ-05, 06, 07, 12, 14, 15, 22, 26, DC-05, DC-06, TD-01, TD-04. Sửa US-04, BR-09, BR-11, BR-12, BR-26, BR-27. Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | OQ-05 đổi: chọn loại cây bắt buộc. Sửa US-04, BR-07, BR-09, mục 4 (`crop_id` NOT NULL), mục 7 | Claude theo quyết định của Dương |
 | 30/11/2026 | 0.4 | Khớp sau `cea1a47`: BR-12 ngưỡng 0.9 (OQ-68); BR-13 ghi n dòng dự đoán theo BR-09 (OQ-69) | Claude theo quyết định của Dương |
+| 01/12/2026 | 0.5 | CR `my_plants` (OQ-84): BR-26 đổi từ gợi ý sang tự tạo lịch nhắc mặc định | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.6 | Thêm BR-28 lớp lọc ảnh (OQ-86 → OQ-88, TD-43); mục 1 ghi số đo ngưỡng | Claude theo quyết định của Dương |
