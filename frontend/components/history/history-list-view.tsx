@@ -22,6 +22,7 @@ import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { historyApi } from "@/lib/api/history"
 import { libraryApi } from "@/lib/api/library"
+import { formatCount } from "@/lib/i18n"
 import {
   HISTORY_GROUPS,
   historyGroupOf,
@@ -52,8 +53,6 @@ import {
 const SEARCH_DEBOUNCE_MS = 300
 const RESULT_TYPES: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
 const NO_IDS: ReadonlySet<number> = new Set()
-/** Số đếm theo DS 9.2: ngăn nghìn bằng dấu chấm (`1.234`). */
-const COUNT_FORMAT = new Intl.NumberFormat("vi-VN")
 
 /** Bộ lọc đọc từ URL `?q=&crop=&result=&from=&to=` (design_system/screens/history.md S1). */
 function readFilter(params: URLSearchParams): HistoryFilter {
@@ -407,7 +406,7 @@ export function HistoryListView() {
   // Mô tả page header: tổng theo bộ lọc hiện tại (P9); chỉ hiện khi đã tải và có lượt.
   const description =
     page && !firstPage.error && total > 0
-      ? T.TOTAL(COUNT_FORMAT.format(total))
+      ? T.TOTAL(formatCount(total))
       : undefined
   // Nút "Chọn" nằm cuối hàng 1 của hàng công cụ (v2.1, DS 6.5), không ở page header.
   const selectButton =

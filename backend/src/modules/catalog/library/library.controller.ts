@@ -1,5 +1,7 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Roles } from '../../../common/decorators/roles.decorator.js';
+import type { Locale } from '../../../common/i18n/locale.js';
+import { ReqLocale } from '../../../common/i18n/req-locale.decorator.js';
 import {
   DiseaseIdParam,
   ListDiseasesQuery,
@@ -22,19 +24,25 @@ export class LibraryController {
 
   /** L1 (BR-05). */
   @Get('crops')
-  listCrops(): Promise<CropSummary[]> {
-    return this.library.listCrops();
+  listCrops(@ReqLocale() locale: Locale): Promise<CropSummary[]> {
+    return this.library.listCrops(locale);
   }
 
   /** L2 (US-01, US-02). */
   @Get('diseases')
-  listDiseases(@Query() query: ListDiseasesQuery): Promise<Page<DiseaseCard>> {
-    return this.library.listDiseases(query);
+  listDiseases(
+    @Query() query: ListDiseasesQuery,
+    @ReqLocale() locale: Locale,
+  ): Promise<Page<DiseaseCard>> {
+    return this.library.listDiseases(query, locale);
   }
 
   /** L3 (US-03). */
   @Get('diseases/:id')
-  getDisease(@Param() params: DiseaseIdParam): Promise<DiseaseDetail> {
-    return this.library.getDisease(params.id);
+  getDisease(
+    @Param() params: DiseaseIdParam,
+    @ReqLocale() locale: Locale,
+  ): Promise<DiseaseDetail> {
+    return this.library.getDisease(params.id, locale);
   }
 }

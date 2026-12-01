@@ -4,6 +4,7 @@
 > Câu có trong specs hoặc C4 được chép nguyên văn. Câu và giá trị **Claude soạn** (nguồn không có) đánh dấu ✎, Dương đã duyệt ngày 23/11 (OQ-45 → OQ-52). Điểm kỹ thuật: TD-28, TD-29 (phương án A), TD-30 (chốt 23/11).
 > Dữ liệu đang tạm (chu kỳ tưới, bón, `recheck_days`, ngưỡng…) cần thay bằng dữ liệu thật: `docs/_shared/real_data_needed.md`.
 > **Code:** DONE (build-first). Đợt 1 (23/11): `backend/src/modules/plants/`, `diagnosis/plant-link/`, test `test/plants.e2e-spec.ts`; frontend `components/plants/`. Đợt 2 (24/11): `plants/reminder.job.ts`, `reminder-rules.ts`, `notifications.controller.ts`, test `test/reminders.e2e-spec.ts`; frontend `components/plants/reminder-sheets.tsx`, `components/notifications/`, `components/layout/notification-bell.tsx`.
+> **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi và chia đợt (TD-30)
 

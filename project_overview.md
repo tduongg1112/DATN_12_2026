@@ -122,7 +122,7 @@ Theo Function List v0.2 (26/10/2026): 38 chức năng, gồm 18 Must, 10 Should,
 | BR-G06 | Mỗi lớp đầu ra của mô hình, kể cả lớp "khoẻ mạnh", phải được ánh xạ tới đúng một nhãn trong danh mục trước khi mô hình được đưa vào dùng. Khi đổi mô hình chỉ cập nhật ánh xạ, không sửa mã nguồn | C4 sau Bảng 4.10; Class/ERD 4.5 |
 | BR-G07 | Dữ liệu đã được tham chiếu thì không xoá cứng: lượt chẩn đoán chỉ xoá mềm; bệnh hoặc loại cây đã có dữ liệu chẩn đoán chỉ được ẩn | C4 4.5; Class/ERD 6.3 |
 | BR-G08 | Tình trạng sức khoẻ cây thay đổi theo Bảng 4.8. Kết quả "Chưa xác định" không làm đổi tình trạng. Xoá mềm hoặc hoàn tác lượt chẩn đoán cũng không làm đổi | C4 Bảng 4.8; OQ-24 |
-| BR-G09 | Giao diện tiếng Việt, xưng "bạn", câu ngắn. Kết quả AI dùng từ "có khả năng", không khẳng định tuyệt đối | design/00, DS 9.1; FL NFR |
+| BR-G09 | Giao diện tiếng Việt (mặc định) và tiếng Anh, đổi bằng một nút (feature `i18n`, 01/12). Bản tiếng Việt xưng "bạn", câu ngắn. Kết quả AI dùng "có khả năng" (bản tiếng Anh: "likely"), không khẳng định tuyệt đối | design/00, DS 9.1; FL NFR |
 | BR-G10 | ADMIN dùng được mọi chức năng của USER và có thêm khu quản trị. BR-G03 vẫn áp dụng với ADMIN | UC-png 18/11; OQ-22 |
 | BR-G11 | Thông báo chỉ gửi trong ứng dụng. Nhắc do hệ thống gợi ý chỉ được tạo khi người dùng xác nhận | OQ-09, OQ-15 |
 | BR-G12 | Lịch sử tra cứu và thống kê chỉ tính lượt chẩn đoán đã hoàn tất (`COMPLETED`) | OQ-23 |

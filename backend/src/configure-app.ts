@@ -1,6 +1,8 @@
 import { ConfigService } from '@nestjs/config';
 import cookieParser from 'cookie-parser';
+import type { NextFunction, Request, Response } from 'express';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { resolveLocale } from './common/i18n/locale.js';
 import { localStorageRoot } from './common/storage/storage.module.js';
 import type { EnvironmentVariables } from './config/env.validation.js';
 
@@ -13,6 +15,14 @@ export function configureApp(app: NestExpressApplication): void {
   app.setGlobalPrefix(API_PREFIX);
   // TD-12: đọc cookie refresh token (httpOnly) ở các route /auth/*.
   app.use(cookieParser());
+  // TD-40 (docs/i18n/api_i18n.md mục 1): báo ngôn ngữ của câu trả về, kể cả khi lỗi.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader(
+      'Content-Language',
+      resolveLocale(req.headers['accept-language']),
+    );
+    next();
+  });
   app.enableCors({
     origin: config.get('FRONTEND_URL', { infer: true }),
     credentials: true,

@@ -6,6 +6,11 @@ import {
   type StorageFolder,
   type StoredFile,
 } from '../../common/storage/storage.service.js';
+import {
+  DEFAULT_LOCALE,
+  pickLocalized,
+  type Locale,
+} from '../../common/i18n/locale.js';
 import { CropService, type ActiveCrop } from '../catalog/crop.service.js';
 import type {
   CreatePlantDto,
@@ -37,12 +42,9 @@ import {
   plantNotFound,
   statusNotAllowed,
 } from './plant-messages.js';
+import { UsersService } from '../accounts/users.service.js';
 import { PlantReadsQuery } from './plant-reads.query.js';
-import {
-  addDays,
-  buildSuggestions,
-  REMINDER_TITLES,
-} from './reminder-rules.js';
+import { addDays, buildSuggestions, reminderTitle } from './reminder-rules.js';
 
 /** Thông tin một lượt chẩn đoán cần để áp vào cây (do `diagnosis` truyền vào). */
 export interface DiagnosisForPlant {
@@ -72,6 +74,7 @@ export class PlantsService {
     private readonly reads: PlantReadsQuery,
     private readonly crops: CropService,
     private readonly storage: StorageService,
+    private readonly users: UsersService,
   ) {}
 
   /** P1. */
@@ -79,10 +82,11 @@ export class PlantsService {
     userId: number,
     page: number,
     pageSize: number,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<PlantsPage> {
     const [total, rows] = await Promise.all([
       this.plants.countBy({ userId }),
-      this.reads.listPage(userId, (page - 1) * pageSize, pageSize),
+      this.reads.listPage(userId, (page - 1) * pageSize, pageSize, locale),
     ]);
     const items: PlantCard[] = await Promise.all(
       rows.map(async (r) => ({
@@ -102,6 +106,7 @@ export class PlantsService {
     userId: number,
     dto: CreatePlantDto,
     avatar?: Buffer,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<{ plant: PlantDetail; suggestions: ReminderSuggestion[] }> {
     await this.requireCrop(dto.cropId);
     const saved = await this.saveOptional(avatar, 'plants');
@@ -121,11 +126,18 @@ export class PlantsService {
     const suggestions = await this.suggestionsFor(this.plants.manager, plant, {
       care: true,
     });
-    return { plant: await this.getDetail(userId, plant.id), suggestions };
+    return {
+      plant: await this.getDetail(userId, plant.id, locale),
+      suggestions,
+    };
   }
 
   /** P3 (BR-05, BR-06). */
-  async getDetail(userId: number, plantId: number): Promise<PlantDetail> {
+  async getDetail(
+    userId: number,
+    plantId: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<PlantDetail> {
     const plant = await this.plants.findOne({
       where: { id: plantId, userId },
       relations: { crop: true },
@@ -133,7 +145,7 @@ export class PlantsService {
     if (!plant?.crop) throw plantNotFound();
 
     const [diagnosisRows, logs, reminders] = await Promise.all([
-      this.reads.diagnosesOf(plant.id),
+      this.reads.diagnosesOf(plant.id, locale),
       this.logs.find({
         where: { plantId: plant.id },
         order: { actionDate: 'DESC', createdAt: 'DESC', id: 'DESC' },
@@ -181,7 +193,11 @@ export class PlantsService {
     return {
       id: plant.id,
       name: plant.name,
-      crop: { id: plant.crop.id, code: plant.crop.code, name: plant.crop.name },
+      crop: {
+        id: plant.crop.id,
+        code: plant.crop.code,
+        name: pickLocalized(plant.crop.name, plant.crop.nameEn, locale),
+      },
       plantedDate: plant.plantedDate,
       note: plant.note,
       avatarUrl: await this.storage.resolveUrl(plant.avatarUrl),
@@ -202,6 +218,7 @@ export class PlantsService {
     plantId: number,
     dto: UpdatePlantDto,
     avatar?: Buffer,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<PlantDetail> {
     const plant = await this.requireOwn(userId, plantId);
     // Chỉ kiểm loại cây khi đổi: giữ nguyên loại cây cũ thì lưu được kể cả khi quản trị viên
@@ -227,7 +244,7 @@ export class PlantsService {
       }
     }
     if (saved && plant.avatarUrl) await this.deleteQuietly(plant.avatarUrl);
-    return this.getDetail(userId, plant.id);
+    return this.getDetail(userId, plant.id, locale);
   }
 
   /**
@@ -255,6 +272,7 @@ export class PlantsService {
     userId: number,
     plantId: number,
     status: ManualStatus,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<PlantDetail> {
     await this.plants.manager.transaction(async (manager) => {
       const plant = await manager.getRepository(Plant).findOne({
@@ -279,7 +297,7 @@ export class PlantsService {
         );
       }
     });
-    return this.getDetail(userId, plantId);
+    return this.getDetail(userId, plantId, locale);
   }
 
   /** P7 (BR-09): ghi chú chăm sóc; không đổi tình trạng. */
@@ -443,11 +461,12 @@ export class PlantsService {
     days: number,
   ): Promise<ReminderView> {
     const plant = await this.requireOwn(userId, plantId);
+    const locale = await this.users.getLocale(userId);
     const saved = await this.reminders.save(
       this.reminders.create({
         plantId: plant.id,
         reminderType: 'RECHECK',
-        title: REMINDER_TITLES.RECHECK,
+        title: reminderTitle('RECHECK', locale),
         nextRemindAt: addDays(new Date(), days),
         repeatDays: null,
         source: 'USER',
@@ -466,6 +485,7 @@ export class PlantsService {
     plantId: number,
     types: ReminderSuggestion['type'][],
   ): Promise<ReminderView[]> {
+    const locale = await this.users.getLocale(userId);
     return this.plants.manager.transaction(async (manager) => {
       const plant = await manager.getRepository(Plant).findOne({
         where: { id: plantId, userId },
@@ -499,7 +519,7 @@ export class PlantsService {
             repo.create({
               plantId: plant.id,
               reminderType: s.type,
-              title: REMINDER_TITLES[s.type],
+              title: reminderTitle(s.type, locale),
               nextRemindAt: addDays(now, s.days),
               repeatDays: s.type === 'RECHECK' ? null : s.days,
               source: 'SYSTEM',

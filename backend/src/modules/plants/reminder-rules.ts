@@ -1,4 +1,5 @@
 import type { ReminderSuggestion } from './dto/plant.dto.js';
+import type { Locale } from '../../common/i18n/locale.js';
 import type { ReminderType } from './entities/reminder.entity.js';
 
 /*
@@ -19,6 +20,19 @@ export const REMINDER_TITLES: Record<ReminderType, string> = {
   OTHER: 'Lịch nhắc',
 };
 
+/** Bản tiếng Anh (docs/i18n/template_i18n.md mục 1, Dương duyệt 01/12). */
+export const REMINDER_TITLES_EN: Record<ReminderType, string> = {
+  RECHECK: 'Recheck plant',
+  WATERING: 'Watering',
+  FERTILIZING: 'Fertilizing',
+  OTHER: 'Reminder',
+};
+
+/** Tiêu đề lịch nhắc theo ngôn ngữ của người nhận lúc tạo (specs_i18n BR-10, OQ-77). */
+export function reminderTitle(type: ReminderType, locale: Locale): string {
+  return (locale === 'en' ? REMINDER_TITLES_EN : REMINDER_TITLES)[type];
+}
+
 /**
  * Thông báo khi nhắc đến hạn (template mục 2, ✎ OQ-51), ghép với tên cây hiện tại lúc gửi.
  * RECHECK theo C4 UC04 10f: nhắc chụp lại cây để theo dõi tiến triển.
@@ -27,7 +41,9 @@ export function reminderNotice(
   type: ReminderType,
   plantName: string,
   reminderTitle: string,
+  locale: Locale = 'vi',
 ): { title: string; content: string } {
+  if (locale === 'en') return reminderNoticeEn(type, plantName, reminderTitle);
   switch (type) {
     case 'RECHECK':
       return {
@@ -46,6 +62,33 @@ export function reminderNotice(
       };
     default:
       return { title: `Lịch nhắc cho ${plantName}`, content: reminderTitle };
+  }
+}
+
+/** Bản tiếng Anh của `reminderNotice` (docs/i18n/template_i18n.md mục 2, Dương duyệt 01/12). */
+function reminderNoticeEn(
+  type: ReminderType,
+  plantName: string,
+  reminderTitle: string,
+): { title: string; content: string } {
+  switch (type) {
+    case 'RECHECK':
+      return {
+        title: `Time to recheck ${plantName}`,
+        content: `Take a new photo of ${plantName} to track its progress.`,
+      };
+    case 'WATERING':
+      return {
+        title: `Time to water ${plantName}`,
+        content: `${plantName} is due for watering.`,
+      };
+    case 'FERTILIZING':
+      return {
+        title: `Time to fertilize ${plantName}`,
+        content: `${plantName} is due for fertilizing.`,
+      };
+    default:
+      return { title: `Reminder for ${plantName}`, content: reminderTitle };
   }
 }
 

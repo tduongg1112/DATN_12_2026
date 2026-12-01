@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LOCALE,
+  localizedColumn,
+  type Locale,
+} from '../../common/i18n/locale.js';
 import { Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import type { Severity } from '../catalog/entities/disease.entity.js';
@@ -53,10 +58,12 @@ export class PlantReadsQuery {
     userId: number,
     offset: number,
     limit: number,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<PlantListRow[]> {
     const rows = await this.dataSource.query<PlantListRow[]>(
       `SELECT p.id, p.name, p.avatar_url, p.health_status,
-              c.id AS crop_id, c.code AS crop_code, c.name AS crop_name, d.last_at
+              c.id AS crop_id, c.code AS crop_code,
+              ${localizedColumn('c', 'name', locale)} AS crop_name, d.last_at
          FROM plants p
          JOIN crops c ON c.id = p.crop_id
          LEFT JOIN (
@@ -79,12 +86,17 @@ export class PlantReadsQuery {
   }
 
   /** P3 (Q2, Q3): lượt còn hiệu lực của cây, mới nhất trước, kèm bệnh hạng 1. */
-  async diagnosesOf(plantId: number): Promise<PlantDiagnosisRow[]> {
+  async diagnosesOf(
+    plantId: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<PlantDiagnosisRow[]> {
     const rows = await this.dataSource.query<PlantDiagnosisRow[]>(
       `SELECT d.id, d.created_at, d.result_type, d.processed_image_url,
               p.probability::float8 AS probability,
-              ds.id AS disease_id, ds.name AS disease_name, ds.severity AS disease_severity,
-              ds.treatment AS disease_treatment, ds.recheck_days AS disease_recheck_days,
+              ds.id AS disease_id, ${localizedColumn('ds', 'name', locale)} AS disease_name,
+              ds.severity AS disease_severity,
+              ${localizedColumn('ds', 'treatment', locale)} AS disease_treatment,
+              ds.recheck_days AS disease_recheck_days,
               (ds.status = 'PUBLISHED' AND dc.status = 'ACTIVE') AS disease_available
          FROM diagnoses d
          JOIN diagnosis_predictions p ON p.diagnosis_id = d.id AND p.rank_no = 1

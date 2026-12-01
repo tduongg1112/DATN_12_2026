@@ -3,28 +3,33 @@
  * từ C4 Bảng 4.12; câu ✎ do Claude soạn, Dương duyệt 30/11 (OQ-65).
  */
 
+import {
+  formatCount as i18nCount,
+  formatDecimal as i18nDecimal,
+  formatRate as i18nRate,
+} from "@/lib/i18n/format"
+
 /** Cỡ trang chi tiết chỉ số (OQ-65). */
 export const DASHBOARD_PAGE_SIZE = 20
 
-const number = new Intl.NumberFormat("vi-VN")
-const oneDecimal = new Intl.NumberFormat("vi-VN", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-})
+/*
+ * Định dạng số theo ngôn ngữ đang dùng (DS 9.2, DS2-30): gọi `lib/i18n/format.ts`, giữ tên hàm
+ * cũ cho các màn dashboard.
+ */
 
-/** Số đếm: dấu chấm hàng nghìn (`1.234`). */
+/** Số đếm có ngăn nghìn: `1.234` (vi), `1,234` (en). */
 export function formatCount(n: number): string {
-  return number.format(n)
+  return i18nCount(n)
 }
 
-/** Số 1 chữ số thập phân, dấu phẩy (`12,5`). */
+/** Số 1 chữ số thập phân: `12,5` (vi), `12.5` (en). */
 export function formatDecimal(n: number): string {
-  return oneDecimal.format(n)
+  return i18nDecimal(n, 1)
 }
 
-/** Tỷ lệ 0..1 thành phần trăm 1 chữ số (`12,5%`). */
+/** Tỷ lệ 0..1 thành phần trăm 1 chữ số: `12,5%` (vi), `12.5%` (en). */
 export function formatRate(rate: number): string {
-  return `${formatDecimal(rate * 100)}%`
+  return i18nRate(rate, 1)
 }
 
 export const DASHBOARD_TEXT = {

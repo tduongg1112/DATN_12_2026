@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { ApiError, CLIENT_ERRORS, isApiError } from "@/lib/api"
+import { useLocale } from "@/lib/i18n"
 
 export interface ApiRequestState<T> {
   /** Dữ liệu của lần tải thành công gần nhất (có thể của `key` trước khi đang tải lại). */
@@ -35,6 +36,8 @@ function toApiError(error: unknown): ApiError {
  * Gọi một API đọc qua `lib/api` mỗi khi `key` đổi; `key = null` thì không gọi. Lần gọi cũ
  * bị huỷ (AbortController) khi `key` đổi hoặc component bị gỡ. Trạng thái `loading` suy ra
  * từ `key`, nên không gọi setState đồng bộ trong effect.
+ * Ngôn ngữ giao diện nằm trong khoá: đổi ngôn ngữ thì tải lại theo ngôn ngữ mới, trong lúc tải
+ * vẫn trả `data` cũ (DS 7.20; specs_i18n mục 5).
  */
 export function useApiRequest<T>(
   key: string | null,
@@ -44,7 +47,8 @@ export function useApiRequest<T>(
   const [settled, setSettled] = React.useState<Settled<T> | null>(null)
   const [lastData, setLastData] = React.useState<T | undefined>(undefined)
   const loadRef = React.useRef(load)
-  const requestKey = key === null ? null : `${key}#${nonce}`
+  const locale = useLocale()
+  const requestKey = key === null ? null : `${key}#${locale}#${nonce}`
 
   React.useEffect(() => {
     loadRef.current = load

@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LOCALE,
+  localizedColumn,
+  type Locale,
+} from '../../common/i18n/locale.js';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { StorageService } from '../../common/storage/storage.service.js';
@@ -70,6 +75,7 @@ export class DashboardService {
   async overview(
     query: DashboardQuery,
     now: Date = new Date(),
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<DashboardOverview> {
     const range = resolveRange(query.from, query.to, now, query.tz);
     const [
@@ -86,10 +92,10 @@ export class DashboardService {
       this.activeUsers(range),
       this.totals(range),
       this.daily(range),
-      this.byCrop(range),
-      this.topDiseases(range),
+      this.byCrop(range, locale),
+      this.topDiseases(range, locale),
       this.modelVersion(),
-      this.publishedByCrop(),
+      this.publishedByCrop(locale),
     ]);
 
     return {
@@ -144,6 +150,7 @@ export class DashboardService {
   async diagnoses(
     query: DashboardDiagnosesQuery,
     now: Date = new Date(),
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<DashboardDiagnosisPage> {
     const range = resolveRange(query.from, query.to, now);
     const params: unknown[] = [range.from, range.to];
@@ -178,8 +185,9 @@ export class DashboardService {
       this.dataSource.query<DiagnosisRow[]>(
         `SELECT d.id, d.created_at, d.result_type, d.processed_image_url, d.deleted_at,
                 p.probability::float8 AS probability,
-                c.id AS crop_id, c.code AS crop_code, c.name AS crop_name,
-                l.label_type, ds.id AS disease_id, ds.name AS disease_name
+                c.id AS crop_id, c.code AS crop_code, ${localizedColumn('c', 'name', locale)} AS crop_name,
+                l.label_type, ds.id AS disease_id,
+                ${localizedColumn('ds', 'name', locale)} AS disease_name
          ${from}
          ORDER BY d.created_at DESC, d.id DESC
          LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
@@ -301,9 +309,9 @@ export class DashboardService {
   }
 
   /** Q5: theo loại cây; mọi loại cây đang hiện (kể cả 0) và loại cây đang ẩn nếu có lượt. */
-  private byCrop(r: DashboardRange): Promise<CropRow[]> {
+  private byCrop(r: DashboardRange, locale: Locale): Promise<CropRow[]> {
     return this.dataSource.query<CropRow[]>(
-      `SELECT c.id AS crop_id, c.code AS crop_code, c.name AS crop_name,
+      `SELECT c.id AS crop_id, c.code AS crop_code, ${localizedColumn('c', 'name', locale)} AS crop_name,
               COUNT(d.id) AS count
          FROM crops c
          LEFT JOIN diagnoses d ON d.crop_id = c.id AND ${COUNTED}
@@ -317,19 +325,21 @@ export class DashboardService {
   /** Q6: tối đa 5 bệnh theo số lượt `DISEASE` (bệnh của nhãn hạng 1); bằng nhau theo tên. */
   private async topDiseases(
     r: DashboardRange,
+    locale: Locale,
   ): Promise<DashboardOverview['diagnoses']['topDiseases']> {
+    const diseaseName = localizedColumn('ds', 'name', locale);
     const rows = await this.dataSource.query<
       (CropRow & { disease_id: number; disease_name: string })[]
     >(
-      `SELECT ds.id AS disease_id, ds.name AS disease_name,
-              c.id AS crop_id, c.code AS crop_code, c.name AS crop_name,
+      `SELECT ds.id AS disease_id, ${diseaseName} AS disease_name,
+              c.id AS crop_id, c.code AS crop_code, ${localizedColumn('c', 'name', locale)} AS crop_name,
               COUNT(*) AS count
          FROM diagnoses d ${TOP1}
          JOIN diseases ds ON ds.id = l.disease_id
          JOIN crops c ON c.id = ds.crop_id
         WHERE ${COUNTED} AND d.result_type = 'DISEASE'
         GROUP BY ds.id, c.id
-        ORDER BY count DESC, ds.name, ds.id
+        ORDER BY count DESC, ${diseaseName}, ds.id
         LIMIT 5`,
       [r.from, r.to],
     );
@@ -352,9 +362,9 @@ export class DashboardService {
   }
 
   /** Q8: số bệnh công khai theo loại cây, mọi loại cây, theo danh mục hiện tại (OQ-63). */
-  private publishedByCrop(): Promise<CropRow[]> {
+  private publishedByCrop(locale: Locale): Promise<CropRow[]> {
     return this.dataSource.query<CropRow[]>(
-      `SELECT c.id AS crop_id, c.code AS crop_code, c.name AS crop_name,
+      `SELECT c.id AS crop_id, c.code AS crop_code, ${localizedColumn('c', 'name', locale)} AS crop_name,
               COUNT(ds.id) FILTER (WHERE ds.status = 'PUBLISHED') AS count
          FROM crops c
          LEFT JOIN diseases ds ON ds.crop_id = c.id

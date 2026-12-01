@@ -54,7 +54,7 @@ paths:
 - **Chuyển động:** mọi `transition-*`, `animate-*` phải kèm thời lượng token `duration-[var(--dur-fast|base|slow)]` và `ease-standard`. Token về 0 khi `prefers-reduced-motion` (`tokens.css`), còn thời lượng mặc định của Tailwind thì không. Sai: `transition-colors`. Đúng: `transition-colors duration-[var(--dur-fast)] ease-standard`. Chỉ animate `opacity`, `transform`, màu nền, màu viền.
 - **Icon:** Lucide, cỡ 16/20/24, không truyền `strokeWidth`, không phóng to bằng `scale`. Icon button có `aria-label` và tooltip.
 - **Điều hướng:** sidebar trái (DS2-02, quy cách ở `docs/ui_v2_migration.md` mục 1.3); thanh trên vùng nội dung theo DS 6.5 bản 2.1 (cao 64, nền `surface`, viền dưới, breadcrumb ở màn chi tiết và khu quản trị; DS2-24); mobile thanh trên + dock đáy. ADMIN dùng được mọi màn của USER (OQ-22): sidebar có lối chuyển giữa hai khu.
-- **Câu chữ** chép đúng specs và file screens. Câu mới do Claude soạn đánh dấu ✎ trong file screens và chờ Dương duyệt.
+- **Câu chữ** chép đúng specs và file screens. Câu mới do Claude soạn đánh dấu ✎ trong file screens và chờ Dương duyệt. Câu mới có đủ bản tiếng Anh theo DS 9.1 (TD-40).
 - Kiểm tra bố cục ở 1440, 1280, 1024, 768, 390, 360 bằng `/dev/design-check`, `/dev/shells/*` và màn thật khi chạy dev.
 
 ## 3. Checklist trước khi bàn giao màn hình (DS mục 11)
@@ -76,6 +76,7 @@ Phải tick hết mới được báo xong:
 - [ ] Focus bàn phím nhìn thấy được trên mọi phần tử tương tác
 - [ ] Có đủ loading (skeleton), rỗng (minh hoạ), lỗi, mất mạng
 - [ ] Không vỡ, không tràn ngang ở 1440, 1280, 1024, 768, 390, 360
+- [ ] Màn hiển thị đủ ở cả hai ngôn ngữ, không tràn chữ ở 390 và 1440 (DS2-30)
 - [ ] Dock mobile không che nút cuối trang
 - [ ] Chụp màn hình ở 1440 và 390 lưu vào `docs/<feature>/evidence/`
 - [ ] Không có class, token hay component cũ ở cột "Cũ" của DS 10.4, không có class màu mặc định của Tailwind (chứng minh bằng grep: các class này không sinh CSS nên lỗi không hiện khi build)

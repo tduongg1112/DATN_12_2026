@@ -68,8 +68,9 @@ paths:
 - **Định dạng API [TD-05]:**
   - Tiền tố `/api/v1` (`setGlobalPrefix`).
   - Thành công: trả thẳng dữ liệu, không bọc. Danh sách phân trang: `{ items, page, pageSize, total }`.
-  - Lỗi: `{ statusCode, code, message, errors? }`. `code` là mã máy tiếng Anh dạng `UPPER_SNAKE` (ví dụ `AUTH_INVALID_CREDENTIALS`). `message` là câu tiếng Việt **chép đúng từ specs**. `errors[]` gồm `{ field, message }` cho lỗi theo từng trường. Dùng một exception filter chung để mọi lỗi (kể cả lỗi validation) ra đúng dạng này.
+  - Lỗi: `{ statusCode, code, message, errors? }`. `code` là mã máy tiếng Anh dạng `UPPER_SNAKE` (ví dụ `AUTH_INVALID_CREDENTIALS`). `message` và `errors[].message` theo ngôn ngữ của request (`Accept-Language`, mặc định tiếng Việt): bản tiếng Việt **chép đúng từ specs**, bản tiếng Anh đặt cạnh trong cùng file messages [TD-05 sửa 01/12, TD-40]. Câu mới phải có đủ hai bản. `errors[]` gồm `{ field, message }` cho lỗi theo từng trường. Dùng một exception filter chung để mọi lỗi (kể cả lỗi validation) ra đúng dạng này.
   - Swagger (`@nestjs/swagger`) chỉ bật khi không phải production, tại `/api/docs`. `docs/<feature>/api_<feature>.md` vẫn là nguồn sự thật.
+- **Song ngữ [TD-40]:** trường lấy từ cột có bản `*_en` trả theo ngôn ngữ của request qua helper `localizedColumn` (fallback cột gốc), không tự viết `COALESCE` ở từng service. Tìm theo tên khớp cả hai cột (`docs/i18n/database_design_i18n.md`).
 - Mọi body và query đều có DTO dùng `class-validator`. Bật `ValidationPipe` với `whitelist` và `transform`.
 - Upload ảnh: client gửi multipart lên backend, backend kiểm tra rồi lưu qua `StorageService` [TD-01]. Ảnh chẩn đoán chỉ nhận JPG, PNG, tối đa 10 MB [C4 UC02]. Kiểm tra định dạng thật (magic bytes) lẫn kích thước ở backend, không tin vào MIME hay kiểm tra phía client.
 - **Dùng chung có sẵn** (`src/common/`): `@Public()`, `@Roles()`, `@CurrentUser()`, `AppException(status, code, message, errors?)`. Lỗi nghiệp vụ luôn ném `AppException` với câu đúng specs; câu dự phòng trong `default-errors.ts` chỉ cho lỗi chung.
@@ -105,6 +106,7 @@ Toàn bộ quy tắc ở tầng ứng dụng (Bảng 6.5) được liệt kê �
 
 - Dùng `@nestjs/schedule` [ERD 4.8]. Job tìm các `reminders` có `is_active = true` và `next_remind_at <= now()`. Với mỗi bản ghi: tạo `notifications`, đặt `last_sent_at`. Nhắc lặp thì cộng thêm `repeat_days`, nhắc một lần thì đặt `is_active = false`.
 - **Kênh duy nhất: thông báo trong ứng dụng** (bảng `notifications`). Không email, không đẩy, không khung giờ gửi [OQ-09].
+- Tiêu đề lịch nhắc và nội dung thông báo viết theo `users.locale` của người nhận lúc tạo; mẫu câu ở `docs/i18n/template_i18n.md` [OQ-77].
 - Nhắc `SYSTEM` chỉ là **gợi ý**: backend trả gợi ý, chỉ tạo `reminders` khi người dùng xác nhận [OQ-15]. `RECHECK` theo `diseases.recheck_days` khi gắn kết quả `DISEASE`; `WATERING`, `FERTILIZING` theo chu kỳ của `crops` khi tạo cây. Không tạo trùng khi cây đã có nhắc cùng loại đang bật.
 - Cây chuyển sang `RECOVERED` thì tắt các nhắc `RECHECK` của cây đó [ERD 4.8].
 - Job chạy mỗi `REMINDER_JOB_INTERVAL_MINUTES` phút (mặc định 5; `REMINDER_JOB_ENABLED=false` để tắt, ví dụ khi test) bằng `setInterval` qua `SchedulerRegistry`. Mỗi lần tối đa 100 nhắc, khoá `FOR UPDATE SKIP LOCKED`, mỗi nhắc một giao dịch nhỏ. Nhắc lặp trễ nhiều chu kỳ chỉ gửi một thông báo rồi dời `next_remind_at` qua hiện tại [TD-28].

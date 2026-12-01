@@ -3,6 +3,7 @@
 > **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test) · Sinh từ `specs_diagnosis.md` v0.3 (OQ-05 bắt buộc chọn loại cây) · Định dạng response và lỗi theo TD-05 (đã chốt)
 > Câu có trong specs được chép nguyên văn. Câu **Claude soạn** (nguồn không có) đánh dấu ✎, Dương đã duyệt ngày 22/11 (OQ-40). Điểm kỹ thuật: TD-25, TD-26 (chốt 22/11).
 > **Code:** DONE (build-first, 23/11). Backend `backend/src/modules/diagnosis/` (`diagnosis.controller.ts`, `diagnosis.service.ts`), test `test/diagnosis.e2e-spec.ts`. Chi tiết cài đặt ở mục "Ghi chú cài đặt".
+> **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi của lần build này
 

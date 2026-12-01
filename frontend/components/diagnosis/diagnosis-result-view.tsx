@@ -13,6 +13,7 @@ import { diagnosesApi } from "@/lib/api/diagnoses"
 import { useAuth } from "@/lib/auth"
 import { rememberedResult } from "@/lib/diagnosis/result-cache"
 import { DIAGNOSIS_TEXT as T, formatDiagnosisTime } from "@/lib/diagnosis/text"
+import { useLocale } from "@/lib/i18n"
 import { parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
 import type { PlantLink } from "@/lib/types/plants"
@@ -44,7 +45,9 @@ export function DiagnosisResultView() {
   const searchParams = useSearchParams()
   const id = parsePositiveId(searchParams.get("id"))
   const { user } = useAuth()
-  const remembered = id === null ? undefined : rememberedResult(id, user?.id)
+  const locale = useLocale()
+  const remembered =
+    id === null ? undefined : rememberedResult(id, user?.id, locale)
   const request = useApiRequest(
     id === null || remembered ? null : `diagnosis:${id}`,
     (signal) => diagnosesApi.get(id ?? 0, signal)

@@ -1,3 +1,5 @@
+import type { Locale } from '../../../common/i18n/locale.js';
+import { ReqLocale } from '../../../common/i18n/req-locale.decorator.js';
 import { Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { Roles } from '../../../common/decorators/roles.decorator.js';
 import type {
@@ -14,8 +16,10 @@ export class ModelLabelsController {
 
   /** M1 (US-07; BR-15, 18). */
   @Get('model')
-  overview(): Promise<{ items: ModelLabelItem[]; stale: StaleLabelItem[] }> {
-    return this.labels.overview();
+  overview(
+    @ReqLocale() locale: Locale,
+  ): Promise<{ items: ModelLabelItem[]; stale: StaleLabelItem[] }> {
+    return this.labels.overview(locale);
   }
 
   /** M2 (BR-19). */

@@ -1,3 +1,5 @@
+import type { Locale } from '../../../common/i18n/locale.js';
+import { ReqLocale } from '../../../common/i18n/req-locale.decorator.js';
 import {
   Body,
   Controller,
@@ -43,14 +45,18 @@ export class AdminDiseasesController {
   @Get()
   list(
     @Query() query: ListAdminDiseasesQuery,
+    @ReqLocale() locale: Locale,
   ): Promise<AdminPage<AdminDiseaseItem>> {
-    return this.diseases.list(query);
+    return this.diseases.list(query, locale);
   }
 
   /** B7 (OQ-58): khai báo trước `:id` để `related` không bị hiểu là id. */
   @Get('related')
-  related(@Query() query: RelatedDiseasesQuery): Promise<DiseaseCard[]> {
-    return this.library.relatedFor(query);
+  related(
+    @Query() query: RelatedDiseasesQuery,
+    @ReqLocale() locale: Locale,
+  ): Promise<DiseaseCard[]> {
+    return this.library.relatedFor(query, locale);
   }
 
   /** B2 (US-03, 04). */

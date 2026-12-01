@@ -1,4 +1,5 @@
 import { Check, Column, Entity, Unique } from 'typeorm';
+import type { Locale } from '../../../common/i18n/locale.js';
 import {
   CreatedAtColumn,
   IdColumn,
@@ -13,6 +14,7 @@ export type Role = (typeof ROLES)[number];
 @Unique('uq_users_email', ['email'])
 @Unique('uq_users_google_id', ['googleId'])
 @Check('ck_users_role', `role IN ('USER', 'ADMIN')`)
+@Check('ck_users_locale', `locale IN ('vi', 'en')`)
 @Check(
   'ck_users_login_method',
   `password_hash IS NOT NULL OR google_id IS NOT NULL`,
@@ -50,6 +52,10 @@ export class User {
 
   @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
   lockedUntil: Date | null;
+
+  /** Ngôn ngữ giao diện đã chọn (OQ-76); thông báo hệ thống sinh viết theo cột này (OQ-77). */
+  @Column({ type: 'varchar', length: 2, default: 'vi' })
+  locale: Locale;
 
   @CreatedAtColumn()
   createdAt: Date;

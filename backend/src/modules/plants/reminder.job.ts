@@ -10,6 +10,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import type { EnvironmentVariables } from '../../config/env.validation.js';
 import { Notification } from './entities/notification.entity.js';
 import { Reminder, type ReminderType } from './entities/reminder.entity.js';
+import type { Locale } from '../../common/i18n/locale.js';
 import { nextRepeatAfter, reminderNotice } from './reminder-rules.js';
 
 /** TD-28: mỗi lần chạy xử lý tối đa 100 nhắc. */
@@ -24,6 +25,7 @@ interface DueRow {
   repeat_days: number | null;
   user_id: number;
   plant_name: string;
+  locale: Locale;
 }
 
 /**
@@ -105,9 +107,10 @@ export class ReminderJob implements OnModuleInit, OnModuleDestroy {
       return await this.dataSource.transaction(async (manager) => {
         const [due] = await manager.query<DueRow[]>(
           `SELECT r.id, r.reminder_type, r.title, r.next_remind_at, r.repeat_days,
-                  p.user_id, p.name AS plant_name
+                  p.user_id, p.name AS plant_name, u.locale
              FROM reminders r
              JOIN plants p ON p.id = r.plant_id
+             JOIN users u ON u.id = p.user_id
             WHERE r.is_active AND r.next_remind_at <= $1
               AND NOT (r.id = ANY($2::bigint[]))
             ORDER BY r.next_remind_at, r.id
@@ -133,7 +136,13 @@ export class ReminderJob implements OnModuleInit, OnModuleDestroy {
     due: DueRow,
     now: Date,
   ): Promise<void> {
-    const notice = reminderNotice(due.reminder_type, due.plant_name, due.title);
+    // specs_i18n BR-10: viết theo ngôn ngữ của chủ cây lúc gửi.
+    const notice = reminderNotice(
+      due.reminder_type,
+      due.plant_name,
+      due.title,
+      due.locale,
+    );
     await manager.insert(Notification, {
       userId: Number(due.user_id),
       reminderId: Number(due.id),

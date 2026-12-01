@@ -2,6 +2,7 @@
 
 > **Trạng thái:** REVIEWED (build-first 21/11, review lại ở giai đoạn test) · Sinh từ `specs_auth.md` v0.2 · Định dạng response và lỗi theo TD-05 (đã chốt)
 > Câu thông báo có trong specs được chép nguyên văn. Câu **Claude soạn** (nguồn không có) đánh dấu ✎, Dương đã duyệt ngày 21/11 (OQ-31 → OQ-35). Cơ chế phiên và Google: TD-21 → TD-23 (đã chốt 21/11).
+> **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Tổng quan
 
@@ -168,7 +169,8 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
     "email": "an@example.com",
     "avatarUrl": "http://localhost:4000/uploads/avatars/2026/11/7f3c….jpg",
     "role": "USER",
-    "hasPassword": true
+    "hasPassword": true,
+    "locale": "vi"
   }
   ```
 
@@ -176,6 +178,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
   |---|---|
   | `avatarUrl` | URL đọc được ảnh, hoặc `null`. Cách lưu ở CSDL và cách đổi ra URL: TD-14 |
   | `hasPassword` | `password_hash` khác NULL. `false` thì frontend ẩn mục đổi mật khẩu (BR-17, OQ-27) |
+  | `locale` | Ngôn ngữ giao diện đã chọn, `vi` hoặc `en` (thêm 01/12; `i18n` BR-04, OQ-76). Tài khoản mới là `vi` |
 
   Không trả `password_hash`, `google_id`, `failed_login_count`, `locked_until` (be-coding-rules mục 10).
 - **Lỗi:** 401 như "Lỗi chung". Tài khoản trong token không còn tồn tại → 401.
@@ -189,6 +192,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
   |---|---|---|---|---|
   | `fullName` | string | Không | Trim, 1–100 ký tự | BR-16 |
   | `avatar` | file | Không | JPG hoặc PNG theo magic bytes, ≤ `STORAGE_MAX_BYTES` (10 MB). Kiểm tra trong `StorageService` | BR-16 |
+  | `locale` | string | Không | `vi` hoặc `en` (thêm 01/12) | `i18n` BR-04 |
 
 - **Response 200:** hồ sơ mới, cùng dạng U1. Frontend hiện ✎ "Đã cập nhật hồ sơ" (OQ-33).
 - **Lỗi:**
@@ -196,9 +200,10 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
   | HTTP | `code` | Khi nào | Câu thông báo |
   |---|---|---|---|
   | 400 | `VALIDATION_ERROR` | `fullName` sai, hoặc không gửi trường nào | "Dữ liệu không hợp lệ" + `errors[]` (không gửi trường nào: `field = "fullName"`, câu "Vui lòng nhập họ tên") |
+  | 400 | `VALIDATION_ERROR` | `locale` khác `vi`, `en` | "Dữ liệu không hợp lệ" + `errors[] = [{ field: "locale", message: "Ngôn ngữ không hợp lệ" ✎ }]` |
   | 400 | `INVALID_IMAGE_TYPE`, `IMAGE_TOO_LARGE` | Ảnh không phải JPG/PNG hoặc quá 10 MB | "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB" (câu của C4 UC02, dùng lại cho ảnh đại diện, OQ-33) |
 
-- **Ghi dữ liệu:** `users.full_name`, `users.avatar_url` (lưu khoá đối tượng, API trả URL qua `StorageService.resolveUrl`, TD-14). Ảnh lưu qua `StorageService.saveImage(buffer, 'avatars')` (TD-01). Multer chặn cứng tệp trên 20 MB ngay khi nhận (không giữ tệp khổng lồ trong bộ nhớ), cũng trả `IMAGE_TOO_LARGE` với cùng câu; giới hạn 10 MB do `StorageService` kiểm tra. Ảnh đại diện cũ do người dùng tải lên thì xoá khỏi kho sau khi cập nhật CSDL thành công; ảnh lấy từ Google thì không xoá. Lưu CSDL lỗi thì xoá ảnh vừa lưu.
+- **Ghi dữ liệu:** `users.full_name`, `users.locale`, `users.avatar_url` (lưu khoá đối tượng, API trả URL qua `StorageService.resolveUrl`, TD-14). Ảnh lưu qua `StorageService.saveImage(buffer, 'avatars')` (TD-01). Multer chặn cứng tệp trên 20 MB ngay khi nhận (không giữ tệp khổng lồ trong bộ nhớ), cũng trả `IMAGE_TOO_LARGE` với cùng câu; giới hạn 10 MB do `StorageService` kiểm tra. Ảnh đại diện cũ do người dùng tải lên thì xoá khỏi kho sau khi cập nhật CSDL thành công; ảnh lấy từ Google thì không xoá. Lưu CSDL lỗi thì xoá ảnh vừa lưu.
 - **Ghi chú:** không có chức năng gỡ ảnh đại diện hay đổi email (specs không có).
 
 ## U3. PUT `/users/me/password`

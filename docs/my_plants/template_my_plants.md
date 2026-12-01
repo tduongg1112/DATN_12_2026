@@ -2,6 +2,7 @@
 
 > **Trạng thái:** REVIEWED (build-first 23/11) · Toàn bộ là câu Claude soạn ✎, Dương duyệt 23/11 (OQ-51), trừ ý "nhắc người dùng chụp lại cây để theo dõi tiến triển" lấy từ C4 UC04 10f.
 > Kênh duy nhất: thông báo trong ứng dụng (OQ-09). Không email, không đẩy.
+> **Bản tiếng Anh** (01/12): `docs/i18n/template_i18n.md`. Chọn bản theo `users.locale` của người nhận lúc tạo (`i18n` BR-10).
 
 ## 1. Tiêu đề lịch nhắc (`reminders.title`, tối đa 150 ký tự)
 

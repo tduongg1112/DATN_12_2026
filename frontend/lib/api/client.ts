@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/i18n/locale"
+
 import { AUTH_ENDPOINTS, parseRefreshResponse } from "./auth-endpoints"
 import { ApiError, toApiError } from "./errors"
 import { tokenStore } from "./token-store"
@@ -53,7 +55,11 @@ async function readBody(res: Response): Promise<unknown> {
 }
 
 async function send(path: string, options: RequestOptions): Promise<Response> {
-  const headers = new Headers({ Accept: "application/json" })
+  // Ngôn ngữ của câu lỗi và nội dung danh mục (docs/i18n/api_i18n.md mục 1, BR-09).
+  const headers = new Headers({
+    Accept: "application/json",
+    "Accept-Language": getLocale(),
+  })
   let body: BodyInit | undefined
   if (options.body instanceof FormData) {
     body = options.body
@@ -121,8 +127,8 @@ export function refreshAccessToken(): Promise<string | null> {
 // --- Gọi API ------------------------------------------------------------------
 
 /**
- * Gọi backend. Thành công trả thẳng dữ liệu (TD-05). Lỗi ném ApiError có `message`
- * tiếng Việt do backend trả. Gặp 401 thì refresh một lần rồi gửi lại.
+ * Gọi backend. Thành công trả thẳng dữ liệu (TD-05). Lỗi ném ApiError có `message` theo
+ * ngôn ngữ đang chọn do backend trả. Gặp 401 thì refresh một lần rồi gửi lại.
  */
 export async function apiRequest<T>(
   path: string,

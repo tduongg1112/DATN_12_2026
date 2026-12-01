@@ -1,6 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { DEFAULT_ERRORS } from '../../common/exceptions/default-errors.js';
+import { registerMessages } from '../../common/i18n/messages.js';
 
 /**
  * Câu thông báo của docs/my_plants/api_my_plants.md. Câu C4 chép nguyên văn; câu ✎ do
@@ -28,6 +29,21 @@ export const PLANT_MESSAGES = {
   /** OQ-29 */
   NOT_FOUND: DEFAULT_ERRORS[HttpStatus.NOT_FOUND].message,
 } as const;
+
+/** Bản tiếng Anh (TD-40, OQ-80): Claude dịch từ bản tiếng Việt, Dương cho làm 01/12. */
+registerMessages(PLANT_MESSAGES, {
+  NAME_AND_CROP_REQUIRED: 'Please enter a name and choose a crop',
+  NAME_TOO_LONG: 'Name can be up to 100 characters',
+  NOTE_TOO_LONG: 'Location or note can be up to 255 characters',
+  PLANTED_DATE_FUTURE: "Planting date can't be in the future",
+  CONTENT_REQUIRED: 'Please enter a note',
+  CONTENT_TOO_LONG: 'Content can be up to 1000 characters',
+  ACTION_DATE_FUTURE: "Date can't be in the future",
+  STATUS_NOT_ALLOWED: "Can't change to this status",
+  DIAGNOSIS_ALREADY_LINKED:
+    'This diagnosis is already saved to a plant profile',
+  NOT_FOUND: 'Not found',
+});
 
 /** 404 PLANT_NOT_FOUND: không có hoặc của người khác (BR-13). */
 export function plantNotFound(): AppException {

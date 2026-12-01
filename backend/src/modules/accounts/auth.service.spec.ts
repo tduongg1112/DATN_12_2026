@@ -22,6 +22,7 @@ function makeUser(overrides: Partial<User> = {}): User {
     role: 'USER',
     failedLoginCount: 0,
     lockedUntil: null,
+    locale: 'vi',
     createdAt: NOW,
     updatedAt: NOW,
     ...overrides,

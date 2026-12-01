@@ -64,7 +64,7 @@ Chưa chọn PWA hay Capacitor (hoãn). Code phải **chạy được ở cả h
 
 ## 5. Xử lý lỗi từ API [TD-05]
 
-- Lỗi có dạng `{ statusCode, code, message, errors? }`. Hiển thị `message` (đã là câu tiếng Việt đúng specs). Có `errors[]` thì hiển thị từng `message` ngay dưới trường `field` tương ứng, giữ nguyên dữ liệu đã nhập [C4 UC01 6b2].
+- Lỗi có dạng `{ statusCode, code, message, errors? }`. Hiển thị `message` (backend đã trả theo ngôn ngữ đang chọn, TD-05 sửa 01/12). Có `errors[]` thì hiển thị từng `message` ngay dưới trường `field` tương ứng, giữ nguyên dữ liệu đã nhập [C4 UC01 6b2].
 - Rẽ nhánh xử lý theo `code`, không theo nội dung `message`.
 - Danh sách phân trang có dạng `{ items, page, pageSize, total }`.
 
@@ -79,7 +79,7 @@ Chưa chọn PWA hay Capacitor (hoãn). Code phải **chạy được ở cả h
 
 ## 7. Nội dung và trạng thái
 
-- `<html lang="vi">`. Toàn bộ chữ trên giao diện bằng tiếng Việt có dấu. Câu thông báo **chép đúng từ specs**, không tự viết lại [C4].
+- `<html lang>` theo ngôn ngữ đang chọn (`lib/i18n`). Mọi chữ hiển thị (kể cả `aria-label`, `placeholder`, `title`, tiêu đề trang) nằm trong file chữ của feature (`lib/<feature>/text.ts`) với hai bản `vi`, `en` cùng kiểu; component lấy qua `useText`, code ngoài React qua `pickText`. Không viết chữ thẳng trong component; `npm run check:i18n` phải ra 0. Số và ngày định dạng qua `lib/i18n/format.ts`, không ghi cứng `vi-VN`. Câu tiếng Việt **chép đúng từ specs**, không tự viết lại [C4, TD-40].
 - Mỗi màn có đủ các trạng thái loading, rỗng, lỗi, mất mạng [DS 7.12–7.15]. Câu cho trạng thái rỗng và lỗi lấy từ phần ngoại lệ của UC.
 - Luôn có nút quay lại trong giao diện, vì app sau khi đóng gói không có nút Back của trình duyệt [D 06].
 - Form dùng đúng `type`, `inputmode`, `autocomplete` [D 06].
@@ -90,7 +90,9 @@ Chưa chọn PWA hay Capacitor (hoãn). Code phải **chạy được ở cả h
 ## 8. Kiểm tra trước khi báo xong
 
 ```bash
-cd frontend && npm run lint && npm run typecheck && npm run build
+cd frontend && npm run lint && npm run typecheck && npm run build && npm run check:i18n
 ```
+
+`check:i18n` báo chữ tiếng Việt viết cứng trong `components/`, `app/`; giai đoạn chuyển chữ (P4 của `docs/i18n_plan.md`) chưa xong thì chỉ ghi con số, không chặn.
 
 Feature có giao diện thì chụp màn hình ở 1440px và 390px, đi qua checklist DS mục 11 và so với `/dev/design-check` [DS 11].

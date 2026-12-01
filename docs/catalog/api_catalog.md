@@ -5,6 +5,7 @@
 > **[AI]** Phần nhãn mô hình (M1, M2, quy tắc gán mã lớp) cần nhóm AI xem cùng TD-19 (dạng JSON của `GET /labels`).
 > Dữ liệu thật (danh sách nhãn, nội dung bệnh, chu kỳ…) sẽ được nhập qua các màn này: `docs/_shared/real_data_needed.md`.
 > **Code:** DONE (build-first 25/11). Backend `backend/src/modules/catalog/admin/` (C, B), `diagnosis/labels/` (M), test `test/catalog.e2e-spec.ts`; frontend `components/catalog/`, trang `/admin/catalog/*`.
+> **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi
 

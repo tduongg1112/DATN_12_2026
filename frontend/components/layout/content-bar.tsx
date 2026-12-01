@@ -4,6 +4,7 @@ import { Breadcrumb } from "@/components/ds/breadcrumb"
 import { useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
+import { LanguageToggle } from "./language-toggle"
 import { NotificationButton } from "./notification-bell"
 import { useCurrentBreadcrumb } from "./page-breadcrumb"
 import type { AppArea } from "./sidebar"
@@ -16,7 +17,8 @@ export const BREADCRUMB_LABEL = "Đường dẫn trang"
  * Thanh trên vùng nội dung (≥ 768; DS 6.5 bản 2.1, DS2-24 thay dòng "Thanh trên" của
  * docs/ui_v2_migration.md 1.3): cao 64 (`--size-topbar`), nền `surface`, viền dưới
  * `border-line-subtlest`, dính trên cùng. Trái: breadcrumb (chỉ màn chi tiết và khu quản trị,
- * xem `page-breadcrumb.tsx`). Phải: chuông thông báo và menu tài khoản. Nội dung căn theo mép
+ * xem `page-breadcrumb.tsx`). Phải: nút đổi ngôn ngữ (DS 7.20, DS2-30), chuông thông báo và menu
+ * tài khoản. Nội dung căn theo mép
  * vùng nội dung: khu người dùng giới hạn 1216, khu quản trị dùng hết bề rộng. Dưới 768 dùng
  * thanh trên nền tối (`MobileBar`).
  */
@@ -51,6 +53,7 @@ export function ContentBar({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <LanguageToggle />
           {/* Chuông cần phiên đăng nhập (gọi API); trang dev `/dev/shells/*` chỉ hiện avatar. */}
           {user && <NotificationButton count={unreadCount} />}
           <UserMenu placement="topbar" />

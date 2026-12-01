@@ -1,4 +1,5 @@
 import { HttpStatus, NotFoundException } from '@nestjs/common';
+import { VALIDATION_ERROR } from '../exceptions/default-errors.js';
 import { AppException } from '../exceptions/app.exception.js';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
 
@@ -39,13 +40,76 @@ describe('AllExceptionsFilter (TD-05)', () => {
     });
   });
 
-  it('ghi đúng status và body ra response', () => {
+  function hostWith(acceptLanguage?: string) {
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };
-    const host = { switchToHttp: () => ({ getResponse: () => res }) };
-    filter.catch(new NotFoundException(), host as never);
+    const req = {
+      headers: acceptLanguage ? { 'accept-language': acceptLanguage } : {},
+    };
+    const host = {
+      switchToHttp: () => ({ getResponse: () => res, getRequest: () => req }),
+    };
+    return { res, host: host as never };
+  }
+
+  it('ghi đúng status và body ra response', () => {
+    const { res, host } = hostWith();
+    filter.catch(new NotFoundException(), host);
     expect(res.status).toHaveBeenCalledWith(404);
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({ code: 'NOT_FOUND' }),
     );
+  });
+
+  describe('theo Accept-Language (TD-05 sửa 01/12, specs_i18n BR-09)', () => {
+    it('lỗi chung bằng tiếng Anh khi header là en', () => {
+      const { res, host } = hostWith('en-US,en;q=0.9');
+      filter.catch(new NotFoundException(), host);
+      expect(res.json).toHaveBeenCalledWith({
+        statusCode: 404,
+        code: 'NOT_FOUND',
+        message: 'Not found',
+      });
+    });
+
+    it('AppException: message và errors[].message bằng tiếng Anh; code, field giữ nguyên', () => {
+      const { res, host } = hostWith('en');
+      filter.catch(
+        new AppException(
+          HttpStatus.BAD_REQUEST,
+          VALIDATION_ERROR.code,
+          VALIDATION_ERROR.message,
+          [{ field: 'name', message: VALIDATION_ERROR.message }],
+        ),
+        host,
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        statusCode: 400,
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid data',
+        errors: [{ field: 'name', message: 'Invalid data' }],
+      });
+    });
+
+    it('câu có tham số (LocalizedText) chọn đúng bản', () => {
+      const e = new AppException(HttpStatus.CONFLICT, 'X', {
+        vi: 'Câu tiếng Việt',
+        en: 'English sentence',
+      });
+      expect(filter.toBody(e, 'en').message).toBe('English sentence');
+      expect(filter.toBody(e, 'vi').message).toBe('Câu tiếng Việt');
+      expect((e.getResponse() as { message: string }).message).toBe(
+        'Câu tiếng Việt',
+      );
+    });
+
+    it('không có header hoặc ngôn ngữ khác: tiếng Việt như cũ', () => {
+      for (const header of [undefined, 'vi', 'fr,en;q=0.8']) {
+        const { res, host } = hostWith(header);
+        filter.catch(new NotFoundException(), host);
+        expect(res.json).toHaveBeenCalledWith(
+          expect.objectContaining({ message: 'Không tìm thấy dữ liệu' }),
+        );
+      }
+    });
   });
 });

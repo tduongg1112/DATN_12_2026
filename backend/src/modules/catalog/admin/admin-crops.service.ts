@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LOCALE,
+  pickLocalized,
+  type Locale,
+} from '../../../common/i18n/locale.js';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type EntityManager } from 'typeorm';
@@ -22,6 +27,7 @@ interface CropRow {
   id: number;
   code: string;
   name: string;
+  name_en: string | null;
   description: string | null;
   image_url: string | null;
   care_guide: string | null;
@@ -37,7 +43,7 @@ interface CropRow {
 
 /** Q1 của database_design_catalog.md: loại cây kèm số bệnh và mã lớp khoẻ mạnh đang gán. */
 const CROPS_SQL = `
-  SELECT c.id, c.code, c.name, c.description, c.image_url, c.care_guide,
+  SELECT c.id, c.code, c.name, c.name_en, c.description, c.image_url, c.care_guide,
          c.watering_interval_days, c.fertilizing_interval_days, c.status,
          c.created_at, c.updated_at,
          COALESCE(d.total, 0)::int AS disease_count,
@@ -66,7 +72,7 @@ export class AdminCropsService {
   ) {}
 
   /** C1 (BR-11, C4 2d). */
-  async list(): Promise<AdminCropItem[]> {
+  async list(locale: Locale = DEFAULT_LOCALE): Promise<AdminCropItem[]> {
     const rows = await this.crops.query<CropRow[]>(
       `${CROPS_SQL} ORDER BY c.id`,
     );
@@ -77,7 +83,8 @@ export class AdminCropsService {
         return {
           id,
           code,
-          name,
+          // specs_i18n BR-05: danh sách theo ngôn ngữ; form C2 vẫn trả bản tiếng Việt (P5).
+          name: pickLocalized(name, r.name_en, locale),
           imageUrl: rest.imageUrl,
           status,
           diseaseCount: rest.diseaseCount,

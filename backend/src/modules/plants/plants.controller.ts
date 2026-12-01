@@ -13,6 +13,8 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user.js';
+import type { Locale } from '../../common/i18n/locale.js';
+import { ReqLocale } from '../../common/i18n/req-locale.decorator.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import {
@@ -51,8 +53,9 @@ export class PlantsController {
   list(
     @CurrentUser() user: AuthUser,
     @Query() query: ListPlantsQuery,
+    @ReqLocale() locale: Locale,
   ): Promise<PlantsPage> {
-    return this.plants.list(user.id, query.page, query.pageSize);
+    return this.plants.list(user.id, query.page, query.pageSize, locale);
   }
 
   /** P2 (US-02). */
@@ -61,9 +64,10 @@ export class PlantsController {
   create(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreatePlantDto,
+    @ReqLocale() locale: Locale,
     @UploadedFile() avatar?: UploadedImageFile,
   ): Promise<{ plant: PlantDetail; suggestions: ReminderSuggestion[] }> {
-    return this.plants.create(user.id, dto, avatar?.buffer);
+    return this.plants.create(user.id, dto, avatar?.buffer, locale);
   }
 
   /** P3 (US-03). */
@@ -71,8 +75,9 @@ export class PlantsController {
   getOne(
     @CurrentUser() user: AuthUser,
     @Param() params: PlantIdParam,
+    @ReqLocale() locale: Locale,
   ): Promise<PlantDetail> {
-    return this.plants.getDetail(user.id, params.id);
+    return this.plants.getDetail(user.id, params.id, locale);
   }
 
   /** P4 (US-07). */
@@ -82,9 +87,10 @@ export class PlantsController {
     @CurrentUser() user: AuthUser,
     @Param() params: PlantIdParam,
     @Body() dto: UpdatePlantDto,
+    @ReqLocale() locale: Locale,
     @UploadedFile() avatar?: UploadedImageFile,
   ): Promise<PlantDetail> {
-    return this.plants.update(user.id, params.id, dto, avatar?.buffer);
+    return this.plants.update(user.id, params.id, dto, avatar?.buffer, locale);
   }
 
   /** P5 (US-08). */
@@ -104,8 +110,9 @@ export class PlantsController {
     @CurrentUser() user: AuthUser,
     @Param() params: PlantIdParam,
     @Body() dto: UpdatePlantStatusDto,
+    @ReqLocale() locale: Locale,
   ): Promise<PlantDetail> {
-    return this.plants.changeStatus(user.id, params.id, dto.status);
+    return this.plants.changeStatus(user.id, params.id, dto.status, locale);
   }
 
   /** R1 (US-09): "Nhắc tôi kiểm tra lại". */

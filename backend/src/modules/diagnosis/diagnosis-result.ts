@@ -1,3 +1,4 @@
+import type { Locale } from '../../common/i18n/locale.js';
 import type { LabelType } from '../catalog/entities/model-label.entity.js';
 import type { ResultType } from './entities/diagnosis.entity.js';
 
@@ -28,11 +29,21 @@ export function classifyResult(
 const NOTICE_CODE_MAX_LENGTH = 300;
 
 /** ✎ Thông báo cho ADMIN khi AI trả nhãn chưa có trong danh mục (BR-11, OQ-26, OQ-40). */
-export function unknownLabelNotice(classCode: string): {
+export function unknownLabelNotice(
+  classCode: string,
+  locale: Locale = 'vi',
+): {
   title: string;
   content: string;
 } {
   const code = classCode.slice(0, NOTICE_CODE_MAX_LENGTH);
+  if (locale === 'en') {
+    // docs/i18n/template_i18n.md mục 3 (Dương duyệt 01/12).
+    return {
+      title: 'Model label not in catalog',
+      content: `The model returned label ${code}, which is not in the catalog. The diagnosis was stopped. Please update the label mapping.`,
+    };
+  }
   return {
     title: 'Nhãn mô hình chưa có trong danh mục',
     content: `Mô hình trả về nhãn ${code} nhưng danh mục chưa có nhãn này. Lượt chẩn đoán đã bị dừng. Vui lòng cập nhật ánh xạ nhãn.`,

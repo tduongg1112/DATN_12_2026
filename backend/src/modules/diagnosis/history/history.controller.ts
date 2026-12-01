@@ -8,6 +8,8 @@ import {
   Query,
 } from '@nestjs/common';
 import type { AuthUser } from '../../../common/auth/auth-user.js';
+import type { Locale } from '../../../common/i18n/locale.js';
+import { ReqLocale } from '../../../common/i18n/req-locale.decorator.js';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator.js';
 import { Roles } from '../../../common/decorators/roles.decorator.js';
 import {
@@ -31,8 +33,9 @@ export class HistoryController {
   list(
     @CurrentUser() user: AuthUser,
     @Query() query: ListHistoryQuery,
+    @ReqLocale() locale: Locale,
   ): Promise<HistoryPage> {
-    return this.history.list(user.id, query);
+    return this.history.list(user.id, query, locale);
   }
 
   /** H2 (US-06). */

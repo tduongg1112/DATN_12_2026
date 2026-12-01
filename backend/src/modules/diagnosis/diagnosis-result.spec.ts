@@ -62,3 +62,19 @@ describe('unknownLabelNotice (BR-11, OQ-26, OQ-40)', () => {
     expect(notice.title.length).toBeLessThanOrEqual(150);
   });
 });
+
+describe('unknownLabelNotice bản tiếng Anh (docs/i18n/template_i18n.md mục 3)', () => {
+  it('cùng mã lớp, câu tiếng Anh', () => {
+    expect(unknownLabelNotice('Tomato___Leaf_Mold', 'en')).toEqual({
+      title: 'Model label not in catalog',
+      content:
+        'The model returned label Tomato___Leaf_Mold, which is not in the catalog. The diagnosis was stopped. Please update the label mapping.',
+    });
+  });
+
+  it('mã quá dài vẫn vừa cột 500', () => {
+    expect(
+      unknownLabelNotice('x'.repeat(2000), 'en').content.length,
+    ).toBeLessThanOrEqual(500);
+  });
+});

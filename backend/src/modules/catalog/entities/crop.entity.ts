@@ -12,6 +12,7 @@ export type CropStatus = (typeof CROP_STATUSES)[number];
 @Entity('crops')
 @Unique('uq_crops_code', ['code'])
 @Unique('uq_crops_name', ['name'])
+@Unique('uq_crops_name_en', ['nameEn'])
 @Check('ck_crops_watering_interval', `watering_interval_days > 0`)
 @Check('ck_crops_fertilizing_interval', `fertilizing_interval_days > 0`)
 @Check('ck_crops_status', `status IN ('ACTIVE', 'HIDDEN')`)
@@ -26,14 +27,24 @@ export class Crop {
   @Column({ type: 'varchar', length: 100 })
   name: string;
 
+  /** Bản tiếng Anh (OQ-75); NULL thì hiện bản tiếng Việt. */
+  @Column({ name: 'name_en', type: 'varchar', length: 100, nullable: true })
+  nameEn: string | null;
+
   @Column({ type: 'text', nullable: true })
   description: string | null;
+
+  @Column({ name: 'description_en', type: 'text', nullable: true })
+  descriptionEn: string | null;
 
   @Column({ name: 'image_url', type: 'varchar', length: 500, nullable: true })
   imageUrl: string | null;
 
   @Column({ name: 'care_guide', type: 'text', nullable: true })
   careGuide: string | null;
+
+  @Column({ name: 'care_guide_en', type: 'text', nullable: true })
+  careGuideEn: string | null;
 
   /** DC-02, OQ-15 */
   @Column({ name: 'watering_interval_days', type: 'smallint', nullable: true })

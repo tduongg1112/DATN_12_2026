@@ -21,6 +21,8 @@ import { useAuth } from "@/lib/auth"
 import { ROUTES } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 
+import { LanguageMenuItem } from "./language-toggle"
+
 const ACCOUNT_LABEL = "Tài khoản"
 
 /**
@@ -28,7 +30,9 @@ const ACCOUNT_LABEL = "Tài khoản"
  * Đăng xuất: thu hồi phiên rồi về màn đăng nhập (RequireAuth chuyển trang).
  * - `topbar`: góc trên phải vùng nội dung (≥ 768, Dương chốt 26/11): avatar 32 + tên
  *   `type-body font-medium` (từ 1024) + `ChevronDown` 16 (DS 6.2).
- * - `bar`: avatar 32 trên thanh trên nền tối của mobile.
+ * - `bar`: avatar 32 trên thanh trên nền tối của mobile. Menu có thêm mục đổi ngôn ngữ, sau
+ *   "Hồ sơ", trước "Đăng xuất" (DS 7.20, design_system/screens/i18n.md T2); từ 768 nút này nằm
+ *   trên thanh trên.
  * Panel theo DS 7.4 (dropdown menu).
  * Tên trợ năng lấy từ nội dung nút: "Tài khoản" (ẩn) + tên đang hiện, để khớp chữ nhìn thấy
  * (WCAG 2.5.3). Khi chỉ có avatar, nút đóng vai icon button nên có tooltip "Tài khoản" (DS 7.5).
@@ -78,6 +82,7 @@ export function UserMenu({ placement }: { placement: "topbar" | "bar" }) {
           <UserRound aria-hidden />
           Hồ sơ
         </DropdownMenuLinkItem>
+        {!topbar && <LanguageMenuItem />}
         <DropdownMenuItem onClick={() => void signOut()}>
           <LogOut aria-hidden />
           Đăng xuất

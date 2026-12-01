@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { DEFAULT_ERRORS } from '../../common/exceptions/default-errors.js';
+import { LOCALES, type Locale } from '../../common/i18n/locale.js';
 import { UsersService } from '../accounts/users.service.js';
 import { Notification } from './entities/notification.entity.js';
 
@@ -23,6 +24,12 @@ export interface NotificationsPage {
   total: number;
   unreadCount: number;
 }
+
+/** Thông báo theo ngôn ngữ người nhận (specs_i18n BR-10). */
+export type LocalizedNotice = (locale: Locale) => {
+  title: string;
+  content: string;
+};
 
 /** N3: không có hoặc của người khác (OQ-29). */
 export function notificationNotFound(): AppException {
@@ -54,22 +61,29 @@ export class NotificationsService {
    * Kiểm tra và tạo nằm trong một giao dịch, có khoá tư vấn theo nội dung, để hai lượt
    * chẩn đoán cùng lúc không cùng tạo một thông báo.
    */
-  async notifyAdminsOnce(title: string, content: string): Promise<number> {
-    const adminIds = await this.users.findAdminIds();
-    if (adminIds.length === 0) return 0;
+  async notifyAdminsOnce(
+    notice: LocalizedNotice,
+    dedupeKey: string,
+  ): Promise<number> {
+    const admins = await this.users.findAdmins();
+    if (admins.length === 0) return 0;
+    // specs_i18n BR-11: đã gửi bằng ngôn ngữ nào cũng tính là đã gửi.
+    const contents = [...new Set(LOCALES.map((l) => notice(l).content))];
     return this.notifications.manager.transaction(async (manager) => {
       await manager.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [
-        `notifications:${content}`,
+        `notifications:${dedupeKey}`,
       ]);
       const repo = manager.getRepository(Notification);
       const sent = await repo.existsBy({
-        userId: In(adminIds),
+        userId: In(admins.map((a) => a.id)),
         reminderId: IsNull(),
-        content,
+        content: In(contents),
       });
       if (sent) return 0;
-      await repo.insert(adminIds.map((userId) => ({ userId, title, content })));
-      return adminIds.length;
+      await repo.insert(
+        admins.map((admin) => ({ userId: admin.id, ...notice(admin.locale) })),
+      );
+      return admins.length;
     });
   }
 

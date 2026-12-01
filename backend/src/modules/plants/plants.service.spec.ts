@@ -1,3 +1,4 @@
+import type { UsersService } from '../accounts/users.service.js';
 import type { EntityManager, Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import type { StorageService } from '../../common/storage/storage.service.js';
@@ -46,6 +47,7 @@ function setup(o: {
     reads as unknown as PlantReadsQuery,
     {} as CropService,
     {} as StorageService,
+    { getLocale: async () => 'vi' } as unknown as UsersService,
   );
   return { service, manager, reads, repo };
 }

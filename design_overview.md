@@ -12,7 +12,7 @@
 | Typography | Mục 3 "Chữ" | Be Vietnam Pro (DS2-01), thang chữ H0–H4, Title, Body 14/22, Footnote 12/18. Không dùng `font-semibold`, cỡ 11, 13 |
 | Layout system | Mục 4 "Khoảng cách, bo góc, kích thước, đổ bóng", mục 6 "Bố cục" | Thang khoảng cách 2–64; bo 4/6/8/12/16; control S/M/L = 24/32/40. Điểm ngắt 768, 1024, 1280; kiểm tra ở 1440, 1280, 1024, 768, 390, 360. Điều hướng là **sidebar trái thu gọn được** (DS2-02) |
 | Component system | Mục 7 "Component" | Button 7 kiểu, input, chip, segmented, tabs, card viền mảnh không bóng, bảng, modal, toast, trạng thái rỗng có minh hoạ, thanh độ tin cậy, vùng tải ảnh |
-| UX rules (loading, rỗng, lỗi, giọng văn) | Mục 7.12–7.15, mục 9 | Mỗi màn có loading (ưu tiên skeleton), rỗng, lỗi, mất mạng. Câu chữ chép đúng specs; câu Claude soạn đánh dấu ✎. Định dạng ngày, số ở 9.2; chuyển động ở 9.3 |
+| UX rules (loading, rỗng, lỗi, giọng văn) | Mục 7.12–7.15, mục 9 | Mỗi màn có loading (ưu tiên skeleton), rỗng, lỗi, mất mạng. Câu chữ chép đúng specs; câu Claude soạn đánh dấu ✎. Bản tiếng Anh theo 9.1; định dạng ngày, số theo ngôn ngữ ở 9.2 (DS2-30); nút đổi ngôn ngữ ở 7.20; chuyển động ở 9.3 |
 | Accessibility rules | Mục 2.6 "Tương phản", mục 9.4, checklist mục 11 | Trạng thái có cả màu lẫn chữ. Icon button có `aria-label` và tooltip. Focus nhìn thấy được. Vùng chạm ≥ 44 trên mobile. Tôn trọng `prefers-reduced-motion` |
 | Design tool integration | Mục 14 "Nguồn" | Cấu trúc và số đo lấy từ bộ DS web của công ty (`design_system/ref/`, không vào git, DS2-04); tone màu giữ theo homai. Xem chạy thật ở `/dev/design-check` khi dev |
 | Cài vào code | Mục 10 "Cài vào code" | `styles/tokens.css` (10.1) là nguồn sự thật của mọi giá trị; `app/globals.css` (10.2); bảng tên class (10.3); bảng chuyển từ bản cũ (10.4) |

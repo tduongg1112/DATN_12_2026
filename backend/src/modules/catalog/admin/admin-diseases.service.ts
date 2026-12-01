@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LOCALE,
+  localizedColumn,
+  type Locale,
+} from '../../../common/i18n/locale.js';
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type EntityManager } from 'typeorm';
@@ -77,12 +82,16 @@ export class AdminDiseasesService {
   /** B1 (BR-01): Q2, mới cập nhật trước. */
   async list(
     query: ListAdminDiseasesQuery,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<AdminPage<AdminDiseaseItem>> {
     const where: string[] = [];
     const params: unknown[] = [];
     if (query.q) {
       params.push(`%${escapeLike(query.q)}%`);
-      where.push(`d.name ILIKE $${params.length} ESCAPE '\\'`);
+      // specs_i18n BR-12: khớp cả tên tiếng Việt lẫn tên tiếng Anh.
+      where.push(
+        `(d.name ILIKE $${params.length} ESCAPE '\\' OR d.name_en ILIKE $${params.length} ESCAPE '\\')`,
+      );
     }
     if (query.cropId !== undefined) {
       params.push(query.cropId);
@@ -98,8 +107,9 @@ export class AdminDiseasesService {
       params,
     );
     const rows = await this.diseases.query<ListRow[]>(
-      `SELECT d.id, d.name, d.status, d.is_featured, d.updated_at,
-              c.id AS crop_id, c.code AS crop_code, c.name AS crop_name,
+      `SELECT d.id, ${localizedColumn('d', 'name', locale)} AS name, d.status,
+              d.is_featured, d.updated_at, c.id AS crop_id, c.code AS crop_code,
+              ${localizedColumn('c', 'name', locale)} AS crop_name,
               c.status AS crop_status, l.class_code
          FROM diseases d
          JOIN crops c ON c.id = d.crop_id

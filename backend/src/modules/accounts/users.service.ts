@@ -6,6 +6,7 @@ import {
   DEFAULT_ERRORS,
   VALIDATION_ERROR,
 } from '../../common/exceptions/default-errors.js';
+import { DEFAULT_LOCALE, type Locale } from '../../common/i18n/locale.js';
 import { StorageService } from '../../common/storage/storage.service.js';
 import { authErrors, FIELD_MESSAGES } from './account-messages.js';
 import type {
@@ -40,7 +41,7 @@ export class UsersService {
     dto: UpdateProfileDto,
     avatar?: Buffer,
   ): Promise<UserProfile> {
-    if (dto.fullName === undefined && !avatar) {
+    if (dto.fullName === undefined && dto.locale === undefined && !avatar) {
       throw new AppException(
         HttpStatus.BAD_REQUEST,
         VALIDATION_ERROR.code,
@@ -54,6 +55,7 @@ export class UsersService {
       : undefined;
     const changes: Partial<User> = {};
     if (dto.fullName !== undefined) changes.fullName = dto.fullName;
+    if (dto.locale !== undefined) changes.locale = dto.locale;
     if (saved) changes.avatarUrl = saved.key;
     try {
       await this.users.update(user.id, changes);
@@ -86,14 +88,26 @@ export class UsersService {
     });
   }
 
-  /** Id mọi tài khoản ADMIN, để mô-đun khác gửi thông báo (diagnosis BR-11, TD-25). */
-  async findAdminIds(): Promise<number[]> {
+  /**
+   * Mọi tài khoản ADMIN kèm ngôn ngữ, để mô-đun khác gửi thông báo đúng ngôn ngữ người nhận
+   * (diagnosis BR-11, TD-25; specs_i18n BR-10).
+   */
+  async findAdmins(): Promise<{ id: number; locale: Locale }[]> {
     const admins = await this.users.find({
-      select: { id: true },
+      select: { id: true, locale: true },
       where: { role: 'ADMIN' },
       order: { id: 'ASC' },
     });
-    return admins.map((u) => u.id);
+    return admins.map((u) => ({ id: u.id, locale: u.locale }));
+  }
+
+  /** Ngôn ngữ của tài khoản, để viết câu do hệ thống sinh (specs_i18n BR-10). Không có thì `vi`. */
+  async getLocale(userId: number): Promise<Locale> {
+    const user = await this.users.findOne({
+      select: { id: true, locale: true },
+      where: { id: userId },
+    });
+    return user?.locale ?? DEFAULT_LOCALE;
   }
 
   private async requireUser(userId: number): Promise<User> {
@@ -113,6 +127,7 @@ export class UsersService {
       avatarUrl: await this.storage.resolveUrl(user.avatarUrl),
       role: user.role,
       hasPassword: user.passwordHash !== null,
+      locale: user.locale,
     };
   }
 }

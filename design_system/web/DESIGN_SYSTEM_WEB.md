@@ -516,7 +516,7 @@ Thay 6.5 của v2 và dòng "Thanh trên vùng nội dung" ở `docs/ui_v2_migra
 
 - Cao **64** (`--size-topbar`), nền `surface`, viền dưới `border-subtlest`, dính trên cùng. (v2: cao 56, nền canvas, không viền.)
 - Trái: breadcrumb `type-body` (7.18), **chỉ có** ở màn chi tiết và khu quản trị. Ví dụ "Lịch sử tra cứu › Chi tiết tra cứu", "Bệnh cây hay gặp › Thông tin bệnh".
-- Phải: chuông, rồi menu tài khoản, như v2.
+- Phải: nút đổi ngôn ngữ (7.20, thêm 01/12, DS2-30), chuông, rồi menu tài khoản, như v2.
 - Dưới 768 giữ thanh trên tối 56 của mobile (6.2) và dock.
 
 **Sidebar (sửa phần khung của DS2-02):** `<aside>` là cột kéo hết chiều cao trang (`self-stretch`, nền `surface-inverse`); phần nội dung bên trong mới là `sticky top-0 h-dvh`. Khi dùng thật, sidebar v2 vẫn phủ khung nhìn lúc cuộn; cách này để nền tối liền khi chụp cả trang.
@@ -882,6 +882,17 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 - **Tooltip điểm dữ liệu:** dùng tooltip sáng (7.5).
 - Mỗi biểu đồ kèm bảng dữ liệu cho trình đọc màn hình. **Bọc bảng trong `<div className="sr-only">`, không đặt `sr-only` lên `<table>`**: `<caption>` nằm ngoài hộp của bảng nên không bị ẩn và đè lên biểu đồ (lỗi v2 ở `ds/line-chart.tsx`, `ds/donut-chart.tsx`, `ds/bar-chart.tsx`, sửa ở R1).
 
+### 7.20 Nút đổi ngôn ngữ [ĐATN] (DS2-30, 01/12)
+
+- Một nút bật/tắt, không dùng dropdown vì chỉ có hai ngôn ngữ (OQ-75 → OQ-81).
+- **Nhãn là tên ngôn ngữ sẽ chuyển sang**, viết bằng chính ngôn ngữ đó: "English" khi đang tiếng Việt, "Tiếng Việt" khi đang tiếng Anh. Đặt `lang` của nhãn theo ngôn ngữ đó (`lang="en"`, `lang="vi"`) để trình đọc màn hình đọc đúng. Icon `Languages` 16.
+- **Vị trí:**
+  - Thanh trên vùng nội dung (≥ 768, mục 6.5): nút Tertiary Gray M, icon + nhãn `type-body`, bên trái chuông.
+  - Dưới 768: một mục của menu tài khoản (7.4), sau "Hồ sơ", trước "Đăng xuất". Thanh trên tối 56 không thêm nút.
+  - Màn đăng nhập, đăng ký: nút Tertiary Gray M ở góc trên phải màn, ngoài card, cách mép 16 (< 768) hoặc 24 (≥ 768), cộng safe-area.
+- **Hành vi:** bấm là đổi ngay, không tải lại trang, không toast, focus ở lại trên nút. Dữ liệu từ API tải lại theo ngôn ngữ mới; trong lúc tải giữ nội dung cũ, không hiện skeleton toàn trang.
+- Mô tả màn và câu chữ: `../screens/i18n.md`.
+
 ---
 
 ## 8. Áp vào màn hình đồ án [v2.1]
@@ -915,15 +926,18 @@ Phần này đổi **cách trình bày**. Danh sách màn, nội dung, câu ch�
 - Câu thông báo chép đúng specs. Câu mới do Claude soạn phải đánh dấu ✎ trong file screens và chờ Dương duyệt.
 - Nhãn nút là động từ rõ việc ("Lưu vào cây trồng của tôi"), không dùng "OK".
 - Kết quả AI luôn kèm độ tin cậy, dùng "có khả năng", không khẳng định tuyệt đối.
+- **Bản tiếng Anh** (thêm 01/12, DS2-30, OQ-80): tiếng Việt là bản gốc, tiếng Anh là bản dịch cùng nghĩa. Viết hoa như tiếng Việt (sentence case: chỉ chữ đầu câu và tên riêng; không Title Case). Câu ngắn, trực tiếp; nhãn nút là động từ ("Save to my plants"). Kết quả AI dùng "likely", không khẳng định tuyệt đối. Câu tiếng Anh do Claude soạn đánh dấu ✎ và chờ Dương duyệt như câu tiếng Việt mới.
 
 ### 9.2 Định dạng [REF]
 
-| Loại | Dạng |
-|---|---|
-| Ngày giờ | `HH:mm, dd/MM/yyyy` trong danh sách; `dd/MM/yyyy HH:mm` trong info row |
-| Ngày | `dd/MM/yyyy`; trục biểu đồ `dd/MM` |
-| Số | Ngăn nghìn bằng dấu chấm `1.550`, thập phân bằng dấu phẩy `0,92` |
-| Phần trăm | Số nguyên + `%`, không cách: `92%` |
+Định dạng theo ngôn ngữ đang chọn (DS2-30, 01/12), qua một chỗ chung ở frontend (`lib/i18n/format.ts`).
+
+| Loại | Tiếng Việt | Tiếng Anh |
+|---|---|---|
+| Ngày giờ | `HH:mm, dd/MM/yyyy` trong danh sách; `dd/MM/yyyy HH:mm` trong info row | Giống tiếng Việt (giờ 24h) |
+| Ngày | `dd/MM/yyyy`; trục biểu đồ `dd/MM` | Giống tiếng Việt. `DateField` giữ mặt nạ `dd/mm/yyyy` (DS2-28) để không nhầm với kiểu `mm/dd` |
+| Số | Ngăn nghìn bằng dấu chấm `1.550`, thập phân bằng dấu phẩy `0,92` | Ngăn nghìn bằng dấu phẩy `1,550`, thập phân bằng dấu chấm `0.92` |
+| Phần trăm | Số nguyên + `%`, không cách: `92%` | Giống tiếng Việt |
 
 ### 9.3 Chuyển động
 
@@ -1366,6 +1380,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | DS2-27 | Căn cột bảng; cột "Mức độ nguy hại" ở lịch sử | Số và tag căn giữa; tách cột; đổi "Trạng thái" → "Dạng kết quả" | Theo đề xuất (7.10). Sửa nguyên tắc mục 1 (số căn giữa, không căn phải). Cột "Mức độ nguy hại" chỉ hiện với lượt `DISEASE`, còn lại "—" (OQ-43) | Đã chốt (30/11) |
 | DS2-28 | Ô ngày | Tự làm `DateField` | Tự làm `DateField` (7.2), áp cả 4 chỗ: `history` S1, dashboard "Tuỳ chọn", form cây và ghi chú của `my_plants` | Đã chốt (30/11) |
 | DS2-29 | Phạm vi bộ mobile | Chỉ tài liệu | Chỉ là tài liệu cho bản app sau này, không áp vào code; web dưới 768 giữ DS web mục 6. Khi làm app mới chốt cách tách theo nền tảng | Đã chốt (30/11) |
+| DS2-30 | Song ngữ Việt – Anh: định dạng số, ngày và nút đổi ngôn ngữ (`docs/i18n_plan.md`, OQ-75 → OQ-81) | Số theo ngôn ngữ; ngày giữ `dd/MM/yyyy` ở cả hai ngôn ngữ; một nút bật/tắt ở thanh trên (≥ 768), trong menu tài khoản (< 768) và góc trên phải màn đăng nhập, đăng ký | Theo đề xuất. Áp vào 6.5, 7.20, 9.1, 9.2; mô tả màn ở `../screens/i18n.md` | Đã chốt (01/12) |
 
 **Câu phụ chốt cùng DS2-21, DS2-24 (Dương chốt 30/11, theo đề xuất):**
 

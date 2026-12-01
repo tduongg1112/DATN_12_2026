@@ -1,4 +1,5 @@
 import type { Tone } from "@/components/ds/status-tag"
+import { formatCount } from "@/lib/i18n/format"
 import type { CropStatus, PublishStatus } from "@/lib/types/catalog"
 import type { Severity } from "@/lib/types/domain"
 
@@ -7,8 +8,6 @@ import type { Severity } from "@/lib/types/domain"
  * 4.10) được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 25/11 (OQ-60) và
  * 27/11 (U2).
  */
-const number = new Intl.NumberFormat("vi-VN")
-
 export const CATALOG_TEXT = {
   // Điều hướng
   /** C4 bước 1 */
@@ -18,9 +17,9 @@ export const CATALOG_TEXT = {
   /** ✎ */
   LABELS: "Nhãn mô hình",
   /** ✎ v2.1 (Dương duyệt 30/11): mô tả page header S1, S4, S6; số ngăn nghìn bằng dấu chấm. */
-  TOTAL_DISEASES: (n: number) => `${number.format(n)} bệnh`,
-  TOTAL_CROPS: (n: number) => `${number.format(n)} loại cây`,
-  TOTAL_CODES: (n: number) => `${number.format(n)} mã lớp`,
+  TOTAL_DISEASES: (n: number) => `${formatCount(n)} bệnh`,
+  TOTAL_CROPS: (n: number) => `${formatCount(n)} loại cây`,
+  TOTAL_CODES: (n: number) => `${formatCount(n)} mã lớp`,
 
   // Chung
   /** C4 bước 5 */

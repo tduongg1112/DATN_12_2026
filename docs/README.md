@@ -81,6 +81,8 @@ Thứ tự gợi ý ban đầu (cột #) dựa trên phụ thuộc dữ liệu: 
 
 **Chuyển giao diện sang design system web v2 (26/11 → 28/11, đã xong):** chỉ đổi giao diện, không đổi nghiệp vụ; hồ sơ, quyết định và kết quả kiểm tra ở [`ui_v2_migration.md`](ui_v2_migration.md).
 
+**Song ngữ Việt – Anh (từ 01/12, làm trước đợt layout mobile):** change request cắt ngang 7 feature, không đổi nghiệp vụ. Đi đủ các bước như một feature mới dưới tên `i18n` (dòng 8). Kế hoạch, giai đoạn P0 → P6 và tiến độ ở [`i18n_plan.md`](i18n_plan.md).
+
 **Thứ tự Dương chốt 22/11, sau `auth`:** `disease_library` → `diagnosis` → `history` → `my_plants` → `catalog` → `dashboard`. Làm các trang người dùng trước. Thư viện dựng trang chi tiết bệnh mà kết quả chẩn đoán cần mở. **Dữ liệu đang dùng tạm** (nhãn mô hình, ngưỡng, nội dung bệnh, chu kỳ chăm sóc…) và mẫu gửi lại giá trị thật: [`_shared/real_data_needed.md`](_shared/real_data_needed.md). Trong lúc chưa có `catalog`, dùng dữ liệu seed dev, với nội dung bệnh mẫu do Claude soạn (OQ-36). "Lưu vào cây trồng" của `diagnosis` và `history` nối khi làm `my_plants`, vì lúc đó mới có cây để chọn. Mỗi feature duyệt hai lần như `auth`: duyệt tài liệu, rồi duyệt kế hoạch code.
 
 | # | Feature | UC | Mã chức năng (M/S/C) | Phụ thuộc | Còn chặn | specs | docs | code | test |
@@ -92,6 +94,7 @@ Thứ tự gợi ý ban đầu (cột #) dựa trên phụ thuộc dữ liệu: 
 | 5 | [`my_plants`](my_plants/specs_my_plants.md) | UC04 | PLANT-01..06 (4/1/1), NOTI-01..04 (0/3/1) | diagnosis | — | VERIFIED (build-first) | REVIEWED (build-first) · [api](my_plants/api_my_plants.md), [db](my_plants/database_design_my_plants.md), [template](my_plants/template_my_plants.md), [screens](../design_system/screens/my_plants.md) | DONE (build-first; đợt 1 23/11, đợt 2 24/11) | — |
 | 6 | [`disease_library`](disease_library/specs_disease_library.md) | UC05 | LIB-01..04 (1/1/2) | catalog | — (ngưỡng OQ-06 = 0.9, OQ-68) | VERIFIED (build-first) | REVIEWED (build-first) · [api](disease_library/api_disease_library.md), [db](disease_library/database_design_disease_library.md), [screens](../design_system/screens/disease_library.md) | DONE (build-first) | — |
 | 7 | [`dashboard`](dashboard/specs_dashboard.md) | UC07 | ADM-03, 04, 06 (1/1/1) | diagnosis | — (nhóm AI xem nhóm chỉ số chất lượng mô hình) | VERIFIED (build-first) | REVIEWED (build-first 30/11) · [api](dashboard/api_dashboard.md), [db](dashboard/database_design_dashboard.md), [screens](../design_system/screens/dashboard.md) | DONE (build-first 30/11) | — |
+| 8 | [`i18n`](i18n/specs_i18n.md) (song ngữ Việt – Anh, thêm 01/12) | Cắt ngang UC01 → UC07 | Chưa có trong FL (yêu cầu mới, Dương chốt 01/12) | Cả 7 feature; `data/data_eng.xlsx` | Câu tiếng Anh duyệt theo đợt (OQ-80); kế hoạch và tiến độ ở [`i18n_plan.md`](i18n_plan.md) | VERIFIED (build-first 01/12) | REVIEWED (build-first 01/12) · [api](i18n/api_i18n.md), [db](i18n/database_design_i18n.md), [template](i18n/template_i18n.md), [screens](../design_system/screens/i18n.md), [test case](i18n/test_case_i18n.md), [test plan](i18n/test_plan_i18n.md) | IN PROGRESS (P1, P2 xong 01/12; còn P3 → P6) | — |
 
 **Bước 9 `/review-code` (25/11), chạy chung cho 6 feature đã code** (auth, disease_library, diagnosis, history, my_plants, catalog): không có lỗi Chặn hay Quan trọng. Dương duyệt sửa cả 7 lỗi Nhỏ:
 

@@ -1,14 +1,38 @@
 import type { EntityManager } from 'typeorm';
 import type { AppException } from '../../../common/exceptions/app.exception.js';
+import type { LocalizedText } from '../../../common/i18n/locale.js';
 import { Crop } from '../entities/crop.entity.js';
 import { Disease } from '../entities/disease.entity.js';
 import { ModelLabel } from '../entities/model-label.entity.js';
 import {
   CATALOG_MESSAGES as M,
+  CATALOG_MESSAGES_EN as EN,
   PG_UNIQUE_VIOLATION,
   conflict,
   pgError,
 } from './catalog-messages.js';
+
+/** C4 6.2: câu kèm tên bệnh; bản tiếng Anh dùng tên tiếng Anh, chưa có thì tên tiếng Việt (TD-40). */
+function assignedToDisease(disease: Disease): LocalizedText {
+  return {
+    vi: M.LABEL_ASSIGNED_TO_DISEASE(disease.name),
+    en: EN.LABEL_ASSIGNED_TO_DISEASE(disease.nameEn ?? disease.name),
+  };
+}
+
+function assignedToCrop(crop: Crop): LocalizedText {
+  return {
+    vi: M.LABEL_ASSIGNED_TO_CROP(crop.name),
+    en: EN.LABEL_ASSIGNED_TO_CROP(crop.nameEn ?? crop.name),
+  };
+}
+
+function otherCrop(crop: Crop): LocalizedText {
+  return {
+    vi: M.LABEL_OTHER_CROP(crop.name),
+    en: EN.LABEL_OTHER_CROP(crop.nameEn ?? crop.name),
+  };
+}
 
 /** Ràng buộc duy nhất của `model_labels.class_code`. */
 export const LABEL_CLASS_CODE_CONSTRAINT = 'uq_model_labels_class_code';
@@ -63,26 +87,18 @@ export async function assignLabel(
         const disease = await manager.findOneByOrFail(Disease, {
           id: existing.diseaseId!,
         });
-        throw conflict(
-          'LABEL_ASSIGNED',
-          M.LABEL_ASSIGNED_TO_DISEASE(disease.name),
-          field,
-        );
+        throw conflict('LABEL_ASSIGNED', assignedToDisease(disease), field);
       }
       const crop = await manager.findOneByOrFail(Crop, {
         id: existing.cropId,
       });
-      throw conflict(
-        'LABEL_ASSIGNED',
-        M.LABEL_ASSIGNED_TO_CROP(crop.name),
-        field,
-      );
+      throw conflict('LABEL_ASSIGNED', assignedToCrop(crop), field);
     }
     if (existing && existing.cropId !== target.cropId) {
       const crop = await manager.findOneByOrFail(Crop, {
         id: existing.cropId,
       });
-      throw conflict('LABEL_OTHER_CROP', M.LABEL_OTHER_CROP(crop.name), field);
+      throw conflict('LABEL_OTHER_CROP', otherCrop(crop), field);
     }
   }
 
@@ -133,15 +149,9 @@ export async function labelRaceConflict(
   if (label.labelType === 'DISEASE' && label.diseaseId !== null) {
     const disease = await manager.findOneBy(Disease, { id: label.diseaseId });
     if (disease) {
-      return conflict(
-        'LABEL_ASSIGNED',
-        M.LABEL_ASSIGNED_TO_DISEASE(disease.name),
-        field,
-      );
+      return conflict('LABEL_ASSIGNED', assignedToDisease(disease), field);
     }
   }
   const crop = await manager.findOneBy(Crop, { id: label.cropId });
-  return crop
-    ? conflict('LABEL_ASSIGNED', M.LABEL_ASSIGNED_TO_CROP(crop.name), field)
-    : null;
+  return crop ? conflict('LABEL_ASSIGNED', assignedToCrop(crop), field) : null;
 }

@@ -1,8 +1,13 @@
 import { HttpStatus } from '@nestjs/common';
 import {
   AppException,
-  type FieldError,
+  type FieldErrorInput,
 } from '../../../common/exceptions/app.exception.js';
+import {
+  registerMessages,
+  type EnglishMessages,
+  type MessageText,
+} from '../../../common/i18n/messages.js';
 import {
   DEFAULT_ERRORS,
   VALIDATION_ERROR,
@@ -64,10 +69,44 @@ export const CATALOG_MESSAGES = {
   NOT_FOUND: DEFAULT_ERRORS[HttpStatus.NOT_FOUND].message,
 } as const;
 
+/** Bản tiếng Anh (TD-40, OQ-80): Claude dịch từ bản tiếng Việt, Dương cho làm 01/12. */
+export const CATALOG_MESSAGES_EN: EnglishMessages<typeof CATALOG_MESSAGES> = {
+  REQUIRED: 'Please fill in all required fields',
+  LABEL_ASSIGNED_TO_DISEASE: (diseaseName: string) =>
+    `This class code is already assigned to the disease ${diseaseName}`,
+  LABEL_ASSIGNED_TO_CROP: (cropName: string) =>
+    `This class code is already assigned to the healthy label of ${cropName}`,
+  LABEL_OTHER_CROP: (cropName: string) =>
+    `This class code belongs to the crop ${cropName}`,
+  CROP_LOCKED: "You can't change the crop of a disease that has a class code",
+  STATUS_NOT_ALLOWED: "Can't change to this status",
+  HAS_DIAGNOSES:
+    "This disease has diagnosis data, so it can't be deleted. You can hide it instead.",
+  DISEASE_NAME_TAKEN: 'This disease name already exists for this crop',
+  CROP_NAME_TAKEN: 'This crop name already exists',
+  CROP_CODE_TAKEN: 'This crop code already exists',
+  DISEASE_NAME_TOO_LONG: 'Disease name can be up to 150 characters',
+  PATHOGEN_TOO_LONG: 'Pathogen can be up to 150 characters',
+  SUMMARY_TOO_LONG: 'Short description can be up to 500 characters',
+  CONTENT_TOO_LONG: 'Content can be up to 5000 characters',
+  CAPTION_TOO_LONG: 'Caption can be up to 255 characters',
+  DAYS_RANGE: 'Days must be between 1 and 365',
+  TOO_MANY_IMAGES: 'Up to 10 images',
+  CROP_CODE_FORMAT:
+    'Crop code can only contain uppercase letters, numbers, and underscores',
+  CROP_NAME_TOO_LONG: 'Crop name can be up to 100 characters',
+  DESCRIPTION_TOO_LONG: 'Description can be up to 2000 characters',
+  AI_LABELS_UNAVAILABLE:
+    "Couldn't load the model's label list. Please try again later.",
+  NOT_FOUND: 'Not found',
+};
+
+registerMessages(CATALOG_MESSAGES, CATALOG_MESSAGES_EN);
+
 const M = CATALOG_MESSAGES;
 
 /** 400 VALIDATION_ERROR với lỗi từng trường (cùng dạng ValidationPipe). */
-export function fieldErrors(errors: FieldError[]): AppException {
+export function fieldErrors(errors: FieldErrorInput[]): AppException {
   return new AppException(
     HttpStatus.BAD_REQUEST,
     VALIDATION_ERROR.code,
@@ -79,7 +118,7 @@ export function fieldErrors(errors: FieldError[]): AppException {
 /** 409 có lỗi gắn với một trường. */
 export function conflict(
   code: string,
-  message: string,
+  message: MessageText,
   field: string,
 ): AppException {
   return new AppException(HttpStatus.CONFLICT, code, message, [
