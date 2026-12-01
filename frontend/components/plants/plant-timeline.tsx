@@ -60,7 +60,7 @@ export function PlantTimeline({ plant }: { plant: PlantDetail }) {
     <div className="grid gap-6">
       {days.map((day) => (
         <section key={day} className="grid gap-1">
-          <h3 className="m-0 type-footnote font-medium text-fg-subtlest">
+          <h3 className="m-0 type-body font-bold text-fg-subtle">
             {formatDate(day)}
           </h3>
           <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">
@@ -114,7 +114,7 @@ function DiagnosisEntry({ item }: { item: PlantDetail["diagnoses"][number] }) {
         className="size-14 shrink-0 rounded-md"
       />
       <span className="grid min-w-0 flex-1 justify-items-start gap-1">
-        <span className="max-w-full truncate type-body font-medium text-fg">
+        <span className="max-w-full truncate type-subsection text-fg">
           {historyTitle(item)}
         </span>
         <ResultStatus resultType={item.resultType} />
@@ -130,7 +130,7 @@ function DiagnosisEntry({ item }: { item: PlantDetail["diagnoses"][number] }) {
 function LogEntry({ item }: { item: PlantDetail["logs"][number] }) {
   if (item.logType === "STATUS_CHANGE" && item.statusAfter) {
     return (
-      <p className="m-0 flex items-center gap-3 py-2 type-body text-fg">
+      <p className="m-0 flex items-center gap-3 py-2 type-subsection text-fg">
         <IconTile icon={Activity} />
         {T.STATUS_CHANGED(MANUAL_STATUS_LABEL[item.statusAfter])}
       </p>
@@ -140,7 +140,7 @@ function LogEntry({ item }: { item: PlantDetail["logs"][number] }) {
     <div className="flex items-start gap-3 py-2">
       <IconTile icon={NotebookPen} />
       <div className="grid min-w-0 flex-1 gap-1">
-        <p className="m-0 type-body font-medium text-fg">{T.CARE_NOTE}</p>
+        <p className="m-0 type-subsection text-fg">{T.CARE_NOTE}</p>
         <p className="m-0 type-body whitespace-pre-line text-fg">
           {item.content}
         </p>

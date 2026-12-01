@@ -62,7 +62,7 @@
        - **Đã chọn:** ô số thành dấu tích `Check` 20 trên nền `bg-chip-selected`; card về viền thường; góc phải header ✎ "Đã chọn: {tên}" (`type-body text-fg-subtle`, tên `font-bold text-fg`).
        - Như v2: lỗi dưới hàng chip `type-footnote text-fg-danger`, viền chip `border-line-danger` (prop `invalid`); đang tải là 3 chip skeleton cao 40; lỗi tải là câu lỗi và nút Secondary Gray S "Thử lại"; chẩn đoán từ hồ sơ cây chỉ còn chip loại cây của cây đó, kèm dòng "Chẩn đoán cho cây {tên}" (`my_plants`) dưới tiêu đề.
        - `?cropId=` (trang bệnh, trang chủ) và `?plantId=` (hồ sơ cây) chọn sẵn loại cây, bước 1 ở trạng thái "đã chọn" ngay khi mở.
-    2. **Card bước 2** ✎ "Tải ảnh lá cây" (ô số "2", tiêu đề L2, mô tả "JPG, PNG, tối đa 10 MB" ✎ `type-body text-fg-subtle` dưới tiêu đề): `ImageDropzone` theo DS 7.17 bản 2.1, cao tối thiểu 320: icon `ImageUp` trong ô tròn 56, dòng "Kéo ảnh vào đây hoặc" ✎, nút Primary L "Tải ảnh lên" (BR-01) và Secondary Gray L "Chụp ảnh" (icon `Camera`, mở S2) nằm trong khung.
+    2. **Card bước 2** ✎ "Tải ảnh lá cây" (ô số "2", tiêu đề L2, mô tả "JPG, PNG, tối đa 10 MB" ✎ `type-body text-fg-subtle` dưới tiêu đề): `ImageDropzone` theo DS 7.17 bản 2.1, cao tối thiểu 320: minh hoạ `upload.png` 80 (giữ như v2, Dương chốt 1/12), dòng "Kéo ảnh vào đây hoặc" ✎, nút Primary L "Tải ảnh lên" (BR-01) và Secondary Gray L "Chụp ảnh" (icon `Camera`, mở S2) nằm trong khung.
        - **Không khoá khi chưa chọn loại cây** (DS2-26, phương án b, Dương chốt 30/11): vẫn chỉ kiểm tra loại cây khi bấm "Tiếp tục" ở S3 (quyết định 1 bên dưới, C4 UC02 bước 7). Phần khoá bước 2 trong hình 03 không áp dụng.
   - **Phải 4 cột:** card "Hướng dẫn chụp" ✎ (tiêu đề L2), mô tả ✎ "Ảnh tốt giúp kết quả chính xác hơn." `type-body text-fg-subtle`, rồi đường chia `border-subtlest`. 4 mục cách nhau 20, mỗi mục: icon 20 `text-icon-brand` trong ô tròn 40 nền `bg-brand-subtle`, tiêu đề L3 `type-subsection`, mô tả `type-body text-fg-subtle`. Tiêu đề: "Chụp một lá" ✎ (`Leaf`), "Ảnh rõ nét" ✎ (`Focus`), "Đủ sáng" ✎ (`SunMedium`), "Nền đơn giản" ✎ (`Image`). **Mô tả là chữ tạm** do Claude soạn (Dương bổ sung bản thật sau, `docs/_shared/real_data_needed.md` C6).
 - **Tablet (768–1023):** một cột: card "Loại cây", card ảnh (có dropzone), card hướng dẫn (4 mục chia 2 cột).
@@ -133,7 +133,7 @@
   - Page header: nút quay lại (về trang trước trong app; mở thẳng thì về `/diagnose`), tiêu đề L1 ✎ "Kết quả chẩn đoán", mô tả ✎ "Tra cứu lúc {HH:mm, dd/MM/yyyy}". **Không có nút** (DS2-24, thay DS2-10).
   - Lưới 12 cột, khoảng cách 24, **7 + 5**:
     - **Trái 7 cột:** card ảnh (padding 16): ảnh đã chỉnh **khung vuông** bo 8 (P1, giữ quyết định 4), `alt` ✎ "Ảnh lá đã gửi chẩn đoán". **Không** đặt `ResultStatus` trên ảnh (dạng kết quả nằm ở dải đầu card kết quả, P3) và **không** có gợi ý phóng to (P2). Dưới card ảnh, cách 24, là các card đọc dài của dạng kết quả (bảng dưới), tiêu đề L2, nội dung `type-body-lg`.
-    - **Phải 5 cột, dính khi cuộn (cách thanh trên 24):** card kết quả, card các khả năng, card ✎ "Thông tin lượt tra cứu", lưu ý; các khối cách nhau 24.
+    - **Phải 5 cột:** card kết quả, card các khả năng, card ✎ "Thông tin lượt tra cứu", lưu ý; các khối cách nhau 24. Cả cột dính khi cuộn (cách thanh trên 24) **chỉ khi vừa khung nhìn**; cao hơn (vd lượt `DISEASE` ở 1440 × 960 cao khoảng 1.070) thì cuộn cùng trang (DS 6.5, Dương chốt 30/11).
       1. **Card kết quả**, card nổi bật kiểu A (DS 7.8): dải đầu cao 48 theo tone của dạng kết quả (`danger` / `success` / `warning`), gồm icon 20 (`CircleAlert`, `CircleCheck`, `CircleHelp`), chữ của `ResultStatus` weight 600, bên phải ✎ "Kết quả chẩn đoán" `type-body text-fg-subtlest`. `HEALTHY` vì vậy hiện "Cây khoẻ mạnh" ở cả dải đầu lẫn tiêu đề (P3 chấp nhận). Thân padding 24, các phần cách nhau 20; cuối thân là đường chia rồi hàng nút (bảng "Nút" dưới).
       2. **Card các khả năng** (tiêu đề L3): mỗi dòng tên (hoặc "Cây khoẻ mạnh") `type-body` bên trái, % `type-body font-bold` bên phải, thanh mảnh cao 6 bên dưới (DS 7.16). Không có thì ẩn card.
       3. **Card ✎ "Thông tin lượt tra cứu"** (tiêu đề L3, info row DS 7.9 bản 2.1): "Loại cây", "Tên cây" (chỉ khi lượt đã gắn cây; giữ nhãn Bảng 4.6, P5), "Thời gian tra cứu" (`dd/MM/yyyy HH:mm`), với `DISEASE` thêm "Nhóm tác nhân".
@@ -204,6 +204,14 @@ S5 ── "Chẩn đoán lại" / "Chụp lại" ──► S1 (giữ loại cây
 - S4: thanh tiến trình chạy bằng `transform` (`animate-progress` trong `app/globals.css`), đứng yên khi bật giảm chuyển động.
 - S5 `DISEASE`: bệnh không mở được trang chi tiết (`detailAvailable = false`) thì không có nút Primary, chỉ còn "Chẩn đoán lại" (Secondary Gray) và "Lưu vào cây trồng của tôi".
 - Nhãn chỉ cho trình đọc màn hình (chờ Dương xem, ghi ở OQ-40): "Vùng ảnh. Kéo hoặc dùng phím mũi tên để dịch ảnh", "Ảnh lá đã gửi chẩn đoán".
+- **R2a, bản 2.1 (30/11):**
+  - Khung bước đánh số: `components/diagnosis/step-card.tsx` (`StepLayout`, `RequiredTag`), dùng ở card bước 1 (`crop-picker.tsx`), card bước 2 ở S1 (`pick-photo.tsx`) và card ảnh ở S3, S4 (`diagnose-flow.tsx`). Thân bước thẳng hàng tiêu đề từ 768 (lưới 36 + 16), dưới 768 rộng hết.
+  - Dòng "Chẩn đoán cho cây {tên}" (chẩn đoán từ hồ sơ cây) nằm dưới câu mô tả của bước 1.
+  - `ds/image-dropzone.tsx` bản 2.1: thêm `browseIcon`, `secondaryAction` (nút "Chụp ảnh" trong khung, chặn mở hộp chọn tệp), `hint` thành tuỳ chọn; giữ minh hoạ `upload.png` 80 (Dương chốt 1/12, sau khi xem bản icon trong ô tròn 56).
+  - S5 và `history` S2 dùng chung `ResultDetail` trong `result-cards.tsx`: hai cột dùng `display: contents` + `order` dưới 1024; cột phải đo chiều cao (`useElementSize`) và chỉ dính khi vừa khung nhìn (thanh trên 64 + cách 24 + chừa 24). Hai nút phụ chia đôi khi khung nút rộng từ 384 (`@container`), hẹp hơn thì xếp dọc (vd ở 1280 khi sidebar mở).
+  - `ConfidenceMeter` cỡ `lg` là hộp phụ trong card; số làm tròn xuống như `formatPercent` (trước đó làm tròn thường, lệch 1% với danh sách).
+  - `NumberedList` (ô số 28, `type-body-lg`, cách nhau 16, không kẻ đường) dùng chung với "Bệnh đang mắc" ở `my_plants` S3 nên màn đó đổi theo.
+  - `SaveToPlant` thêm `label`, `size`, `className` cho hàng nút của card kết quả.
 
 ## Checklist (DS mục 11)
 

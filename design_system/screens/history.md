@@ -43,7 +43,7 @@
 
 - **Mục đích:** xem mọi lần tra cứu của mình, mới nhất ở trên, nhóm theo thời gian (BR-01, BR-02); tìm, lọc (BR-03); xoá một hoặc nhiều mục (BR-08).
 - **Bố cục desktop (≥ 1024, khuôn Danh sách, DS 8 bản 2.1; đổi 30/11 theo DS2-27, DS2-28, P9; làm ở R2b; hình `design_system/web/review_v2.1/mockups/05-lich-su-tra-cuu.png`):**
-  1. Page header: tiêu đề L1 "Lịch sử tra cứu"; mô tả ✎ "{total} lượt tra cứu" (`total` của H1 **theo bộ lọc hiện tại**, P9; ẩn khi đang tải lần đầu). **Không còn nút ở page header**: nút "Chọn" chuyển xuống hàng công cụ (DS 6.5).
+  1. Page header: tiêu đề L1 "Lịch sử tra cứu"; mô tả ✎ "{total} lượt tra cứu" (`total` của H1 **theo bộ lọc hiện tại**, trừ mục vừa xoá, P9; số ngăn nghìn bằng dấu chấm). Chỉ hiện khi đã tải xong và `total > 0` (Dương chốt 30/11, R2b): đang tải, lỗi, rỗng thì không có mô tả. **Không còn nút ở page header**: nút "Chọn" chuyển xuống hàng công cụ (DS 6.5).
   2. Một card, padding 0, gồm:
      - **Hàng công cụ** (padding 20 24, hai hàng cách 16):
        - Hàng 1: `SearchField` rộng 320 (nhãn ẩn ✎ "Tìm theo tên bệnh"), cách 16 là lọc loại cây: chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`, DS2-19; chip đang chọn theo DS 7.7 bản 2.1). Đẩy sang phải: nút Tertiary Gray M ✎ "Chọn" (icon `ListChecks`; bật chế độ chọn nhiều, BR-08; đang chọn thì là ✎ "Xong", `aria-pressed`). Nút chỉ hiện khi danh sách có mục.
@@ -62,6 +62,7 @@
        | (thao tác) | 64 | phải | `IconButton` Text M `Trash2`, `aria-label` và tooltip ✎ "Xoá lần tra cứu: {tiêu đề}". Ẩn khi đang chọn; tiêu đề cột `sr-only` "Thao tác" |
 
        - Header cao 48 nền `surface-sunken`, chữ 14 weight 600 `text-fg-control`. Dòng cao 72 (có ảnh 48), hover `bg-item-hover`, cả dòng bấm được (con trỏ `pointer`) sang S2; liên kết nằm ở tiêu đề và phủ cả dòng, nút xoá nằm trên lớp liên kết.
+       - **Bề rộng cột** (Dương chốt 30/11, R2b): bề rộng cố định trong bảng trên chỉ áp **từ 1280**; ở 1024–1279 các cột co theo nội dung, cột "Kết quả" lấy phần còn lại và cắt tên một dòng (ở 1024 vùng nội dung chỉ khoảng 896).
        - **Nhóm thời gian** "Hôm nay", "7 ngày qua", "Trước đó" (C4 bước 2) là hàng nhóm trong bảng: cao 40, nền `surface-subtle`, chữ 14 weight 600 `text-fg-subtle` (DS 7.10). Nhóm không có mục thì ẩn.
      - **"Xem thêm"** ✎: còn trang sau thì nút Secondary Gray căn giữa dưới bảng, cách 16, cuối card có padding 24 (OQ-37, DS 7.10).
   - *(v2, thay bởi đoạn trên: nút "Chọn" ở page header; cột "Trạng thái" gộp `ResultStatus` và `SeverityPill`; độ tin cậy căn phải; header 46; dòng 52; ô ngày `input type="date"`.)*
@@ -107,7 +108,8 @@
   - Card ảnh: ảnh vuông, mặc định là ảnh đã chỉnh; dưới ảnh cách 12 là `Segmented` ✎ "Ảnh đã chỉnh" · ✎ "Ảnh gốc" (Bảng 4.6: ảnh gốc chỉ ở CT). Không có tag trên ảnh (P3), không có gợi ý phóng to (P2).
   - Card ✎ "Thông tin lượt tra cứu" (L3) ở **vị trí 3** cột phải, sau card kết quả và card các khả năng (P5; thay quyết định 4 "card thông tin đầu cột phải"): ✎ "Loại cây", ✎ "Tên cây" (chỉ khi đã gắn; giữ nhãn Bảng 4.6, P5), ✎ "Thời gian tra cứu" (`dd/MM/yyyy HH:mm`), với `DISEASE` thêm ✎ "Nhóm tác nhân" (`PATHOGEN_GROUP_LABEL` của thư viện).
   - Cuối cột: "Kết quả chỉ mang tính tham khảo." `type-footnote text-fg-subtlest`. **Không** có dòng "Kết quả đã được lưu vào Lịch sử tra cứu."
-  - Nút (cuối card kết quả, P4): như `diagnosis` S5 bản 2.1. "Chẩn đoán lại" mở `/diagnose?cropId=<loại cây của lượt>` (BR-07).
+  - Nút (cuối card kết quả, P4): như `diagnosis` S5 bản 2.1. "Chẩn đoán lại" mở `/diagnose?cropId=<loại cây của lượt>` (BR-07). Lượt `UNCERTAIN` giữ nút chính "Chẩn đoán lại" (C4 7c), khác S5 ("Chụp lại").
+  - Code (R2a, 30/11): `components/history/history-detail-view.tsx` dùng `ResultDetail` của `diagnosis` (cột phải chỉ dính khi vừa khung nhìn, DS 6.5).
 - **Tablet, mobile:** như `diagnosis` S5 bản 2.1 (thêm `Segmented` dưới ảnh). Dưới 768 Primary dính đáy ngay trên dock.
 - *(v2, thay bởi đoạn trên: page header có hàng nút; trái 7 cột ảnh dính có `ResultStatus`; phải 5 cột card thông tin đầu tiên rồi các card kết quả.)*
 - **Trạng thái:** page header chỉ có nút quay lại và tiêu đề.
@@ -146,7 +148,8 @@ S2 ── "Chẩn đoán lại" ──► /diagnose?cropId=
 - Hộp thoại xoá dựng trên `Sheet` (không dùng `AlertDialog`) để bấm nền mờ đóng được, đúng mô tả S3.
 - Thông báo có nút "Hoàn tác" được đọc ngay cho trình đọc màn hình (`priority: high`) để kịp bấm trong 5 giây.
 - Ô ngày có `min`/`max` theo ô còn lại; gõ tay ngày bắt đầu sau ngày kết thúc thì hiện câu lỗi và không gọi API.
-- Nhãn chỉ cho trình đọc màn hình (chờ Dương xem, ghi ở OQ-44): "Lọc theo dạng kết quả"; nút xoá từng mục đọc là "Xoá lần tra cứu: <tiêu đề mục>"; tiêu đề cột ẩn "Chọn", "Xoá".
+- Nhãn chỉ cho trình đọc màn hình (chờ Dương xem, ghi ở OQ-44): "Lọc theo dạng kết quả"; nút xoá từng mục đọc là "Xoá lần tra cứu: <tiêu đề mục>"; tiêu đề cột ẩn "Chọn", "Thao tác" (v2.1, trước là "Xoá").
+- **R2b, bản 2.1 (30/11):** cột bảng khai báo một lần ở `HISTORY_COLUMNS` (`history-row.tsx`, `defineTableColumns`), bề rộng từ 1280 qua `className` của cột (`xl:w-[…]`); hàng nhóm của bảng là `th` (giữ `table-cell`), của danh sách thẻ là `h2`; nút "Chọn" truyền vào hàng công cụ qua prop `selectButton` của `HistoryFilters`; ô ngày là `DateField` (nhãn trái ô từ 1024, căn theo dòng 32); mô tả page header ẩn khi `total = 0`.
 
 ## Chữ Claude soạn (OQ-44, duyệt 23/11)
 

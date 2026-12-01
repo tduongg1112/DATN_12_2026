@@ -128,7 +128,7 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Thông tin cá nhân</CardTitle>
+        <CardTitle level="section">Thông tin cá nhân</CardTitle>
       </CardHeader>
       <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
         <div className="grid gap-1">
@@ -247,7 +247,7 @@ function ChangePasswordCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Đổi mật khẩu</CardTitle>
+        <CardTitle level="section">Đổi mật khẩu</CardTitle>
       </CardHeader>
       <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
         <PasswordField

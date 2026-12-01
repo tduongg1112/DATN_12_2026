@@ -6,10 +6,13 @@ import { CATALOG_TEXT as T } from "@/lib/catalog/text"
 
 export const metadata: Metadata = { title: T.LABELS }
 
-/** S6 Nhãn mô hình `/admin/catalog/labels` (US-07; OQ-59). */
+/**
+ * S6 Nhãn mô hình `/admin/catalog/labels` (US-07; OQ-59). Page header do `LabelsView` vẽ vì mô
+ * tả "{n} mã lớp" lấy từ API (bản 2.1).
+ */
 export default function Page() {
   return (
-    <AdminPageShell title={T.LABELS}>
+    <AdminPageShell>
       <LabelsView />
     </AdminPageShell>
   )

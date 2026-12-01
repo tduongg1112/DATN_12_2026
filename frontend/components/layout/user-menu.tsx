@@ -70,7 +70,7 @@ export function UserMenu({ placement }: { placement: "topbar" | "bar" }) {
         {profile && (
           <div className="px-2 pt-1.5 pb-2">
             <p className="m-0 truncate type-body font-medium text-fg">{profile.fullName}</p>
-            <p className="m-0 truncate type-footnote text-fg-subtlest">{profile.email}</p>
+            <p className="m-0 truncate type-body text-fg-subtlest">{profile.email}</p>
           </div>
         )}
         {profile && <DropdownMenuSeparator />}

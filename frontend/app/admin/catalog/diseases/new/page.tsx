@@ -14,7 +14,14 @@ export const metadata: Metadata = { title: T.ADD_DISEASE }
 /** S2 Thêm bệnh `/admin/catalog/diseases/new?classCode=` (design_system/screens/catalog.md). */
 export default function Page() {
   return (
-    <AdminPageShell title={T.ADD_DISEASE} backHref={ROUTES.catalog}>
+    <AdminPageShell
+      title={T.ADD_DISEASE}
+      backHref={ROUTES.catalog}
+      breadcrumb={[
+        { label: T.DISEASES, href: ROUTES.catalog },
+        { label: T.ADD_DISEASE },
+      ]}
+    >
       <Suspense fallback={<DiseaseFormSkeleton />}>
         <NewDiseaseView />
       </Suspense>

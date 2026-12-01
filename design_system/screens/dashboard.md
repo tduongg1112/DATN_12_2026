@@ -4,7 +4,7 @@
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/dashboard.md`. Nguồn nghiệp vụ: `docs/dashboard/specs_dashboard.md` v0.3, C4 Bảng 4.11, 4.12. API: `docs/dashboard/api_dashboard.md`.
 > **Khung quản trị (DS 6.3, DS2-02, DS2-12):** sidebar tối, mục "Dashboard" ở đầu menu quản trị. Nội dung dùng hết bề rộng. Dưới 768: thanh trên có nút "Mở menu" (drawer trái), không có dock.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
-> **v2.1 (30/11, DS2-24, DS2-27, DS2-28, P8):** S1 xếp thành 4 nhóm có tiêu đề L2, khoảng thời gian lên page header, ô ngày dùng `DateField`; sửa lỗi bảng dữ liệu ẩn của biểu đồ đè lên biểu đồ (R1). Hành vi, API và câu chữ đã duyệt không đổi. Làm ở R2e.
+> **v2.1 (30/11, DS2-24, DS2-27, DS2-28, P8):** S1 xếp thành 4 nhóm có tiêu đề L2, khoảng thời gian lên page header, ô ngày dùng `DateField`; sửa lỗi bảng dữ liệu ẩn của biểu đồ đè lên biểu đồ (R1). Hành vi, API và câu chữ đã duyệt không đổi. **Đã làm ở R2e (1/12)**, xem "Ghi chú khi code bản 2.1".
 > Chữ đánh dấu ✎ là câu Claude soạn, Dương duyệt theo đề xuất 30/11 (OQ-65). Chữ không đánh dấu lấy từ C4 (Bảng 4.11, 4.12), specs hoặc đã duyệt ở feature trước. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 27/11.
 
 ## Danh sách màn hình
@@ -27,7 +27,7 @@
 | `Card`, `CardHeader`, `CardTitle`, `CardAction` | `ui/card.tsx` | Mỗi chỉ số một card; link "Xem chi tiết" kèm `ArrowRight` 16 ở header card (DS 7.8) |
 | `Kpi` | `ds/kpi.tsx` | Hàng KPI 4 card (DS 7.18) |
 | `StatusTag` | `ds/status-tag.tsx` | So sánh kỳ trước của "Người dùng mới" (tag tone, DS 7.18); dạng kết quả ở S2 (`ResultStatus`) |
-| `InfoList`, `InfoRow` | `ds/info-row.tsx` | Card "Chất lượng mô hình" |
+| `InfoList`, `InfoRow` | `ds/info-row.tsx` | Card "Chất lượng mô hình" (v2.1: prop `metric`, nhãn trái, số phải `font-bold`, thêm ở R2e) |
 | `Tag` | `ds/status-tag.tsx` | "Phiên bản mô hình" (tag trung tính) |
 | `Table` … `TableCell` | `ui/table.tsx` | Bảng xếp hạng bệnh, bảng số bệnh công khai, bảng S2 |
 | `Pagination` | `ds/pagination.tsx` | S2 |
@@ -60,7 +60,13 @@
      | "Bệnh và danh mục" | 8 + 4, **`items-start`** | "Bệnh phát hiện nhiều nhất" (bảng DS 7.10 bản 2.1: cột hạng giữa, tiêu đề ẩn "Hạng" (P8); "Tên bệnh" trái `font-medium`; "Loại cây" trái; "Số lượt" giữa); "Số bệnh đang công khai" (bảng: "Loại cây" trái, "Số bệnh" giữa; dòng "Tổng" nền `surface-subtle` weight 600) |
 
   3. Biểu đồ: card theo DS 7.19 bản 2.1 (thân cao 220–240; bảng dữ liệu ẩn bọc trong `<div className="sr-only">`, không đặt `sr-only` lên `<table>`). Trục biểu đồ đường giữ quy cách ở mục "Biểu đồ" trên (P8; hình 06 ghi mọi ngày, không theo).
-  4. Hàng 8 + 4 có hai card chênh chiều cao nhiều thì dùng `items-start` thay vì kéo cao bằng nhau (review v2.1 mục 1, dòng 9).
+  4. Hàng 8 + 4 có hai card chênh chiều cao nhiều thì dùng `items-start` thay vì kéo cao bằng nhau (review v2.1 mục 1, dòng 9). Chỉ áp cho nhóm "Bệnh và danh mục" như bảng trên; nhóm "Loại cây và mô hình" giữ hai card cao bằng nhau như hình 06.
+  5. **Đã chốt khi làm R2e (Dương duyệt 1/12):**
+     - Thanh trên của S1 **không có breadcrumb** (trang gốc của khu quản trị, một mục trùng tiêu đề; hình 06 cũng không có).
+     - Không thêm chữ của hình 06 chưa được duyệt: dòng "Đơn vị: lượt" dưới tiêu đề biểu đồ, đơn vị "người" sau số người dùng.
+     - Donut: số ở giữa `type-h2 font-bold` (v2: `type-h3`); chú giải dùng chấm tròn 10 (DS 7.19 bản 2.1; v2: ô 8 bo 2).
+     - "Tỷ lệ 'Chưa xác định'" vẫn là link sang S2: số `font-bold`, giữ màu link `text-fg-brand` để thấy bấm được.
+     - `Segmented` khoảng thời gian giữ nền rãnh như hình 06 (nằm thẳng trên nền canvas).
 - *(Bố cục v2, nội dung card vẫn dùng, cách xếp thay bởi đoạn trên:)*
 - **Bố cục desktop (≥ 1024, khuôn Tổng quan, DS 8 "Quản trị: dashboard"; lưới 12, cách 24):**
   1. **Page header:** tiêu đề "Dashboard" (C4 bước 1). Chuông và menu tài khoản đã ở thanh trên (DS2-02).
@@ -103,6 +109,7 @@
 
 ## S2. Chi tiết chỉ số
 
+- **v2.1 (R2e, 1/12):** thanh trên có breadcrumb "Dashboard › {tiêu đề S2}" (mục "Dashboard" về S1, giữ khoảng thời gian; Dương duyệt 1/12). Bảng theo DS 7.10 bản 2.1: cột khai báo một lần ("Kết quả" trái, "Dạng kết quả" giữa, "Thời gian" trái, "Độ tin cậy" giữa); dòng có ảnh cao 72, ảnh 48 bo 8; tiêu đề `type-title`, loại cây meta `type-body text-fg-subtlest`; dòng "Mô hình dự đoán: …" và "Người dùng đã xoá lượt này" `type-body text-fg-subtle` (v2: `type-footnote`). Thẻ dưới 768: độ tin cậy `type-title font-bold`, meta 14. Hộp thoại ảnh dùng nhãn "Dạng kết quả".
 - **Page header:** nút quay lại (về S1 với cùng khoảng thời gian), tiêu đề theo bộ lọc ✎: "Lượt chẩn đoán"; lọc "Chưa xác định" thì ✎ "Lượt "Chưa xác định"" (C4 bước 5). Mô tả page header (`type-body text-fg-subtle`, DS 6.5) là dòng tóm tắt bộ lọc: khoảng ✎ "dd/MM/yyyy – dd/MM/yyyy" · dạng kết quả · loại cây · bệnh (chỉ những gì đang lọc) · tổng ✎ "{n} lượt".
 - **Một card, padding 0, chứa bảng** (BR-03: ảnh, kết quả, độ tin cậy, loại cây, thời gian), như bảng của `history` S1:
 
@@ -152,6 +159,16 @@ Chỉ token Semantic (màu biểu đồ qua `chart-*`, `--stripe-brand`); thang 
 - S2: bảng từ 768 (4 cột vừa ở 768), dưới 768 danh sách thẻ. Trang hiện tại nằm trên URL (`&page=`). Tiêu đề lượt lấy như `history` (OQ-43). Tên loại cây, bệnh ở dòng tóm tắt lấy từ lượt đầu của trang (mọi lượt cùng loại cây hoặc cùng bệnh khi đang lọc); danh sách rỗng thì bỏ vế đó. `?page=` vượt số trang (sửa URL tay) thì chuyển về trang cuối (review 30/11).
 - Trạng thái rỗng S1, S2: icon dự phòng `ChartColumn` khi tắt minh hoạ (DS 7.14; review 30/11).
 - Evidence: `docs/dashboard/evidence/ui-v2/` (19 ảnh 1440 và 390, chụp bằng tài khoản ADMIN thật, dữ liệu thật). Ảnh S2 dùng bộ lọc loại cây Ngô: CSDL dev có vài lượt thử dùng ảnh chân dung người, không đưa vào repo.
+
+## Ghi chú khi code bản 2.1 (R2e, 1/12)
+
+- **S1:** page header do `DashboardView` vẽ (`DashboardHeader`), vì mô tả và `Segmented` theo URL; khung chờ của trang (`app/admin/page.tsx`) chỉ vẽ tiêu đề. `range-bar.tsx` tách thành `RangeSegmented` (đặt vào `actions` của page header) và `CustomRangeFields` (hàng hai `DateField` dưới page header, căn phải từ 1024; logic chuẩn hoá về hôm nay, kiểm lỗi, chỉ đọc khi đang tải giữ nguyên). Bốn nhóm là `section` có `h2`; tiêu đề card `CardTitle as="h3" level="subsection"`. Hai bảng dùng `defineTableColumns`. Khung chờ vẽ 4 nhóm.
+- **Thành phần dùng chung đổi:**
+  - `ds/kpi.tsx` theo DS 7.18 bản 2.1 (nhãn `font-medium`, số `font-bold`, đơn vị 14). Ảnh hưởng thêm hai số liệu ở trang Nhãn mô hình của `catalog` (đúng hướng review 5.7). Prop `hero` (v2) còn giữ cho `/dev/design-check`, R3 xem xoá.
+  - `ds/info-row.tsx` thêm prop `metric`.
+  - `ds/donut-chart.tsx`: số giữa `type-h2 font-bold`, chấm chú giải tròn 10.
+- **S2:** breadcrumb đặt bằng `usePageBreadcrumb` (tiêu đề theo bộ lọc). Chữ cột đổi khoá `COL_STATUS` → `COL_RESULT_TYPE` ("Dạng kết quả") trong `lib/dashboard/text.ts`.
+- **Chưa kiểm trên trình duyệt** (không chụp màn theo yêu cầu): chữ đè biểu đồ trên Chrome và Firefox (đã kiểm bằng grep: không còn `sr-only` trên `<table>`), bố cục ở 6 bề rộng.
 
 ## Quyết định khi chuyển sang DS v2 (Dương chốt 27/11)
 

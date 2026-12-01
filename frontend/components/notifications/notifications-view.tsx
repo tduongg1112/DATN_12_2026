@@ -34,7 +34,8 @@ function messageOf(error: unknown): string {
  *
  * Khuôn Danh sách (DS 8; design_system/screens/my_plants.md S6): một card danh sách; có chưa
  * đọc thì header card có nút Text "Đánh dấu tất cả đã đọc". Mục chưa đọc có chấm
- * `bg-indicator-info` 8 và tiêu đề `font-medium` (M10).
+ * `bg-indicator-info` 8; tiêu đề `type-title` 16, đã đọc thì về weight thường và
+ * `text-fg-subtle` (M10). Thời gian là meta `type-body text-fg-subtlest` (bản 2.1).
  */
 export function NotificationsView() {
   const router = useRouter()
@@ -174,8 +175,8 @@ export function NotificationsView() {
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <span
                     className={cn(
-                      "type-body",
-                      notice.isRead ? "text-fg-subtle" : "font-medium text-fg"
+                      "type-title",
+                      notice.isRead ? "font-normal text-fg-subtle" : "text-fg"
                     )}
                   >
                     {notice.title}
@@ -183,7 +184,7 @@ export function NotificationsView() {
                   <span className="type-body text-fg-subtle">
                     {notice.content}
                   </span>
-                  <span className="type-footnote text-fg-subtlest">
+                  <span className="type-body text-fg-subtlest">
                     {formatDiagnosisTime(notice.createdAt)}
                   </span>
                 </span>
@@ -215,11 +216,11 @@ export function NotificationsSkeleton() {
       <span className="sr-only">Đang tải</span>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex gap-3" aria-hidden>
-          <Skeleton className="mt-1.5 size-2 shrink-0 rounded-full" />
+          <Skeleton className="mt-2 size-2 shrink-0 rounded-full" />
           <div className="grid flex-1 gap-2">
             <Skeleton className="h-5 w-2/3" />
             <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-4 w-28" />
           </div>
         </div>
       ))}

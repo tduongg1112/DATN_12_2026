@@ -28,9 +28,10 @@ const RADIUS = (SIZE - THICKNESS) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 /**
- * Biểu đồ tròn (DS 7.19, TD-34; design_system/screens/dashboard.md): vành dày 28, các phần
- * cách nhau khe 2 (lộ nền `surface` của card). Giữa vành là tổng `type-h3` và đơn vị. Chú
- * giải là các hàng bấm được (cao 32, dưới 768 cao 44): ô màu 8 bo 2, nhãn, số, phần trăm.
+ * Biểu đồ tròn (DS 7.19 bản 2.1, TD-34; design_system/screens/dashboard.md): vành dày 28, các
+ * phần cách nhau khe 2 (lộ nền `surface` của card). Giữa vành là tổng `type-h2 font-bold` và
+ * đơn vị. Chú giải là các hàng bấm được (cao 32, dưới 768 cao 44): chấm tròn 10, nhãn, số,
+ * phần trăm.
  * Không bấm vào từng lát. Vành `aria-hidden`; số liệu đọc qua bảng `sr-only` và chú giải.
  */
 export function DonutChart({
@@ -95,7 +96,7 @@ export function DonutChart({
           aria-hidden
           className="absolute inset-0 grid place-content-center justify-items-center"
         >
-          <span className="type-h3 text-fg tabular-nums">
+          <span className="type-h2 font-bold text-fg tabular-nums">
             {formatCount(total)}
           </span>
           <span className="type-footnote text-fg-subtlest">{unit}</span>
@@ -110,7 +111,7 @@ export function DonutChart({
               <span
                 aria-hidden
                 className={cn(
-                  "size-2 shrink-0 rounded-[2px]",
+                  "size-2.5 shrink-0 rounded-full",
                   SERIES[s.color].swatch
                 )}
               />
@@ -146,27 +147,31 @@ export function DonutChart({
         })}
       </ul>
 
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            {columns.map((c) => (
-              <th key={c} scope="col">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {segments.map((s) => (
-            <tr key={s.key}>
-              <th scope="row">{s.label}</th>
-              <td>{formatCount(s.value)}</td>
-              <td>{formatShare(total > 0 ? s.value / total : 0)}</td>
+      {/* Bảng dữ liệu cho trình đọc màn hình. Bọc `sr-only` ở thẻ ngoài, không đặt lên `<table>`:
+          `<caption>` nằm ngoài hộp của bảng nên không bị ẩn và đè lên biểu đồ (DS 7.19 bản 2.1). */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c} scope="col">
+                  {c}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {segments.map((s) => (
+              <tr key={s.key}>
+                <th scope="row">{s.label}</th>
+                <td>{formatCount(s.value)}</td>
+                <td>{formatShare(total > 0 ? s.value / total : 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

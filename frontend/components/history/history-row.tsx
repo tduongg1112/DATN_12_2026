@@ -9,7 +9,7 @@ import { IconButton } from "@/components/ds/icon-button"
 import { ResultStatus } from "@/components/ds/result-status"
 import { SeverityPill } from "@/components/ds/severity-pill"
 import { Checkbox } from "@/components/ui/checkbox"
-import { TableCell, TableRow } from "@/components/ui/table"
+import { defineTableColumns, TableCell, TableRow } from "@/components/ui/table"
 import {
   DIAGNOSIS_TEXT,
   formatDiagnosisTime,
@@ -31,6 +31,22 @@ export function historyTitle(
   if (item.resultType === "HEALTHY") return DIAGNOSIS_TEXT.HEALTHY_TITLE
   return DIAGNOSIS_TEXT.UNCERTAIN_TITLE
 }
+
+/**
+ * Cột bảng S1, khai báo một lần cho header và ô (DS 7.10 bản 2.1, DS2-27; hình 05): chữ dài,
+ * ngày giờ căn trái; tag, % căn giữa; thao tác căn phải. Bề rộng cố định chỉ áp từ 1280; ở
+ * 1024–1279 các cột co theo nội dung, cột "Kết quả" lấy phần còn lại (Dương chốt 30/11, R2b).
+ */
+export const HISTORY_COLUMNS = defineTableColumns([
+  { key: "select", header: T.SELECT, align: "center", srOnlyHeader: true, className: "w-12 pr-0" },
+  { key: "result", header: T.COL_RESULT, align: "left" },
+  { key: "resultType", header: T.COL_RESULT_TYPE, align: "center", className: "xl:w-[170px]" },
+  { key: "severity", header: T.COL_SEVERITY, align: "center", className: "xl:w-[190px]" },
+  { key: "confidence", header: DIAGNOSIS_TEXT.CONFIDENCE, align: "center", className: "xl:w-[120px]" },
+  { key: "time", header: T.TIME, align: "left", className: "xl:w-[190px]" },
+  { key: "actions", header: T.COL_ACTIONS, align: "right", srOnlyHeader: true, className: "w-16 pl-0" },
+])
+const COL = HISTORY_COLUMNS.byKey
 
 export interface HistoryItemProps {
   item: HistoryItem
@@ -54,11 +70,20 @@ function Tags({ item }: { item: HistoryItem }) {
   return (
     <>
       <ResultStatus resultType={item.resultType} />
-      {item.resultType === "DISEASE" && item.disease && (
-        <SeverityPill severity={item.disease.severity} />
-      )}
+      <Severity item={item} />
     </>
   )
+}
+
+/**
+ * Mức độ nguy hại chỉ với lượt `DISEASE`: lượt `UNCERTAIN` vẫn có `disease` trong H1 nhưng chưa
+ * phải kết luận (OQ-43, DS2-27). `dash`: ô bảng hiện "—" khi không có.
+ */
+function Severity({ item, dash = false }: { item: HistoryItem; dash?: boolean }) {
+  if (item.resultType === "DISEASE" && item.disease) {
+    return <SeverityPill severity={item.disease.severity} />
+  }
+  return dash ? <span className="text-fg-subtlest">—</span> : null
 }
 
 function Title({
@@ -122,8 +147,9 @@ function DeleteButton({ item, onDelete }: Pick<HistoryItemProps, "item" | "onDel
 }
 
 /**
- * Một lượt ở bảng S1 (≥ 1024; Bảng 4.6 cột DS; DS 7.10): dòng cao 52, ảnh 40. Bấm dòng: sang
- * S2, hoặc chọn/bỏ chọn khi đang ở chế độ chọn nhiều.
+ * Một lượt ở bảng S1 (≥ 1024; Bảng 4.6 cột DS; DS 7.10 bản 2.1): dòng cao 72, ảnh 48 bo 8, tên
+ * `type-title`, meta 14 `text-fg-subtlest`; cột theo `HISTORY_COLUMNS`. Bấm dòng: sang S2, hoặc
+ * chọn/bỏ chọn khi đang ở chế độ chọn nhiều.
  */
 export function HistoryTableRow({
   item,
@@ -139,13 +165,18 @@ export function HistoryTableRow({
   return (
     <TableRow
       clickable
+      media
       data-state={selected ? "selected" : undefined}
       onClick={selecting ? onToggle : undefined}
-      className="relative h-13 has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
+      className="relative has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
     >
       {selecting && (
         // Bấm ô chọn không lan lên dòng (tránh đổi hai lần).
-        <TableCell className="w-12 pr-0" onClick={(e) => e.stopPropagation()}>
+        <TableCell
+          align={COL.select.align}
+          className="w-12 pr-0"
+          onClick={(e) => e.stopPropagation()}
+        >
           <SelectBox
             selected={selected}
             selectDisabled={selectDisabled}
@@ -154,42 +185,44 @@ export function HistoryTableRow({
           />
         </TableCell>
       )}
-      <TableCell className="w-full max-w-0">
+      <TableCell align={COL.result.align} className="w-full max-w-0">
         <div className="flex min-w-0 items-center gap-3">
           <CoverImage
             src={item.thumbnailUrl}
             alt=""
             iconSize={20}
-            className="size-10 shrink-0 rounded-md"
+            className="size-12 shrink-0 rounded-md"
           />
           <div className="grid min-w-0">
             <Title
               item={item}
               id={titleId}
               selecting={selecting}
-              className="truncate type-body font-medium text-fg"
+              className="truncate type-title text-fg"
             />
             {meta && (
-              <span className="truncate type-footnote text-fg-subtlest">
-                {meta}
-              </span>
+              <span className="truncate type-body text-fg-subtlest">{meta}</span>
             )}
           </div>
         </div>
       </TableCell>
-      <TableCell>
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <Tags item={item} />
-        </div>
+      <TableCell align={COL.resultType.align} className="whitespace-nowrap">
+        <ResultStatus resultType={item.resultType} />
       </TableCell>
-      <TableCell className="whitespace-nowrap">
-        {formatDiagnosisTime(item.createdAt)}
+      <TableCell align={COL.severity.align} className="whitespace-nowrap">
+        <Severity item={item} dash />
       </TableCell>
-      <TableCell className="text-right type-body font-medium whitespace-nowrap tabular-nums">
+      <TableCell
+        align={COL.confidence.align}
+        className="type-title font-bold whitespace-nowrap tabular-nums"
+      >
         {formatPercent(item.probability)}
       </TableCell>
+      <TableCell align={COL.time.align} className="whitespace-nowrap">
+        {formatDiagnosisTime(item.createdAt)}
+      </TableCell>
       {!selecting && (
-        <TableCell className="w-14 py-0 pl-0 text-right">
+        <TableCell align={COL.actions.align} className="w-16 py-0 pl-0">
           <DeleteButton item={item} onDelete={onDelete} />
         </TableCell>
       )}
@@ -198,8 +231,9 @@ export function HistoryTableRow({
 }
 
 /**
- * Một lượt ở danh sách thẻ S1 (dưới 1024; DS 7.10 "Danh sách"): ảnh 56, tiêu đề và độ tin
- * cậy cùng dòng, hàng tag, dòng meta. Cả mục bấm được, hover `bg-item-hover` bo 8.
+ * Một lượt ở danh sách thẻ S1 (dưới 1024; DS 7.10 "Danh sách"): ảnh 56, tiêu đề `type-title` và
+ * độ tin cậy cùng dòng, hàng tag (mức độ nguy hại chỉ với `DISEASE`), dòng meta 14 (bản 2.1).
+ * Cả mục bấm được, hover `bg-item-hover` bo 8.
  */
 export function HistoryListItem({
   item,
@@ -263,7 +297,7 @@ export function HistoryListItem({
         <div className="flex flex-wrap gap-2">
           <Tags item={item} />
         </div>
-        <p className="m-0 type-footnote text-fg-subtlest">{meta}</p>
+        <p className="m-0 type-body text-fg-subtlest">{meta}</p>
       </div>
       {!selecting && (
         <span className="-mr-2 shrink-0 self-center">

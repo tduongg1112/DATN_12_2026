@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ds/page-header"
 import { Pagination } from "@/components/ds/pagination"
 import { ResultStatus } from "@/components/ds/result-status"
 import { EmptyState, ErrorState } from "@/components/ds/states"
+import { usePageBreadcrumb } from "@/components/layout/page-breadcrumb"
 import { Card } from "@/components/ui/card"
 import {
   Dialog,
@@ -19,11 +20,12 @@ import {
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
+  defineTableColumns,
   Table,
   TableBody,
   TableCaption,
   TableCell,
-  TableHead,
+  TableColumnHeads,
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
@@ -52,6 +54,28 @@ import { cn } from "@/lib/utils"
 import { DASHBOARD_EMPTY_ICON } from "./dashboard-view"
 
 const RESULT_TYPES: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
+
+/**
+ * Cột bảng S2 (DS 7.10 bản 2.1, DS2-27): khai báo căn một lần cho tiêu đề và ô. "Dạng kết
+ * quả", "Độ tin cậy" căn giữa; "Thời gian" căn trái.
+ */
+const COLUMNS = defineTableColumns([
+  { key: "result", header: T.COL_RESULT, align: "left" },
+  {
+    key: "resultType",
+    header: T.COL_RESULT_TYPE,
+    align: "center",
+    className: "xl:w-[170px]",
+  },
+  { key: "time", header: T.COL_TIME, align: "left", className: "xl:w-[190px]" },
+  {
+    key: "confidence",
+    header: T.COL_CONFIDENCE,
+    align: "center",
+    className: "xl:w-[120px]",
+  },
+])
+const COL = COLUMNS.byKey
 
 /** Bộ lọc S2 trên URL: `?result=&crop=&disease=` (design_system/screens/dashboard.md). */
 function readFilter(params: URLSearchParams): DashboardDiagnosesFilter {
@@ -108,6 +132,13 @@ export function DashboardDiagnosesView() {
       )
   )
   const data = list.data
+  const title =
+    filter.resultType === "UNCERTAIN" ? T.UNCERTAIN_TITLE : T.DIAGNOSES_TITLE
+  // Thanh trên (DS 6.5 bản 2.1): "Dashboard › {tiêu đề}", mục đầu về S1 giữ khoảng thời gian.
+  usePageBreadcrumb([
+    { label: T.PAGE_TITLE, href: dashboardHref(range) },
+    { label: title },
+  ])
 
   function changePage(next: number) {
     router.replace(dashboardDiagnosesHref(range, { ...filter, page: next }))
@@ -165,18 +196,9 @@ export function DashboardDiagnosesView() {
       >
         <div className="hidden md:block">
           <Table framed={false}>
-            <TableCaption>
-              {filter.resultType === "UNCERTAIN"
-                ? T.UNCERTAIN_TITLE
-                : T.DIAGNOSES_TITLE}
-            </TableCaption>
+            <TableCaption>{title}</TableCaption>
             <TableHeader>
-              <TableRow>
-                <TableHead>{T.COL_RESULT}</TableHead>
-                <TableHead>{T.COL_STATUS}</TableHead>
-                <TableHead>{T.COL_TIME}</TableHead>
-                <TableHead className="text-right">{T.COL_CONFIDENCE}</TableHead>
-              </TableRow>
+              <TableColumnHeads columns={COLUMNS.list} />
             </TableHeader>
             <TableBody>
               {data.items.map((item) => (
@@ -213,11 +235,7 @@ export function DashboardDiagnosesView() {
     <>
       <PageHeader
         backHref={dashboardHref(range)}
-        title={
-          filter.resultType === "UNCERTAIN"
-            ? T.UNCERTAIN_TITLE
-            : T.DIAGNOSES_TITLE
-        }
+        title={title}
         description={summary}
       />
       <Card className="min-w-0 gap-0 overflow-hidden p-0 md:p-0">
@@ -233,7 +251,7 @@ interface RowProps {
   onOpen: (item: DashboardDiagnosisItem) => void
 }
 
-/** Ảnh 40 (hoặc 56): ảnh đã chỉnh; lượt đã xoá là ô `bg-neutral-subtlest` icon `ImageOff`. */
+/** Ảnh 48 (bảng) hoặc 56 (thẻ), bo 8: ảnh đã chỉnh; lượt đã xoá là ô `bg-neutral-subtlest` icon `ImageOff`. */
 function Thumb({
   item,
   className,
@@ -246,7 +264,7 @@ function Thumb({
       <span
         aria-hidden
         className={cn(
-          "grid shrink-0 place-items-center rounded-sm bg-neutral-subtlest text-icon-subtle",
+          "grid shrink-0 place-items-center rounded-md bg-neutral-subtlest text-icon-subtle",
           className
         )}
       >
@@ -259,7 +277,7 @@ function Thumb({
       src={item.imageUrl}
       alt=""
       iconSize={20}
-      className={cn("shrink-0 rounded-sm", className)}
+      className={cn("shrink-0 rounded-md", className)}
     />
   )
 }
@@ -287,12 +305,10 @@ function Notes({ item }: { item: DashboardDiagnosisItem }) {
   return (
     <>
       {note && (
-        <span className="truncate type-footnote text-fg-subtle">{note}</span>
+        <span className="truncate type-body text-fg-subtle">{note}</span>
       )}
       {item.deleted && (
-        <span className="truncate type-footnote text-fg-subtle">
-          {T.DELETED}
-        </span>
+        <span className="truncate type-body text-fg-subtle">{T.DELETED}</span>
       )}
     </>
   )
@@ -301,36 +317,43 @@ function Notes({ item }: { item: DashboardDiagnosisItem }) {
 const ROW_FOCUS =
   "has-[button:focus-visible]:bg-item-hover has-[button:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
 
-/** Một lượt ở bảng (từ 768): ảnh 40, tiêu đề + loại cây, trạng thái, thời gian, độ tin cậy. */
+/**
+ * Một lượt ở bảng (từ 768; DS 7.10 bản 2.1): dòng có ảnh cao 72, ảnh 48 bo 8; tiêu đề
+ * `type-title` + loại cây meta 14; dạng kết quả, thời gian, độ tin cậy `type-title font-bold`.
+ */
 function DiagnosisRow({ item, onOpen }: RowProps) {
   return (
     <TableRow
       clickable={!item.deleted}
-      className={cn("relative h-13", ROW_FOCUS)}
+      media
+      className={cn("relative", ROW_FOCUS)}
     >
-      <TableCell className="w-full max-w-0">
+      <TableCell align={COL.result.align} className="w-full max-w-0">
         <div className="flex min-w-0 items-center gap-3">
-          <Thumb item={item} className="size-10" />
+          <Thumb item={item} className="size-12" />
           <div className="grid min-w-0 grid-cols-1">
             <Title
               item={item}
               onOpen={onOpen}
-              className="truncate type-body font-medium text-fg"
+              className="truncate type-title text-fg"
             />
-            <span className="truncate type-footnote text-fg-subtlest">
+            <span className="truncate type-body text-fg-subtlest">
               {item.crop.name}
             </span>
             <Notes item={item} />
           </div>
         </div>
       </TableCell>
-      <TableCell>
+      <TableCell align={COL.resultType.align} className="whitespace-nowrap">
         <ResultStatus resultType={item.resultType} />
       </TableCell>
-      <TableCell className="whitespace-nowrap">
+      <TableCell align={COL.time.align} className="whitespace-nowrap">
         {formatDiagnosisTime(item.createdAt)}
       </TableCell>
-      <TableCell className="text-right type-body font-medium whitespace-nowrap tabular-nums">
+      <TableCell
+        align={COL.confidence.align}
+        className="type-title font-bold whitespace-nowrap tabular-nums"
+      >
         {formatPercent(item.probability)}
       </TableCell>
     </TableRow>
@@ -355,14 +378,14 @@ function DiagnosisListItem({ item, onOpen }: RowProps) {
             onOpen={onOpen}
             className="min-w-0 flex-1 truncate type-title text-fg"
           />
-          <span className="shrink-0 type-body font-medium text-fg tabular-nums">
+          <span className="shrink-0 type-title font-bold text-fg tabular-nums">
             {formatPercent(item.probability)}
           </span>
         </div>
         <div>
           <ResultStatus resultType={item.resultType} />
         </div>
-        <span className="truncate type-footnote text-fg-subtlest">
+        <span className="truncate type-body text-fg-subtlest">
           {[item.crop.name, formatDiagnosisTime(item.createdAt)].join(" · ")}
         </span>
         <Notes item={item} />
@@ -402,11 +425,11 @@ function ImageDialog({
               <InfoRow label={T.COL_RESULT} stacked>
                 <span className="font-medium">{itemTitle(current)}</span>
               </InfoRow>
-              <InfoRow label={T.COL_STATUS} stacked>
+              <InfoRow label={T.COL_RESULT_TYPE} stacked>
                 <div className="grid justify-items-start gap-1">
                   <ResultStatus resultType={current.resultType} />
                   {predicted(current) && (
-                    <span className="type-footnote text-fg-subtle">
+                    <span className="type-body text-fg-subtle">
                       {predicted(current)}
                     </span>
                   )}
@@ -431,19 +454,19 @@ function ImageDialog({
   )
 }
 
-/** Khung chờ 6 dòng (DS 7.15). */
+/** Khung chờ 6 dòng (DS 7.15): header bảng 48, dòng có ảnh 72. */
 export function RowsSkeleton() {
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">{T.LOADING}</span>
       <div aria-hidden>
-        <div className="hidden h-[46px] bg-surface-sunken md:block" />
+        <div className="hidden h-12 bg-surface-sunken md:block" />
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className="flex h-18 items-center gap-3 border-t border-line-subtlest px-4 first:border-t-0 md:h-13 md:first:border-t"
+            className="flex h-20 items-center gap-3 border-t border-line-subtlest px-4 first:border-t-0 md:h-18 md:first:border-t"
           >
-            <Skeleton className="size-14 rounded-sm md:size-10" />
+            <Skeleton className="size-14 rounded-md md:size-12" />
             <div className="grid flex-1 gap-1.5">
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-3 w-1/4" />

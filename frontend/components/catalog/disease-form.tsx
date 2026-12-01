@@ -27,6 +27,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
+import { useFitsViewport } from "@/hooks/use-fits-viewport"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
 import {
@@ -44,6 +45,7 @@ import type {
   GalleryImage,
 } from "@/lib/types/catalog"
 import type { PathogenGroup, Severity } from "@/lib/types/domain"
+import { cn } from "@/lib/utils"
 
 import { ClassCodeField } from "./class-code-field"
 import { DiseasePreview, type PreviewSource } from "./disease-preview"
@@ -65,7 +67,10 @@ const CONTENT_FIELDS = [
 ] as const
 /** BR-06: bắt buộc khi công khai. */
 const PUBLISH_FIELDS = ["summary", "symptoms", "treatment"] as const
-/** Chip trong form xuống dòng ở mọi bề rộng để thấy hết lựa chọn (screens S2). */
+/**
+ * Chip trong form xuống dòng ở mọi bề rộng để thấy hết lựa chọn (screens S2). Ba nhóm chip bắt
+ * buộc ("Loại cây", "Nhóm tác nhân", "Mức độ nguy hại") dùng cỡ lựa chọn 40 (DS 7.7 bản 2.1).
+ */
 const WRAP_CHIPS = "flex-wrap overflow-visible py-0"
 
 function valuesFrom(d: AdminDisease | null, classCode = ""): DiseaseFormValues {
@@ -228,7 +233,8 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
       )
       setSaving(false)
       const first = Object.keys(fields)[0]
-      if (first) scrollToField(first.startsWith("imageLayout") ? "images" : first)
+      if (first)
+        scrollToField(first.startsWith("imageLayout") ? "images" : first)
     }
   }
 
@@ -303,6 +309,9 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
       : null
 
   const cropLocked = disease?.cropLocked ?? false
+  // Card "Xuất bản" chỉ dính khi cả card vừa khung nhìn (DS 6.5 bản 2.1), để nút "Lưu" và
+  // "Xoá bệnh" ở cuối card không bị che trên màn thấp.
+  const [publishRef, publishSticky] = useFitsViewport<HTMLElement>()
 
   return (
     <form
@@ -313,7 +322,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
       <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>{T.GROUP_GENERAL}</CardTitle>
+            <CardTitle level="section">{T.GROUP_GENERAL}</CardTitle>
           </CardHeader>
           <FieldGroup>
             <ChipField
@@ -340,12 +349,13 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                   onChange={(id) => set("cropId", id)}
                   invalid={invalid("cropId")}
                   disabled={cropLocked}
+                  size="choice"
                   className={WRAP_CHIPS}
                 />
               ) : (
                 <div className="flex gap-2" aria-hidden>
                   {[0, 1, 2].map((i) => (
-                    <Skeleton key={i} className="h-8 w-24 rounded-full" />
+                    <Skeleton key={i} className="h-10 w-24 rounded-full" />
                   ))}
                 </div>
               )}
@@ -387,6 +397,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 value={values.pathogenGroup}
                 onChange={(g) => set("pathogenGroup", g)}
                 invalid={invalid("pathogenGroup")}
+                size="choice"
                 className={WRAP_CHIPS}
               />
             </ChipField>
@@ -406,6 +417,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 value={values.severity}
                 onChange={(s) => set("severity", s)}
                 invalid={invalid("severity")}
+                size="choice"
                 className={WRAP_CHIPS}
               />
             </ChipField>
@@ -424,7 +436,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         <Card className="min-w-0">
           <CardHeader>
             <CardHeading>
-              <CardTitle>{T.GROUP_CONTENT}</CardTitle>
+              <CardTitle level="section">{T.GROUP_CONTENT}</CardTitle>
               <CardDescription>{T.CONTENT_HINT}</CardDescription>
             </CardHeading>
           </CardHeader>
@@ -457,7 +469,10 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
 
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle id="disease-images" className="scroll-mt-20">
+            <CardTitle level="section"
+              id="disease-images"
+              className="scroll-mt-[calc(var(--size-topbar)+24px)]"
+            >
               {T.GROUP_IMAGES}
             </CardTitle>
           </CardHeader>
@@ -470,10 +485,16 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         </Card>
       </div>
 
-      <aside className="min-w-0 lg:sticky lg:top-20 lg:col-span-4">
+      <aside
+        ref={publishRef}
+        className={cn(
+          "min-w-0 lg:col-span-4",
+          publishSticky && "lg:sticky lg:top-[calc(var(--size-topbar)+24px)]"
+        )}
+      >
         <Card>
           <CardHeader>
-            <CardTitle>{T.GROUP_PUBLISH}</CardTitle>
+            <CardTitle level="section">{T.GROUP_PUBLISH}</CardTitle>
           </CardHeader>
           <FieldGroup>
             {statusEditable ? (
@@ -635,7 +656,11 @@ function ChipField({
   const message = error ?? help
   const helpId = message ? `${id}-help` : undefined
   return (
-    <Field id={id} invalid={Boolean(invalid)} className="scroll-mt-20">
+    <Field
+      id={id}
+      invalid={Boolean(invalid)}
+      className="scroll-mt-[calc(var(--size-topbar)+24px)]"
+    >
       <Label id={`${id}-label`} required={required}>
         {label}
       </Label>
@@ -671,7 +696,9 @@ export function DiseaseFormSkeleton() {
             {Array.from({ length: fields }, (_, j) => (
               <div key={j} className="grid gap-2">
                 <Skeleton className="h-4 w-28" />
-                <Skeleton className={i === 1 ? "h-20 w-full" : "h-10 w-full md:h-8"} />
+                <Skeleton
+                  className={i === 1 ? "h-20 w-full" : "h-10 w-full md:h-8"}
+                />
               </div>
             ))}
           </Card>

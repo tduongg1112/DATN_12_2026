@@ -5,6 +5,9 @@ import {
   ArrowRight,
   Bell,
   Camera,
+  CircleAlert,
+  CircleCheck,
+  CircleHelp,
   Ellipsis,
   Leaf,
   Pencil,
@@ -14,9 +17,9 @@ import {
 } from "lucide-react"
 
 import { Alert } from "@/components/ds/alert"
-import { Breadcrumb } from "@/components/ds/breadcrumb"
 import { ConfidenceMeter } from "@/components/ds/confidence-meter"
-import { FilterChipGroup, FilterChipSelect } from "@/components/ds/filter-chip"
+import { DateField } from "@/components/ds/date-field"
+import { FilterChip, FilterChipGroup, FilterChipSelect } from "@/components/ds/filter-chip"
 import { HealthStatus } from "@/components/ds/health-status"
 import { IconButton } from "@/components/ds/icon-button"
 import { ImageDropzone } from "@/components/ds/image-dropzone"
@@ -47,6 +50,7 @@ import { Button, type ButtonProps } from "@/components/ui/button"
 import {
   Card,
   CardAction,
+  CardBand,
   CardContent,
   CardDescription,
   CardFooter,
@@ -111,20 +115,23 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import {
+  defineTableColumns,
   Table,
   TableBody,
   TableCaption,
   TableCell,
-  TableHead,
+  TableColumnHeads,
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { ContentBar } from "@/components/layout/content-bar"
+import { PageBreadcrumbProvider } from "@/components/layout/page-breadcrumb"
 import type { HealthStatus as HealthStatusValue } from "@/lib/types/domain"
 
 /*
- * Trang kiểm tra Design system Web v2 (chỉ có khi `next dev`). Chữ trên trang là dữ liệu
+ * Trang kiểm tra Design system Web v2.1 (chỉ có khi `next dev`). Chữ trên trang là dữ liệu
  * mẫu để so với DS, không phải câu chữ của sản phẩm. Mục lục theo DS 2 → 7.
  */
 
@@ -141,9 +148,9 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section id={id} className="grid scroll-mt-6 content-start gap-4">
+    <section id={id} className="grid min-w-0 scroll-mt-6 grid-cols-1 content-start gap-4">
       <div className="flex items-baseline gap-2">
-        <h2 className="m-0 type-h4 text-fg">{title}</h2>
+        <h2 className="m-0 type-section text-fg">{title}</h2>
         <span className="type-footnote text-fg-subtlest">DS {ds}</span>
       </div>
       {children}
@@ -175,6 +182,9 @@ const BG_TOKENS: [string, string][] = [
   ["bg-brand-bold", "Nút Primary"],
   ["bg-brand-subtle", "Secondary Brand"],
   ["bg-highlight", "Tag nổi bật"],
+  ["bg-chip-selected", "Chip đang chọn (v2.1)"],
+  ["border-card", "Viền card (v2.1)"],
+  ["border-chip-selected", "Viền chip đang chọn (v2.1)"],
   ["bg-neutral", "Secondary Gray"],
   ["bg-item-selected", "Mục đang chọn"],
   ["bg-control-on", "Switch bật"],
@@ -193,17 +203,33 @@ const TEXT_TOKENS: [string, string][] = [
   ["text-fg-info", "Thông tin"],
 ]
 
+/** Thang chữ bản 2.1 (DS 3.3, DS2-22): 4 cấp tiêu đề, đoạn đọc, meta 14. */
 const TYPE_SCALE: [string, string][] = [
-  ["type-h0", "H0 46/54 · 300"],
-  ["type-h1", "H1 38/46 · 500"],
-  ["type-h2", "H2 30/40 · 400"],
-  ["type-h3", "H3 24/32 · 500 · tiêu đề trang"],
-  ["type-h4", "H4 20/28 · 500"],
-  ["type-title", "Title 16/24 · 500"],
-  ["type-body", "Body 14/22 · 400 · mặc định"],
-  ["type-footnote", "Footnote 12/18 · 400"],
-  ["type-code", "Code 14/22 · mono"],
+  ["type-page-title", "L1 · type-page-title 30/40 · 600 · tiêu đề trang"],
+  ["type-section", "L2 · type-section 20/28 · 600 · tiêu đề khối, card đứng riêng"],
+  ["type-subsection", "L3 · type-subsection 16/24 · 600 · card trong nhóm"],
+  ["type-h2 font-bold", "Tên kết quả · type-h2 font-bold 30/40 · 600; số KPI"],
+  ["type-display", "Câu chính hero trang chủ · type-display 46/56 · 600 (hướng A, 1/12)"],
+  ["type-title", "Tên trong dòng · type-title 16/24 · 500"],
+  ["type-body-lg", "Đoạn đọc · type-body-lg 16/26 · 400"],
+  ["type-body", "Nội dung · type-body 14/22 · 400 · mặc định"],
+  ["type-body text-fg-subtlest", "Meta · type-body text-fg-subtlest 14/22"],
+  ["type-footnote", "Chú thích · type-footnote 12/18 · chỉ cho tag, trục, lỗi dưới ô…"],
+  ["type-code", "Code · type-code 14/22 · mono"],
 ]
+
+/** Class v2 còn giữ sau R3 (đã xoá `type-h0`, `type-h4`), không dùng cho chỗ mới. */
+const LEGACY_TYPE: [string, string][] = [
+  ["type-h3", "H3 24/32 · 500 (chỉ còn: type-h3 font-bold cho số độ tin cậy, DS 7.16)"],
+]
+
+const DEMO_COLUMNS = defineTableColumns([
+  { key: "result", header: "Kết quả", align: "left" },
+  { key: "status", header: "Dạng kết quả", align: "center", width: 170 },
+  { key: "time", header: "Thời gian tra cứu", align: "left", width: 190 },
+  { key: "confidence", header: "Độ tin cậy", align: "center", width: 120 },
+  { key: "actions", header: "Thao tác", align: "right", width: 64, srOnlyHeader: true },
+])
 
 const BUTTON_VARIANTS = [
   "primary",
@@ -310,14 +336,16 @@ export default function DesignCheckPage() {
   const [sort, setSort] = React.useState("newest")
   const [switchOn, setSwitchOn] = React.useState(true)
   const [nativeCrop, setNativeCrop] = React.useState("tomato")
+  const [date, setDate] = React.useState("2026-11-24")
+  const [choice, setChoice] = React.useState<string | null>("corn")
 
   return (
     <main className="min-h-dvh bg-canvas px-4 py-6 md:px-8">
-      <div className="mx-auto grid max-w-(--size-container) gap-10">
+      <div className="mx-auto grid max-w-(--size-container) grid-cols-1 gap-10">
         <header className="grid gap-4">
           <Logo />
           <div className="grid gap-1">
-            <h1 className="m-0 type-h3">Design system Web v2</h1>
+            <h1 className="m-0 type-page-title">Design system Web v2.1</h1>
             <p className="m-0 type-body text-fg-subtle">
               Trang kiểm tra thành phần (chỉ khi dev). Dữ liệu trên trang là mẫu.
             </p>
@@ -357,7 +385,7 @@ export default function DesignCheckPage() {
           <Card>
             <CardHeader>
               <CardHeading>
-                <CardTitle>Tone trạng thái và nhãn đã chốt</CardTitle>
+                <CardTitle level="section">Tone trạng thái và nhãn đã chốt</CardTitle>
                 <CardDescription>Ánh xạ 21/11 giữ nguyên, chỉ đổi tên tone (DS2-07)</CardDescription>
               </CardHeading>
             </CardHeader>
@@ -380,11 +408,55 @@ export default function DesignCheckPage() {
           <Card>
             <CardContent className="gap-3">
               {TYPE_SCALE.map(([cls, label]) => (
-                <div key={cls} className="grid gap-1 md:grid-cols-[220px_minmax(0,1fr)] md:items-baseline">
+                <div key={cls} className="grid gap-1 md:grid-cols-[280px_minmax(0,1fr)] md:items-baseline">
                   <span className="type-footnote text-fg-subtlest">{label}</span>
-                  <span className={`${cls} min-w-0 break-words text-fg`}>
-                    {cls === "type-h0" ? "1.550" : "Chẩn đoán bệnh trên lá cây"}
+                  <span className={`${cls} min-w-0 break-words ${cls.includes("text-fg") ? "" : "text-fg"}`}>
+                    Chẩn đoán bệnh trên lá cây
                   </span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardHeading>
+                <CardTitle level="section">Khoảng cách theo cấp</CardTitle>
+                <CardDescription>
+                  Page header → khối đầu 24; nhóm L2 → nhóm L2 32; tiêu đề L2 → nội dung 16 (mô tả
+                  cách 4); tiêu đề L3 → nội dung 8–12; đoạn văn → đoạn văn 12.
+                </CardDescription>
+              </CardHeading>
+            </CardHeader>
+            <CardContent className="gap-8">
+              <div className="grid gap-4">
+                <h3 className="m-0 type-section text-fg">Hoạt động chẩn đoán</h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Card>
+                    <CardTitle level="subsection" as="h4">Card con (L3)</CardTitle>
+                    <p className="m-0 type-body-lg text-fg">
+                      Đoạn đọc 16/26. Vết thuôn như điếu xì gà, xám lục rồi nâu nhạt.
+                    </p>
+                  </Card>
+                  <Card>
+                    <CardTitle level="subsection" as="h4">Card con khác (L3)</CardTitle>
+                    <p className="m-0 type-body text-fg-subtlest">Meta 14 · Cà chua · 09:12, 26/11/2026</p>
+                  </Card>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardHeading>
+                <CardTitle level="subsection">Class v2 còn giữ sau R3</CardTitle>
+                <CardDescription>Không dùng cho chỗ mới (DS 3.3 bản 2.1).</CardDescription>
+              </CardHeading>
+            </CardHeader>
+            <CardContent className="gap-3">
+              {LEGACY_TYPE.map(([cls, label]) => (
+                <div key={cls} className="grid gap-1 md:grid-cols-[280px_minmax(0,1fr)] md:items-baseline">
+                  <span className="type-footnote text-fg-subtlest">{label}</span>
+                  <span className={`${cls} min-w-0 text-fg-subtle`}>Chẩn đoán bệnh</span>
                 </div>
               ))}
             </CardContent>
@@ -457,7 +529,7 @@ export default function DesignCheckPage() {
             </table>
           </Card>
           <Card className="overflow-x-auto">
-            <CardTitle>Trạng thái (cỡ M)</CardTitle>
+            <CardTitle level="section">Trạng thái (cỡ M)</CardTitle>
             <table className="w-full min-w-[860px] border-collapse">
               <thead>
                 <tr className="text-left type-footnote text-fg-subtlest">
@@ -500,31 +572,41 @@ export default function DesignCheckPage() {
           </Card>
         </Section>
 
-        <Section id="layout" title="Page header, breadcrumb" ds="6.5, 7.18">
-          <Card className="block">
-            <PageHeader
-              className="mb-0 md:mb-0"
-              breadcrumb={
-                <Breadcrumb
-                  label="Breadcrumb mẫu"
-                  items={[
-                    { label: "Danh mục", href: "/dev/design-check#layout" },
-                    { label: "Danh mục bệnh", href: "/dev/design-check#layout" },
-                    { label: "Bệnh mốc sương" },
-                  ]}
-                />
-              }
-              title="Bệnh mốc sương"
-              description="Mô tả trang một câu, type-body text-fg-subtle."
-              backHref="/dev"
-              actions={
-                <>
-                  <Button variant="secondary-gray">Xem trước</Button>
-                  <Button>Lưu</Button>
-                </>
-              }
-            />
+        <Section id="layout" title="Thanh trên, page header" ds="6.5, 7.18">
+          <Card className="block overflow-hidden p-0 md:p-0">
+            {/* Thanh trên thật (bỏ sticky để xem tĩnh); breadcrumb qua provider như khung. */}
+            <PageBreadcrumbProvider
+              items={[
+                { label: "Lịch sử tra cứu", href: "/dev/design-check#layout" },
+                { label: "Chi tiết tra cứu" },
+              ]}
+            >
+              <ContentBar area="admin" unreadCount={0} className="static md:block" />
+            </PageBreadcrumbProvider>
+            <div className="grid gap-8 bg-canvas px-6 pt-8 pb-6">
+              <PageHeader
+                className="mb-0 md:mb-0"
+                title="Chi tiết tra cứu"
+                description="Màn chi tiết: có nút quay lại 40, không có nút ở page header (DS2-24)."
+                backHref="/dev"
+              />
+              <PageHeader
+                className="mb-0 md:mb-0"
+                title="Cây trồng của tôi"
+                description="Màn danh sách: một Primary L bên phải, căn giữa theo chiều dọc."
+                actions={
+                  <Button size="lg">
+                    <Plus aria-hidden />
+                    Thêm cây
+                  </Button>
+                }
+              />
+            </div>
           </Card>
+          <p className="m-0 type-body text-fg-subtle">
+            Thanh trên trong khung thật: <a className="text-fg-brand" href="/dev/shells/user">/dev/shells/user</a>,{" "}
+            <a className="text-fg-brand" href="/dev/shells/admin">/dev/shells/admin</a>.
+          </p>
         </Section>
 
         <Section id="forms" title="Biểu mẫu" ds="7.2, 7.3, 7.17">
@@ -560,9 +642,30 @@ export default function DesignCheckPage() {
                   <FieldCounter value={note.length} max={255} />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="dc-date">Từ ngày</FieldLabel>
-                  <Input id="dc-date" type="date" className="md:w-48" />
+                  <FieldLabel htmlFor="dc-date">Từ ngày (DateField, v2.1)</FieldLabel>
+                  <DateField
+                    id="dc-date"
+                    value={date}
+                    onValueChange={setDate}
+                    max="2026-11-30"
+                    className="md:w-48"
+                  />
+                  <FieldDescription>Giá trị ra ngoài: {date || "(rỗng)"}</FieldDescription>
                 </Field>
+                <div className="grid gap-4 md:grid-cols-3">
+                  <Field>
+                    <FieldLabel htmlFor="dc-date-lg">Cỡ L</FieldLabel>
+                    <DateField id="dc-date-lg" size="lg" value="2026-11-24" onValueChange={() => undefined} />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="dc-date-invalid">Lỗi do trang báo</FieldLabel>
+                    <DateField id="dc-date-invalid" invalid value="2026-12-01" onValueChange={() => undefined} />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="dc-date-disabled">Vô hiệu</FieldLabel>
+                    <DateField id="dc-date-disabled" disabled value="2026-11-24" onValueChange={() => undefined} />
+                  </Field>
+                </div>
               </FieldGroup>
             </Card>
             <Card>
@@ -632,7 +735,11 @@ export default function DesignCheckPage() {
             onDropFile={() => notify("Đã nhận tệp")}
             title="Kéo ảnh vào đây hoặc"
             browseLabel="Tải ảnh lên"
-            hint="JPG, PNG, tối đa 10 MB"
+            secondaryAction={{
+              label: "Chụp ảnh",
+              icon: <Camera aria-hidden />,
+              onClick: () => notify("Mở máy ảnh"),
+            }}
           />
         </Section>
 
@@ -744,7 +851,45 @@ export default function DesignCheckPage() {
                   <Dot /> Có cập nhật mới
                 </span>
               </div>
+              <div className="grid gap-3">
+                <p className="m-0 type-body font-medium text-fg-subtle">
+                  Chip lọc 32 (hàng công cụ) và chip lựa chọn 40 (chọn bắt buộc trong form), DS 7.7 bản 2.1
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <FilterChip selected={false}>Nghỉ</FilterChip>
+                  <FilterChip selected={false} className="border-line-strong bg-item-hover">
+                    Hover (ép)
+                  </FilterChip>
+                  <FilterChip selected>Đang chọn</FilterChip>
+                  <FilterChip selected className="bg-chip-selected-hover">
+                    Đang chọn + hover (ép)
+                  </FilterChip>
+                  <FilterChip selected={false} disabled>
+                    Vô hiệu
+                  </FilterChip>
+                  <FilterChip selected disabled>
+                    Đang chọn, vô hiệu
+                  </FilterChip>
+                  <FilterChip selected={false} count={12}>
+                    Có số đếm
+                  </FilterChip>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <FilterChip size="choice" selected={false}>Nghỉ</FilterChip>
+                  <FilterChip size="choice" selected>Đang chọn</FilterChip>
+                  <FilterChip size="choice" selected={false} disabled>
+                    Vô hiệu
+                  </FilterChip>
+                </div>
+              </div>
               <FilterChipGroup label="Loại cây" options={CROPS} value={crop} onChange={setCrop} />
+              <FilterChipGroup
+                label="Loại cây (chọn bắt buộc)"
+                options={CROPS.filter((c) => c.value !== null)}
+                value={choice}
+                onChange={setChoice}
+                size="choice"
+              />
               {/* DS2-19: lọc loại cây khi quá 6 lựa chọn */}
               <FilterChipSelect<string>
                 label="Lọc theo loại cây"
@@ -786,12 +931,12 @@ export default function DesignCheckPage() {
         </Section>
 
         <Section id="cards" title="Card, info row, KPI, bảng" ds="7.8, 7.9, 7.10, 7.18">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Card>
               <CardHeader>
                 <CardHeading>
-                  <CardTitle>Card có header</CardTitle>
-                  <CardDescription>Mô tả footnote</CardDescription>
+                  <CardTitle level="section">Card có header (L2)</CardTitle>
+                  <CardDescription>Mô tả type-body text-fg-subtle, cách tiêu đề 4</CardDescription>
                 </CardHeading>
                 <CardAction>
                   <Button variant="link" size="sm">
@@ -802,9 +947,9 @@ export default function DesignCheckPage() {
               </CardHeader>
               <CardContent>
                 <InfoList>
-                  <InfoRow label="Loại cây">Cà chua</InfoRow>
-                  <InfoRow label="Ngày trồng">02/10/2026</InfoRow>
-                  <InfoRow label="Tình trạng">
+                  <InfoRow label="Loại cây" stacked>Cà chua</InfoRow>
+                  <InfoRow label="Ngày trồng" stacked>02/10/2026</InfoRow>
+                  <InfoRow label="Tình trạng" stacked>
                     <HealthStatus status="TREATING" />
                   </InfoRow>
                 </InfoList>
@@ -815,17 +960,55 @@ export default function DesignCheckPage() {
               </CardFooter>
             </Card>
             <Card interactive tabIndex={0}>
-              <CardTitle>Card bấm được</CardTitle>
-              <p className="m-0 type-body text-fg-subtle">Hover: shadow-raised, viền đậm hơn.</p>
+              <CardTitle level="section">Card bấm được</CardTitle>
+              <p className="m-0 type-body text-fg-subtle">Nghỉ: shadow-card. Hover: shadow-raised, viền border-line-strong.</p>
             </Card>
             <Card selected>
-              <CardTitle>Card đang chọn</CardTitle>
+              <CardTitle level="section">Card đang chọn</CardTitle>
               <p className="m-0 type-body text-fg-subtle">Viền border-selected, nền brand-subtlest.</p>
             </Card>
           </div>
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Card>
+              <CardBand tone="danger" icon={<CircleAlert aria-hidden />} aside="Kết quả chẩn đoán">
+                Phát hiện bệnh
+              </CardBand>
+              <p className="m-0 type-body text-fg-subtle">Có khả năng là</p>
+              <p className="m-0 type-h2 font-bold text-fg">Cháy lá lớn trên ngô</p>
+              <p className="m-0 type-body-lg text-fg">Card nổi bật kiểu A: dải đầu theo tone (DS 7.8 bản 2.1).</p>
+            </Card>
+            <Card highlight="ring" className="min-w-0">
+              <CardTitle level="section">Loại cây</CardTitle>
+              <CardDescription>Card nổi bật kiểu B: viền olive-600 1,5 px + vòng olive-100.</CardDescription>
+              <FilterChipGroup
+                label="Loại cây"
+                options={CROPS.filter((c) => c.value !== null)}
+                value={null}
+                onChange={() => undefined}
+                size="choice"
+              />
+            </Card>
+            <Card>
+              <CardBand tone="success" icon={<CircleCheck aria-hidden />} aside="Kết quả chẩn đoán">
+                Cây khoẻ mạnh
+              </CardBand>
+              <p className="m-0 type-h2 font-bold text-fg">Cây khoẻ mạnh</p>
+            </Card>
+            <Card>
+              <CardBand tone="warning" icon={<CircleHelp aria-hidden />} aside="Kết quả chẩn đoán">
+                Chưa xác định
+              </CardBand>
+              <CardTitle level="subsection">Thông tin lượt tra cứu (info row 7.9 bản 2.1)</CardTitle>
+              <InfoList>
+                <InfoRow label="Loại cây">Ngô</InfoRow>
+                <InfoRow label="Thời gian tra cứu">30/11/2026 20:59</InfoRow>
+                <InfoRow label="Nhóm tác nhân">Nấm</InfoRow>
+              </InfoList>
+            </Card>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
             <Card className="md:col-span-2">
-              <Kpi hero label="Tổng lượt chẩn đoán" value="1.550" unit="lượt" />
+              <Kpi label="Tổng lượt chẩn đoán" value="1.550" unit="lượt" />
             </Card>
             <Card>
               <Kpi
@@ -841,36 +1024,37 @@ export default function DesignCheckPage() {
           </div>
           <Table>
             <TableCaption>Bảng mẫu</TableCaption>
+            {/* Căn cột khai báo một lần cho header và ô (DS 7.10 bản 2.1, DS2-27). */}
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-14">Ảnh</TableHead>
-                <TableHead>Kết quả</TableHead>
-                <TableHead>Trạng thái</TableHead>
-                <TableHead>Thời gian</TableHead>
-                <TableHead className="text-right">Độ tin cậy</TableHead>
-                <TableHead className="w-12">
-                  <span className="sr-only">Thao tác</span>
-                </TableHead>
-              </TableRow>
+              <TableColumnHeads columns={DEMO_COLUMNS.list} />
             </TableHeader>
             <TableBody>
               {ROWS.map((row, i) => (
-                <TableRow key={row.name} clickable data-state={i === 1 ? "selected" : undefined}>
-                  <TableCell>
-                    <span className="grid size-10 place-items-center rounded-md bg-surface-sunken text-icon-subtle">
-                      <Leaf aria-hidden className="size-5" />
-                    </span>
+                <TableRow key={row.name} media clickable data-state={i === 1 ? "selected" : undefined}>
+                  <TableCell align={DEMO_COLUMNS.byKey.result.align}>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid size-12 shrink-0 place-items-center rounded-md bg-surface-sunken text-icon-subtle">
+                        <Leaf aria-hidden className="size-5" />
+                      </span>
+                      <span className="grid min-w-0">
+                        <span className="truncate type-title text-fg">{row.name}</span>
+                        <span className="type-body text-fg-subtlest">{row.crop}</span>
+                      </span>
+                    </div>
                   </TableCell>
-                  <TableCell>
-                    <p className="m-0 font-medium">{row.name}</p>
-                    <p className="m-0 type-footnote text-fg-subtlest">{row.crop}</p>
-                  </TableCell>
-                  <TableCell>
+                  <TableCell align={DEMO_COLUMNS.byKey.status.align}>
                     <StatusTag tone={row.tone}>{row.status}</StatusTag>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-fg-subtle">{row.time}</TableCell>
-                  <TableCell className="text-right tabular-nums">{row.pct}%</TableCell>
-                  <TableCell>
+                  <TableCell align={DEMO_COLUMNS.byKey.time.align} className="whitespace-nowrap">
+                    {row.time}
+                  </TableCell>
+                  <TableCell
+                    align={DEMO_COLUMNS.byKey.confidence.align}
+                    className="type-title font-bold tabular-nums"
+                  >
+                    {row.pct}%
+                  </TableCell>
+                  <TableCell align={DEMO_COLUMNS.byKey.actions.align}>
                     <IconButton label={`Xoá lần tra cứu: ${row.name}`} size="icon-sm">
                       <Trash2 aria-hidden />
                     </IconButton>
@@ -938,7 +1122,7 @@ export default function DesignCheckPage() {
           </div>
           <ErrorState message="Không kết nối được máy chủ. Kiểm tra mạng và thử lại." onRetry={() => undefined} />
           <Card>
-            <CardTitle>Bộ minh hoạ (DS 5.2, chờ DS2-03)</CardTitle>
+            <CardTitle level="section">Bộ minh hoạ (DS 5.2)</CardTitle>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
               {ILLUSTRATIONS.map((name) => (
                 <figure key={name} className="m-0 grid justify-items-center gap-2">

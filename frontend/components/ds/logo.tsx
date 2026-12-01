@@ -48,7 +48,7 @@ export function LogoMark({
   )
 }
 
-/** Logo đầy đủ: ô logo + tên sản phẩm `type-title`. */
+/** Logo đầy đủ: ô logo + tên sản phẩm (`type-title` ở cỡ 28; `type-section` ở cỡ 40, R3 thay `type-h4`). */
 export function Logo({
   size = 28,
   inverse = false,
@@ -65,7 +65,7 @@ export function Logo({
       <span
         className={cn(
           "truncate",
-          size === 28 ? "type-title" : "type-h4",
+          size === 28 ? "type-title" : "type-section",
           inverse ? "text-fg-inverse" : "text-fg"
         )}
       >

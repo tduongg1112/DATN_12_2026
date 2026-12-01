@@ -2,10 +2,13 @@ import * as React from "react"
 import { cn } from "cn"
 
 /**
- * Bảng (DS 7.10): khung viền `border-line-subtlest`, bo 12; header cao 46 nền
- * `surface-sunken`; dòng cao 48 (chỉ chữ) hoặc 52 (có ảnh), viền trên 1px; hover
- * `bg-item-hover`, đang chọn (`data-state="selected"`) `bg-item-selected`.
- * Bảng rộng hơn khung thì cuộn ngang trong khung. Cột số: thêm `text-right tabular-nums`.
+ * Bảng (DS 7.10 bản 2.1): khung viền `border-line-card`, bo 12; header cao 48 nền
+ * `surface-sunken`, chữ 14 weight 600 `text-fg-control`; dòng cao 52 (chỉ chữ) hoặc 72
+ * (`media`, ảnh 48), viền trên 1px `border-line-subtlest`; hover `bg-item-hover`, đang chọn
+ * (`data-state="selected"`) `bg-item-selected`. Bảng rộng hơn khung thì cuộn ngang trong khung.
+ * **Căn cột (DS2-27):** mỗi cột khai báo `align` một lần, dùng chung cho `TableHead` và
+ * `TableCell` (`defineTableColumns`). Chữ dài, ngày giờ: trái; tag, %, số đếm: giữa; thao tác:
+ * phải. Số thêm `tabular-nums`.
  */
 function Table({
   className,
@@ -23,7 +26,7 @@ function Table({
       data-slot="table-container"
       className={cn(
         "relative w-full bg-surface",
-        framed && "overflow-hidden rounded-xl border border-line-subtlest"
+        framed && "overflow-hidden rounded-xl border border-line-card shadow-card"
       )}
     >
       <div className="w-full overflow-x-auto">
@@ -64,16 +67,22 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
 function TableRow({
   className,
   clickable = false,
+  media = false,
   ...props
 }: React.ComponentProps<"tr"> & {
   /** Dòng bấm được: con trỏ `pointer` (DS 5.4). */
   clickable?: boolean
+  /** Dòng có ảnh 48 (DS 7.10 bản 2.1): cao 72 thay cho 52. */
+  media?: boolean
 }) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
-        "h-12 border-t border-line-subtlest transition-colors duration-[var(--dur-fast)] ease-standard [thead_&]:border-t-0",
+        media ? "h-[72px]" : "h-[52px]",
+        // Hàng tiêu đề cao 48 theo `TableHead`.
+        "[thead_&]:h-12",
+        "border-t border-line-subtlest transition-colors duration-[var(--dur-fast)] ease-standard [thead_&]:border-t-0",
         "[tbody_&]:hover:bg-item-hover data-[state=selected]:bg-item-selected",
         clickable && "cursor-pointer",
         className
@@ -83,12 +92,25 @@ function TableRow({
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+type TableAlign = "left" | "center" | "right"
+
+const ALIGN_CLASS: Record<TableAlign, string> = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+}
+
+function TableHead({
+  className,
+  align = "left",
+  ...props
+}: React.ComponentProps<"th"> & { align?: TableAlign }) {
   return (
     <th
       data-slot="table-head"
       className={cn(
-        "h-[46px] px-4 text-left align-middle type-body font-medium whitespace-nowrap text-fg-subtle",
+        "h-12 px-4 align-middle type-body font-bold whitespace-nowrap text-fg-control",
+        ALIGN_CLASS[align],
         className
       )}
       {...props}
@@ -96,13 +118,65 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  align = "left",
+  ...props
+}: React.ComponentProps<"td"> & { align?: TableAlign }) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("px-4 py-2 align-middle", className)}
+      className={cn("px-4 py-2 align-middle", ALIGN_CLASS[align], className)}
       {...props}
     />
+  )
+}
+
+/** Một cột của bảng: khai báo một lần, dùng cho cả header và ô (DS 7.10 bản 2.1). */
+interface TableColumn<K extends string = string> {
+  key: K
+  /** Chữ tiêu đề cột. Cột thao tác, cột chọn: tiêu đề vẫn có nhưng chỉ cho trình đọc màn hình. */
+  header: React.ReactNode
+  align?: TableAlign
+  /** Bề rộng cố định (px hoặc chuỗi CSS); bỏ trống thì cột co giãn. */
+  width?: number | string
+  /** Lớp thêm cho ô tiêu đề, vd bề rộng theo mốc (`xl:w-[190px]`) khi bề rộng cố định chỉ áp từ một mốc. */
+  className?: string
+  /** Tiêu đề chỉ cho trình đọc màn hình (`sr-only`), vd "Thao tác". */
+  srOnlyHeader?: boolean
+}
+
+/**
+ * Khai báo cột của bảng một lần (DS2-27). Trả về danh sách theo thứ tự và bảng tra theo `key`
+ * để ô dùng đúng căn của cột: `<TableCell align={cols.byKey.confidence.align}>`.
+ */
+function defineTableColumns<K extends string>(list: TableColumn<K>[]) {
+  const byKey = Object.fromEntries(list.map((c) => [c.key, c])) as Record<
+    K,
+    TableColumn<K>
+  >
+  return { list, byKey }
+}
+
+/** Hàng tiêu đề vẽ từ danh sách cột (`defineTableColumns(...).list`). */
+function TableColumnHeads<K extends string>({
+  columns,
+}: {
+  columns: TableColumn<K>[]
+}) {
+  return (
+    <TableRow>
+      {columns.map((c) => (
+        <TableHead
+          key={c.key}
+          align={c.align}
+          className={c.className}
+          style={c.width !== undefined ? { width: c.width } : undefined}
+        >
+          {c.srOnlyHeader ? <span className="sr-only">{c.header}</span> : c.header}
+        </TableHead>
+      ))}
+    </TableRow>
   )
 }
 
@@ -117,12 +191,15 @@ function TableCaption({ className, ...props }: React.ComponentProps<"caption">) 
 }
 
 export {
+  defineTableColumns,
   Table,
   TableBody,
   TableCaption,
   TableCell,
+  TableColumnHeads,
   TableFooter,
   TableHead,
   TableHeader,
   TableRow,
 }
+export type { TableAlign, TableColumn }

@@ -1,6 +1,6 @@
 # Design system Web v2.1 — Hệ thống quản lý sức khoẻ cây trồng
 
-> **Phiên bản:** 2.1 · DRAFT tới khi R3 xong · 30/11/2026. Bản 2.0 (26/11) đã áp dụng xong 28/11 (U1 → U3). Bản 2.1 gộp các quyết định DS2-20 → DS2-29 (mục 13, Dương chốt 30/11); đề xuất gốc và 6 hình mẫu 1440 px ở `review_v2.1/`. **Code hiện vẫn theo 2.0** cho tới khi các phiên R1 → R3 xong; tiến độ ở `docs/ui_v2_migration.md` mục "Đợt v2.1".
+> **Phiên bản:** 2.1 · đã áp dụng · 1/12/2026 (soạn 30/11, áp dụng xong R1 → R3 ngày 1/12). Bản 2.0 (26/11) đã áp dụng xong 28/11 (U1 → U3). Bản 2.1 gộp các quyết định DS2-20 → DS2-29 (mục 13, Dương chốt 30/11); đề xuất gốc và 6 hình mẫu 1440 px ở `review_v2.1/`. Code đã theo 2.1; quyết định và ghi chú từng phiên ở `docs/ui_v2_migration.md` mục "Đợt v2.1".
 > **Phạm vi:** giao diện web trong `code/frontend`, ở mọi bề rộng (kể cả dưới 768 px). Đây là **nguồn sự thật duy nhất** cho giao diện web. Bộ homai (thiết kế cho mobile) nay là bộ mobile ở `../mobile/`, chỉ dùng cho bản app sau này (DS2-29). Bộ nào dùng khi nào: `../README.md`.
 > **Nguồn:** cấu trúc, kích thước, trạng thái và component lấy từ bộ DS web của công ty trong `ref/`. Tone màu giữ theo bản homai: Lunar Shadow, Clean White, Gray Whisper, Gentle Olive, Winter Hazel.
 
@@ -143,7 +143,7 @@ Giá trị chính xác nằm ở mục 10.1. Bảng này nói **dùng khi nào**
 | `bg-brand-bold` · `-hover` · `-pressed` · `-disabled` | gray-800 · 700 · 900 · 400 | Nút Primary |
 | `bg-brand-subtle` · `-hover` · `-pressed` | olive-100 · 200 · 300 | Nút Secondary Brand |
 | `bg-brand-subtlest` | olive-50 | Nền nhạt cho khối gợi ý, vùng kéo thả khi đang thả |
-| `bg-highlight` | olive-400 | Tag nổi bật ("Đang phổ biến"), cột biểu đồ đang chọn, nút Primary trên nền tối (7.1). Chữ trên đó luôn `text-default` hoặc `text-strong` |
+| `bg-highlight` | olive-400 | Tag nổi bật ("Đang phổ biến"), cột biểu đồ đang chọn, ô logo. Chữ trên đó luôn `text-default` hoặc `text-strong` |
 | `bg-chip-selected` · `-hover` [v2.1] | olive-400 · olive-300 | Chip đang chọn (7.7). Cùng màu `bg-highlight` (màu logo) |
 | `bg-neutral` · `-hover` · `-pressed` | gray-200 · 250 · 300 | Nút Secondary Gray, nền segmented, tag trung tính |
 | `bg-neutral-subtle` · `-hover` · `-pressed` | trong suốt · gray-200 · 250 | Nút Text, Link, icon button không nền |
@@ -181,7 +181,6 @@ Giá trị chính xác nằm ở mục 10.1. Bảng này nói **dùng khi nào**
 | `border-focus` | olive-600 | Input hover và focus |
 | `border-selected` | olive-400 | Card, dòng đang chọn |
 | `border-chip-selected` [v2.1] | olive-600 | Viền chip đang chọn (7.7); viền card nổi bật kiểu B (7.8) |
-| `border-inverse` [v2.1] | gray-600 | Viền chip trên nền tối (hero trang chủ, 7.7) |
 | `border-danger`, `-hover` | crimson-600, crimson-500 | Input lỗi, nút Tertiary Negative |
 | `border-disabled` | gray-250 | Control vô hiệu |
 
@@ -228,7 +227,7 @@ Thứ tự chuỗi: `chart-1` gray-800 · `chart-2` olive-400 · `chart-3` hazel
 | `text-info` trên `bg-info-subtlest` | 5.45 | Đạt |
 | Trắng trên `bg-brand-bold` / `bg-danger-bold` / `bg-control-on` | 14.74 / 4.81 / 4.44 | Đạt (dấu tích là đồ hoạ, cần ≥ 3) |
 | `text-default` / `text-strong` trên `bg-highlight`, `bg-chip-selected` | 9.52 / 11.47 | Đạt. **Không** đặt chữ trắng lên olive-400 (1.55) |
-| `text-inverse-subtle` trên `surface-inverse` / `surface-inverse-hover` | 10.04 / 7.17 | Đạt (chip trên nền tối của hero, 7.7) |
+| `text-inverse-subtle` trên `surface-inverse` / `surface-inverse-hover` | 10.04 / 7.17 | Đạt (chữ phụ trên sidebar) |
 | Viền card `border-card` trên trắng / trên canvas | 1.31 / 1.19 | Đường viền trang trí, không mang nghĩa nên không cần ≥ 3 |
 | olive-400 trên gray-700 (icon tab đang chọn) | 6.80 | Đạt |
 | `text-placeholder` trên trắng | 2.58 | Như ref. Không dùng cho nội dung cần đọc |
@@ -247,7 +246,7 @@ Thứ tự chuỗi: `chart-1` gray-800 · `chart-2` olive-400 · `chart-3` hazel
 
 | Ref | Be Vietnam Pro | Tailwind | Dùng |
 |---|---|---|---|
-| Light | 300 | `font-light` | v2.1 không còn chỗ dùng mới (số hero H0 của v2). R3 xoá nếu code không còn nơi dùng |
+| Light | 300 | `font-light` | Không dùng (số hero H0 của v2; `type-h0` đã xoá ở R3, 1/12) |
 | Regular | 400 | `font-normal` | Nội dung, đoạn đọc |
 | Medium | 500 | `font-medium` | Tên trong dòng (`type-title`), nhãn nút, nhãn form, chữ cần nhấn nhẹ |
 | Bold | 600 | `font-bold` (đã map về 600) | **Mọi tiêu đề** (L1, L2, L3), tên kết quả, số KPI, số độ tin cậy, nhãn chip đang chọn [v2.1]. v2 hạn chế 600; v2.1 bỏ hạn chế này cho tiêu đề và số |
@@ -268,7 +267,7 @@ Không dùng `font-semibold` và weight 700 trở lên.
 | **L2** Tiêu đề khối | `type-section` (mới) | 20 / 28 · 600 | Card đứng riêng trên trang ("Loại cây", "Hướng dẫn chụp", "Triệu chứng", "Hướng xử lý", "Các bệnh liên quan", "Tra cứu gần đây"); tiêu đề nhóm ở dashboard ("Tổng quan"); tên cây trên thẻ cây |
 | **L3** Tiêu đề con | `type-subsection` (mới) | 16 / 24 · 600 | Card nằm trong một nhóm (card con của dashboard, "Các khả năng khác", "Thông tin lượt tra cứu"); tiêu đề từng mục hướng dẫn; tên bệnh trên thẻ bệnh; nhãn câu hỏi trong hero |
 | Tên kết quả | `type-h2 font-bold` | 30 / 40 · 600 | Tên bệnh trong card kết quả và trang thông tin bệnh; số KPI (thay `type-h3`) |
-| Câu chính hero | `type-h1 font-bold` | 38 / 46 · 600 | Câu chính của khối hero trang chủ (DS2-21, hướng C). Mỗi trang tối đa 1 |
+| Câu chính hero | `type-display` (mới) | 46 / 56 · 600, `-0.02em` | Câu chính của hero trang chủ (DS2-21, hướng A từ 1/12; trước đó hướng C dùng `type-h1 font-bold`). Mỗi trang tối đa 1 |
 | Tên trong dòng | `type-title` | 16 / 24 · 500 | Tên bệnh, tên cây trong dòng bảng và danh sách; nhãn nút L |
 | Đoạn đọc | `type-body-lg` (mới) | 16 / 26 · 400 | Đoạn người dùng đọc kỹ: mô tả bệnh, triệu chứng, nguyên nhân, cách xử lý, mô tả kết quả, mô tả hero |
 | Nội dung | `type-body` | 14 / 22 · 400 | **Mặc định** cho chữ giao diện, ô nhập, nhãn nút S/M, mô tả ngắn trong thẻ và hướng dẫn |
@@ -277,7 +276,9 @@ Không dùng `font-semibold` và weight 700 trở lên.
 | Code | `type-code` | 14 / 22 · 400 | Mã lớp, mã lỗi |
 | Badge số | `type-badge` | 10 / 14 · 500 | **Chỉ** badge đếm trên chuông thông báo [REF ngoại lệ] |
 
-Class của v2 còn trong code tới R3, **không dùng cho chỗ mới**: `type-h0` (46/54 · 300), `type-h4` (20/28 · 500), `type-h3` (24/32 · 500; ngoại lệ duy nhất: `type-h3 font-bold` cho số trong hộp độ tin cậy, 7.16). `type-h1`, `type-h2` chỉ dùng kèm `font-bold` theo bảng trên. Hướng A của trang chủ (không chọn) cần thêm `type-display` 46/56; v2.1 không thêm class này.
+Class của v2 còn giữ sau R3, **không dùng cho chỗ mới**: `type-h3` (24/32 · 500; chỉ cho số trong hộp độ tin cậy, `type-h3 font-bold`, 7.16). `type-h1`, `type-h2` chỉ dùng kèm `font-bold` theo bảng trên. **Đã xoá ở R3 (1/12):** `type-h0` (46/54 · 300) và `type-h4` (20/28 · 500); tiêu đề drawer (7.11) và tên sản phẩm cạnh logo cỡ 40 chuyển sang `type-section`.
+
+**Hero** `type-display` 46/56 · 600, `letter-spacing: -0.02em`: câu chính của trang chủ hướng A (đổi 1/12), mỗi trang tối đa 1; dưới 768 dùng `type-h1 font-bold`.
 
 **Khoảng cách theo cấp:**
 
@@ -533,7 +534,7 @@ Thay 6.5 của v2 và dòng "Thanh trên vùng nội dung" ở `docs/ui_v2_migra
 |---|---|
 | Danh sách (cây trồng, danh mục bệnh, loại cây) | Một nút Primary ở page header bên phải ("Thêm cây", "Thêm bệnh", "Thêm loại cây") |
 | Danh sách có thao tác trên dữ liệu ("Chọn" ở lịch sử) | Nút nằm cuối hàng công cụ trong card, không ở page header |
-| **Chi tiết** (kết quả chẩn đoán, chi tiết tra cứu, chi tiết cây, thông tin bệnh) | **Không đặt nút ở page header.** Nút nằm cuối card kết quả hoặc card thông tin ở cột phải: Primary L rộng hết, rồi hàng nút phụ chia đôi. Cột phải dính khi cuộn (cách thanh trên 24). Dưới 768 giữ cách của v2: Primary L rộng hết dính đáy ngay trên dock; nút phụ nằm trong card |
+| **Chi tiết** (kết quả chẩn đoán, chi tiết tra cứu, chi tiết cây, thông tin bệnh) | **Không đặt nút ở page header.** Nút nằm cuối card kết quả hoặc card thông tin ở cột phải: Primary L rộng hết, rồi hàng nút phụ chia đôi (khung nút hẹp hơn 384 thì xếp dọc để chữ không tràn). Cột phải dính khi cuộn (cách thanh trên 24) **chỉ khi cả cột vừa khung nhìn**; cao hơn thì cuộn cùng trang để phần cuối cột không bị che (Dương chốt 30/11, R2a). Dưới 768 giữ cách của v2: Primary L rộng hết dính đáy ngay trên dock; nút phụ nằm trong card |
 | Biểu mẫu | Footer của card biểu mẫu, căn phải |
 
 Điểm này **thay DS2-10 và M4** (trước đó hàng nút của màn kết quả nằm ở page header).
@@ -572,10 +573,9 @@ Có 7 kiểu × 3 cỡ × 3 dạng (chữ / chữ + icon / chỉ icon). Mọi ki
 | **Primary Negative** | `bg-danger-bold` · `text-inverse` | `bg-danger-bold-hover` | `bg-danger-bold-pressed` + `focus-danger` | `bg-brand-bold-disabled` |
 | **Secondary Negative** | `bg-danger-subtle` · `text-danger` | `bg-danger-subtle-hover` | `bg-danger-subtle-pressed` + `focus-danger` | `bg-disabled` · `text-disabled` |
 | **Tertiary Negative** | `surface-default` · viền `border-danger` · `text-danger` | viền `border-danger-hover` | + `focus-danger` | viền `border-disabled` · `text-disabled` |
-| **Primary trên nền tối** [v2.1] | `bg-highlight` · `text-strong` | `bg-chip-selected-hover` | + `focus-inverse` | `bg-brand-bold-disabled` · `text-inverse` |
 
 - Focus bằng bàn phím dùng cùng vòng focus của trạng thái nhấn.
-- **Primary trên nền tối** chỉ dùng trên khối `surface-inverse` (hero trang chủ, DS2-21) và được tính là Primary của màn (vẫn tối đa 1).
+- Kiểu "Primary trên nền tối" thêm ở R1 cho hero tối của trang chủ đã **xoá ở R3** (1/12): trang chủ chốt hướng A, hero nền trắng, không màn nào dùng.
 - **Đang xử lý:** spinner 16 thay icon trái (nút chỉ có chữ thì thêm spinner vào trái). Giữ chữ, đặt `aria-busy`, chặn bấm lặp, bề rộng không đổi.
 - **Nút có menu** (Button dropdown): nút chính + phần `ChevronDown` tách bằng vạch 1px màu chữ 30%. Chỉ dùng khi có ≥ 2 hành động cùng nhóm.
 - Hành động huỷ hoặc quay lại đặt cạnh Primary dùng Secondary Gray. Nút xoá trong dòng bảng dùng icon-only Text cỡ S hoặc M với `Trash2`, có tooltip và `aria-label`.
@@ -688,7 +688,7 @@ Có 7 kiểu × 3 cỡ × 3 dạng (chữ / chữ + icon / chỉ icon). Mọi ki
   | Lỗi (nhóm bắt buộc chưa chọn) | Viền `border-danger` (prop `invalid`, như v2) |
 
   - Chip sổ `FilterChipSelect` khi đã chọn tô như chip đang chọn.
-  - **Chip trên nền tối** (hero trang chủ): nghỉ là nền trong suốt, viền `border-inverse`, chữ `text-fg-inverse-subtle`; đang chọn tô như trên.
+  - Chip trên nền tối (thêm ở R1 cho hero trang chủ) đã **xoá ở R3** (1/12) cùng token `border-inverse`, vì trang chủ bỏ khối chọn loại cây.
   - `bg-item-selected` (olive-100) **vẫn giữ** cho dòng bảng, mục menu, mục dropdown và trang hiện tại của phân trang. Chỉ chip đổi.
 - **Segmented** (2–4 lựa chọn loại trừ nhau, ví dụ dạng kết quả):
   - Rãnh `bg-neutral`, bo 8, padding 2.
@@ -776,7 +776,7 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 | Modal nhập liệu | 520 | 16 | 24, các khối cách 24 | Header: tiêu đề `type-title` + mô tả 1 câu + nút đóng `X` (Text, M). Không kẻ viền dưới header và trên footer |
 | Modal nội dung | ~880 | 16 | 24 | Bên trong dùng card trắng bo 12. Chia 2 vùng nội dung bằng 1 divider `border-subtlest` |
 | Alert dialog (xác nhận) | 440 | 16 | 24 | Tiêu đề `type-title text-strong`, mô tả `type-body text-subtle`, footer: Secondary Gray "Huỷ" + Primary hoặc Primary Negative |
-| Drawer phải | 760 | 16 ở cạnh trái | 24 | Header cao 64. Footer hành động căn phải |
+| Drawer phải | 760 | 16 ở cạnh trái | 24 | Header cao 64, tiêu đề L2 `type-section` (R3; v2 `type-h4`). Footer hành động căn phải |
 | Sheet (mobile) | rộng hết | 16 ở 2 góc trên | 16 + safe-area | Thay cho modal và alert dialog khi < 768. Có thanh nắm 32 × 4 |
 
 - Nền mờ `overlay-backdrop`. Lớp nổi dùng `elevation-overlay`.
@@ -838,6 +838,7 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 
 - Cao 8, bo full, rãnh gray-200.
 - Phần đầy dùng `--stripe-brand` (sọc chéo olive-400/olive-300). Đây là chỗ duy nhất còn dùng sọc của bản homai.
+- Số làm tròn **xuống** đến số nguyên ở mọi chỗ (thanh, danh sách, bảng), để lượt dưới ngưỡng (vd 0,895 với ngưỡng 0,9) không hiện "90%" (sửa ở R2a: thanh trước đó làm tròn thường).
 - **Card kết quả** [v2.1]: hộp độ tin cậy là khối phụ trong card (7.8: `surface-subtle`, viền `border-subtlest`, bo 8, padding 16): nhãn "Độ tin cậy" `type-body font-medium` bên trái, số `type-h3 font-bold` (24/32 · 600) kèm `%` bên phải, thanh ở dưới.
 - **Bảng lịch sử:** số `type-title font-bold tabular-nums`, căn giữa (7.10). **Danh sách thẻ:** số `type-body font-medium` như v2.
 - Luôn có số đi kèm. Đặt `role="meter"` cùng `aria-valuenow`.
@@ -847,7 +848,7 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 
 - **Khung:** viền nét đứt 1.5 px `border-focus` (olive-600), nền `bg-brand-subtlest`, bo 12, padding 32, căn giữa [v2.1] (v2: viền `border-default`, nền `surface-subtle`; hình mẫu dùng olive-500, không có token Semantic nên lấy olive-600).
 - **Nội dung:**
-  - Icon `ImageUp` 24 `icon-brand` trong ô tròn 56 nền `surface`.
+  - Minh hoạ `upload.png` 80 như bản v2 (DS 5.2; Dương chốt 1/12: không dùng icon trong ô tròn của hình mẫu); tắt minh hoạ thì icon `ImageUp` 24 `icon-subtle`.
   - Dòng "Kéo ảnh vào đây hoặc", rồi hai nút cạnh nhau **trong khung**: Primary L "Tải ảnh lên", Secondary Gray L "Chụp ảnh" (mở camera qua `lib/device/`).
   - Gợi ý "JPG, PNG, tối đa 10 MB" chuyển lên dưới tiêu đề bước (mô tả card), không nằm trong khung.
 - **Đang kéo ảnh vào:** viền `border-brand`, nền `bg-brand-subtle`.
@@ -863,7 +864,7 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
   - Nhãn `type-body font-medium text-fg-subtle`.
   - Số `type-h2 font-bold` kèm đơn vị `type-body text-fg-subtlest` cách 4, căn đáy.
   - So sánh kỳ trước (chỉ chỉ số có kỳ trước, vd "Người dùng mới"): tag tone tăng hoặc giảm; kỳ trước bằng 0 thì thay bằng `type-footnote text-fg-subtlest` "Kỳ trước: {n}" (OQ-61).
-  - v2.1 không dùng số hero `type-h0 font-light`.
+  - v2.1 không có số hero (`type-h0 font-light` và prop `hero` của `Kpi` đã xoá ở R3).
 
 ### 7.19 Biểu đồ [ĐATN, v2.1]
 
@@ -889,7 +890,7 @@ Phần này đổi **cách trình bày**. Danh sách màn, nội dung, câu ch�
 
 | Màn (route) | Khuôn | Bố cục desktop 2.1 |
 |---|---|---|
-| Trang chủ (`/`) · `disease_library` S1 · hình `02-trang-chu-huong-C.png` | Tổng quan | **Hướng C** (DS2-21), ba hàng cách nhau 32: (1) **Hero** nền `surface-inverse`, bo 16, padding 32 40: trái là lời chào `type-body text-fg-inverse-subtle`, câu chính `type-h1 font-bold text-fg-inverse`, mô tả `type-body-lg text-fg-inverse-subtle`, dòng 3 bước (ô số 20 + chữ, ngăn bằng `ChevronRight`); phải là khối nền `surface-inverse-hover` bo 12 padding 24 gồm tiêu đề L3 `text-fg-inverse`, chip loại cây trên nền tối (7.7) và nút Primary trên nền tối L rộng hết (7.1). (2) Card "Tra cứu gần đây" (L2, 8 cột) + card "Cây cần theo dõi" (L2, 4 cột). (3) Tiêu đề L2 "Bệnh cây hay gặp" + link "Xem tất cả"; 4 thẻ bệnh `tile` một hàng (P6). Không có page header riêng |
+| Trang chủ (`/`) · `disease_library` S1 · hình `01-trang-chu-huong-A.png` | Tổng quan | **Hướng A** (DS2-21, chốt lại 1/12), ba hàng cách nhau 32: (1) **Hero** là card trắng bo 16, lưới 7 + 5: trái là tag nổi bật, câu chính `type-display` (thẻ `h1`), mô tả `type-body-lg text-fg-subtle`, nút Primary L "Chẩn đoán ngay" + Tertiary Gray L "Xem bệnh cây hay gặp", dòng số liệu `type-body text-fg-subtlest` có icon 16; phải là ảnh cây bo 12 phủ kín cột. **Không có** câu "Bạn đang trồng cây gì?", hàng chip loại cây và thẻ "Ví dụ kết quả" của hình 01 (Dương 1/12). (2) "Cách hoạt động": tiêu đề L2 + 3 card (ô số 40, tiêu đề L3, mô tả). (3) Tiêu đề L2 "Bệnh cây hay gặp" + link "Xem tất cả"; 4 thẻ `tile` một hàng (P6). Không có page header riêng |
 | Chẩn đoán (`/diagnose`) · `diagnosis` S1 · hình `03-chan-doan.png` | Tác vụ | Page header: quay lại + L1 "Chẩn đoán" + mô tả. Lưới 8 + 4. Trái: **hai bước đánh số** (ô số 36 nền `surface-inverse`, chữ `text-fg-inverse` weight 600): card bước 1 "Loại cây" (tiêu đề L2, tag `danger` bo 6 "Bắt buộc", mô tả, chip lựa chọn 40 lùi thẳng hàng tiêu đề); **chưa chọn thì là card nổi bật kiểu B** (7.8); đã chọn thì ô số thành dấu tích nền `bg-chip-selected`, card về viền thường, góc phải "Đã chọn: {tên}". Card bước 2 "Tải ảnh lá cây": mô tả "JPG, PNG, tối đa 10 MB", vùng tải ảnh 7.17. **Bước 2 không khoá** (DS2-26, phương án b): vẫn chỉ kiểm tra loại cây khi bấm "Tiếp tục". Phải: card "Hướng dẫn chụp" (L2 + mô tả + đường chia; 4 mục: icon 20 `icon-brand` trong ô tròn 40 nền `bg-brand-subtle`, tiêu đề L3, mô tả `type-body text-fg-subtle`, cách nhau 20). Phần khoá bước 2 trong hình 03 **không áp dụng** |
 | Chỉnh ảnh, đang phân tích (`diagnosis` S3, S4) | Tác vụ | Giữ bố cục v2 (card bước 1 cố định đầu cột trái; card bước 2 thay vùng tải ảnh bằng trình chỉnh ảnh, rồi khối trạng thái). Áp thang chữ, card và chip mới |
 | Kết quả (`/diagnose/result`) và chi tiết tra cứu (`/history/detail`) · hình `04-chi-tiet-tra-cuu.png` | Chi tiết | Dùng chung `ResultCards`. Thanh trên có breadcrumb. Page header: quay lại + L1 + mô tả "Tra cứu lúc {HH:mm, dd/MM/yyyy}", **không có nút** (DS2-24). Lưới 7 + 5. **Trái 7:** card ảnh padding 16, ảnh **vuông** bo 8 (P1); chi tiết tra cứu thêm `Segmented` "Ảnh đã chỉnh" · "Ảnh gốc" dưới ảnh; **không** có tag trên ảnh và **không** có gợi ý phóng to (P2). Dưới ảnh là các card đọc dài, tiêu đề L2, nội dung `type-body-lg`. **Phải 5, dính khi cuộn:** card kết quả **nổi bật kiểu A** (dải đầu theo tone dạng kết quả, P3), card "Các khả năng khác" (L3), card "Thông tin lượt tra cứu" (L3, info row 7.9), lưu ý. Nút ở cuối card kết quả theo dạng kết quả (P4). Chi tiết ở `screens/diagnosis.md` S5 |
@@ -1009,7 +1010,7 @@ Phần này đổi **cách trình bày**. Danh sách màn, nội dung, câu ch�
   --border-default:var(--gray-300); --border-subtle:var(--gray-250); --border-subtlest:var(--gray-200); --border-strong:var(--gray-400);
   --border-brand:var(--olive-700); --border-brand-hover:var(--olive-800); --border-focus:var(--olive-600);
   --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--gray-250);
-  --border-card:var(--gray-250); --border-chip-selected:var(--olive-600); --border-inverse:var(--gray-600); /* v2.1 */
+  --border-card:var(--gray-250); --border-chip-selected:var(--olive-600); /* v2.1 */
 
   --overlay-backdrop:rgb(40 40 40 / 0.5);
   --focus-brand:0 0 0 4px var(--olive-200); --focus-danger:0 0 0 4px var(--crimson-100);
@@ -1117,7 +1118,7 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
   --color-line-strong: var(--border-strong); --color-line-brand: var(--border-brand); --color-line-brand-hover: var(--border-brand-hover);
   --color-line-focus: var(--border-focus); --color-line-selected: var(--border-selected); --color-line-danger: var(--border-danger);
   --color-line-danger-hover: var(--border-danger-hover); --color-line-disabled: var(--border-disabled);
-  --color-line-card: var(--border-card); --color-line-chip-selected: var(--border-chip-selected); --color-line-inverse: var(--border-inverse); /* v2.1 */
+  --color-line-card: var(--border-card); --color-line-chip-selected: var(--border-chip-selected); /* v2.1 */
   /* Biểu đồ */
   --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5); --color-chart-6: var(--chart-6);
@@ -1179,17 +1180,16 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 }
 
 /* Thang chữ */
-@utility type-h0 { font-size: 46px; line-height: 54px; font-weight: 300; }
 @utility type-h1 { font-size: 38px; line-height: 46px; font-weight: 500; text-wrap: balance; }
 @utility type-h2 { font-size: 30px; line-height: 40px; font-weight: 400; }
 @utility type-h3 { font-size: 24px; line-height: 32px; font-weight: 500; text-wrap: balance; }
-@utility type-h4 { font-size: 20px; line-height: 28px; font-weight: 500; text-wrap: balance; }
 @utility type-title { font-size: 16px; line-height: 24px; font-weight: 500; }
 @utility type-body { font-size: 14px; line-height: 22px; font-weight: 400; }
 @utility type-footnote { font-size: 12px; line-height: 18px; font-weight: 400; }
 @utility type-code { font-family: var(--font-family-mono); font-size: 14px; line-height: 22px; }
 @utility type-badge { font-size: 10px; line-height: 14px; font-weight: 500; }
-/* v2.1 (3.3). type-h0, type-h3, type-h4 còn tới R3 */
+/* v2.1 (3.3). R3 xoá type-h0, type-h4; type-h3 chỉ cho số độ tin cậy */
+@utility type-display { font-size: 46px; line-height: 56px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; } /* hero trang chủ hướng A, 1/12 */
 @utility type-page-title { font-size: 30px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 @utility type-section { font-size: 20px; line-height: 28px; font-weight: 600; text-wrap: balance; }
 @utility type-subsection { font-size: 16px; line-height: 24px; font-weight: 600; }
@@ -1269,6 +1269,8 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | `type-num-lg` | `type-h2` |
 | `type-num-md` | `type-h4` |
 | `type-num-sm` | `type-title` |
+
+> Bảng trên là ánh xạ của đợt v2 (28/11). Sau R3 v2.1 (1/12), `type-h0` và `type-h4` ở cột "Mới" đã xoá: số lớn dùng `type-h2 font-bold`, tiêu đề cỡ 20 dùng `type-section` (3.3).
 
 **Component trong `components/ds/`**
 
@@ -1355,8 +1357,8 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | DS2-18 | Thanh chọn nhiều của lịch sử: trên bảng hay dính đáy | Trên bảng | Từ 768: hàng trong card ngay trên bảng (7.10), dính khi cuộn. Dưới 768: dính đáy ngay trên dock (dễ bấm bằng ngón cái) | Đã chốt (26/11) |
 | DS2-19 | Lọc theo loại cây khi có quá 6 lựa chọn (BR-14 nay 7 loại cây, cộng "Tất cả" là 8; mục 7.7 bảo chuyển sang Select) | Select | Chip "Tất cả" + chip sổ "Chọn loại cây" (cùng kiểu chip lọc, thêm `ChevronDown` 16) mở panel 7.4 liệt kê các loại cây. Đã chọn thì chip sổ hiện tên loại cây, tô như chip đang chọn; bấm "Tất cả" để bỏ lọc. Thành phần `FilterChipSelect` (`components/ds/filter-chip.tsx`). Áp cho mọi bộ lọc loại cây: `catalog` S1, `history` S1, `disease_library` S2. Ô chọn loại cây bắt buộc trong form (chẩn đoán, form cây, form bệnh) giữ hàng chip `FilterChipGroup`: dưới 768 cuộn ngang, không xuống dòng (Dương chốt 29/11 sau cross-check); từ 768 xuống dòng khi thiếu chỗ | Đã chốt (27/11, sửa 29/11) |
 | DS2-20 | Tách design system web và mobile | Mục 2 của review v2.1 | `design_system/web/` (file này, `PROMPT_v2_migration.md`, `review_v2.1/`), `design_system/mobile/` (bộ homai chép nguyên từ `../design/`, thêm khối "Phạm vi"); `screens/`, `assets/`, `ref/` dùng chung, giữ chỗ cũ; thêm `design_system/README.md`. Xoá bản trùng `design_system/UI_REVIEW_v2.1.md` | Đã chốt (30/11) |
-| DS2-21 | Trang chủ theo hướng nào | C | **Hướng C** (mục 8): hero tối có chọn loại cây và nút chẩn đoán; "Tra cứu gần đây" + "Cây cần theo dõi"; "Bệnh cây hay gặp" 4 thẻ (P6). Chỉ dùng API L1, L2, H1, P1. Ghi vào `specs_disease_library.md` (US-05, BR-12 → BR-15) và `screens/disease_library.md` S1 | Đã chốt (30/11) |
-| DS2-22 | Thang chữ mới | Theo review 3.1 | Theo đề xuất (mục 3.2, 3.3): L1 30/600, L2 20/600, L3 16/600, đoạn đọc 16/26, meta 14. Áp cho cả đăng nhập, đăng ký (sửa DS2-17). Không thêm `type-display` (hướng A không chọn) | Đã chốt (30/11) |
+| DS2-21 | Trang chủ theo hướng nào | C | **Đổi sang hướng A ngày 1/12** (mục 8; không có câu "Bạn đang trồng cây gì?", hàng chip và thẻ "Ví dụ kết quả"; ảnh hero CC0). Trước đó: **Hướng C**: hero tối có nút chẩn đoán (sửa 1/12: bỏ khối chọn loại cây); "Tra cứu gần đây" + "Cây cần theo dõi"; "Bệnh cây hay gặp" 4 thẻ (P6). Chỉ dùng API L1, L2, H1, P1. Ghi vào `specs_disease_library.md` (US-05, BR-12 → BR-15) và `screens/disease_library.md` S1 | Đã chốt (30/11) |
+| DS2-22 | Thang chữ mới | Theo review 3.1 | Theo đề xuất (mục 3.2, 3.3): L1 30/600, L2 20/600, L3 16/600, đoạn đọc 16/26, meta 14. Áp cho cả đăng nhập, đăng ký (sửa DS2-17). *(30/11 chưa thêm `type-display`; đã thêm lại ngày 1/12 khi DS2-21 đổi sang hướng A.)* | Đã chốt (30/11, sửa 1/12) |
 | DS2-23 | Nền, viền, bóng card | `#F4F4F4`, `#E1E1E1`, bóng nhẹ | Theo đề xuất (2.3, 4.4, 7.8) | Đã chốt (30/11) |
 | DS2-24 | Thanh trên; vị trí nút ở màn chi tiết | Thanh trên trắng 64 có breadcrumb; nút vào card cột phải | Theo đề xuất (6.5). **Thay DS2-10 và M4**; thay vị trí nút S3 của `my_plants` (U2 26/11). Kèm P1 → P5 bên dưới | Đã chốt (30/11) |
 | DS2-25 | Chip đang chọn | olive-400, viền olive-600, dấu tích; chip bắt buộc cao 40 | Theo đề xuất (7.7) | Đã chốt (30/11) |

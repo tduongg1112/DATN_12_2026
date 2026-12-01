@@ -14,11 +14,12 @@ import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
+  defineTableColumns,
   Table,
   TableBody,
   TableCaption,
   TableCell,
-  TableHead,
+  TableColumnHeads,
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
@@ -37,6 +38,20 @@ import {
   RowsSkeleton,
   STRETCHED_LINK,
 } from "./list-parts"
+
+/**
+ * Cột bảng S4 (DS 7.10 bản 2.1, DS2-27; review v2.1 mục 5.7): tên, mã, mã lớp khoẻ mạnh trái;
+ * số bệnh, trạng thái giữa; thao tác phải, tiêu đề ẩn.
+ */
+const COLUMNS = defineTableColumns([
+  { key: "name", header: T.COL_CROP_NAME, align: "left" },
+  { key: "code", header: T.COL_CODE, align: "left" },
+  { key: "diseaseCount", header: T.COL_DISEASE_COUNT, align: "center" },
+  { key: "healthy", header: T.COL_HEALTHY, align: "left" },
+  { key: "status", header: T.COL_STATUS, align: "center" },
+  { key: "actions", header: T.COL_ACTIONS, align: "right", srOnlyHeader: true },
+])
+const COL = COLUMNS.byKey
 
 /**
  * S4 Danh mục loại cây (US-06; BR-11, 12; C4 2d, 3d1; design_system/screens/catalog.md): page
@@ -82,7 +97,7 @@ export function CropListView() {
   if (list.error) {
     body = null
   } else if (!list.data) {
-    body = <RowsSkeleton rows={5} withImage />
+    body = <RowsSkeleton rows={5} variant="media" />
   } else {
     const itemProps = (crop: AdminCropItem) => ({
       crop,
@@ -95,18 +110,7 @@ export function CropListView() {
           <Table framed={false}>
             <TableCaption>{T.CROPS}</TableCaption>
             <TableHeader>
-              <TableRow>
-                <TableHead>{T.COL_CROP_NAME}</TableHead>
-                <TableHead>{T.COL_CODE}</TableHead>
-                <TableHead className="text-right">
-                  {T.COL_DISEASE_COUNT}
-                </TableHead>
-                <TableHead>{T.COL_HEALTHY}</TableHead>
-                <TableHead>{T.COL_STATUS}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{T.COL_ACTIONS}</span>
-                </TableHead>
-              </TableRow>
+              <TableColumnHeads columns={COLUMNS.list} />
             </TableHeader>
             <TableBody>
               {list.data.map((crop) => (
@@ -128,8 +132,17 @@ export function CropListView() {
     <>
       <PageHeader
         title={T.CROPS}
+        description={
+          list.data && list.data.length > 0
+            ? T.TOTAL_CROPS(list.data.length)
+            : undefined
+        }
         actions={
-          <Button nativeButton={false} render={<Link href={cropNewHref()} />}>
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={<Link href={cropNewHref()} />}
+          >
             {T.ADD_CROP}
           </Button>
         }
@@ -215,35 +228,38 @@ function HealthyCode({ code }: { code: string | null }) {
   )
 }
 
-/** Một loại cây trong bảng (từ 1024): dòng 52, ảnh 40 trong cột "Tên". */
+/**
+ * Một loại cây trong bảng (từ 1024): dòng có ảnh cao 72, ảnh 48 bo 8 và tên `type-title` trong
+ * cột "Tên" (DS 7.10 bản 2.1).
+ */
 function CropRow(props: CropItemProps) {
   const { crop } = props
   return (
-    <TableRow clickable className={cn("h-13", LINK_ROW_CLASS)}>
-      <TableCell className="w-full max-w-0 min-w-48">
+    <TableRow clickable media className={LINK_ROW_CLASS}>
+      <TableCell align={COL.name.align} className="w-full max-w-0 min-w-48">
         <div className="flex min-w-0 items-center gap-3">
-          <CropImage crop={crop} className="size-10" />
+          <CropImage crop={crop} className="size-12" />
           <Link
             href={cropEditHref(crop.id)}
-            className={cn("truncate font-medium text-fg", STRETCHED_LINK)}
+            className={cn("truncate type-title text-fg", STRETCHED_LINK)}
           >
             {crop.name}
           </Link>
         </div>
       </TableCell>
-      <TableCell className="whitespace-nowrap">
+      <TableCell align={COL.code.align} className="whitespace-nowrap">
         <span className="type-code text-fg-subtle">{crop.code}</span>
       </TableCell>
-      <TableCell className="text-right tabular-nums">
+      <TableCell align={COL.diseaseCount.align} className="tabular-nums">
         {crop.diseaseCount}
       </TableCell>
-      <TableCell className="whitespace-nowrap">
+      <TableCell align={COL.healthy.align} className="whitespace-nowrap">
         <HealthyCode code={crop.healthyClassCode} />
       </TableCell>
-      <TableCell>
+      <TableCell align={COL.status.align} className="whitespace-nowrap">
         <CropStatusTag status={crop.status} />
       </TableCell>
-      <TableCell className="w-px py-0 pr-2 pl-0">
+      <TableCell align={COL.actions.align} className="w-px py-0 pr-2 pl-0">
         <RowActions {...props} />
       </TableCell>
     </TableRow>
@@ -260,14 +276,17 @@ function CropListItem(props: CropItemProps) {
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <Link
             href={cropEditHref(crop.id)}
-            className={cn("min-w-0 truncate type-title text-fg", STRETCHED_LINK)}
+            className={cn(
+              "min-w-0 truncate type-title text-fg",
+              STRETCHED_LINK
+            )}
           >
             {crop.name}
           </Link>
           <CropStatusTag status={crop.status} />
         </div>
         {/* Một dòng meta nối bằng "·" (screens/catalog.md S4 "Dưới 1024"). */}
-        <p className="m-0 type-footnote [overflow-wrap:anywhere] text-fg-subtlest">
+        <p className="m-0 type-body [overflow-wrap:anywhere] text-fg-subtlest">
           {[
             crop.code,
             `${T.COL_DISEASE_COUNT} ${crop.diseaseCount}`,

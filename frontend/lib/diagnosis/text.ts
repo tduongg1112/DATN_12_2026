@@ -8,6 +8,24 @@ import type { ResultType } from "@/lib/types/diagnosis"
 export const DIAGNOSIS_TEXT = {
   PAGE_TITLE: "Chẩn đoán",
 
+  // v2.1 (R2a; ✎ Dương duyệt 30/11 theo đề xuất review v2.1 mục 7)
+  /** ✎ Mô tả page header S1 → S4. */
+  STEPS_INTRO: "Làm lần lượt hai bước dưới đây để nhận kết quả.",
+  /** ✎ Tag cạnh tiêu đề bước 1. */
+  REQUIRED: "Bắt buộc",
+  /** ✎ Mô tả bước 1 (căn cứ OQ-05). Bỏ vế "Bạn cần chọn trước khi tải ảnh." vì không khoá bước 2 (DS2-26 b). */
+  CROP_HINT: "Chọn đúng loại cây giúp mô hình nhận diện chính xác hơn.",
+  /** ✎ Góc phải header bước 1 khi đã chọn: "Đã chọn: {tên}". */
+  SELECTED_PREFIX: "Đã chọn:",
+  /** ✎ Tiêu đề bước 2. */
+  UPLOAD_STEP_TITLE: "Tải ảnh lá cây",
+  /** ✎ Mô tả card "Hướng dẫn chụp". */
+  GUIDE_HINT: "Ảnh tốt giúp kết quả chính xác hơn.",
+  /** ✎ Mô tả page header S5 và chi tiết tra cứu. */
+  LOOKUP_AT: (time: string) => `Tra cứu lúc ${time}`,
+  /** ✎ Card "Thông tin lượt tra cứu". */
+  LOOKUP_INFO: "Thông tin lượt tra cứu",
+
   // S1
   /** ✎ */
   DROP_HINT: "Kéo ảnh vào đây hoặc",

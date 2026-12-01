@@ -253,11 +253,13 @@ export function LibraryListSkeleton() {
     <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">Đang tải</span>
       {[0, 1, 2, 3].map((i) => (
-        <Card key={i} className="gap-3 p-4 md:p-4">
+        // Đúng hình thẻ `tile` bản 2.1: padding 12, tên, loại cây, mô tả, tag mức nguy hại.
+        <Card key={i} className="gap-3 p-3 md:p-3">
           <Skeleton className="aspect-video rounded-md" />
-          <Skeleton className="h-5 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-4 w-full" />
+          <Skeleton className="mx-1 h-5 w-3/4" />
+          <Skeleton className="mx-1 h-4 w-1/3" />
+          <Skeleton className="mx-1 h-4 w-full" />
+          <Skeleton className="mx-1 h-6 w-28 rounded-full" />
         </Card>
       ))}
     </div>

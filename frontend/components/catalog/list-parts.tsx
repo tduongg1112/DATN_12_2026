@@ -19,6 +19,9 @@ export const STRETCHED_LINK =
 export const LINK_ROW_CLASS =
   "relative has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
 
+/** Hàng công cụ trong card bảng: padding 20 24 (review v2.1 mục 5.7), mobile 16. */
+export const TOOLBAR_CLASS = "p-4 md:px-6 md:py-5"
+
 /**
  * Mục của danh sách thẻ (DS 7.10 "Danh sách"): padding 16 0, hover `bg-item-hover` bo 8, lề
  * âm để không lệch hàng; các mục cách nhau đường 1px (đặt ở `ul`).
@@ -84,32 +87,57 @@ export function CardBodyFooter({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Khung chờ của bảng / danh sách: `rows` dòng, cao 48 (52 khi có ảnh) từ 768. */
+/**
+ * Khung chờ của bảng / danh sách (DS 7.15, DS 7.10 bản 2.1): hàng tiêu đề 48 từ mốc có bảng
+ * (`tableFrom`), rồi `rows` dòng. Cao dòng từ 768: `text` 52 (chỉ chữ), `meta` 64 (tên + dòng
+ * meta), `media` 72 (có ảnh 48). Dưới 768 là mục danh sách thẻ cao 80.
+ */
 export function RowsSkeleton({
   rows = 6,
-  withImage = false,
+  variant = "text",
+  tableFrom = "lg",
 }: {
   rows?: number
-  withImage?: boolean
+  variant?: "text" | "meta" | "media"
+  tableFrom?: "md" | "lg"
 }) {
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">Đang tải</span>
-      {Array.from({ length: rows }, (_, i) => (
-        <div
-          key={i}
-          className={cn(
-            "flex items-center gap-4 border-line-subtlest px-4 not-first:border-t md:px-6",
-            withImage ? "h-20 md:h-13" : "h-20 md:h-12"
-          )}
-        >
-          {withImage && <Skeleton className="size-14 shrink-0 md:size-10" />}
-          <Skeleton className="h-4 w-2/5 md:w-1/4" />
-          <Skeleton className="ml-auto h-4 w-1/5 md:ml-0 md:w-1/6" />
-          <Skeleton className="hidden h-6 w-20 rounded-full md:block" />
-          <Skeleton className="hidden h-4 w-1/6 md:ml-auto md:block" />
-        </div>
-      ))}
+      <div
+        aria-hidden
+        className={cn(
+          "hidden h-12 bg-surface-sunken",
+          tableFrom === "md" ? "md:block" : "lg:block"
+        )}
+      />
+      <div aria-hidden>
+        {Array.from({ length: rows }, (_, i) => (
+          <div
+            key={i}
+            className={cn(
+              "flex h-20 items-center gap-4 border-line-subtlest px-4 not-first:border-t md:px-6",
+              tableFrom === "md" ? "md:first:border-t" : "lg:first:border-t",
+              variant === "media"
+                ? "md:h-18"
+                : variant === "meta"
+                  ? "md:h-16"
+                  : "md:h-13"
+            )}
+          >
+            {variant === "media" && (
+              <Skeleton className="size-14 shrink-0 rounded-md md:size-12" />
+            )}
+            <div className="grid w-2/5 gap-1.5 md:w-1/4">
+              <Skeleton className="h-4" />
+              {variant !== "text" && <Skeleton className="h-3.5 w-1/2" />}
+            </div>
+            <Skeleton className="ml-auto h-4 w-1/5 md:ml-0 md:w-1/6" />
+            <Skeleton className="hidden h-6 w-20 rounded-full md:block" />
+            <Skeleton className="hidden h-4 w-1/6 md:ml-auto md:block" />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

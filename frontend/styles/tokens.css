@@ -1,6 +1,8 @@
-/* Design system Web v2 — tokens.css. Primitives chỉ để alias; component dùng Semantic.
-   Nguồn: design_system/DESIGN_SYSTEM_WEB.md mục 10.1. Đổi token thì sửa DS cùng lúc.
-   Bổ sung theo DS2-02 (sidebar, 26/11): --size-sidemenu-collapsed. */
+/* Design system Web v2.1 — tokens.css. Primitives chỉ để alias; component dùng Semantic.
+   Nguồn: design_system/web/DESIGN_SYSTEM_WEB.md mục 10.1. Đổi token thì sửa DS cùng lúc.
+   Bổ sung theo DS2-02 (sidebar, 26/11): --size-sidemenu-collapsed.
+   v2.1 (R1, 30/11): canvas gray-100, viền và bóng card, token chip, --size-topbar
+   (DS2-22 → DS2-25). R3 (1/12) xoá --border-inverse (chip trên nền tối không còn dùng). */
 :root {
   /* ── 1. PRIMITIVES ── */
   --gray-0:#FFFFFF; --gray-50:#FAFAFA; --gray-75:#F7F7F7; --gray-100:#F4F4F4; --gray-200:#ECECEC;
@@ -31,12 +33,13 @@
   --icon-danger:var(--crimson-600); --icon-info:var(--sky-600);
 
   --surface-default:var(--gray-0); --surface-subtle:var(--gray-50); --surface-sunken:var(--gray-100);
-  --surface-canvas:var(--gray-75); --surface-overlay:var(--gray-0);
+  --surface-canvas:var(--gray-100); /* v2.1, trước gray-75 */ --surface-overlay:var(--gray-0);
   --surface-inverse:var(--gray-800); --surface-inverse-hover:var(--gray-700);
 
   --bg-brand-bold:var(--gray-800); --bg-brand-bold-hover:var(--gray-700); --bg-brand-bold-pressed:var(--gray-900); --bg-brand-bold-disabled:var(--gray-400);
   --bg-brand-subtle:var(--olive-100); --bg-brand-subtle-hover:var(--olive-200); --bg-brand-subtle-pressed:var(--olive-300);
   --bg-brand-subtlest:var(--olive-50); --bg-highlight:var(--olive-400);
+  --bg-chip-selected:var(--olive-400); --bg-chip-selected-hover:var(--olive-300); /* v2.1 */
   --bg-neutral:var(--gray-200); --bg-neutral-hover:var(--gray-250); --bg-neutral-pressed:var(--gray-300);
   --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:var(--gray-200); --bg-neutral-subtle-pressed:var(--gray-250);
   --bg-danger-bold:var(--crimson-600); --bg-danger-bold-hover:var(--crimson-500); --bg-danger-bold-pressed:var(--crimson-700);
@@ -54,6 +57,7 @@
   --border-default:var(--gray-300); --border-subtle:var(--gray-250); --border-subtlest:var(--gray-200); --border-strong:var(--gray-400);
   --border-brand:var(--olive-700); --border-brand-hover:var(--olive-800); --border-focus:var(--olive-600);
   --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--gray-250);
+  --border-card:var(--gray-250); --border-chip-selected:var(--olive-600); /* v2.1 */
 
   --overlay-backdrop:rgb(40 40 40 / 0.5);
   --focus-brand:0 0 0 4px var(--olive-200); --focus-danger:0 0 0 4px var(--crimson-100);
@@ -74,8 +78,11 @@
   --radius-xs-v:4px; --radius-sm-v:6px; --radius-md-v:8px; --radius-xl-v:12px; --radius-xxl-v:16px;
 
   --size-control-sm:24px; --size-control-md:32px; --size-control-lg:40px;
-  --size-topnav:56px; --size-sidemenu:240px; --size-sidemenu-collapsed:64px; --size-container:1216px; --size-form:720px;
+  --size-topnav:56px; /* thanh trên mobile */ --size-topbar:64px; /* v2.1, thanh trên vùng nội dung ≥ 768 */
+  --size-sidemenu:240px; --size-sidemenu-collapsed:64px; --size-container:1216px; --size-form:720px;
 
+  --elevation-card:0 1px 2px rgb(40 40 40 / 0.05), 0 1px 3px rgb(40 40 40 / 0.04); /* v2.1 */
+  --elevation-card-highlight:0 0 0 4px var(--olive-100); /* v2.1, card nổi bật kiểu B */
   --elevation-raised:0 1px 2px rgb(40 40 40 / 0.06), 0 2px 6px -2px rgb(40 40 40 / 0.1);
   --elevation-overlay:0 6px 16px 0 rgb(40 40 40 / 0.08), 0 3px 6px -4px rgb(40 40 40 / 0.12), 0 9px 28px 8px rgb(40 40 40 / 0.05);
   --elevation-button-primary:0 1px 2px rgb(40 40 40 / 0.08);

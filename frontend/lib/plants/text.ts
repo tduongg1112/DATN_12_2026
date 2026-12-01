@@ -107,6 +107,8 @@ export const PLANTS_TEXT = {
   // S5 và màn chẩn đoán
   /** C4 UC02 bước 14 */
   SAVE_TO_PLANT: "Lưu vào cây trồng của tôi",
+  /** ✎ Bản rút gọn khi nút chỉ rộng nửa card kết quả (v2.1, Dương duyệt 30/11). */
+  SAVE_TO_PLANT_SHORT: "Lưu vào cây trồng",
   /** C4 UC02 bước 15 */
   SAVED_TO_PLANT: "Đã lưu vào hồ sơ cây",
   /** ✎ */

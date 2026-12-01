@@ -8,7 +8,7 @@
 - Chuyên mục "Bệnh cây hay gặp" trên trang chủ, trình bày dạng tin nổi bật. Người dùng duyệt theo loại cây, tìm kiếm và xem chi tiết từng bệnh để chủ động nhận biết và phòng bệnh. *(C4 Bảng 4.9)*
 - Vai trò: `USER`, và `ADMIN` vì ADMIN kế thừa chức năng USER (OQ-22). Phải đăng nhập. FL v0.2 ghi thư viện công khai cho Khách, nhưng C4 đã thay bằng quy định bắt buộc đăng nhập.
 - Phụ thuộc: `catalog` (nội dung bệnh). Trang chi tiết bệnh dùng chung với `diagnosis`.
-- **Trang chủ tổng hợp (DS2-21, Dương chốt 30/11/2026).** Ngoài chuyên mục "Bệnh cây hay gặp" (C4), trang chủ có thêm khối chẩn đoán nhanh, "Tra cứu gần đây" và "Cây cần theo dõi" (US-05, BR-12 → BR-15). Đây là phần **bổ sung ngoài C4**: C4 Bảng 4.9 chỉ mô tả chuyên mục bệnh. Mục C4 2a "Dành cho cây của bạn" vẫn hoãn (OQ-10). Các khối mới chỉ đọc dữ liệu qua API đã có của `diagnosis`/`history` (H1) và `my_plants` (P1), không thêm API.
+- **Trang chủ giới thiệu (DS2-21; Dương chốt 30/11/2026, đổi sang hướng A ngày 1/12).** Ngoài chuyên mục "Bệnh cây hay gặp" (C4), trang chủ có khối giới thiệu (nói app làm gì, nút chẩn đoán, số liệu tổng) và khối "Cách hoạt động" 3 bước (US-05, BR-12, BR-13, BR-15). Đây là phần **bổ sung ngoài C4**: C4 Bảng 4.9 chỉ mô tả chuyên mục bệnh. Mục C4 2a "Dành cho cây của bạn" vẫn hoãn (OQ-10). Trang chủ chỉ đọc dữ liệu danh mục (L1, L2), không đọc dữ liệu riêng của người dùng, không thêm API.
 
 ## 2. User stories
 | Mã | User story | Nguồn | Ưu tiên |
@@ -17,7 +17,7 @@
 | US-02 | Là người dùng, tôi muốn xem tất cả bệnh, lọc theo loại cây và tìm theo tên | C4 bước 3–4 | LIB-01 Should |
 | US-03 | Là người dùng, tôi muốn xem trang chi tiết của một bệnh | C4 bước 5–6 | LIB-02, DIAG-05 Must |
 | US-04 | Là người dùng, tôi muốn từ trang bệnh chuyển sang chẩn đoán cây của mình | C4 7b | — |
-| US-05 | Là người dùng, khi mở trang chủ tôi muốn thấy ngay app dùng để làm gì, chọn loại cây để bắt đầu chẩn đoán, xem các lượt tra cứu gần đây và cây đang cần theo dõi | DS2-21 (Dương chốt 30/11), ngoài C4 | — (giao diện) |
+| US-05 | Là người dùng, khi mở trang chủ tôi muốn thấy ngay app dùng để làm gì, cách dùng và bắt đầu chẩn đoán | DS2-21 (Dương chốt 30/11, đổi hướng A 1/12), ngoài C4 | — (giao diện) |
 
 ## 3. Business rules
 | Mã | Quy tắc | Nguồn |
@@ -33,14 +33,14 @@
 | BR-09 | "Chẩn đoán cây của bạn": mở luồng chẩn đoán (UC02) | C4 7b |
 | BR-10 | Danh mục chưa có bệnh nào công khai: ẩn chuyên mục trên trang chủ | C4 2.1 |
 | BR-11 | Không tìm thấy bệnh phù hợp: "Không tìm thấy bệnh phù hợp" kèm gợi ý "Chẩn đoán bằng hình ảnh" | C4 4.1 |
-| BR-12 | Khối chẩn đoán nhanh trên trang chủ: chip các loại cây đang hiển thị (như BR-05). Đã chọn loại cây thì nút mở chẩn đoán với loại cây chọn sẵn (`/diagnose?cropId=`, OQ-05); chưa chọn thì mở `/diagnose`. Câu mô tả ghi số loại cây đang hiển thị. **Không** ghi số liệu về độ chính xác của mô hình (OQ-74, TD-39) | DS2-21 |
-| BR-13 | "Tra cứu gần đây": 3 lượt mới nhất của chính người dùng, cùng quy tắc với lịch sử tra cứu (`specs_history.md` BR-01, BR-02); tiêu đề mục theo dạng kết quả (OQ-43). Chưa có lượt nào thì thay hàng này bằng khối "Cách hoạt động" 3 bước | DS2-21 |
-| BR-14 | "Cây cần theo dõi": cây đầu tiên trong danh sách cây của người dùng (thứ tự `specs_my_plants.md` BR-01 và OQ-45: "Đang có bệnh", rồi "Đang điều trị" xếp trước), chỉ hiện khi cây đó có tình trạng "Đang có bệnh" hoặc "Đang điều trị"; không có thì ẩn khối. Nút "Chẩn đoán lại" mở chẩn đoán từ hồ sơ cây (`specs_diagnosis.md` BR-24) | DS2-21 |
+| BR-12 | Khối giới thiệu trên trang chủ: câu chính, mô tả, nút "Chẩn đoán ngay" mở `/diagnose` (chọn loại cây ở màn chẩn đoán, OQ-05) và nút "Xem bệnh cây hay gặp" mở `/library`; dòng số liệu gồm số loại cây đang hiển thị (L1), số bệnh công khai (`total` của L2) và "Kết quả kèm độ tin cậy". Không có khối chọn loại cây, không có kết quả mẫu (Dương chốt 1/12). **Không** ghi số liệu về độ chính xác của mô hình (OQ-74, TD-39) | DS2-21 |
+| BR-13 | Khối "Cách hoạt động" 3 bước (chọn loại cây, chụp hoặc tải ảnh lá, nhận kết quả và hướng xử lý) luôn hiện trên trang chủ | DS2-21 |
+| BR-14 | ~~"Cây cần theo dõi" trên trang chủ~~ **Bỏ 1/12** khi đổi sang hướng A (trang chủ không còn khối cá nhân "Tra cứu gần đây", "Cây cần theo dõi") | DS2-21 |
 | BR-15 | Chuyên mục "Bệnh cây hay gặp" trên trang chủ hiện **4** thẻ (đổi OQ-37 từ 6, P6 ngày 30/11), cùng thứ tự BR-03. BR-10 vẫn áp: chưa có bệnh công khai thì ẩn chuyên mục, các khối khác của trang chủ vẫn hiện | DS2-21; OQ-37 |
 
 ## 4. Data requirements
 - Đọc: `diseases` (`status = PUBLISHED`), `disease_images`, `crops`. Với BR-03, BR-04: `diagnoses`, `diagnosis_predictions`, `model_labels`.
-- Trang chủ (BR-13, BR-14): đọc lượt chẩn đoán và cây **của chính người dùng** qua API H1 (`GET /diagnoses?page=1&pageSize=3`) và P1 (`GET /plants?page=1&pageSize=1`). Không thêm API, bảng hay cột.
+- Trang chủ (BR-12, BR-15): chỉ đọc L1 (số loại cây) và L2 `GET /diseases?page=1&pageSize=4` (4 thẻ và tổng số bệnh). Không thêm API, bảng hay cột.
 - Chỉ mục `ix_diseases_crop_status`.
 - Đã chốt 20/11: giữ `summary` làm mô tả ngắn trên thẻ tin (DC-03); bỏ `source_refs` (DC-04).
 
@@ -76,3 +76,5 @@ Ngoài phạm vi specs này: LIB-04 bài viết chia sẻ (Could, chưa có tron
 | 20/11/2026 | 0.2 | Build-first: áp OQ-06, 10, 22, 28, DC-03, DC-04. Sửa BR-03, BR-04, BR-06, BR-08. Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 30/11/2026 | 0.3 | BR-05: 7 loại cây (OQ-66, OQ-67, sau `cea1a47`) | Claude theo quyết định của Dương |
 | 30/11/2026 | 0.4 | Đợt giao diện v2.1 (DS2-21, P6): trang chủ tổng hợp. Thêm US-05, BR-12 → BR-15 (bổ sung ngoài C4), mục 4 và 5. Không đổi API | Claude theo quyết định của Dương |
+| 01/12/2026 | 0.5 | R2c: bỏ khối chọn loại cây ở trang chủ; sửa US-05, BR-12 | Claude theo quyết định của Dương |
+| 01/12/2026 | 0.6 | R2c: đổi trang chủ sang hướng A (khối giới thiệu + "Cách hoạt động" + 4 thẻ); sửa mục 1, US-05, BR-12, BR-13; bỏ BR-14; mục 4 chỉ còn L1, L2 | Claude theo quyết định của Dương |

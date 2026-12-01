@@ -13,7 +13,7 @@ export const libraryApi = {
   /** L1. Loại cây đang hiển thị, theo thứ tự chip (BR-05). */
   crops: (signal?: AbortSignal) => api.get<CropSummary[]>("/crops", { signal }),
 
-  /** L2. Trang chủ gọi trang 1 cỡ 6; "Xem tất cả" gọi theo bộ lọc. */
+  /** L2. Trang chủ gọi trang 1 cỡ 4 (P6, BR-15); "Xem tất cả" gọi theo bộ lọc. */
   diseases: (query: DiseaseListQuery, signal?: AbortSignal) =>
     api.get<Paginated<DiseaseCard>>("/diseases", {
       query: {

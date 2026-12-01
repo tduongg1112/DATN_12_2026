@@ -15,7 +15,11 @@ export const metadata: Metadata = { title: DIAGNOSIS_TEXT.PAGE_TITLE }
  */
 export default function Page() {
   return (
-    <UserPageShell title={DIAGNOSIS_TEXT.PAGE_TITLE} backHref={ROUTES.home}>
+    <UserPageShell
+      title={DIAGNOSIS_TEXT.PAGE_TITLE}
+      description={DIAGNOSIS_TEXT.STEPS_INTRO}
+      backHref={ROUTES.home}
+    >
       <Suspense fallback={<PageSkeleton />}>
         <DiagnoseFlow />
       </Suspense>

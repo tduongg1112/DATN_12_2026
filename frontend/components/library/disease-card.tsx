@@ -9,13 +9,14 @@ import { diseaseDetailHref } from "@/lib/navigation"
 import type { DiseaseCard as DiseaseCardData } from "@/lib/types/library"
 import { cn } from "@/lib/utils"
 
-type Variant = "feature" | "row" | "tile"
+type Variant = "row" | "tile"
 
 interface DiseaseCardProps {
   disease: DiseaseCardData
   /**
-   * feature: thẻ có ảnh lớn (thẻ đầu trang chủ). tile: thẻ có ảnh trong lưới (DS 7.8).
-   * row: mục danh sách có ảnh 1:1 56 (DS 7.10).
+   * tile: thẻ có ảnh trong lưới (DS 7.8 bản 2.1; `/library`, trang chủ). row: mục danh sách có
+   * ảnh 1:1 56 (DS 7.10; "Các bệnh liên quan"). Kiểu `feature` (thẻ lớn của trang chủ v2) đã bỏ
+   * ở R2c vì trang chủ hướng C dùng 4 thẻ `tile`.
    */
   variant: Variant
   className?: string
@@ -60,12 +61,12 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
           className="size-14 shrink-0 rounded-md"
         />
         <div className="grid min-w-0 gap-1">
-          <h3 className="m-0 line-clamp-2 type-title text-fg">
+          <h3 className="m-0 line-clamp-2 type-subsection text-fg">
             <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-md")}>
               {disease.name}
             </Link>
           </h3>
-          <p className="m-0 flex flex-wrap items-center gap-2 type-footnote text-fg-subtlest">
+          <p className="m-0 flex flex-wrap items-center gap-2 type-body text-fg-subtlest">
             <span>{disease.crop.name}</span>
             {disease.trending && <TrendingTag />}
           </p>
@@ -79,50 +80,41 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
     )
   }
 
-  const feature = variant === "feature"
+  // Thẻ `tile` (DS 7.8 bản 2.1): card padding 12, ảnh 16:9 bo 8; phần chữ lùi vào 4, các dòng
+  // cách nhau 6–8; tên L3 tối đa 2 dòng; loại cây 14 `text-fg-subtlest`; mô tả 2 dòng; tag mức
+  // nguy hại ghim đáy để các thẻ cùng hàng thẳng nhau.
   return (
     <Card
       interactive
       className={cn(
-        "relative h-full gap-2 p-4 md:p-4 has-[a:focus-visible]:ring-focus-brand",
+        "relative h-full gap-3 p-3 md:p-3 has-[a:focus-visible]:ring-focus-brand",
         className
       )}
     >
       <CoverImage
         src={disease.coverImageUrl}
         alt={disease.name}
-        iconSize={feature ? 48 : 32}
-        className="mb-2 aspect-video rounded-md"
+        iconSize={32}
+        className="aspect-video rounded-md"
       >
         {disease.trending && (
           <TrendingTag className="absolute top-3 left-3" />
         )}
       </CoverImage>
-      {feature && <SeverityPill severity={disease.severity} className="self-start" />}
-      <h3
-        className={cn(
-          "m-0 text-fg",
-          feature ? "type-h4" : "line-clamp-2 type-title"
+      <div className="grid flex-1 content-start gap-1.5 px-1">
+        <h3 className="m-0 line-clamp-2 type-subsection text-fg">
+          <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
+            {disease.name}
+          </Link>
+        </h3>
+        <p className="m-0 type-body text-fg-subtlest">{disease.crop.name}</p>
+        {disease.summary && (
+          <p className="m-0 line-clamp-2 type-body text-fg-subtle">
+            {disease.summary}
+          </p>
         )}
-      >
-        <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
-          {disease.name}
-        </Link>
-      </h3>
-      <p className="m-0 type-footnote text-fg-subtlest">{disease.crop.name}</p>
-      {disease.summary && (
-        <p
-          className={cn(
-            "m-0 type-body text-fg-subtle",
-            feature ? "line-clamp-3" : "line-clamp-2"
-          )}
-        >
-          {disease.summary}
-        </p>
-      )}
-      {!feature && (
-        <SeverityPill severity={disease.severity} className="mt-auto self-start" />
-      )}
+      </div>
+      <SeverityPill severity={disease.severity} className="mx-1 mb-1 self-start" />
     </Card>
   )
 }

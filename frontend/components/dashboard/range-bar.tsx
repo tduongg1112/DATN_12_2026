@@ -2,11 +2,10 @@
 
 import * as React from "react"
 
+import { DateField } from "@/components/ds/date-field"
 import { Segmented, type SegmentOption } from "@/components/ds/segmented"
-import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import {
   customRangeError,
-  formatDay,
   PRESET_DAYS,
   toDateInput,
   type DashboardRange,
@@ -15,7 +14,6 @@ import {
 } from "@/lib/dashboard/range"
 import { DASHBOARD_TEXT as T } from "@/lib/dashboard/text"
 import { parseDateInput } from "@/lib/history/dates"
-import { cn } from "@/lib/utils"
 
 type RangeOption = PresetDays | "custom"
 
@@ -27,31 +25,71 @@ const OPTIONS: SegmentOption<RangeOption>[] = [
   { value: "custom", label: T.RANGE_CUSTOM },
 ]
 
+/** Hai ngày `yyyy-MM-dd` của khoảng đang xem (khoảng trên URL). */
+function boundDates(bounds: RangeBounds) {
+  return {
+    fromDate: toDateInput(bounds.firstDay),
+    toDate: toDateInput(bounds.lastDay),
+  }
+}
+
 /**
- * Hàng khoảng thời gian của S1 (US-02, BR-01; design_system/screens/dashboard.md): `Segmented`
- * "7 ngày" · "30 ngày" · "90 ngày" · "Tuỳ chọn". "Tuỳ chọn" hiện hai ô ngày (như bộ lọc ngày
- * của `history`), `max` là hôm nay; ngày bắt đầu sau ngày kết thúc hoặc quá 366 ngày thì báo
- * lỗi dưới hai ô và không đổi khoảng. Dưới hàng là dòng "Từ dd/MM/yyyy đến dd/MM/yyyy".
- * `disabled`: đang tải lại, khoá `Segmented` và ô ngày.
+ * Khoảng thời gian của S1 (US-02, BR-01; design_system/screens/dashboard.md bản 2.1):
+ * `Segmented` "7 ngày" · "30 ngày" · "90 ngày" · "Tuỳ chọn" đặt bên phải page header (P8).
+ * Dưới 768 page header đưa nhóm này xuống dưới tiêu đề và `Segmented` rộng hết.
+ * `disabled`: đang tải lại, khoá `Segmented`.
  */
-export function RangeBar({
+export function RangeSegmented({
   range,
+  bounds,
+  onChange,
+  disabled,
+}: {
+  range: DashboardRange
+  bounds: RangeBounds
+  onChange: (range: DashboardRange) => void
+  disabled: boolean
+}) {
+  function selectOption(option: RangeOption) {
+    // "Tuỳ chọn": bắt đầu từ khoảng đang xem, rồi người dùng sửa hai ô.
+    onChange(
+      option === "custom"
+        ? { kind: "custom", ...boundDates(bounds) }
+        : { kind: "preset", days: option }
+    )
+  }
+
+  return (
+    <Segmented<RangeOption>
+      options={OPTIONS}
+      value={range.kind === "custom" ? "custom" : range.days}
+      onChange={selectOption}
+      label={T.RANGE_LABEL}
+      disabled={disabled}
+      className="max-md:w-full max-md:[&>button]:flex-1 max-md:[&>button]:justify-center"
+    />
+  )
+}
+
+/**
+ * Hàng hai ô ngày khi chọn "Tuỳ chọn" (P8): ngay dưới page header, căn phải từ 1024. Ô ngày là
+ * `DateField` `dd/mm/yyyy` (DS 7.2 bản 2.1, DS2-28) như bộ lọc ngày của `history`; `max` là
+ * hôm nay. Ngày bắt đầu sau ngày kết thúc hoặc quá 366 ngày thì báo lỗi một lần dưới hai ô và
+ * không đổi khoảng. `disabled`: đang tải lại, ô chỉ đọc.
+ */
+export function CustomRangeFields({
   bounds,
   today,
   onChange,
   disabled,
 }: {
-  range: DashboardRange
   bounds: RangeBounds
   /** Hôm nay `yyyy-MM-dd` (giờ máy), giới hạn trên của ô ngày. */
   today: string
   onChange: (range: DashboardRange) => void
   disabled: boolean
 }) {
-  const urlDates = {
-    fromDate: toDateInput(bounds.firstDay),
-    toDate: toDateInput(bounds.lastDay),
-  }
+  const urlDates = boundDates(bounds)
   const [draft, setDraft] = React.useState(urlDates)
   // Khoảng trên URL đổi từ ngoài (chọn mốc khác, nút quay lại) thì hai ô theo URL.
   // `pushedKey`: khoảng ô ngày vừa ghi lên URL; URL cập nhật muộn không được ghi đè chữ người
@@ -74,18 +112,9 @@ export function RangeBar({
         ? T.DATE_TOO_LONG
         : null
 
-  function selectOption(option: RangeOption) {
-    // "Tuỳ chọn": bắt đầu từ khoảng đang xem, rồi người dùng sửa hai ô.
-    onChange(
-      option === "custom"
-        ? { kind: "custom", ...urlDates }
-        : { kind: "preset", days: option }
-    )
-  }
-
   function changeDate(next: { fromDate: string; toDate: string }) {
-    // Gõ tay ngày sau hôm nay (ô ngày có `max`): lấy hôm nay, ghi lại vào ô, rồi mới kiểm
-    // lỗi, để ô luôn hiện đúng khoảng đang xem (fe-coding-rules mục 7).
+    // Gõ tay ngày sau hôm nay: lấy hôm nay, ghi lại vào ô, rồi mới kiểm lỗi, để ô luôn hiện
+    // đúng khoảng đang xem (fe-coding-rules mục 7).
     const fixed = {
       fromDate: next.fromDate > today ? today : next.fromDate,
       toDate: next.toDate > today ? today : next.toDate,
@@ -103,63 +132,47 @@ export function RangeBar({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-2">
-      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
-        <Segmented<RangeOption>
-          options={OPTIONS}
-          value={range.kind === "custom" ? "custom" : range.days}
-          onChange={selectOption}
-          label={T.RANGE_LABEL}
+    <div className="grid min-w-0 gap-1 lg:justify-self-end">
+      <div className="grid grid-cols-2 gap-2 lg:flex lg:gap-4">
+        <LabeledDate
+          label={T.FROM_DATE}
+          value={draft.fromDate}
+          max={draft.toDate || today}
+          invalid={Boolean(message)}
+          describedBy={message ? errorId : undefined}
           disabled={disabled}
-          className="max-md:w-full max-md:[&>button]:flex-1 max-md:[&>button]:justify-center"
+          onChange={(fromDate) => changeDate({ ...draft, fromDate })}
         />
-        {range.kind === "custom" && (
-          <div className="grid min-w-0 gap-1">
-            <div className="grid grid-cols-2 gap-2 lg:flex">
-              <DateField
-                label={T.FROM_DATE}
-                value={draft.fromDate}
-                max={draft.toDate || today}
-                invalid={Boolean(message)}
-                describedBy={message ? errorId : undefined}
-                disabled={disabled}
-                onChange={(fromDate) => changeDate({ ...draft, fromDate })}
-              />
-              <DateField
-                label={T.TO_DATE}
-                value={draft.toDate}
-                min={draft.fromDate || undefined}
-                max={today}
-                invalid={Boolean(message)}
-                describedBy={message ? errorId : undefined}
-                disabled={disabled}
-                onChange={(toDate) => changeDate({ ...draft, toDate })}
-              />
-            </div>
-            {message && (
-              <p
-                id={errorId}
-                role="alert"
-                className="m-0 type-footnote text-fg-danger"
-              >
-                {message}
-              </p>
-            )}
-          </div>
-        )}
+        <LabeledDate
+          label={T.TO_DATE}
+          value={draft.toDate}
+          min={draft.fromDate || undefined}
+          max={today}
+          invalid={Boolean(message)}
+          describedBy={message ? errorId : undefined}
+          disabled={disabled}
+          onChange={(toDate) => changeDate({ ...draft, toDate })}
+        />
       </div>
-      <p className="m-0 type-footnote text-fg-subtlest">
-        {T.RANGE_SUMMARY(formatDay(bounds.firstDay), formatDay(bounds.lastDay))}
-      </p>
+      {message && (
+        <p
+          id={errorId}
+          role="alert"
+          className="m-0 type-footnote text-fg-danger"
+        >
+          {message}
+        </p>
+      )}
     </div>
   )
 }
 
 /**
- * Ô ngày như bộ lọc ngày của `history` (DS 7.2, OQ-42): từ 1024 nhãn bên trái ô, cách 8, ô
- * rộng 160; dưới 1024 nhãn nằm trên ô, hai ô chia đôi (mobile: ô cỡ L).
+ * Ô ngày có nhãn như bộ lọc ngày của `history` (OQ-42): từ 1024 nhãn bên trái ô, cách 8, ô
+ * rộng 160; dưới 1024 nhãn nằm trên ô, hai ô chia đôi (mobile: ô cỡ L). Đang tải lại thì ô chỉ
+ * đọc (không dùng `disabled`) để ô đang gõ không mất focus.
  */
-function DateField({
+function LabeledDate({
   label,
   value,
   min,
@@ -180,26 +193,23 @@ function DateField({
 }) {
   const id = React.useId()
   return (
-    <div className="grid min-w-0 gap-1 lg:flex lg:items-center lg:gap-2">
+    <div className="grid min-w-0 gap-1 lg:flex lg:items-start lg:gap-2">
       <label
         htmlFor={id}
-        className="type-body font-medium whitespace-nowrap text-fg-subtle"
+        className="type-body font-medium whitespace-nowrap text-fg-subtle lg:leading-8"
       >
         {label}
       </label>
-      <input
+      <DateField
         id={id}
-        type="date"
         value={value}
         min={min}
         max={max}
-        // Khoá bằng `readOnly` (không dùng `disabled`) để ô đang gõ không mất focus khi tải lại.
+        invalid={invalid}
         readOnly={disabled}
-        aria-disabled={disabled || undefined}
-        aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS.md, "lg:w-40")}
+        onValueChange={onChange}
+        className="lg:w-40"
       />
     </div>
   )

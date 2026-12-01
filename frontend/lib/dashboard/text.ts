@@ -41,6 +41,12 @@ export const DASHBOARD_TEXT = {
   DATE_TOO_LONG: "Khoảng thời gian tối đa 366 ngày",
   RANGE_SUMMARY: (from: string, to: string) => `Từ ${from} đến ${to}`,
 
+  /** Tiêu đề 4 nhóm của S1 (v2.1, Dương duyệt 30/11 theo review v2.1 mục 7). */
+  GROUP_OVERVIEW: "Tổng quan",
+  GROUP_ACTIVITY: "Hoạt động chẩn đoán",
+  GROUP_CROP_MODEL: "Loại cây và mô hình",
+  GROUP_DISEASES: "Bệnh và danh mục",
+
   UNIT: "lượt",
   COUNT_UNIT: (n: number) => `${formatCount(n)} lượt`,
   SEE_DETAILS: "Xem chi tiết",
@@ -88,7 +94,8 @@ export const DASHBOARD_TEXT = {
   DELETED: "Người dùng đã xoá lượt này",
   IMAGE_DIALOG: "Ảnh đã gửi chẩn đoán",
   COL_RESULT: "Kết quả",
-  COL_STATUS: "Trạng thái",
+  /** v2.1 (DS2-27): đổi từ "Trạng thái" thành "Dạng kết quả" như `history` (chữ đã duyệt). */
+  COL_RESULT_TYPE: "Dạng kết quả",
   COL_TIME: "Thời gian",
   COL_CONFIDENCE: "Độ tin cậy",
   PAGINATION: "Phân trang",

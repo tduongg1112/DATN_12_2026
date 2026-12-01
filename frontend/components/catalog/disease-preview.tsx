@@ -86,8 +86,9 @@ export function DiseasePreview({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Popup className="fixed inset-0 z-[var(--z-modal)] overflow-y-auto bg-canvas outline-none">
-          <div className="sticky top-0 z-10 bg-canvas">
-            <div className="mx-auto flex h-14 w-full max-w-(--size-container) items-center gap-3 px-4 md:px-6 lg:px-8">
+          {/* Thanh trên như thanh trên vùng nội dung bản 2.1 (DS 6.5): cao 64, nền `surface`, viền dưới. */}
+          <div className="sticky top-0 z-10 border-b border-line-subtlest bg-surface">
+            <div className="mx-auto flex h-(--size-topbar) w-full max-w-(--size-container) items-center gap-3 px-4 md:px-6 lg:px-8">
               <IconButton
                 label={T.CLOSE_PREVIEW}
                 variant="tertiary-gray"
@@ -96,12 +97,12 @@ export function DiseasePreview({
               >
                 <X aria-hidden />
               </IconButton>
-              <Dialog.Title className="m-0 type-h4 text-fg">
+              <Dialog.Title className="m-0 type-subsection text-fg">
                 {T.PREVIEW}
               </Dialog.Title>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-(--size-container) px-4 pt-2 pb-12 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-(--size-container) px-4 pt-6 pb-12 md:px-6 md:pt-8 lg:px-8">
             {!source.published && (
               <Alert tone="info" className="mb-6">
                 {T.PREVIEW_NOTE}

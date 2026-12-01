@@ -18,11 +18,12 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
+  defineTableColumns,
   Table,
   TableBody,
   TableCaption,
   TableCell,
-  TableHead,
+  TableColumnHeads,
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
@@ -47,6 +48,7 @@ import {
   LIST_ITEM_CLASS,
   RowsSkeleton,
   STRETCHED_LINK,
+  TOOLBAR_CLASS,
 } from "./list-parts"
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -60,6 +62,20 @@ const STATUS_OPTIONS: SegmentOption<StatusOption>[] = [
     label: PUBLISH_STATUS_DISPLAY[s].label,
   })),
 ]
+
+/**
+ * Cột bảng S1 (DS 7.10 bản 2.1, DS2-27; review v2.1 mục 5.7): khai báo căn một lần cho tiêu đề
+ * và ô. Tên, mã lớp, ngày trái; trạng thái, "Nổi bật" giữa; thao tác phải, tiêu đề ẩn.
+ */
+const COLUMNS = defineTableColumns([
+  { key: "name", header: T.COL_NAME, align: "left" },
+  { key: "classCode", header: T.COL_CLASS, align: "left" },
+  { key: "status", header: T.COL_STATUS, align: "center" },
+  { key: "featured", header: T.COL_FEATURED, align: "center" },
+  { key: "updated", header: T.COL_UPDATED, align: "left" },
+  { key: "actions", header: T.COL_ACTIONS, align: "right", srOnlyHeader: true },
+])
+const COL = COLUMNS.byKey
 
 /**
  * S1 Danh mục bệnh (US-01, US-05; BR-01, 08; design_system/screens/catalog.md, khuôn Danh
@@ -132,7 +148,7 @@ export function DiseaseListView() {
   } else if (!data) {
     body = (
       <CardBody>
-        <RowsSkeleton />
+        <RowsSkeleton variant="meta" />
       </CardBody>
     )
   } else if (data.total === 0) {
@@ -159,16 +175,7 @@ export function DiseaseListView() {
           <Table framed={false}>
             <TableCaption>{T.DISEASES}</TableCaption>
             <TableHeader>
-              <TableRow>
-                <TableHead>{T.COL_NAME}</TableHead>
-                <TableHead>{T.COL_CLASS}</TableHead>
-                <TableHead>{T.COL_STATUS}</TableHead>
-                <TableHead>{T.COL_FEATURED}</TableHead>
-                <TableHead>{T.COL_UPDATED}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{T.COL_ACTIONS}</span>
-                </TableHead>
-              </TableRow>
+              <TableColumnHeads columns={COLUMNS.list} />
             </TableHeader>
             <TableBody>
               {data.items.map((item) => (
@@ -204,11 +211,19 @@ export function DiseaseListView() {
 
   return (
     <>
+      {/* Mô tả "{total} bệnh" theo bộ lọc hiện tại (như `history`, P9): chỉ khi đã tải và có bệnh. */}
       <PageHeader
         title={T.DISEASES}
+        description={
+          data && data.total > 0 ? T.TOTAL_DISEASES(data.total) : undefined
+        }
         actions={
           catalogEmpty ? undefined : (
-            <Button nativeButton={false} render={<Link href={diseaseNewHref()} />}>
+            <Button
+              size="lg"
+              nativeButton={false}
+              render={<Link href={diseaseNewHref()} />}
+            >
               {T.ADD_DISEASE}
             </Button>
           )
@@ -223,7 +238,12 @@ export function DiseaseListView() {
           />
         ) : (
           <>
-            <div className="flex min-w-0 flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-center md:gap-4 md:p-6">
+            <div
+              className={cn(
+                "flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-4",
+                TOOLBAR_CLASS
+              )}
+            >
               <SearchField
                 value={text}
                 onChange={handleText}
@@ -326,28 +346,28 @@ function Featured({ featured }: { featured: boolean }) {
 }
 
 /**
- * Một bệnh trong bảng (từ 1024): cả dòng bấm được sang S2. Loại cây là dòng phụ dưới tên (như
- * cột "Kết quả" của `history`), mã lớp cắt một dòng ở 192 (mã thật dài tới 39 ký tự) để bảng
- * vừa 1024; mã đầy đủ ở `title`, ở S2 và S6.
+ * Một bệnh trong bảng (từ 1024): cả dòng bấm được sang S2. Ô chính là tên `type-title` + loại
+ * cây meta 14 (DS 7.10 bản 2.1, như cột "Kết quả" của `history`); mã lớp cắt một dòng ở 192
+ * (mã thật dài tới 39 ký tự) để bảng vừa 1024; mã đầy đủ ở `title`, ở S2 và S6.
  */
 function DiseaseRow(props: DiseaseItemProps) {
   const { item } = props
   return (
-    <TableRow clickable className={cn("h-13", LINK_ROW_CLASS)}>
-      <TableCell className="w-full max-w-0 min-w-48">
+    <TableRow clickable className={LINK_ROW_CLASS}>
+      <TableCell align={COL.name.align} className="w-full max-w-0 min-w-48">
         <div className="grid min-w-0">
           <Link
             href={diseaseEditHref(item.id)}
-            className={cn("truncate font-medium text-fg", STRETCHED_LINK)}
+            className={cn("truncate type-title text-fg", STRETCHED_LINK)}
           >
             {item.name}
           </Link>
-          <span className="truncate type-footnote text-fg-subtlest">
+          <span className="truncate type-body text-fg-subtlest">
             {item.crop.name}
           </span>
         </div>
       </TableCell>
-      <TableCell className="whitespace-nowrap">
+      <TableCell align={COL.classCode.align} className="whitespace-nowrap">
         {item.classCode ? (
           <span
             title={item.classCode}
@@ -359,16 +379,19 @@ function DiseaseRow(props: DiseaseItemProps) {
           <span className="text-fg-subtlest">{T.UNASSIGNED}</span>
         )}
       </TableCell>
-      <TableCell>
+      <TableCell align={COL.status.align} className="whitespace-nowrap">
         <PublishStatusTag status={item.status} />
       </TableCell>
-      <TableCell>
+      <TableCell align={COL.featured.align} className="whitespace-nowrap">
         <Featured featured={item.isFeatured} />
       </TableCell>
-      <TableCell className="whitespace-nowrap tabular-nums">
+      <TableCell
+        align={COL.updated.align}
+        className="whitespace-nowrap tabular-nums"
+      >
         {formatDate(item.updatedAt)}
       </TableCell>
-      <TableCell className="w-px py-0 pr-2 pl-0">
+      <TableCell align={COL.actions.align} className="w-px py-0 pr-2 pl-0">
         <RowActions {...props} />
       </TableCell>
     </TableRow>
@@ -396,7 +419,7 @@ function DiseaseListItem(props: DiseaseItemProps) {
           <PublishStatusTag status={item.status} />
           {item.isFeatured && <Tag variant="highlight">{T.FEATURED}</Tag>}
         </div>
-        <p className="m-0 type-footnote [overflow-wrap:anywhere] text-fg-subtlest">
+        <p className="m-0 type-body [overflow-wrap:anywhere] text-fg-subtlest">
           {meta}
         </p>
       </div>

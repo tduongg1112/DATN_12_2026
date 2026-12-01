@@ -11,7 +11,8 @@ import { Spinner } from "@/components/ds/spinner"
  * - Mobile: vùng chạm tối thiểu 44 × 44 mở rộng bằng `::after`, không phóng to hình.
  * - Focus bàn phím dùng cùng vòng focus của trạng thái nhấn.
  * Kiểu: `primary`, `secondary-brand`, `secondary-gray`, `tertiary-brand`, `tertiary-gray`,
- * `text`, `link`, `primary-negative`, `secondary-negative`, `tertiary-negative`.
+ * `text`, `link`, `primary-negative`, `secondary-negative`, `tertiary-negative`. (`primary-inverse`
+ * thêm ở R1 cho hero tối của trang chủ đã xoá ở R3: trang chủ chốt hướng A, hero nền trắng.)
  */
 const PRIMARY =
   "bg-brand-bold text-fg-inverse shadow-btn-primary hover:bg-brand-bold-hover active:bg-brand-bold-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-brand-bold-disabled disabled:text-fg-inverse disabled:shadow-none"
@@ -39,7 +40,7 @@ const buttonVariants = cva(
     "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border border-transparent whitespace-nowrap outline-none select-none",
     "transition-[background-color,border-color,color,box-shadow] duration-[var(--dur-fast)] ease-standard",
     // DS 5.4: vô hiệu `not-allowed`; đang xử lý và chặn thao tác `wait`.
-    "disabled:not-aria-busy:cursor-not-allowed aria-disabled:not-aria-busy:cursor-not-allowed aria-busy:cursor-wait",
+    "disabled:not-aria-busy:cursor-not-allowed aria-busy:cursor-wait aria-disabled:not-aria-busy:cursor-not-allowed",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     // Đang xử lý: spinner thay icon trái (DS 7.1).
     "[&>[data-slot=spinner]+svg]:hidden",

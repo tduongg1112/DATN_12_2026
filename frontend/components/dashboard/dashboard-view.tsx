@@ -10,6 +10,7 @@ import { DonutChart, type DonutSegment } from "@/components/ds/donut-chart"
 import { InfoList, InfoRow } from "@/components/ds/info-row"
 import { Kpi } from "@/components/ds/kpi"
 import { LineChart } from "@/components/ds/line-chart"
+import { PageHeader } from "@/components/ds/page-header"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { StatusTag, Tag } from "@/components/ds/status-tag"
 import { Button } from "@/components/ui/button"
@@ -23,11 +24,12 @@ import {
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
+  defineTableColumns,
   Table,
   TableBody,
   TableCaption,
   TableCell,
-  TableHead,
+  TableColumnHeads,
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
@@ -35,6 +37,7 @@ import { useApiRequest } from "@/hooks/use-api-request"
 import { dashboardApi } from "@/lib/api/dashboard"
 import {
   formatDateKey,
+  formatDay,
   localTimeZone,
   rangeBounds,
   readRange,
@@ -53,7 +56,7 @@ import type { DashboardOverview } from "@/lib/types/dashboard"
 import type { ResultType } from "@/lib/types/diagnosis"
 import { cn } from "@/lib/utils"
 
-import { RangeBar } from "./range-bar"
+import { CustomRangeFields, RangeSegmented } from "./range-bar"
 
 const RESULT_COLORS: Record<ResultType, DonutSegment["color"]> = {
   DISEASE: "chart-1",
@@ -72,9 +75,10 @@ const CHART_HEIGHT = "h-50 md:h-60"
 
 /**
  * S1 Dashboard (UC07; US-01, US-02; BR-01, 02, 04 → 06, 08, 09; design_system/screens/
- * dashboard.md). Khoảng thời gian nằm trên URL (`?range=` hoặc `?from=&to=`) để quay lại từ
- * S2 vẫn giữ. Đổi khoảng thì tải lại mọi chỉ số cùng lúc (một lần gọi S1, TD-35). Đọc
- * `useSearchParams` nên trang phải bọc `<Suspense>`.
+ * dashboard.md bản 2.1). Khoảng thời gian nằm trên URL (`?range=` hoặc `?from=&to=`) để quay
+ * lại từ S2 vẫn giữ. Đổi khoảng thì tải lại mọi chỉ số cùng lúc (một lần gọi S1, TD-35). Page
+ * header vẽ ở đây vì mô tả và `Segmented` theo URL. Đọc `useSearchParams` nên trang phải bọc
+ * `<Suspense>`.
  */
 export function DashboardView() {
   const router = useRouter()
@@ -113,7 +117,7 @@ export function DashboardView() {
       <div
         aria-busy={reloading}
         className={cn(
-          "grid grid-cols-1 gap-4 transition-opacity duration-[var(--dur-base)] ease-standard lg:gap-6",
+          "grid grid-cols-1 gap-6 transition-opacity duration-[var(--dur-base)] ease-standard md:gap-8",
           reloading && "opacity-60"
         )}
       >
@@ -123,16 +127,75 @@ export function DashboardView() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:gap-6">
-      <RangeBar
-        range={range}
-        bounds={bounds}
-        today={toDateInput(now)}
-        onChange={changeRange}
-        disabled={overview.loading}
+    <>
+      <DashboardHeader
+        description={T.RANGE_SUMMARY(
+          formatDay(bounds.firstDay),
+          formatDay(bounds.lastDay)
+        )}
+        actions={
+          <RangeSegmented
+            range={range}
+            bounds={bounds}
+            onChange={changeRange}
+            disabled={overview.loading}
+          />
+        }
       />
-      {content}
-    </div>
+      <div className="grid grid-cols-1 gap-4 md:gap-6">
+        {range.kind === "custom" && (
+          <CustomRangeFields
+            bounds={bounds}
+            today={toDateInput(now)}
+            onChange={changeRange}
+            disabled={overview.loading}
+          />
+        )}
+        {content}
+      </div>
+    </>
+  )
+}
+
+/**
+ * Page header của S1 (DS 6.5 bản 2.1, P8): tiêu đề L1 "Dashboard", mô tả "Từ dd/MM/yyyy đến
+ * dd/MM/yyyy", `Segmented` khoảng thời gian bên phải. Khung chờ của trang chỉ vẽ tiêu đề.
+ */
+export function DashboardHeader({
+  description,
+  actions,
+}: {
+  description?: string
+  actions?: React.ReactNode
+}) {
+  return (
+    <PageHeader
+      title={T.PAGE_TITLE}
+      description={description}
+      actions={actions}
+    />
+  )
+}
+
+/**
+ * Một nhóm của S1 (DS 8 bản 2.1): tiêu đề L2 `type-section`, cách lưới card bên dưới 16. Các
+ * nhóm cách nhau 32 (24 dưới 768). Card trong nhóm có tiêu đề L3.
+ */
+function Group({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  const id = React.useId()
+  return (
+    <section aria-labelledby={id} className="grid min-w-0 grid-cols-1 gap-4">
+      <h2 id={id} className="m-0 type-section text-fg">
+        {title}
+      </h2>
+      {children}
+    </section>
   )
 }
 
@@ -146,68 +209,77 @@ function DashboardContent({
   const empty = data.diagnoses.total === 0
   return (
     <>
-      <KpiRow data={data} />
-      <div className={PAIR_CLASS}>
-        <Card className="min-w-0 lg:col-span-8">
-          <SectionHeader
-            title={T.DIAGNOSES}
-            action={
-              !empty && (
-                <SeeLink href={dashboardDiagnosesHref(range)}>
-                  {T.SEE_DETAILS}
-                </SeeLink>
-              )
-            }
-          />
-          {empty ? (
-            <EmptyChart />
-          ) : (
-            <LineChart
-              points={data.diagnoses.daily.map((d) => ({
-                key: d.date,
-                value: d.count,
-              }))}
-              label={T.DIAGNOSES}
-              formatKey={(key) => formatDateKey(key)}
-              formatShortKey={(key) => formatDateKey(key, true)}
-              formatValue={T.COUNT_UNIT}
-              formatAxis={formatCount}
-              columns={[T.DAY, T.COUNT]}
-              className={CHART_HEIGHT}
+      <Group title={T.GROUP_OVERVIEW}>
+        <KpiRow data={data} />
+      </Group>
+      <Group title={T.GROUP_ACTIVITY}>
+        <div className={PAIR_CLASS}>
+          <Card className="min-w-0 lg:col-span-8">
+            <SectionHeader
+              title={T.DIAGNOSES}
+              action={
+                !empty && (
+                  <SeeLink href={dashboardDiagnosesHref(range)}>
+                    {T.SEE_DETAILS}
+                  </SeeLink>
+                )
+              }
             />
-          )}
-        </Card>
-        <Card className="min-w-0 lg:col-span-4">
-          <SectionHeader title={T.RESULT_RATIO} />
-          {empty ? (
-            <EmptyChart />
-          ) : (
-            <DonutChart
-              total={data.diagnoses.total}
-              unit={T.UNIT}
-              label={T.RESULT_RATIO}
-              formatCount={formatCount}
-              formatShare={formatRate}
-              columns={[T.COL_RESULT, T.COUNT, "%"]}
-              segments={RESULT_ORDER.map((type) => ({
-                key: type,
-                label: RESULT_STATUS_DISPLAY[type].label,
-                value: data.diagnoses.byResult[type],
-                color: RESULT_COLORS[type],
-                href: dashboardDiagnosesHref(range, { resultType: type }),
-              }))}
-            />
-          )}
-        </Card>
-      </div>
-      <div className={PAIR_CLASS}>
-        <CropCard data={data} range={range} />
-        <ModelCard data={data} range={range} />
-      </div>
-      <div className={PAIR_CLASS}>
-        <TopDiseasesCard data={data} range={range} />
-        <PublishedCard data={data} />
-      </div>
+            {empty ? (
+              <EmptyChart />
+            ) : (
+              <LineChart
+                points={data.diagnoses.daily.map((d) => ({
+                  key: d.date,
+                  value: d.count,
+                }))}
+                label={T.DIAGNOSES}
+                formatKey={(key) => formatDateKey(key)}
+                formatShortKey={(key) => formatDateKey(key, true)}
+                formatValue={T.COUNT_UNIT}
+                formatAxis={formatCount}
+                columns={[T.DAY, T.COUNT]}
+                className={CHART_HEIGHT}
+              />
+            )}
+          </Card>
+          <Card className="min-w-0 lg:col-span-4">
+            <SectionHeader title={T.RESULT_RATIO} />
+            {empty ? (
+              <EmptyChart />
+            ) : (
+              <DonutChart
+                total={data.diagnoses.total}
+                unit={T.UNIT}
+                label={T.RESULT_RATIO}
+                formatCount={formatCount}
+                formatShare={formatRate}
+                columns={[T.COL_RESULT, T.COUNT, "%"]}
+                segments={RESULT_ORDER.map((type) => ({
+                  key: type,
+                  label: RESULT_STATUS_DISPLAY[type].label,
+                  value: data.diagnoses.byResult[type],
+                  color: RESULT_COLORS[type],
+                  href: dashboardDiagnosesHref(range, { resultType: type }),
+                }))}
+              />
+            )}
+          </Card>
+        </div>
+      </Group>
+      <Group title={T.GROUP_CROP_MODEL}>
+        <div className={PAIR_CLASS}>
+          <CropCard data={data} range={range} />
+          <ModelCard data={data} range={range} />
+        </div>
+      </Group>
+      <Group title={T.GROUP_DISEASES}>
+        {/* Hai card chênh chiều cao nhiều: không kéo cao bằng nhau (review v2.1 mục 1, dòng 9). */}
+        <div className={cn(PAIR_CLASS, "lg:items-start")}>
+          <TopDiseasesCard data={data} range={range} />
+          <PublishedCard data={data} />
+        </div>
+      </Group>
     </>
   )
 }
@@ -254,21 +326,29 @@ function KpiRow({ data }: { data: DashboardOverview }) {
   )
 }
 
-/** So với kỳ trước: tăng `success`, giảm `danger`, bằng `neutral` (OQ-65). */
+/** So với kỳ trước: tăng `success`, giảm `danger`, bằng `neutral` (OQ-65). Cho phép xuống dòng trên cột KPI hẹp ở mobile (< 640) để không tràn và không cắt chữ. */
 function Trend({ percent }: { percent: number }) {
+  const wrap =
+    "max-sm:h-auto max-sm:min-h-6 max-sm:py-0.5 max-sm:whitespace-normal [&>span:last-child]:max-sm:whitespace-normal"
   if (percent > 0) {
     return (
-      <StatusTag tone="success">{T.TREND_UP(formatDecimal(percent))}</StatusTag>
+      <StatusTag tone="success" className={wrap}>
+        {T.TREND_UP(formatDecimal(percent))}
+      </StatusTag>
     )
   }
   if (percent < 0) {
     return (
-      <StatusTag tone="danger">
+      <StatusTag tone="danger" className={wrap}>
         {T.TREND_DOWN(formatDecimal(-percent))}
       </StatusTag>
     )
   }
-  return <StatusTag tone="neutral">{T.TREND_SAME(formatDecimal(0))}</StatusTag>
+  return (
+    <StatusTag tone="neutral" className={wrap}>
+      {T.TREND_SAME(formatDecimal(0))}
+    </StatusTag>
+  )
 }
 
 function SectionHeader({
@@ -287,7 +367,9 @@ function SectionHeader({
   return (
     <CardHeader className={cn("flex-wrap gap-y-1", className)}>
       <CardHeading className="flex-[1_1_auto]">
-        <CardTitle>{title}</CardTitle>
+        <CardTitle as="h3" level="subsection">
+          {title}
+        </CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeading>
       {action && <CardAction className="max-md:ml-0">{action}</CardAction>}
@@ -394,7 +476,10 @@ function CropCard({
   )
 }
 
-/** Card "Chất lượng mô hình" [AI]: tỷ lệ "Chưa xác định", thời gian phản hồi, phiên bản. */
+/**
+ * Card "Chất lượng mô hình" [AI]: tỷ lệ "Chưa xác định", thời gian phản hồi, phiên bản. Số liệu
+ * dạng info row (DS 7.9 bản 2.1): nhãn trái, số phải `font-bold`; phiên bản là tag chữ mono.
+ */
 function ModelCard({
   data,
   range,
@@ -407,30 +492,28 @@ function ModelCard({
     <Card className="min-w-0 lg:col-span-4">
       <SectionHeader title={T.MODEL_QUALITY} />
       <InfoList>
-        <InfoRow label={T.UNCERTAIN_RATE} stacked>
+        <InfoRow label={T.UNCERTAIN_RATE} metric>
           {uncertainRate === null ? (
             T.NO_VALUE
           ) : (
             <Link
               href={dashboardDiagnosesHref(range, { resultType: "UNCERTAIN" })}
-              className="rounded-sm font-medium text-fg-brand tabular-nums underline-offset-4 outline-none hover:underline focus-visible:ring-focus-brand"
+              className="rounded-sm text-fg-brand underline-offset-4 outline-none hover:underline focus-visible:ring-focus-brand"
             >
               {formatRate(uncertainRate)}
             </Link>
           )}
         </InfoRow>
-        <InfoRow label={T.AVG_RESPONSE} stacked>
-          <span className="font-medium tabular-nums">
-            {avgResponseMs === null
-              ? T.NO_VALUE
-              : `${formatDecimal(avgResponseMs / 1000)} ${T.SECONDS}`}
-          </span>
+        <InfoRow label={T.AVG_RESPONSE} metric>
+          {avgResponseMs === null
+            ? T.NO_VALUE
+            : `${formatDecimal(avgResponseMs / 1000)} ${T.SECONDS}`}
         </InfoRow>
-        <InfoRow label={T.MODEL_VERSION} stacked>
+        <InfoRow label={T.MODEL_VERSION} metric>
           {modelVersion === null ? (
             T.NO_VALUE
           ) : (
-            <Tag className="max-w-full">
+            <Tag className="max-w-full font-mono">
               <span className="truncate">{modelVersion}</span>
             </Tag>
           )}
@@ -441,6 +524,28 @@ function ModelCard({
 }
 
 const FLUSH_CARD = "min-w-0 gap-0 overflow-hidden p-0 md:p-0"
+
+/** Cột bảng "Bệnh phát hiện nhiều nhất" (DS 7.10 bản 2.1, DS2-27; tiêu đề ẩn "Hạng", P8). */
+const TOP_COLUMNS = defineTableColumns([
+  {
+    key: "rank",
+    header: T.RANK,
+    align: "center",
+    srOnlyHeader: true,
+    className: "w-16",
+  },
+  { key: "name", header: T.DISEASE_NAME, align: "left" },
+  { key: "crop", header: T.CROP, align: "left" },
+  { key: "count", header: T.COUNT, align: "center", className: "w-28" },
+])
+const TOP = TOP_COLUMNS.byKey
+
+/** Cột bảng "Số bệnh đang công khai". */
+const PUBLISHED_COLUMNS = defineTableColumns([
+  { key: "crop", header: T.CROP, align: "left" },
+  { key: "count", header: T.DISEASE_COUNT, align: "center", className: "w-28" },
+])
+const PUB = PUBLISHED_COLUMNS.byKey
 const FLUSH_HEADER = "p-4 md:px-6 md:pt-6"
 
 /** Bảng xếp hạng tối đa 5 bệnh (từ 768); mobile là danh sách thẻ (DS 7.10). */
@@ -470,26 +575,25 @@ function TopDiseasesCard({
             <Table framed={false}>
               <TableCaption>{T.TOP_DISEASES}</TableCaption>
               <TableHeader>
-                <TableRow>
-                  <TableHead className="w-16">
-                    <span className="sr-only">{T.RANK}</span>
-                  </TableHead>
-                  <TableHead>{T.DISEASE_NAME}</TableHead>
-                  <TableHead>{T.CROP}</TableHead>
-                  <TableHead className="text-right">{T.COUNT}</TableHead>
-                </TableRow>
+                <TableColumnHeads columns={TOP_COLUMNS.list} />
               </TableHeader>
               <TableBody>
                 {rows.map((row, i) => (
                   <TableRow
                     key={row.disease.id}
                     clickable
-                    className="relative h-13 has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
+                    className="relative has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
                   >
-                    <TableCell className="text-fg-subtlest tabular-nums">
+                    <TableCell
+                      align={TOP.rank.align}
+                      className="text-fg-subtlest tabular-nums"
+                    >
                       {rank(i)}
                     </TableCell>
-                    <TableCell className="w-full max-w-0">
+                    <TableCell
+                      align={TOP.name.align}
+                      className="w-full max-w-0"
+                    >
                       <Link
                         href={href(row.disease.id)}
                         className="block truncate type-body font-medium text-fg outline-none after:absolute after:inset-0 after:content-['']"
@@ -497,10 +601,13 @@ function TopDiseasesCard({
                         {row.disease.name}
                       </Link>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell
+                      align={TOP.crop.align}
+                      className="whitespace-nowrap"
+                    >
                       {row.crop.name}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
+                    <TableCell align={TOP.count.align} className="tabular-nums">
                       {formatCount(row.count)}
                     </TableCell>
                   </TableRow>
@@ -522,7 +629,7 @@ function TopDiseasesCard({
                     <span className="truncate type-body font-medium text-fg">
                       {row.disease.name}
                     </span>
-                    <span className="truncate type-footnote text-fg-subtlest">
+                    <span className="truncate type-body text-fg-subtlest">
                       {row.crop.name}
                     </span>
                   </span>
@@ -551,25 +658,23 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
       <Table framed={false}>
         <TableCaption>{T.PUBLISHED}</TableCaption>
         <TableHeader>
-          <TableRow>
-            <TableHead>{T.CROP}</TableHead>
-            <TableHead className="text-right">{T.DISEASE_COUNT}</TableHead>
-          </TableRow>
+          <TableColumnHeads columns={PUBLISHED_COLUMNS.list} />
         </TableHeader>
         <TableBody>
           {data.content.publishedByCrop.map((row) => (
             <TableRow key={row.crop.id}>
-              <TableCell className="max-w-0 truncate">
+              <TableCell align={PUB.crop.align} className="max-w-0 truncate">
                 {row.crop.name}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell align={PUB.count.align} className="tabular-nums">
                 {formatCount(row.count)}
               </TableCell>
             </TableRow>
           ))}
-          <TableRow className="bg-surface-subtle font-medium">
-            <TableCell>{T.TOTAL}</TableCell>
-            <TableCell className="text-right tabular-nums">
+          {/* Dòng "Tổng": nền `surface-subtle`, weight 600 (DS 8 bản 2.1). */}
+          <TableRow className="bg-surface-subtle font-bold">
+            <TableCell align={PUB.crop.align}>{T.TOTAL}</TableCell>
+            <TableCell align={PUB.count.align} className="tabular-nums">
               {formatCount(data.content.publishedTotal)}
             </TableCell>
           </TableRow>
@@ -579,40 +684,45 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
   )
 }
 
-/** Khung chờ đúng hình các card (DS 7.15). */
+/** Khung chờ đúng hình (DS 7.15): 4 nhóm, mỗi nhóm có tiêu đề L2 và lưới card như S1. */
 export function DashboardSkeleton() {
+  const heading = <Skeleton className="h-7 w-48" />
   const block = (className: string) => (
     <Card className={cn("min-w-0", className)}>
-      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-6 w-40" />
       <Skeleton className={cn("w-full rounded-md", CHART_HEIGHT)} />
     </Card>
+  )
+  const pair = (
+    <div className={PAIR_CLASS}>
+      {block("lg:col-span-8")}
+      {block("lg:col-span-4")}
+    </div>
   )
   return (
     <div
       role="status"
       aria-live="polite"
-      className="grid grid-cols-1 gap-4 lg:gap-6"
+      className="grid grid-cols-1 gap-6 md:gap-8"
     >
       <span className="sr-only">{T.LOADING}</span>
-      <div
-        className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6"
-        aria-hidden
-      >
-        {[0, 1, 2, 3].map((i) => (
-          <Card key={i} className="min-w-0 gap-3">
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-8 w-1/2" />
-          </Card>
-        ))}
+      <div className="grid grid-cols-1 gap-4" aria-hidden>
+        {heading}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+          {[0, 1, 2, 3].map((i) => (
+            <Card key={i} className="min-w-0 gap-2">
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-8 w-1/2" />
+            </Card>
+          ))}
+        </div>
       </div>
-      <div className={PAIR_CLASS} aria-hidden>
-        {block("lg:col-span-8")}
-        {block("lg:col-span-4")}
-      </div>
-      <div className={PAIR_CLASS} aria-hidden>
-        {block("lg:col-span-8")}
-        {block("lg:col-span-4")}
-      </div>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="grid grid-cols-1 gap-4" aria-hidden>
+          {heading}
+          {pair}
+        </div>
+      ))}
     </div>
   )
 }

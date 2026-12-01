@@ -1,7 +1,7 @@
 # Design — Xem bệnh cây hay gặp (`disease_library`)
 
 > **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), chờ Dương duyệt.** Danh sách màn, câu chữ và hành vi không đổi.
-> **v2.1 (30/11, DS2-21 → DS2-29):** S1 đổi thành trang tổng hợp (thêm nội dung, specs US-05, BR-12 → BR-15); S2, S3 chỉ đổi cách trình bày (khối "Cập nhật v2.1" ở đầu mỗi màn). Bố cục mô tả bên dưới các khối đó vẫn là v2 cho tới khi phiên R2c làm xong.
+> **v2.1 (30/11, DS2-21 → DS2-29; trang chủ chốt hướng A ngày 1/12):** S1 đổi thành trang giới thiệu (thêm nội dung, specs US-05, BR-12, BR-13, BR-15); S2, S3 chỉ đổi cách trình bày (khối "Cập nhật v2.1" ở đầu mỗi màn). Bố cục mô tả bên dưới các khối đó vẫn là v2 cho tới khi phiên R2c làm xong.
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/disease_library.md`. Nguồn nghiệp vụ: `docs/disease_library/specs_disease_library.md`. API: `docs/disease_library/api_disease_library.md`.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 22/11 (OQ-37, OQ-38). Chữ không đánh dấu lấy từ specs hoặc `data_model.md`.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
@@ -10,7 +10,7 @@
 
 | # | Màn hình | Route | Khuôn trang (DS 6.6) | Vai trò | Phục vụ (US/BR) |
 |---|---|---|---|---|---|
-| S1 | Trang chủ tổng hợp (v2.1, DS2-21): khối chẩn đoán nhanh, "Tra cứu gần đây", "Cây cần theo dõi", chuyên mục "Bệnh cây hay gặp" | `/` | Tổng quan | USER, ADMIN | US-01, US-05 · BR-02, 03, 04, 08, 10, 12 → 15 |
+| S1 | Trang chủ (v2.1, DS2-21 hướng A): khối giới thiệu, "Cách hoạt động", chuyên mục "Bệnh cây hay gặp" | `/` | Tổng quan | USER, ADMIN | US-01, US-05 · BR-02, 03, 04, 08, 10, 12, 13, 15 |
 | S2 | Bệnh cây hay gặp ("Xem tất cả") | `/library` | Danh sách | USER, ADMIN | US-02 · BR-01, 05, 11 |
 | S3 | Chi tiết bệnh | `/library/detail?id=<id>` | Chi tiết | USER, ADMIN | US-03, US-04 · BR-06, 07, 09 |
 
@@ -51,30 +51,26 @@ S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-codin
 
 ---
 
-## S1. Trang chủ (v2.1: trang tổng hợp, DS2-21 hướng C)
+## S1. Trang chủ (v2.1: hướng A, DS2-21)
 
-> **Đổi 30/11/2026 (DS2-21, P6; specs US-05, BR-12 → BR-15).** Thay bố cục v2 (page header "Bệnh cây hay gặp" + lưới 7 + 5 gồm thẻ `feature` và danh sách `row`). Làm ở phiên R2c. Hình mẫu: `design_system/web/review_v2.1/mockups/02-trang-chu-huong-C.png`.
+> **Đổi 30/11/2026 (DS2-21, P6), chốt lại 1/12: hướng A** (Dương xem bản hướng C rồi đổi). Hình mẫu: `design_system/web/review_v2.1/mockups/01-trang-chu-huong-A.png`, **bỏ** câu "Bạn đang trồng cây gì?", hàng chip loại cây và thẻ "Ví dụ kết quả" (Dương 1/12; thẻ ví dụ là kết quả giả, chưa có nội dung được duyệt). Specs: US-05, BR-12, BR-13, BR-15 (BR-14 bỏ). Code: `components/library/home-view.tsx`.
 
-- **Mục đích:** người mới biết ngay app làm gì và bắt đầu chẩn đoán; người dùng cũ thấy việc của mình; chuyên mục "Bệnh cây hay gặp" (US-01, US-05).
+- **Mục đích:** người mới biết ngay app làm gì, cách dùng, và bắt đầu chẩn đoán; chuyên mục "Bệnh cây hay gặp" (US-01, US-05).
 - **Bố cục desktop (≥ 1024, khuôn Tổng quan, DS 8 bản 2.1):** không có page header riêng; ba hàng cách nhau 32.
-  1. **Hero:** nền `surface-inverse`, bo 16, padding 32 40, lưới trong hero 7 + 5.
-     - Trái: lời chào ✎ "Chào {tên}," `type-body text-fg-inverse-subtle` (tên lấy từ tài khoản đang đăng nhập); câu chính ✎ "Lá cây có dấu hiệu lạ? Chụp ảnh để biết bệnh." `type-h1 font-bold text-fg-inverse` (thẻ `h1` của trang); mô tả ✎ "Hệ thống nhận diện bệnh trên {n} loại cây, cho biết độ tin cậy và gợi ý hướng xử lý." `type-body-lg text-fg-inverse-subtle` ({n} = số loại cây của L1); dòng 3 bước ✎ "Chọn loại cây" › "Chụp ảnh lá" › "Nhận kết quả" (ô số 20 bo tròn, chữ `type-body text-fg-inverse-subtle`, ngăn bằng `ChevronRight` 16).
-     - Phải: khối nền `surface-inverse-hover`, bo 12, padding 24: tiêu đề ✎ "Bước 1 · Chọn loại cây" `type-subsection text-fg-inverse`; chip loại cây trên nền tối (DS 7.7, chọn một, theo thứ tự L1); nút **Primary trên nền tối** L rộng hết (DS 7.1): đã chọn thì ✎ "Chẩn đoán cây {tên}" → `/diagnose?cropId=<id>`, chưa chọn thì ✎ "Chẩn đoán ngay" → `/diagnose` (BR-12). Đây là nút Primary duy nhất của màn.
-  2. **Hàng cá nhân** (lưới 12, cách 24):
-     - Card ✎ "Tra cứu gần đây" (tiêu đề L2, 8 cột); header phải là link ✎ "Xem lịch sử" + `ArrowRight` 16 → `/history`. 3 dòng (BR-13), dòng cách nhau đường `border-subtlest`, cả dòng bấm được → `/history/detail?id=`. Mỗi dòng: ảnh đã chỉnh 48 bo 8; tiêu đề theo dạng kết quả `type-title` (OQ-43); meta `type-body text-fg-subtlest` "{loại cây} · {tên cây}" (tên cây khi đã gắn); `ResultStatus`; độ tin cậy `type-body font-bold tabular-nums` (làm tròn xuống như `history` S1); thời gian `HH:mm, dd/MM/yyyy` `type-body text-fg-subtlest`.
-     - Card ✎ "Cây cần theo dõi" (tiêu đề L2, 4 cột); header phải là link ✎ "Tất cả" + `ArrowRight` 16 → `/plants` (BR-14). Thẻ: ảnh 16:9 bo 8; tên cây `type-section`; `HealthStatus` cạnh tên; meta như thẻ cây ("{loại cây} · Chẩn đoán gần nhất {dd/MM/yyyy}", `type-body text-fg-subtlest`); nút Secondary Gray M "Chẩn đoán lại" (icon `Camera`) → `/diagnose?plantId=<id>`. Không có cây cần theo dõi: ẩn card, "Tra cứu gần đây" rộng 12 cột.
-     - Chưa có lượt nào (H1 `total = 0`): thay cả hàng bằng khối ✎ "Cách hoạt động": tiêu đề L2 + 3 card 4 cột, mỗi card gồm ô số 40 nền `bg-brand-subtle`, tiêu đề L3 và mô tả `type-body text-fg-subtle` (câu ở mục "Chữ Claude soạn"). Hình: khối giữa của `mockups/01-trang-chu-huong-A.png`.
+  1. **Hero:** card trắng bo 16 (viền `border-line-card`, `shadow-card`), lưới 7 + 5.
+     - Trái (padding 40): tag nổi bật ✎ "Nhận diện bệnh qua ảnh lá"; câu chính ✎ "Chẩn đoán bệnh cây từ một tấm ảnh lá" `type-display` (thẻ `h1` của trang; dưới 768 dùng `type-h1 font-bold`); mô tả ✎ "Chọn loại cây, chụp hoặc tải ảnh lá có dấu hiệu bệnh. Hệ thống nhận diện bệnh, cho biết độ tin cậy và gợi ý hướng xử lý." `type-body-lg text-fg-subtle`; hai nút L: Primary ✎ "Chẩn đoán ngay" (icon `Camera`) → `/diagnose`, Tertiary Gray ✎ "Xem bệnh cây hay gặp" → `/library` (dưới 768 rộng hết); dòng số liệu `type-body text-fg-subtlest`, icon 16: ✎ "{n} loại cây" (L1), ✎ "{n} bệnh trong thư viện" (`total` của L2), ✎ "Kết quả kèm độ tin cậy" (BR-12). Không có "Bạn đang trồng cây gì?" và hàng chip.
+     - Phải (padding 16): ảnh cây bo 12 phủ kín cột (`object-cover`, cao tối thiểu 448). Ảnh trang trí, `alt=""`.
+  2. **"Cách hoạt động"** ✎ (luôn hiện, BR-13): tiêu đề L2 + 3 card 4 cột, mỗi card gồm ô số 40 nền `bg-brand-subtle`, tiêu đề L3 và mô tả `type-body text-fg-subtle` (câu ở mục "Chữ Claude soạn").
   3. **"Bệnh cây hay gặp":** tiêu đề L2 + link "Xem tất cả" (nút Link, `ArrowRight` 16) → `/library`; 4 thẻ `tile` một hàng (BR-15), thứ tự BR-03, tag "Đang phổ biến" như S2. Chưa có bệnh công khai: ẩn cả hàng (BR-10).
-- **Dưới 1024:** một cột theo thứ tự hero → "Tra cứu gần đây" → "Cây cần theo dõi" → "Bệnh cây hay gặp"; chip trong hero cuộn ngang dưới 768; có dock, nội dung chừa 88 ở đáy. Số đo chi tiết ở 768 và 390 chốt khi làm R2c (DS chưa nói, ghi vào DS mục 13 nếu cần quy tắc mới).
-- **Dữ liệu** (bốn request độc lập, không thêm API): L1 `GET /crops` (chip, {n}); H1 `GET /diagnoses?page=1&pageSize=3`; P1 `GET /plants?page=1&pageSize=1`; L2 `GET /diseases?page=1&pageSize=4` (P6; trước là `pageSize=6`, OQ-37).
-- **Trạng thái** (mỗi khối riêng, một khối lỗi không chặn các khối khác):
+- **Dưới 1024:** một cột: chữ của hero, rồi ảnh tỉ lệ 4:3 trong cùng card; "Cách hoạt động" 3 card xếp dọc dưới 768 (3 cột từ 768); thẻ bệnh 2 cột từ 768. Các hàng cách nhau 24 dưới 768. Có dock, nội dung chừa 88 ở đáy.
+- **Ảnh hero:** `frontend/public/images/home-hero.jpg` (1068 × 1600, khoảng 490 KB), thu nhỏ từ ảnh gốc 2832 × 4240 "Man rice paddy work.jpg" trên Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Man_rice_paddy_work.jpg; tác giả Sasin Tipchai, nguồn Pixabay), giấy phép **CC0**, không bắt buộc ghi công. Chọn ngày 1/12 theo yêu cầu "ảnh cây đẹp, nét"; muốn đổi thì thay file cùng tên.
+- **Dữ liệu** (hai request độc lập, không thêm API): L1 `GET /crops` (lấy {n} loại cây); L2 `GET /diseases?page=1&pageSize=4` (4 thẻ, `total` cho dòng số liệu; P6, trước là `pageSize=6`, OQ-37).
+- **Trạng thái:**
 
   | Khối | Đang tải | Rỗng | Lỗi |
   |---|---|---|---|
-  | Hero (L1) | Chip skeleton cao 40; câu mô tả là khung chờ một dòng | — | Thay hàng chip bằng `message` và nút Secondary Gray S "Thử lại"; nút chính là "Chẩn đoán ngay" |
-  | "Tra cứu gần đây" (H1) | 3 dòng skeleton đúng hình | Khối "Cách hoạt động" (BR-13) | `ErrorState` cỡ nhỏ trong card, nút "Thử lại" |
-  | "Cây cần theo dõi" (P1) | Card skeleton đúng hình | Ẩn card (BR-14) | `ErrorState` cỡ nhỏ trong card, nút "Thử lại" |
-  | "Bệnh cây hay gặp" (L2) | 4 thẻ skeleton | Ẩn hàng (BR-10) | `ErrorState` cỡ nhỏ, nút "Thử lại" |
+  | Hero, dòng số liệu (L1, L2) | Khung chờ một dòng ở chỗ số liệu | Số bằng 0 thì bỏ mục đó | Bỏ mục số liệu lỗi; "Kết quả kèm độ tin cậy" vẫn hiện |
+  | "Bệnh cây hay gặp" (L2) | 4 thẻ skeleton | Ẩn hàng (BR-10) | `ErrorState`, nút "Thử lại" |
   | Mất mạng | `OfflineBanner`; dữ liệu đã tải vẫn hiện | | "Đang ngoại tuyến." |
 
 - Trạng thái rỗng cũ của S1 (✎ "Thư viện bệnh đang được cập nhật." + nút "Chẩn đoán bằng hình ảnh") **không còn dùng** từ v2.1: trang chủ luôn có hero.
@@ -148,7 +144,7 @@ Kết quả chẩn đoán, lịch sử ── "Xem chi tiết bệnh" ──► 
 
 ## Chữ Claude soạn (OQ-38, duyệt 22/11)
 
-**v2.1, trang chủ hướng C (Dương duyệt 30/11 theo đề xuất review v2.1 mục 7):** "Chào {tên}," · "Lá cây có dấu hiệu lạ? Chụp ảnh để biết bệnh." · "Hệ thống nhận diện bệnh trên {n} loại cây, cho biết độ tin cậy và gợi ý hướng xử lý." · "Chọn loại cây", "Chụp ảnh lá", "Nhận kết quả" (dòng 3 bước) · "Bước 1 · Chọn loại cây" · "Chẩn đoán cây {tên}", "Chẩn đoán ngay" · "Tra cứu gần đây", "Xem lịch sử" · "Cây cần theo dõi", "Tất cả" · khối "Cách hoạt động": "Chọn loại cây" / "Chọn đúng loại cây giúp kết quả chính xác hơn."; "Chụp hoặc tải ảnh lá" / "Một lá rõ nét, đủ sáng, trên nền đơn giản."; "Nhận kết quả và hướng xử lý" / "Lưu vào cây trồng của tôi để theo dõi tiếp." Câu của hướng A không dùng.
+**v2.1, trang chủ hướng A (Dương chọn hướng A ngày 1/12, câu theo review v2.1 mục 7 phần "Hướng A" và hình 01):** "Nhận diện bệnh qua ảnh lá" · "Chẩn đoán bệnh cây từ một tấm ảnh lá" · "Chọn loại cây, chụp hoặc tải ảnh lá có dấu hiệu bệnh. Hệ thống nhận diện bệnh, cho biết độ tin cậy và gợi ý hướng xử lý." · "Chẩn đoán ngay" · "Xem bệnh cây hay gặp" · "{n} loại cây", "{n} bệnh trong thư viện", "Kết quả kèm độ tin cậy" · khối "Cách hoạt động": "Chọn loại cây" / "Chọn đúng loại cây giúp kết quả chính xác hơn."; "Chụp hoặc tải ảnh lá" / "Một lá rõ nét, đủ sáng, trên nền đơn giản."; "Nhận kết quả và hướng xử lý" / "Lưu vào cây trồng của tôi để theo dõi tiếp." **Không dùng:** "Bạn đang trồng cây gì?", "Ví dụ kết quả" (Dương 1/12) và toàn bộ câu riêng của hướng C ("Chào {tên},", "Lá cây có dấu hiệu lạ? …", "Tra cứu gần đây", "Xem lịch sử", "Cây cần theo dõi", "Tất cả", "Bước 1 · Chọn loại cây", "Chẩn đoán cây {tên}").
 
 "Nguy hại thấp", "Nguy hại trung bình", "Nguy hại cao" · "Thông tin bệnh" (tiêu đề S3) · "Tìm theo tên bệnh" (nhãn ẩn của ô tìm) · "Xoá nội dung tìm kiếm" · "Xem thêm" · "Thư viện bệnh đang được cập nhật." (S1 rỗng) · nút "Xem tất cả" ở S3 khi không tìm thấy · "Chẩn đoán cây của bạn" chọn sẵn loại cây của bệnh (`?cropId=`).
 
@@ -158,6 +154,7 @@ Kết quả chẩn đoán, lịch sử ── "Xem chi tiết bệnh" ──► 
 - **Tải dữ liệu:** hook `useApiRequest` (`frontend/hooks/use-api-request.ts`) huỷ request cũ khi đổi bộ lọc và giữ danh sách cũ (làm mờ) trong lúc tải lại.
 - **Chữ chỉ dành cho trình đọc màn hình** (ghi ở OQ-38): tên nhóm chip "Lọc theo loại cây"; nút ảnh nhỏ dùng chú thích ảnh, không có chú thích thì "<tên bệnh> – ảnh n".
 - **Màn "Xem trước" của `catalog`** dựng bằng `DiseaseDetailContent` ở chế độ `preview` (nút và liên kết không bấm được, nút chính không dính đáy), nên tự theo bố cục mới.
+- **R2c, bản 2.1 (1/12):** trang chủ ở `components/library/home-view.tsx` (thay `home-highlights.tsx`, đã xoá), hướng A; ảnh hero là thẻ `img` (`fetchPriority="high"`), không dùng `next/image` (fe-coding-rules mục 3). Bản hướng C dựng trước đó trong cùng phiên (hero tối, "Tra cứu gần đây", "Cây cần theo dõi") đã bỏ. Bỏ kiểu thẻ `feature` và câu "Thư viện bệnh đang được cập nhật." (hết chỗ dùng); `HOME_CARD_COUNT` = 4. S3: cột phải chỉ dính khi vừa khung nhìn qua hook dùng chung `hooks/use-fits-viewport.ts` (cũng dùng ở kết quả chẩn đoán); breadcrumb truyền qua shell trong `app/(user)/library/detail/page.tsx`. Mục `row` (bệnh liên quan) tên L3, loại cây 14.
 
 ## Checklist (DS mục 11)
 
