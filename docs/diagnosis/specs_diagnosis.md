@@ -8,7 +8,7 @@
 - Chức năng lõi của hệ thống. Người dùng chụp hoặc tải ảnh cây lên và chỉnh sửa cơ bản. Hệ thống nhận dạng bệnh bằng mô hình AI, hiển thị kết quả kèm độ tin cậy, thông tin bệnh và hướng xử lý, đồng thời lưu vào lịch sử tra cứu. *(C4 Bảng 4.3)*
 - Vai trò: `USER`, và `ADMIN` vì ADMIN kế thừa chức năng USER (OQ-22). AI service là thành phần bên trong hệ thống, không phải tác nhân. *(C4 4.2.2)*
 - Phụ thuộc: `auth`, `catalog` (cần `model_labels`, `diseases`, `crops`), AI service. Liên quan: `history`, `my_plants`, `disease_library` (trang chi tiết bệnh).
-- Mô hình là **bộ phân loại đóng**: luôn chọn 1 trong N lớp, kể cả khi ảnh không phải lá. Vì vậy cần ngưỡng độ tin cậy và dạng kết quả "Chưa xác định". *(C4 sau Bảng 4.3; FL)*
+- Mô hình là **bộ phân loại đóng**: luôn chọn 1 trong N lớp, kể cả khi ảnh không phải lá. Vì vậy cần ngưỡng độ tin cậy và dạng kết quả "Chưa xác định". *(C4 sau Bảng 4.3; FL)* Đo 01/12: ngưỡng không đủ, 63% lượt ảnh không phải cây vẫn vượt 0.9, nên thêm lớp lọc ảnh trước mô hình (BR-28, `docs/image_gate_plan.md`).
 
 ## 2. User stories
 | Mã | User story | Nguồn | Ưu tiên |
@@ -43,6 +43,7 @@
 | BR-10 | [AI] AI không phản hồi trong 15 giây hoặc báo lỗi: thông báo "Hệ thống đang bận, vui lòng thử lại sau", giữ ảnh để thử lại, đặt lượt là `FAILED` và ghi `completed_at`. Thời gian chờ để trong cấu hình | C4 10.1 ("define sau"); ERD 7.4 |
 | BR-11 | Tra từng `class_code` trong `model_labels` (`is_active = true`). Có mã không tìm thấy thì coi là lỗi cấu hình: `FAILED`, ghi log mức ERROR và tạo thông báo trong ứng dụng cho mọi ADMIN, không gửi trùng cho cùng một `class_code` | ERD 6.5, 7.4; OQ-26 |
 | BR-12 | [AI] Xác định dạng kết quả (Bảng 4.4): xác suất hạng 1 < ngưỡng thì `UNCERTAIN`; nhãn hạng 1 là `HEALTHY` thì `HEALTHY`; còn lại `DISEASE`. **Một ngưỡng chung** cho mọi loại cây, để trong cấu hình; giá trị 0.9 theo model card cho bản build (OQ-68, 26/11), ngưỡng cuối cùng nhóm chốt sau | C4 bước 11, Bảng 4.4; ERD 6.5; OQ-06; OQ-68 |
+| BR-28 | [AI] **Lớp lọc ảnh** chạy trong AI service, trước mô hình bệnh: ảnh không phải lá cây (người, con vật, đồ vật, giấy tờ…, kể cả quả, thân, hoa của đúng loại cây) bị từ chối, không chẩn đoán. Hiển thị và lưu như AI từ chối ảnh: lượt `FAILED`, không vào lịch sử, câu "Ảnh chưa phân tích được. Hãy chụp lại một lá rõ nét, đủ sáng." (`AI_IMAGE_REJECTED`). Chỉ kiểm tra "có phải lá không", không kiểm tra lá đúng loại cây đã chọn | OQ-86, OQ-87, OQ-88 (Dương chốt 02/12); TD-43 |
 | BR-13 | Trong **một giao dịch**: ghi các dòng `diagnosis_predictions` theo số dự đoán AI trả (tối đa 3, `rank_no` 1..n; cây ít hơn 3 lớp thì ít dòng hơn, BR-09, OQ-69), đặt `status = COMPLETED`, `result_type`, `model_version`, `inference_ms`, `completed_at` | ERD 6.5, 7.4 |
 | BR-14 | Lượt chẩn đoán được **tự động lưu vào lịch sử tra cứu** với mọi dạng kết quả | C4 bước 13, 12c |
 
@@ -97,6 +98,7 @@
 | OQ-15 | Đã chốt: hệ thống gợi ý, người dùng xác nhận | BR-26, BR-27 |
 | OQ-22 | Đã chốt: ADMIN dùng được chẩn đoán | Mục 1 |
 | OQ-26 | Đã chốt: log ERROR và thông báo cho mọi ADMIN | BR-11 |
+| OQ-86 → OQ-88 [AI] | Đã chốt 02/12: lớp lọc CLIP chạy cục bộ, không dùng Gemini; ảnh bị chặn dùng câu `AI_IMAGE_REJECTED` có sẵn; chặn cả quả, thân, hoa | BR-28 |
 | OQ-12 | Đã chốt: bỏ đồng ý chia sẻ ảnh | Không ảnh hưởng luồng chẩn đoán |
 | DC-05, DC-06 | Đã chốt theo `data_model.md` | Mục 4 |
 | TD-01, TD-04 | Đã chốt: AWS S3; AI mock trong backend (vị trí mã AI service hoãn) | Mục 6 |
@@ -118,3 +120,4 @@ Ngoài phạm vi specs này (Could): DIAG-08 heatmap (phụ thuộc phần diễ
 | 20/11/2026 | 0.2 | Build-first: áp OQ-05, 06, 07, 12, 14, 15, 22, 26, DC-05, DC-06, TD-01, TD-04. Sửa US-04, BR-09, BR-11, BR-12, BR-26, BR-27. Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | OQ-05 đổi: chọn loại cây bắt buộc. Sửa US-04, BR-07, BR-09, mục 4 (`crop_id` NOT NULL), mục 7 | Claude theo quyết định của Dương |
 | 30/11/2026 | 0.4 | Khớp sau `cea1a47`: BR-12 ngưỡng 0.9 (OQ-68); BR-13 ghi n dòng dự đoán theo BR-09 (OQ-69) | Claude theo quyết định của Dương |
+| 02/12/2026 | 0.6 | Thêm BR-28 lớp lọc ảnh (OQ-86 → OQ-88, TD-43); mục 1 ghi số đo ngưỡng | Claude theo quyết định của Dương |

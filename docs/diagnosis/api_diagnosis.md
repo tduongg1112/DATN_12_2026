@@ -117,7 +117,7 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
   | 400 | `CROP_NOT_FOUND` | `cropId` không có hoặc loại cây đang ẩn | ✎ "Vui lòng chọn loại cây" + `errors: [{ field: "cropId", … }]` | BR-07 |
   | 400 | `INVALID_IMAGE_TYPE` / `IMAGE_TOO_LARGE` | Thiếu ảnh hoặc không phải JPG/PNG (`INVALID_IMAGE_TYPE`); quá 10 MB (`IMAGE_TOO_LARGE`, kể cả tệp quá giới hạn cứng 20 MB bị chặn ngay khi nhận) | "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB" | BR-04 |
   | 503 | `AI_UNAVAILABLE` | AI quá 15 giây, báo lỗi, trả sai hợp đồng, hoặc nhãn hạng 1..n không có trong danh mục (BR-11). Lượt chuyển `FAILED`, có `completed_at` | "Hệ thống đang bận, vui lòng thử lại sau" | BR-10, 11 |
-  | 422 | `AI_IMAGE_REJECTED` | AI từ chối ảnh (400/422: ảnh hỏng, loại cây không hỗ trợ). Lượt chuyển `FAILED` | ✎ "Ảnh chưa phân tích được. Hãy chụp lại một lá rõ nét, đủ sáng." | BR-10 (mở rộng) |
+  | 422 | `AI_IMAGE_REJECTED` | AI từ chối ảnh (400/422: ảnh hỏng, loại cây không hỗ trợ, hoặc lớp lọc ảnh chặn vì ảnh không phải lá, BR-28: AI trả `detail.code = NOT_A_LEAF`). Lượt chuyển `FAILED` | ✎ "Ảnh chưa phân tích được. Hãy chụp lại một lá rõ nét, đủ sáng." | BR-10 (mở rộng) |
 
 - **Thử lại sau lỗi (TD-26):** frontend giữ ảnh và gọi lại D1, tạo một lượt mới. Lượt `FAILED` cũ được giữ để thống kê, không hiện ở lịch sử (OQ-23).
 - **Nhãn lạ (BR-11, OQ-26):** ghi log mức ERROR kèm `class_code`, rồi tạo thông báo trong ứng dụng cho mọi ADMIN. Không gửi trùng cho cùng một `class_code`. Cách làm: TD-25. Nội dung thông báo ✎:
@@ -197,3 +197,4 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 | 23/11/2026 | 0.4 | Thêm trường `plant` vào `DiagnosisResult` (feature `history`, `api_history.md` D2) | Claude |
 | 23/11/2026 | 0.3 | Code xong (build-first): làm tròn xác suất trước khi so ngưỡng, `class_code` trùng là sai hợp đồng, mục "Ghi chú cài đặt", nợ kỹ thuật N4, N5 | Claude |
 | 30/11/2026 | 0.6 | Khớp code sau `cea1a47`: bảng request D1 thêm `plantId`; số dự đoán theo OQ-69 (bỏ ví dụ dữ liệu mẫu cũ); TD-26 ghi mặc định 0.9 | Claude |
+| 02/12/2026 | 0.7 | `AI_IMAGE_REJECTED` gồm cả ảnh bị lớp lọc của AI service chặn (BR-28, OQ-87). Backend và frontend không đổi | Claude theo quyết định của Dương |

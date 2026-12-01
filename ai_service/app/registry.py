@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import torch
+from PIL import Image
 
 from .plantxmamba import PlantXMamba
 from .preprocess import decode_image, to_tensor
@@ -110,7 +111,15 @@ class ModelRegistry:
         """Softmax trên mọi lớp của cây đó, trả `min(top_k, số lớp)` dự đoán giảm dần (OQ-69)."""
         crop = self.get(crop_code)
         started = time.perf_counter()
-        x = to_tensor(decode_image(image), crop.input_cfg)
+        return self._predict(crop, decode_image(image), top_k, started)
+
+    def predict_image(self, crop_code: str, image: Image.Image, top_k: int) -> PredictResult:
+        """Như `predict` với ảnh đã giải mã (`/predict` giải mã một lần cho cả lớp lọc và mô hình)."""
+        crop = self.get(crop_code)
+        return self._predict(crop, image, top_k, time.perf_counter())
+
+    def _predict(self, crop: CropModel, image: Image.Image, top_k: int, started: float) -> PredictResult:
+        x = to_tensor(image, crop.input_cfg)
         probs = crop.predict_tensor(x)[0]
         k = min(top_k, len(crop.class_names))
         values, indices = torch.topk(probs, k)
