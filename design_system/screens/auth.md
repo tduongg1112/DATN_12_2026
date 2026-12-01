@@ -1,7 +1,7 @@
 # Design — Xác thực tài khoản (`auth`)
 
 > **Trạng thái:** REVIEWED (build-first 21/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), chờ Dương duyệt.** Danh sách màn, câu chữ và hành vi không đổi.
-> **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/auth.md`. Nguồn nghiệp vụ: `docs/auth/specs_auth.md`; API: `docs/auth/api_auth.md`.
+> **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/auth.md`. Nguồn nghiệp vụ: `docs/auth/specs_auth.md`; API: `docs/auth/api_auth.md`.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 21/11 (`open_questions.md` OQ-31 → OQ-35).
 
 ## Danh sách màn hình
@@ -155,7 +155,7 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 
 | Màn | File | Thể hiện (DS 7.14, 5.2) | Câu |
 |---|---|---|---|
-| Trang không tồn tại | `app/not-found.tsx` | Nền `canvas`, `EmptyState` cả trang: minh hoạ `not-found.png` 160, câu chính, nút Primary | "Không tìm thấy trang." · nút "Về trang chủ" (OQ-30, chờ duyệt) |
+| Trang không tồn tại | `app/not-found.tsx` | Nền `canvas`, `EmptyState` cả trang: minh hoạ `not-found.png` 160, câu chính, nút Primary. Bọc `RequireAuth`: chưa đăng nhập thì chuyển tới `/login` như mọi trang khác (BR-01, Dương chốt 29/11) | "Không tìm thấy trang." · nút "Về trang chủ" (OQ-30, chờ duyệt) |
 | Lỗi không lường trước | `app/error.tsx` | Nền `canvas`, `ErrorState` giữa vùng nội dung, nút "Thử lại" | "Đã có lỗi xảy ra, vui lòng thử lại sau" (`CLIENT_ERRORS.INTERNAL_ERROR`, OQ-29) |
 | Không có quyền (USER mở trang quản trị) | `lib/auth/require-auth.tsx` | Nền `canvas`, `EmptyState` cả trang; DS 5.2 không có minh hoạ riêng nên dùng phương án dự phòng: icon `ShieldAlert` trong ô tròn 64; nút Primary | "Bạn không có quyền truy cập trang này." · "Về trang chủ" (OQ-30) |
 | Đang kiểm tra phiên (mọi trang cần đăng nhập) | `lib/auth/require-auth.tsx` | Nền `canvas`, `PageSkeleton` với padding khung trang (16 / 24 / 32) | Nhãn ẩn "Đang kiểm tra phiên đăng nhập" |

@@ -51,7 +51,7 @@ So sánh `api_`, `database_design_`, `test_case_`, `test_plan_` và `design_syst
 - **Mỗi endpoint** truy vết được về US hoặc BR. Request và response đủ trường. Có phân quyền. Mã lỗi khớp phần ngoại lệ.
 - **Database design**: chỉ dùng bảng và cột có trong `data_model.md`. Không dùng cột đang ⚠ khi chưa có quyết định.
 - **Test case**: mỗi BR có ít nhất 1 TC. Mỗi luồng thay thế và mỗi ngoại lệ có TC. Có TC về phân quyền và TC biên. Tuân thủ `.claude/rules/tester/testing-rules.md`.
-- **Màn hình** (`design_system/screens/$0.md`): mỗi màn hình có khuôn trang và đủ trạng thái theo `design_system/DESIGN_SYSTEM_WEB.md` mục 6.6 và 7.12–7.15, truy vết được về US hoặc BR.
+- **Màn hình** (`design_system/screens/$0.md`): mỗi màn hình có khuôn trang và đủ trạng thái theo `design_system/web/DESIGN_SYSTEM_WEB.md` mục 6.6 và 7.12–7.15, truy vết được về US hoặc BR.
 
 ## Chế độ `impl` (bước 11)
 

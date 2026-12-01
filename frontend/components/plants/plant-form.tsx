@@ -3,7 +3,12 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
-import { FormError, TextareaField, TextField } from "@/components/ds/field"
+import {
+  DateTextField,
+  FormError,
+  TextareaField,
+  TextField,
+} from "@/components/ds/field"
 import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { ImagePicker } from "@/components/ds/image-picker"
 import { notify } from "@/components/ds/toast"
@@ -167,12 +172,13 @@ export function PlantForm({ mode }: { mode: Mode }) {
                   value={values.cropId}
                   onChange={(id) => set("cropId", id)}
                   invalid={Boolean(errors.cropId)}
+                  size="choice"
                 />
               </div>
             ) : (
               <div className="flex gap-2" aria-hidden>
                 {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-8 w-24 rounded-full" />
+                  <Skeleton key={i} className="h-10 w-24 rounded-full" />
                 ))}
               </div>
             )}
@@ -180,14 +186,13 @@ export function PlantForm({ mode }: { mode: Mode }) {
               {fieldMessage("cropId")}
             </FieldError>
           </Field>
-          <TextField
+          <DateTextField
             id="plant-date"
-            type="date"
             label={T.PLANTED_DATE}
             value={values.plantedDate}
             max={today}
             error={errors.plantedDate}
-            onChange={(e) => set("plantedDate", e.target.value)}
+            onValueChange={(value) => set("plantedDate", value)}
             className="md:max-w-50"
           />
           <ImagePicker

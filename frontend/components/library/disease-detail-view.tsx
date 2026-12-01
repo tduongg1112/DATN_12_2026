@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
+import { useFitsViewport } from "@/hooks/use-fits-viewport"
 import { libraryApi } from "@/lib/api/library"
 import {
   DETAIL_SECTIONS,
@@ -41,7 +42,12 @@ export function DiseaseDetailView() {
   )
 
   // Thiếu id, id sai, hoặc bệnh không còn công khai (BR-01) đều coi là không tìm thấy.
-  if (id === null || error?.status === 404 || error?.status === 400) {
+  // Rẽ nhánh theo `code`, không theo status (fe-coding-rules mục 5).
+  if (
+    id === null ||
+    error?.code === "DISEASE_NOT_FOUND" ||
+    error?.code === "VALIDATION_ERROR"
+  ) {
     return (
       <Card>
         <EmptyState
@@ -63,9 +69,11 @@ export function DiseaseDetailView() {
  * trước của quản trị (catalog BR-07, OQ-58), nên xem trước đúng như người dùng sẽ thấy.
  * `preview`: nút và liên kết không bấm được, nút chính không dính đáy.
  *
- * Bố cục (DS 8, design_system/screens/disease_library.md S3): lưới 8 + 4; cột phải dính khi
- * cuộn. Dưới 1024: một cột, hàng thông tin nằm trong card tên; dưới 768 nút chính dính đáy
- * ngay trên dock.
+ * Bố cục (DS 8 bản 2.1, design_system/screens/disease_library.md S3): lưới 8 + 4. Trái: ảnh,
+ * card tên (tên `type-h2 font-bold`, mô tả `type-body-lg`), card nội dung (4 mục BR-06, tiêu đề
+ * L2 cách nhau 32, đoạn `type-body-lg`). Phải: card thông tin có nút chính, card "Các bệnh liên
+ * quan"; cột phải chỉ dính khi vừa khung nhìn (DS 6.5). Dưới 1024: một cột, hàng thông tin nằm
+ * trong card tên; dưới 768 nút chính dính đáy ngay trên dock.
  */
 export function DiseaseDetailContent({
   disease,
@@ -83,20 +91,21 @@ export function DiseaseDetailContent({
   ]
   const visibleSections = sections.filter((s) => s.text)
   const hasRelated = disease.related.length > 0
+  const [asideRef, sticky] = useFitsViewport<HTMLElement>()
 
   return (
     <div
       className={cn(
         "grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
-        // Mobile: chừa chỗ cho nút "Chẩn đoán cây của bạn" dính đáy (cao 40 + cách 16).
-        !preview && "pb-14 md:pb-0"
+        // Mobile: chừa chỗ cho nút "Chẩn đoán cây của bạn" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+        !preview && "pb-16 md:pb-0"
       )}
     >
       <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">
         <Gallery disease={disease} />
         <Card>
           <div className="grid gap-1">
-            <h2 className="m-0 type-h3 text-fg">{disease.name}</h2>
+            <h2 className="m-0 type-h2 font-bold text-fg">{disease.name}</h2>
             {disease.pathogen && (
               <p className="m-0 type-body text-fg-subtle">
                 {DETAIL_SECTIONS.PATHOGEN}: <i>{disease.pathogen}</i>
@@ -104,7 +113,7 @@ export function DiseaseDetailContent({
             )}
           </div>
           {disease.summary && (
-            <p className="m-0 type-body text-fg">{disease.summary}</p>
+            <p className="m-0 type-body-lg text-fg">{disease.summary}</p>
           )}
           <div className="grid gap-4 lg:hidden">
             <DiseaseInfo disease={disease} />
@@ -117,11 +126,11 @@ export function DiseaseDetailContent({
         </Card>
         {visibleSections.length > 0 && (
           // Các mục BR-06 gộp một card, tách bằng khoảng trắng (DS mục 1; Dương chốt 26/11).
-          <Card className="gap-6">
+          <Card className="gap-8">
             {visibleSections.map((section) => (
-              <section key={section.title} className="grid gap-2">
-                <h3 className="m-0 type-h4 text-fg">{section.title}</h3>
-                <p className="m-0 type-body whitespace-pre-line text-fg">
+              <section key={section.title} className="grid gap-4">
+                <h3 className="m-0 type-section text-fg">{section.title}</h3>
+                <p className="m-0 type-body-lg whitespace-pre-line text-fg">
                   {section.text}
                 </p>
               </section>
@@ -140,7 +149,13 @@ export function DiseaseDetailContent({
         </p>
       </div>
 
-      <aside className="hidden lg:sticky lg:top-20 lg:col-span-4 lg:grid lg:gap-6">
+      <aside
+        ref={asideRef}
+        className={cn(
+          "hidden lg:col-span-4 lg:grid lg:gap-6",
+          sticky && "lg:sticky lg:top-[calc(var(--size-topbar)+24px)]"
+        )}
+      >
         <Card>
           <DiseaseInfo disease={disease} stacked />
           <DiagnoseButton disease={disease} preview={preview} />
@@ -266,7 +281,7 @@ function RelatedCard({
   return (
     <Card className={className} inert={inert}>
       <CardHeader>
-        <CardTitle as="h3">{DETAIL_SECTIONS.RELATED}</CardTitle>
+        <CardTitle level="section" as="h3">{DETAIL_SECTIONS.RELATED}</CardTitle>
       </CardHeader>
       <ul className="m-0 grid list-none p-0">
         {items.map((item) => (
@@ -294,8 +309,9 @@ export function DiseaseDetailSkeleton() {
       <div className="grid gap-4 lg:col-span-8 lg:gap-6">
         <Skeleton className="aspect-video rounded-xl" />
         <Card className="gap-3">
-          <Skeleton className="h-8 w-2/3" />
-          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-10 w-2/3" />
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-6 w-full" />
         </Card>
         <Card className="gap-3">
           <Skeleton className="h-7 w-1/3" />

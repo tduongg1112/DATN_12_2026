@@ -15,9 +15,10 @@ const STRETCHED_LINK =
   "outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
 
 /**
- * Thẻ cây (BR-01; thẻ có ảnh DS 7.8; design_system/screens/my_plants.md S1): card bấm được,
- * padding 16; ảnh đại diện 16:9 bo 8, tình trạng ở góc trái trên ảnh; tên `type-title`;
- * dòng meta loại cây · ngày chẩn đoán gần nhất.
+ * Thẻ cây (BR-01; thẻ có ảnh DS 7.8 bản 2.1; design_system/screens/my_plants.md S1): card bấm
+ * được, padding 12; ảnh đại diện 16:9 bo 8, tình trạng ở góc trái trên ảnh; phần chữ lùi vào
+ * 4: tên cây L2 `type-section`, meta 14 `text-fg-subtlest` loại cây · ngày chẩn đoán gần nhất.
+ * Không có dòng nhắc việc (P7: P1 không có dữ liệu nhắc việc).
  */
 export function PlantCard({ plant }: { plant: PlantCardData }) {
   const meta = [
@@ -31,13 +32,13 @@ export function PlantCard({ plant }: { plant: PlantCardData }) {
   return (
     <Card
       interactive
-      className="relative h-full gap-2 p-4 md:p-4 has-[a:focus-visible]:ring-focus-brand"
+      className="relative h-full gap-3 p-3 md:p-3 has-[a:focus-visible]:ring-focus-brand"
     >
       <CoverImage
         src={plant.avatarUrl}
         alt=""
         iconSize={48}
-        className="mb-2 aspect-video rounded-md"
+        className="aspect-video rounded-md"
       >
         {/* Đặt trên ảnh chỉ tag có nền riêng (DS 5.3). */}
         <HealthStatus
@@ -45,12 +46,14 @@ export function PlantCard({ plant }: { plant: PlantCardData }) {
           className="absolute top-3 left-3"
         />
       </CoverImage>
-      <h2 className="m-0 truncate type-title text-fg">
-        <Link href={plantDetailHref(plant.id)} className={STRETCHED_LINK}>
-          {plant.name}
-        </Link>
-      </h2>
-      <p className="m-0 type-footnote text-fg-subtlest">{meta}</p>
+      <div className="grid gap-1 px-1 pb-1">
+        <h2 className="m-0 truncate type-section text-fg">
+          <Link href={plantDetailHref(plant.id)} className={STRETCHED_LINK}>
+            {plant.name}
+          </Link>
+        </h2>
+        <p className="m-0 type-body text-fg-subtlest">{meta}</p>
+      </div>
     </Card>
   )
 }

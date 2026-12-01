@@ -35,12 +35,13 @@ const IMAGE_ERROR_CODES = new Set(["INVALID_IMAGE_TYPE", "IMAGE_TOO_LARGE"])
  * một cột tối đa 720, hai card xếp dọc cách nhau 24.
  */
 export function ProfileView() {
-  const { profile, profileStatus, reloadProfile } = useAuth()
+  const { profile, profileStatus, profileError, reloadProfile } = useAuth()
 
   if (profileStatus === "error") {
     return (
       <ErrorState
-        message={CLIENT_ERRORS.INTERNAL_ERROR}
+        // screens/auth.md S4 "Lỗi tải": `message` của lỗi (vd mất mạng).
+        message={profileError ?? CLIENT_ERRORS.INTERNAL_ERROR}
         onRetry={() => void reloadProfile()}
       />
     )
@@ -127,7 +128,7 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Thông tin cá nhân</CardTitle>
+        <CardTitle level="section">Thông tin cá nhân</CardTitle>
       </CardHeader>
       <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
         <div className="grid gap-1">
@@ -246,7 +247,7 @@ function ChangePasswordCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Đổi mật khẩu</CardTitle>
+        <CardTitle level="section">Đổi mật khẩu</CardTitle>
       </CardHeader>
       <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
         <PasswordField

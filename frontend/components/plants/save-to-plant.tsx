@@ -26,16 +26,25 @@ import { PlantFollowUps } from "./reminder-sheets"
 
 /**
  * "Lưu vào cây trồng của tôi" trên màn kết quả chẩn đoán và chi tiết lịch sử (diagnosis
- * BR-22, 23; history BR-06; design/screens/my_plants.md S5). Lượt đã gắn cây thì hiện dòng
+ * BR-22, 23; history BR-06; design_system/screens/my_plants.md S5). Lượt đã gắn cây thì hiện dòng
  * "Đã lưu vào hồ sơ cây {tên}" có liên kết. `plantLink` là kết quả gắn ngay lúc chẩn đoán
  * từ hồ sơ cây (D1). Sau khi gắn: hỏi "Cây đã khỏi bệnh?" rồi "Gợi ý lịch nhắc" nếu có.
  */
 export function SaveToPlant({
   result,
   plantLink = null,
+  label = T.SAVE_TO_PLANT,
+  size,
+  className,
 }: {
   result: DiagnosisResult
   plantLink?: PlantLink | null
+  /** Chữ nút; bản rút gọn `SAVE_TO_PLANT_SHORT` khi nút chỉ rộng nửa card (v2.1, P4). */
+  label?: string
+  /** Cỡ nút (DS 4.3); hàng nút của card kết quả dùng `lg`. */
+  size?: "md" | "lg"
+  /** Lớp cho nút hoặc dòng "Đã lưu…" (vd `w-full` trong hàng nút của card kết quả). */
+  className?: string
 }) {
   const [linked, setLinked] = React.useState<{
     id: number
@@ -76,13 +85,20 @@ export function SaveToPlant({
           variant="link"
           nativeButton={false}
           render={<Link href={plantDetailHref(linked.id)} />}
+          size={size}
+          className={cn("min-w-0 justify-start", className)}
         >
           <Check aria-hidden className="text-icon-success" />
-          {T.SAVED_TO_PLANT_NAMED(linked.name)}
+          <span className="truncate">{T.SAVED_TO_PLANT_NAMED(linked.name)}</span>
         </Button>
       ) : (
-        <Button variant="secondary-brand" onClick={() => setOpen(true)}>
-          {T.SAVE_TO_PLANT}
+        <Button
+          variant="secondary-brand"
+          size={size}
+          onClick={() => setOpen(true)}
+          className={className}
+        >
+          {label}
         </Button>
       )}
       {open && (
@@ -268,7 +284,7 @@ function PickPlantSheet({
                     <span className="truncate type-body font-medium text-fg">
                       {plant.name}
                     </span>
-                    <span className="type-footnote text-fg-subtlest">
+                    <span className="type-body text-fg-subtlest">
                       {plant.crop.name}
                     </span>
                   </span>

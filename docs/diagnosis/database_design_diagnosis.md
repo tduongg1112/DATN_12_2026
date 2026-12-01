@@ -7,7 +7,7 @@
 
 | Bảng | Thao tác | Cột dùng | Ghi chú |
 |---|---|---|---|
-| `diagnoses` | C | `user_id`, `crop_id`, `original_image_url`, `processed_image_url`, `status = PROCESSING` | D1 bước 3, **trước** khi gọi AI (BR-07). `plant_id = NULL` ở lần build này |
+| `diagnoses` | C | `user_id`, `crop_id`, `original_image_url`, `processed_image_url`, `status = PROCESSING` | D1 bước 3, **trước** khi gọi AI (BR-07). `plant_id` = `plantId` của request nếu có (chẩn đoán từ hồ sơ cây, từ 23/11, `api_my_plants.md` D1), không thì NULL |
 | `diagnoses` | U | `status`, `result_type`, `model_version`, `inference_ms`, `completed_at` | D1 bước 6 (`COMPLETED`) hoặc khi AI lỗi (`FAILED`) |
 | `diagnoses` | R | Mọi cột | D2: lượt của chính mình, `COMPLETED`, chưa xoá mềm |
 | `diagnosis_predictions` | C | `diagnosis_id`, `label_id`, `probability`, `rank_no` | 1 → 3 dòng mỗi lượt (BR-13) |
@@ -67,3 +67,4 @@ Không giữ giao dịch trong lúc chờ AI (tối đa 15 giây), để không 
 | 22/11/2026 | 0.1 | Sinh từ specs v0.3 (build-first) | Claude |
 | 22/11/2026 | 0.2 | Dương duyệt. Chuyển REVIEWED | Claude theo quyết định của Dương |
 | 23/11/2026 | 0.3 | Code xong: Q1, Q6, Q7 ghi đúng cách cài đặt (Q6 lọc theo id ADMIN, khoá tư vấn chống tạo trùng); migration và seed đã chạy | Claude |
+| 30/11/2026 | 0.4 | Q1: `plant_id` đặt theo `plantId` của D1 (từ `my_plants` đợt 1), khớp code | Claude |

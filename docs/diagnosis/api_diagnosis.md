@@ -35,7 +35,7 @@ So sánh đúng ở biên: xác suất bằng ngưỡng thì **không** phải `
 
 Xác suất được làm tròn 4 chữ số thập phân (đúng cột `DECIMAL(5,4)`) **trước** khi so ngưỡng, để giá trị lưu và dạng kết quả luôn khớp nhau. Ví dụ AI trả 0.59996 thì lưu 0.6000 và là `DISEASE`/`HEALTHY`.
 
-**Số dự đoán:** gửi AI `top_k = AI_TOP_K` (3). AI có thể trả ít hơn, ví dụ khi loại cây chỉ có 2 nhãn (bản mock với dữ liệu mẫu hiện tại: cà chua 3, các cây khác 2). Backend lưu đúng số dự đoán nhận được (1 → 3 dòng, `rank_no` 1..n). Giao diện hiện "các khả năng khác" theo số có thật.
+**Số dự đoán:** gửi AI `top_k = AI_TOP_K` (3). AI có thể trả ít hơn khi loại cây có ít hơn 3 lớp (ớt chuông: 2 lớp, OQ-69). Backend lưu đúng số dự đoán nhận được (1 → 3 dòng, `rank_no` 1..n). Giao diện hiện "các khả năng khác" theo số có thật.
 
 **Đối tượng `DiagnosisResult`** (D1 201, D2 200):
 
@@ -96,6 +96,7 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
   | `original` | file | Có | JPG/PNG theo magic bytes, ≤ `STORAGE_MAX_BYTES` (10 MB) | BR-04, 06 |
   | `processed` | file | Có | Như trên. Ảnh đã cắt vuông và chỉnh; đây là ảnh gửi AI | BR-04, 06 |
   | `cropId` | số nguyên | Có | Loại cây tồn tại và đang hiển thị (`ACTIVE`) | BR-07, US-04, OQ-05 |
+  | `plantId` | số nguyên | Không | ≥ 1. Cây của người gọi (không thì 404 `PLANT_NOT_FOUND`) và cùng loại cây với `cropId` (không thì 400 trường `cropId`). Chi tiết ở `api_my_plants.md` D1 | BR-24, 25 |
 
   Frontend nén ảnh trước khi gửi (TD-17), không resize về 224×224 (specs mục 5).
 
@@ -160,7 +161,7 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 | Mã | Nội dung | Đề xuất |
 |---|---|---|
 | TD-25 | BR-11 cần tạo `notifications` (bảng của mô-đun `plants`) từ mô-đun `diagnosis` | `plants` export `NotificationsService.notifyAdmins(...)`, `diagnosis` import `plants`. Chiều phụ thuộc cố định: `diagnosis` → `catalog`, `plants`; `plants` **không** import `diagnosis` (dòng thời gian của cây ở `my_plants` lấy lượt chẩn đoán qua service mà `diagnosis` cung cấp cho controller của chính nó). Chuông thông báo (UI) vẫn làm ở `my_plants` |
-| TD-26 | (a) `AI_CONFIDENCE_THRESHOLD` để trống thì chẩn đoán không tính được `UNCERTAIN`. (b) D1 chạy đồng bộ (chờ AI trong cùng request) và thử lại bằng cách gửi lại ảnh | (a) Đặt giá trị mặc định 0.6 trong kiểm tra cấu hình, ghi rõ là tạm theo OQ-06. (b) Giữ đồng bộ: đơn giản, đủ cho 15 giây; thử lại tạo lượt mới |
+| TD-26 | (a) `AI_CONFIDENCE_THRESHOLD` để trống thì chẩn đoán không tính được `UNCERTAIN`. (b) D1 chạy đồng bộ (chờ AI trong cùng request) và thử lại bằng cách gửi lại ảnh | (a) Đặt giá trị mặc định trong kiểm tra cấu hình: 0.6 tạm theo OQ-06, từ 26/11 là 0.9 (OQ-68). (b) Giữ đồng bộ: đơn giản, đủ cho 15 giây; thử lại tạo lượt mới |
 | OQ-40 | Câu chữ Claude soạn (✎ ở file này và `design/screens/diagnosis.md`) | Danh sách ở file màn hình |
 | OQ-41 | `crops.care_guide` của 5 loại cây đang trống, nên kết quả "Cây khoẻ mạnh" không có gợi ý chăm sóc (BR-16) | Mở rộng OQ-36: Claude soạn gợi ý chăm sóc mẫu cho 5 loại cây trong seed dev |
 
@@ -194,3 +195,4 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 | 23/11/2026 | 0.5 | D1 nhận thêm `plantId` (tuỳ chọn) và trả `plantLink` (feature `my_plants` đợt 1, `api_my_plants.md` D1) | Claude |
 | 23/11/2026 | 0.4 | Thêm trường `plant` vào `DiagnosisResult` (feature `history`, `api_history.md` D2) | Claude |
 | 23/11/2026 | 0.3 | Code xong (build-first): làm tròn xác suất trước khi so ngưỡng, `class_code` trùng là sai hợp đồng, mục "Ghi chú cài đặt", nợ kỹ thuật N4, N5 | Claude |
+| 30/11/2026 | 0.6 | Khớp code sau `cea1a47`: bảng request D1 thêm `plantId`; số dự đoán theo OQ-69 (bỏ ví dụ dữ liệu mẫu cũ); TD-26 ghi mặc định 0.9 | Claude |

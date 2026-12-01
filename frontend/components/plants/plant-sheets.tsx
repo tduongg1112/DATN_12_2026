@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
-import { FormError, TextareaField, TextField } from "@/components/ds/field"
+import { DateTextField, FormError, TextareaField } from "@/components/ds/field"
 import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { ImagePicker } from "@/components/ds/image-picker"
 import { Sheet } from "@/components/ds/sheet"
@@ -175,14 +175,13 @@ export function CareNoteSheet({
           setErrors((x) => ({ ...x, content: "" }))
         }}
       />
-      <TextField
+      <DateTextField
         id="note-date"
-        type="date"
         label={T.NOTE_DATE}
         value={actionDate}
         max={today}
         error={errors.actionDate || undefined}
-        onChange={(e) => setActionDate(e.target.value)}
+        onValueChange={setActionDate}
         className="md:max-w-50"
       />
       <ImagePicker

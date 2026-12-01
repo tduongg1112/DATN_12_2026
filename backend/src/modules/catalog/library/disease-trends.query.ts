@@ -30,7 +30,7 @@ export class DiseaseTrendsQuery {
   /**
    * Id các bệnh "Đang phổ biến", nhiều lượt nhất trước.
    * - Chỉ lượt `COMPLETED` + `DISEASE`, dự đoán hạng 1 có xác suất ≥ ngưỡng (ngưỡng luôn
-   *   có giá trị, mặc định tạm 0.6: TD-26).
+   *   có giá trị, mặc định 0.9 theo model card: OQ-68, TD-26).
    * - Gồm cả lượt đã xoá mềm: lượt đã xoá vẫn tính trong thống kê (history BR-09).
    * - Chỉ bệnh đang hiển thị được (công khai, loại cây không bị ẩn), có ≥ 1 lượt.
    */

@@ -1,4 +1,4 @@
-/* Design system Web v2 — globals.css (DS 10.2), Tailwind v4 + shadcn.
+/* Design system Web v2.1 — globals.css (DS 10.2), Tailwind v4 + shadcn.
    U3 (28/11): đã xoá legacy.css, components.css của bản homai; bảng màu mặc định của
    Tailwind đã tắt, chỉ còn màu qua token. */
 @import "tailwindcss";
@@ -41,6 +41,7 @@
   --color-brand-subtle: var(--bg-brand-subtle); --color-brand-subtle-hover: var(--bg-brand-subtle-hover);
   --color-brand-subtle-pressed: var(--bg-brand-subtle-pressed); --color-brand-subtlest: var(--bg-brand-subtlest);
   --color-highlight: var(--bg-highlight);
+  --color-chip-selected: var(--bg-chip-selected); --color-chip-selected-hover: var(--bg-chip-selected-hover); /* v2.1 */
   --color-neutral: var(--bg-neutral); --color-neutral-hover: var(--bg-neutral-hover); --color-neutral-pressed: var(--bg-neutral-pressed);
   --color-neutral-subtle-hover: var(--bg-neutral-subtle-hover); --color-neutral-subtle-pressed: var(--bg-neutral-subtle-pressed);
   --color-danger-bold: var(--bg-danger-bold); --color-danger-bold-hover: var(--bg-danger-bold-hover); --color-danger-bold-pressed: var(--bg-danger-bold-pressed);
@@ -60,6 +61,8 @@
   --color-line-strong: var(--border-strong); --color-line-brand: var(--border-brand); --color-line-brand-hover: var(--border-brand-hover);
   --color-line-focus: var(--border-focus); --color-line-selected: var(--border-selected); --color-line-danger: var(--border-danger);
   --color-line-danger-hover: var(--border-danger-hover); --color-line-disabled: var(--border-disabled);
+  /* v2.1: viền card là line-card vì --color-card đã là nền card của shadcn */
+  --color-line-card: var(--border-card); --color-line-chip-selected: var(--border-chip-selected);
   /* Biểu đồ */
   --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5); --color-chart-6: var(--chart-6);
@@ -83,7 +86,8 @@
   --radius-lg: var(--radius-md-v); --radius-xl: var(--radius-xl-v); --radius-2xl: var(--radius-xxl-v);
   --radius-3xl: var(--radius-xxl-v); --radius-4xl: var(--radius-xxl-v);
 
-  /* Bóng: shadow-raised, shadow-overlay; xs/sm/md/lg của shadcn trỏ về đây */
+  /* Bóng: shadow-card, shadow-raised, shadow-overlay; xs/sm/md/lg của shadcn trỏ về đây */
+  --shadow-card: var(--elevation-card); --shadow-card-highlight: var(--elevation-card-highlight); /* v2.1 */
   --shadow-raised: var(--elevation-raised); --shadow-overlay: var(--elevation-overlay);
   --shadow-btn-primary: var(--elevation-button-primary); --shadow-btn: var(--elevation-button-default);
   --shadow-xs: var(--elevation-button-default); --shadow-sm: var(--elevation-raised);
@@ -138,16 +142,22 @@
 }
 
 /* Thang chữ */
-@utility type-h0 { font-size: 46px; line-height: 54px; font-weight: 300; }
 @utility type-h1 { font-size: 38px; line-height: 46px; font-weight: 500; text-wrap: balance; }
 @utility type-h2 { font-size: 30px; line-height: 40px; font-weight: 400; }
 @utility type-h3 { font-size: 24px; line-height: 32px; font-weight: 500; text-wrap: balance; }
-@utility type-h4 { font-size: 20px; line-height: 28px; font-weight: 500; text-wrap: balance; }
 @utility type-title { font-size: 16px; line-height: 24px; font-weight: 500; }
 @utility type-body { font-size: 14px; line-height: 22px; font-weight: 400; }
 @utility type-footnote { font-size: 12px; line-height: 18px; font-weight: 400; }
 @utility type-code { font-family: var(--font-family-mono); font-size: 14px; line-height: 22px; }
 @utility type-badge { font-size: 10px; line-height: 14px; font-weight: 500; }
+/* v2.1 (DS 3.3, DS2-22): 4 cấp tiêu đề và đoạn đọc. R3 (1/12) xoá type-h0, type-h4; type-h3 chỉ
+   còn cho số độ tin cậy (DS 7.16), type-h1 cho câu chính trang chủ dưới 768. */
+/* Câu chính hero trang chủ hướng A (DS2-21 đổi 1/12): mỗi trang tối đa 1. */
+@utility type-display { font-size: 46px; line-height: 56px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+@utility type-page-title { font-size: 30px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+@utility type-section { font-size: 20px; line-height: 28px; font-weight: 600; text-wrap: balance; }
+@utility type-subsection { font-size: 16px; line-height: 24px; font-weight: 600; }
+@utility type-body-lg { font-size: 16px; line-height: 26px; font-weight: 400; }
 
 /* Vòng focus và hoạ tiết */
 @utility ring-focus-brand { box-shadow: var(--focus-brand); }

@@ -94,8 +94,8 @@ export function PlantsListView() {
     )
   } else {
     content = (
-      // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 40 + cách 16).
-      <div className="grid grid-cols-1 gap-4 max-md:pb-14 lg:gap-6">
+      // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+      <div className="grid grid-cols-1 gap-4 max-md:pb-16 lg:gap-6">
         <ul className={cn(GRID_CLASS, "m-0 list-none p-0")}>
           {items.map((plant) => (
             <li key={plant.id} className="min-w-0">
@@ -124,6 +124,7 @@ export function PlantsListView() {
         actions={
           empty ? null : (
             <Button
+              size="lg"
               className="max-md:hidden"
               nativeButton={false}
               render={<Link href={plantNewHref()} />}
@@ -157,10 +158,11 @@ export function PlantsListSkeleton() {
     <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">Đang tải</span>
       {[0, 1, 2].map((i) => (
-        <Card key={i} className="gap-3 p-4 md:p-4" aria-hidden>
+        // Đúng hình thẻ cây bản 2.1: padding 12, tên L2 (28), meta 14.
+        <Card key={i} className="gap-3 p-3 md:p-3" aria-hidden>
           <Skeleton className="aspect-video rounded-md" />
-          <Skeleton className="h-5 w-2/3" />
-          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="mx-1 h-7 w-2/3" />
+          <Skeleton className="mx-1 mb-1 h-5 w-1/2" />
         </Card>
       ))}
     </div>

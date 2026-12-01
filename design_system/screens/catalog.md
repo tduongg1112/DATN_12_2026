@@ -1,7 +1,8 @@
 # Design — Quản lý danh mục cây trồng & bệnh (`catalog`)
 
 > **Trạng thái:** REVIEWED (build-first 25/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), Dương duyệt 27/11.** Danh sách màn, câu chữ và hành vi không đổi.
-> **Theo:** `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/catalog.md`. Nguồn nghiệp vụ: `docs/catalog/specs_catalog.md` v0.2, C4 Bảng 4.10. API: `docs/catalog/api_catalog.md`.
+> **v2.1 (30/11, DS 8 bản 2.1, DS2-22 → DS2-25, DS2-27; làm ở R2f):** page header S1, S4, S6 thêm mô tả số lượng; nút Primary L cách thanh trên 32 (DS 6.5); bảng theo DS 7.10 bản 2.1 (header 48 weight 600, căn cột khai báo một lần: chữ và ngày trái, tag, số đếm, cờ "Nổi bật" giữa, thao tác phải với tiêu đề `sr-only` "Thao tác"; thao tác có tooltip); hàng công cụ trong card padding 20 24; "Hiển thị {a}–{b} trên {tổng}" `type-body text-fg-subtle`, trang hiện tại vẫn `bg-item-selected`; chip đang chọn và chip loại cây cỡ 40 ở form theo DS 7.7. S6: card số liệu bên phải gồm hai số `type-h2 font-bold` + nhãn `type-body text-fg-subtle`. Hành vi, API và cột bảng không đổi. **Đã làm ở R2f (1/12)**; chốt thêm khi làm (Dương duyệt 1/12): "{total} bệnh" là tổng theo bộ lọc hiện tại (như `history`, P9), chỉ hiện khi đã tải và > 0 ("{n} loại cây", "{n} mã lớp" cũng vậy); bảng S4 dòng có ảnh 72, ảnh 48 bo 8, tên `type-title` (DS 7.10; review ghi 40); thanh trên có breadcrumb ở S2 "Danh mục bệnh › Thêm bệnh / Sửa bệnh" và S5 "Danh mục loại cây › Thêm loại cây / Sửa loại cây" (màn danh sách không có, như dashboard); S2 chip "Nhóm tác nhân", "Mức độ nguy hại" cỡ 40 như "Loại cây" và card "Xuất bản" chỉ dính khi vừa khung nhìn (DS 6.5 bản 2.1); S3 thanh trên cao 64 nền `surface` viền dưới, tiêu đề `type-subsection`. Các mục ghi v2 bên dưới (header 46, dòng 48/52, cột số căn phải, meta `type-footnote`) thay bằng khối này.
+> **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/catalog.md`. Nguồn nghiệp vụ: `docs/catalog/specs_catalog.md` v0.2, C4 Bảng 4.10. API: `docs/catalog/api_catalog.md`.
 > **Khung quản trị (DS 6.3, DS2-02, DS2-12):** sidebar tối chung với khu người dùng, nhóm "Danh mục" có ba mục "Danh mục bệnh", "Danh mục loại cây", "Nhãn mô hình". Nội dung dùng hết bề rộng (không giới hạn 1216) để bảng có chỗ. Dưới 768: thanh trên có nút "Mở menu" mở sidebar dạng drawer trái, **không có dock**.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 > Chữ đánh dấu ✎ là câu Claude soạn, Dương đã duyệt ngày 25/11 (OQ-60). Chữ không đánh dấu lấy từ C4 (Bảng 4.10), specs hoặc đã duyệt ở feature trước. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 27/11.
@@ -58,7 +59,7 @@
 | Bệnh `HIDDEN`, loại cây `HIDDEN` | "Ẩn" (C4) | `warning` |
 | Nhãn đã gán · chưa gán (S6) | ✎ "Đã gán" · ✎ "Chưa gán" | `success` · `warning` |
 
-**Nhãn dùng lại của `disease_library`:** nhóm tác nhân ("Nấm", "Vi khuẩn", "Virus", "Côn trùng, nhện hại", "Sinh lý"). Chip mức độ nguy hại trong form: "Thấp", "Trung bình", "Cao" (C4).
+**Nhãn dùng lại của `disease_library`:** nhóm tác nhân ("Nấm", "Vi khuẩn", "Virus", "Côn trùng, nhện hại", "Sinh lý", "Nấm noãn", "Tuyến trùng"; hai nhóm cuối thêm 26/11, OQ-71). Chip mức độ nguy hại trong form: "Thấp", "Trung bình", "Cao" (C4).
 
 **Bảng ở mọi màn (DS 7.10):** header cao 46 nền `surface-sunken`, chữ `type-body font-medium text-fg-subtle`; dòng 48 (chỉ chữ) hoặc 52 (có ảnh 40), viền trên `border-line-subtlest`, hover `bg-item-hover`. Tên ở cột đầu là liên kết phủ cả dòng (cả dòng bấm được, con trỏ `pointer`); nút ở cột thao tác nằm trên lớp phủ, luôn hiện, dùng được bằng bàn phím. Cột số căn phải, `tabular-nums`. **S1, S4 dùng bảng từ 1024, S6 từ 768** (đo khi code 27/11: bảng S1 rộng 1043, S4 rộng 710, không vừa card ở 768–1023 và cột nút bị khuất; S6 vừa từ 768). **Dưới mốc đó:** danh sách thẻ (DS 7.10 "Danh sách"): mục padding 16 0, cách nhau đường 1px `border-line-subtlest`, hover `bg-item-hover` bo 8; nút thao tác cỡ L. Chuỗi dài không có khoảng trắng (mã lớp) ngắt được ở bất kỳ đâu (`overflow-wrap: anywhere`) để không đẩy nút ra khỏi card.
 
@@ -67,7 +68,7 @@
 ## S1. Danh mục bệnh
 
 - **Bố cục desktop (khuôn Danh sách, DS 8 "Quản trị"):**
-  1. Page header: tiêu đề "Danh mục bệnh" (C4 bước 1), bên phải Primary "Thêm bệnh" (C4 bước 3) → S2. Ẩn nút khi danh mục chưa có bệnh nào (trạng thái rỗng đã có nút, giữ 1 Primary mỗi màn).
+  1. Page header: tiêu đề "Danh mục bệnh" (C4 bước 1); v2.1 thêm mô tả ✎ "{total} bệnh" (`total` của danh sách); bên phải Primary L "Thêm bệnh" (C4 bước 3) → S2. Ẩn nút khi danh mục chưa có bệnh nào (trạng thái rỗng đã có nút, giữ 1 Primary mỗi màn).
   2. Một card, padding 0, gồm:
      - **Toolbar** (padding 24, các khối cách 16, xuống dòng khi thiếu chỗ):
        - `SearchField` rộng 320, nhãn ẩn ✎ "Tìm theo tên bệnh" (dùng lại của thư viện).
@@ -104,12 +105,12 @@
 
 - **Page header:** nút quay lại (về S1), tiêu đề "Thêm bệnh" / ✎ "Sửa bệnh". Không có nút ở page header: mọi nút ở card "Xuất bản".
 - **Desktop (≥ 1024, lưới 12, cách 24, DS2-11):** trái 8 cột là ba card nhóm trường; phải 4 cột là card ✎ "Xuất bản", dính khi cuộn (cách mép trên 24 dưới thanh trên). Trong card, các trường xếp dọc cách 20 (DS 8 "Biểu mẫu"). Tiêu đề card `type-title` (DS 7.8), cách thân 16.
-- **Dưới 1024:** một cột theo thứ tự các card, card "Xuất bản" cuối cùng. **Dưới 768:** nút "Lưu" cỡ L rộng hết dính đáy (cách đáy 16 + safe-area, khu quản trị không có dock); nội dung chừa 56 ở cuối để nút không che.
+- **Dưới 1024:** một cột theo thứ tự các card, card "Xuất bản" cuối cùng. **Dưới 768:** nút "Lưu" cỡ L rộng hết dính đáy (cách đáy 16 + safe-area, khu quản trị không có dock); nội dung chừa 64 ở cuối (`pb-16`, thang DS 4.1) để nút không che.
 - **Card ✎ "Thông tin chung":**
   - "Loại cây" (bắt buộc): `FilterChipGroup` mọi loại cây, xuống dòng khi thiếu chỗ; loại đang ẩn có thêm chữ ✎ "(đang ẩn)". Khi `cropLocked`: chỉ còn chip của loại cây hiện tại, khoá, dòng gợi ý ✎ "Không đổi được loại cây của bệnh đã gán mã lớp."
   - "Tên bệnh" (bắt buộc, tối đa 150, `autocomplete="off"`).
   - "Tác nhân gây bệnh" (tối đa 150, gợi ý trong ô ✎ "Ví dụ: nấm Phytophthora infestans" theo ERD-doc 4.3).
-  - "Nhóm tác nhân" (bắt buộc): `FilterChipGroup` 5 nhóm.
+  - "Nhóm tác nhân" (bắt buộc): `FilterChipGroup` 7 nhóm.
   - "Mức độ nguy hại" (bắt buộc): `FilterChipGroup` "Thấp", "Trung bình", "Cao".
   - "Mã lớp mô hình": `SelectField`, mục đầu ✎ "Chưa gán", các mục sau là mã của M1. Mã đã gán chỗ khác hiện kèm ✎ "· đã gán cho {tên bệnh}" hoặc ✎ "· khoẻ mạnh – {tên loại cây}"; vẫn chọn được, khi lưu backend trả câu C4 6.2 dưới trường. Dòng gợi ý ✎ "Chọn từ danh sách nhãn của mô hình đang dùng." (lấy ý C4 bước 4). Đi từ S6 (`?classCode=`) thì chọn sẵn mã đó. M1 lỗi: trường hiện mã đang gán (nếu có) làm lựa chọn duy nhất, dòng lỗi ✎ "Không lấy được danh sách nhãn của mô hình. Vui lòng thử lại sau." và nút Text S ✎ "Thử lại" (dưới 768 cỡ L); phần còn lại của form vẫn lưu được.
 - **Card ✎ "Nội dung hiển thị":** mô tả card (`type-footnote text-fg-subtlest`, DS 7.8) ✎ "Mỗi ý một dòng. Ba mục Mô tả ngắn, Triệu chứng, Biện pháp xử lý bắt buộc khi công khai." (BR-06). Các ô nhiều dòng (`TextareaField`, DS 7.2), bộ đếm ✎ "{n}/{tối đa}" ở góc phải dưới ô:
@@ -155,7 +156,7 @@
 
 ## S4. Danh mục loại cây
 
-- **Page header:** tiêu đề "Danh mục loại cây" (C4 1d), Primary ✎ "Thêm loại cây" → S5.
+- **Page header:** tiêu đề "Danh mục loại cây" (C4 1d); v2.1 thêm mô tả ✎ "{n} loại cây" (số mục của C1); Primary L ✎ "Thêm loại cây" → S5.
 - **Một card, padding 0, chỉ có bảng** (C4 2d: tên, ảnh, số bệnh, trạng thái). Không có toolbar, không phân trang:
 
   | Cột | Nội dung |
@@ -190,7 +191,7 @@
 
 ## S6. Nhãn mô hình ✎ (OQ-59)
 
-- **Page header:** tiêu đề ✎ "Nhãn mô hình". Không có nút.
+- **Page header:** tiêu đề ✎ "Nhãn mô hình"; v2.1 thêm mô tả ✎ "{n} mã lớp" (số mã lớp của M1). Không có nút.
 - **Desktop (≥ 1024, lưới 8 + 4, cách 24):**
   - **Trái 8 cột, card bảng** (padding 0):
     - Toolbar (padding 24): `Segmented` ✎ "Tất cả", ✎ "Chưa gán", tên nhóm "Lọc mã lớp".
@@ -226,11 +227,13 @@ Sidebar "Nhãn mô hình" ──► S6 ── "Thêm bệnh với mã này" ─�
 
 ## Ghi chú khi code (25/11, build-first; class cũ thay ở U2 26/11)
 
-- Code: `frontend/components/catalog/` (`disease-list-view`, `disease-form`, `image-gallery`, `disease-preview`, `class-code-field`, `crop-list-view`, `crop-form`, `labels-view`, `form-views`, `header-actions`). `library/disease-detail-view.tsx` tách `DiseaseDetailContent` (có chế độ `preview`) để S3 dùng chung. U2 bỏ `catalog-nav`, `form-fields`.
+- Code: `frontend/components/catalog/` (`disease-list-view`, `disease-form`, `image-gallery`, `disease-preview`, `class-code-field`, `crop-list-view`, `crop-form`, `labels-view`, `form-views`, `list-parts`). `library/disease-detail-view.tsx` tách `DiseaseDetailContent` (có chế độ `preview`) để S3 dùng chung. U2 bỏ `catalog-nav`, `form-fields`, `header-actions` (nút đặt trong `PageHeader`).
 - S2: "Xem trước" cần đủ loại cây, tên, nhóm tác nhân, mức độ (để dựng được trang); thiếu thì đánh dấu như khi lưu. Lưu thêm xong chuyển sang S2 sửa của bệnh vừa tạo. Ảnh đổi thứ tự bằng nút mũi tên.
 - S5: ảnh đang có bỏ được bằng nút "Bỏ ảnh" (gửi `removeImage`); ô mã loại cây tự viết hoa.
 - **U2 (27/11):** ảnh ở `docs/catalog/evidence/ui-v2/` chụp bằng tài khoản ADMIN thật (Dương cấp 27/11) với dữ liệu thật; trạng thái rỗng, lỗi, đang tải giả lập bằng cách chặn response. Dữ liệu thật chưa có bệnh nháp, bệnh ẩn hay nhãn "không còn trong mô hình", nên 6 ảnh `s2-edit-draft`, `s2-edit-hidden`, `s3-preview-draft-*`, `s6-sync-confirm-*` còn là dữ liệu giả lập (dựng từ dữ liệu thật). Mọi request ghi khi chụp đều bị chặn, CSDL không đổi.
 - Nhãn chỉ cho trình đọc màn hình (OQ-60): "Lọc theo loại cây", "Lọc theo trạng thái", "Lọc mã lớp" (tên nhóm lọc), "Thao tác" (tiêu đề cột nút), "Phân trang" (vùng số trang), "Bỏ ảnh {n}", "Chú thích {n}", "Đưa lên trước {n}", "Đưa ra sau {n}" (nút của ảnh thứ n), "Chỉnh sửa {mã lớp}" (S6). "Phần của danh mục" (tên hàng chip điều hướng) bỏ cùng `CatalogNav`.
+
+- **R2f, bản 2.1 (1/12):** bảng khai báo cột bằng `defineTableColumns` ở `disease-list-view`, `crop-list-view`, `labels-view`; hàng công cụ dùng `TOOLBAR_CLASS`, khung chờ `RowsSkeleton` (hàng tiêu đề 48, cỡ dòng `text` / `meta` / `media`) ở `list-parts.tsx`. Page header S6 chuyển vào `LabelsView` (mô tả lấy từ M1). Breadcrumb S2, S5 truyền qua prop `breadcrumb` của shell trong 4 file `page.tsx`. Mô tả card "Nội dung hiển thị" giữ 14 `text-fg-subtle` theo `CardDescription` bản 2.1 (R1). Dòng "Hiển thị {a}–{b} trên {tổng}" đổi cỡ trong `ds/pagination.tsx`.
 
 ## Chữ Claude soạn (OQ-60, duyệt 25/11)
 
@@ -243,12 +246,13 @@ Sidebar "Nhãn mô hình" ──► S6 ── "Thêm bệnh với mã này" ─�
 - **S6:** "Mã lớp của mô hình" · "Mọi mã lớp của mô hình, kể cả mã khoẻ mạnh của từng loại cây, phải được gán trước khi đưa mô hình vào dùng." · "Tất cả" · "Gán cho" · "Khoẻ mạnh – {loại cây}" · "Đã gán" · "Thêm bệnh với mã này" · "Mã khoẻ mạnh gán trong form loại cây." · "Không còn trong mô hình" · "Cập nhật theo mô hình" · "Ngừng dùng {n} nhãn không còn trong mô hình?" · "Lịch sử chẩn đoán cũ vẫn giữ nguyên." · "Đã ngừng dùng {n} nhãn không còn trong mô hình"
 - **Lỗi API mới:** "Mã lớp này đã được gán cho nhãn khoẻ mạnh của [tên loại cây]" · "Mã lớp này thuộc loại cây [tên loại cây]" · "Không thể đổi loại cây của bệnh đã gán mã lớp" · "Không thể chuyển sang trạng thái này" · "Bệnh đã có dữ liệu chẩn đoán nên không thể xoá. Bạn có thể ẩn bệnh." · "Tên bệnh đã có trong loại cây này" · "Tên loại cây đã tồn tại" · "Mã loại cây đã tồn tại" · "Không lấy được danh sách nhãn của mô hình. Vui lòng thử lại sau."
 - **Lỗi theo trường (độ dài, khoảng số):** "Tên bệnh tối đa 150 ký tự" · "Tác nhân gây bệnh tối đa 150 ký tự" · "Mô tả ngắn tối đa 500 ký tự" · "Nội dung tối đa 5000 ký tự" · "Chú thích tối đa 255 ký tự" · "Số ngày từ 1 đến 365" · "Mã loại cây chỉ gồm chữ in hoa, số và dấu gạch dưới" · "Tên loại cây tối đa 100 ký tự" · "Mô tả tối đa 2000 ký tự"
+- **v2.1 (Dương duyệt 30/11 theo đề xuất review v2.1 mục 7):** "{total} bệnh" (S1) · "{n} loại cây" (S4) · "{n} mã lớp" (S6) · "Thao tác" (tiêu đề cột `sr-only`)
 - **U2 (duyệt 27/11):** "Mọi mã lớp đã được gán." (S6, lọc "Chưa gán" không còn mã nào) · "Hiển thị {a}–{b} trên {tổng}" (S1, câu của DS 7.10) · "Chọn loại cây" (S1, chữ của chip sổ, Dương đặt)
 - **Lấy từ C4 hoặc đã duyệt, không phải soạn:** "Danh mục bệnh", "Danh mục loại cây", "Thêm bệnh", "Lưu", "Thêm bệnh thành công", "Chỉnh sửa", "Cập nhật thành công", "Xem trước", "Công khai", "Ẩn", "Nháp", "Vui lòng nhập đầy đủ thông tin bắt buộc", "Mã lớp này đã được gán cho bệnh [tên bệnh]", tên các trường của form bệnh (C4 bước 4), "Thấp / Trung bình / Cao", "Không tìm thấy bệnh phù hợp", "Tải ảnh lên", "JPG, PNG, tối đa 10 MB", "Bỏ ảnh", "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB", "Không tìm thấy dữ liệu", "Đang ngoại tuyến."
 
 ## Checklist (DS mục 11)
 
-Chỉ token Semantic; thang chữ DS 3.3 (mã lớp, mã loại cây dùng `type-code`); mỗi màn tối đa 1 Primary (S1 "Thêm bệnh", S2 "Lưu", S4 "Thêm loại cây", S5 "Lưu", S6 "Cập nhật theo mô hình") và 1 loại tag nổi bật (S1 "Nổi bật"); card viền mảnh không bóng; trạng thái có cả màu lẫn chữ; mọi icon button có `aria-label` và tooltip; trường bắt buộc có `aria-invalid`; hộp thoại và lớp phủ xem trước giữ tiêu điểm bên trong; bảng từ 1024 (S1, S4) hoặc 768 (S6), dưới đó là danh sách thẻ; nút ở cột thao tác không bị card cắt; không tràn ngang ở 360; nút dính đáy không che nội dung; chụp 1440 và 390 vào `docs/catalog/evidence/ui-v2/`; grep file của feature không còn class, token, wrapper cũ (DS 10.4).
+Chỉ token Semantic; thang chữ DS 3.3 (mã lớp, mã loại cây dùng `type-code`); mỗi màn tối đa 1 Primary (S1 "Thêm bệnh", S2 "Lưu", S4 "Thêm loại cây", S5 "Lưu", S6 "Cập nhật theo mô hình") và 1 loại tag nổi bật (S1 "Nổi bật"); card theo DS 7.8 bản 2.1 (viền `border-line-card`, bóng `shadow-card`; v2: viền mảnh không bóng); trạng thái có cả màu lẫn chữ; mọi icon button có `aria-label` và tooltip; trường bắt buộc có `aria-invalid`; hộp thoại và lớp phủ xem trước giữ tiêu điểm bên trong; bảng từ 1024 (S1, S4) hoặc 768 (S6), dưới đó là danh sách thẻ; nút ở cột thao tác không bị card cắt; không tràn ngang ở 360; nút dính đáy không che nội dung; chụp 1440 và 390 vào `docs/catalog/evidence/ui-v2/`; grep file của feature không còn class, token, wrapper cũ (DS 10.4).
 
 ## Quyết định khi chuyển sang DS v2 (Dương chốt 27/11)
 

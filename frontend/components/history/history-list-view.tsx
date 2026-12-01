@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { History, SearchX } from "lucide-react"
+import { History, ListChecks, SearchX } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { EmptyState, ErrorState } from "@/components/ds/states"
@@ -15,15 +15,13 @@ import {
   Table,
   TableBody,
   TableCaption,
-  TableHead,
+  TableColumnHeads,
   TableHeader,
-  TableRow,
 } from "@/components/ui/table"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { historyApi } from "@/lib/api/history"
 import { libraryApi } from "@/lib/api/library"
-import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
 import {
   HISTORY_GROUPS,
   historyGroupOf,
@@ -44,12 +42,18 @@ import type { HistoryFilter, HistoryItem } from "@/lib/types/history"
 import { cn } from "@/lib/utils"
 
 import { HistoryFilters } from "./history-filters"
-import { HistoryListItem, HistoryTableRow } from "./history-row"
+import {
+  HISTORY_COLUMNS,
+  HistoryListItem,
+  HistoryTableRow,
+} from "./history-row"
 
 /** Chờ 300 ms sau phím cuối mới tìm (như thư viện). */
 const SEARCH_DEBOUNCE_MS = 300
 const RESULT_TYPES: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
 const NO_IDS: ReadonlySet<number> = new Set()
+/** Số đếm theo DS 9.2: ngăn nghìn bằng dấu chấm (`1.234`). */
+const COUNT_FORMAT = new Intl.NumberFormat("vi-VN")
 
 /** Bộ lọc đọc từ URL `?q=&crop=&result=&from=&to=` (design_system/screens/history.md S1). */
 function readFilter(params: URLSearchParams): HistoryFilter {
@@ -96,22 +100,44 @@ export function HistoryListView() {
   )
 
   // --- Ô tìm (chờ 300 ms) và các bộ lọc khác ghi lên URL -----------------------
-  const [text, setText] = React.useState(() => searchParams.get("q") ?? "")
-  const [dates, setDates] = React.useState({
-    fromDate: filter.fromDate ?? "",
-    toDate: filter.toDate ?? "",
-  })
+  const [text, setText] = React.useState(filter.q)
+  const urlDates = { fromDate: filter.fromDate ?? "", toDate: filter.toDate ?? "" }
+  const [dates, setDates] = React.useState(urlDates)
   const searchTimer = React.useRef<number | undefined>(undefined)
   React.useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+
+  // URL đổi từ ngoài (bấm "Lịch sử" ở sidebar, nút quay lại) thì ô tìm và ô ngày theo URL.
+  // `pushedQ`: giá trị `q` trang này vừa ghi, để không ghi đè chữ đang gõ khi URL cập nhật.
+  const [pushedQ, setPushedQ] = React.useState<string | null>(null)
+  const [seenQ, setSeenQ] = React.useState(filter.q)
+  if (filter.q !== seenQ) {
+    setSeenQ(filter.q)
+    setPushedQ(null)
+    if (filter.q !== pushedQ) setText(filter.q)
+  }
+  const urlDatesKey = `${urlDates.fromDate}|${urlDates.toDate}`
+  const [seenDates, setSeenDates] = React.useState(urlDatesKey)
+  if (urlDatesKey !== seenDates) {
+    setSeenDates(urlDatesKey)
+    if (
+      dates.fromDate !== urlDates.fromDate ||
+      dates.toDate !== urlDates.toDate
+    ) {
+      setDates(urlDates)
+    }
+  }
 
   const applyFilter = React.useCallback(
     (next: Partial<HistoryFilter>) => {
       window.clearTimeout(searchTimer.current)
-      router.replace(historyHref({ ...filter, ...next }), { scroll: false })
+      // Đổi bộ lọc khác khi còn chữ chưa kịp tìm: tìm luôn chữ đang có trong ô.
+      const q = next.q ?? text.trim()
+      if (q !== filter.q) setPushedQ(q)
+      router.replace(historyHref({ ...filter, ...next, q }), { scroll: false })
     },
     // `filter` dựng lại mỗi lần render; `filterKey` đại diện đúng giá trị của nó.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [router, filterKey]
+    [router, filterKey, text]
   )
 
   function handleTextChange(value: string) {
@@ -170,16 +196,20 @@ export function HistoryListView() {
 
   const extra = more?.key === listKey ? more : null
   const removedIds = removed?.key === filterKey ? removed.ids : NO_IDS
-  const loaded = firstPage.data
-    ? [...firstPage.data.items, ...(extra?.items ?? [])]
-    : []
+  // Khoảng ngày sai: không gọi API và không hiện danh sách của bộ lọc trước (screens S1).
+  const page = rangeValid ? firstPage.data : undefined
+  const loaded = page ? [...page.items, ...(extra?.items ?? [])] : []
   const items = loaded.filter((item) => !removedIds.has(item.id))
-  const serverTotal = firstPage.data?.total ?? 0
+  const serverTotal = page?.total ?? 0
   const total = Math.max(
     0,
     serverTotal - loaded.filter((i) => removedIds.has(i.id)).length
   )
-  const hasMore = !firstPage.loading && loaded.length < serverTotal
+  // Đếm theo số trang đã tải: mục trùng bị lọc bỏ thì `loaded.length` có thể không bao giờ
+  // tới `serverTotal`, nút "Xem thêm" sẽ không tắt.
+  const hasMore =
+    !firstPage.loading &&
+    (extra?.page ?? 1) * HISTORY_PAGE_SIZE < serverTotal
 
   async function handleLoadMore() {
     const page = (extra?.page ?? 1) + 1
@@ -291,7 +321,7 @@ export function HistoryListView() {
         />
       </div>
     )
-  } else if (!firstPage.data) {
+  } else if (!page) {
     content = rangeValid ? <HistoryRowsSkeleton /> : null
   } else if (total === 0 && !firstPage.loading) {
     content = hasFilter ? (
@@ -374,26 +404,32 @@ export function HistoryListView() {
     />
   )
 
+  // Mô tả page header: tổng theo bộ lọc hiện tại (P9); chỉ hiện khi đã tải và có lượt.
+  const description =
+    page && !firstPage.error && total > 0
+      ? T.TOTAL(COUNT_FORMAT.format(total))
+      : undefined
+  // Nút "Chọn" nằm cuối hàng 1 của hàng công cụ (v2.1, DS 6.5), không ở page header.
+  const selectButton =
+    canSelect || selecting ? (
+      <Button
+        variant="tertiary-gray"
+        aria-pressed={selecting}
+        onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+      >
+        <ListChecks aria-hidden />
+        {selecting ? T.DONE : T.SELECT}
+      </Button>
+    ) : null
+
   return (
-    <UserPageShell
-      title={T.PAGE_TITLE}
-      actions={
-        canSelect || selecting ? (
-          <Button
-            variant="tertiary-gray"
-            aria-pressed={selecting}
-            onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
-          >
-            {selecting ? T.DONE : T.SELECT}
-          </Button>
-        ) : null
-      }
-    >
+    <UserPageShell title={T.PAGE_TITLE} description={description}>
       {/* `grid-cols-1`: hàng chip, segmented không xuống dòng không được nới rộng trang. */}
       <div className={cn("grid grid-cols-1", selecting && "max-md:pb-24")}>
         <Card className="min-w-0 gap-0 p-0 md:p-0">
           <HistoryFilters
-            className="p-4 md:p-6"
+            className="p-4 md:px-6 md:py-5"
+            selectButton={selectButton}
             text={text}
             onTextChange={handleTextChange}
             // Lỗi tải loại cây: vẫn hiện bộ lọc (chỉ còn "Tất cả").
@@ -409,7 +445,7 @@ export function HistoryListView() {
           />
           {/* Từ 768: thanh chọn nhiều ngay trên bảng, dính dưới thanh trên (DS 7.10, DS2-18). */}
           {selecting && (
-            <div className="sticky top-14 z-20 hidden border-t border-line-subtlest bg-item-selected px-6 py-3 md:block">
+            <div className="sticky top-(--size-topbar) z-20 hidden border-t border-line-subtlest bg-item-selected px-6 py-3 md:block">
               {selectBar}
             </div>
           )}
@@ -421,7 +457,7 @@ export function HistoryListView() {
 
       {/* Dưới 768: thanh chọn nhiều dính đáy ngay trên dock, không bị dock che (DS2-18). */}
       {selecting && (
-        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 rounded-xl border border-line-subtlest bg-surface p-3 shadow-overlay md:hidden">
+        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 rounded-xl border border-line-card bg-surface p-3 shadow-overlay md:hidden">
           {selectBar}
         </div>
       )}
@@ -449,13 +485,20 @@ export function HistoryListView() {
   )
 }
 
-/** Tiêu đề nhóm thời gian: nền `surface-sunken`, `type-footnote font-medium` (DS 8). */
+/**
+ * Hàng nhóm thời gian (DS 7.10 bản 2.1): cao 40, nền `surface-subtle`, chữ 14 weight 600
+ * `text-fg-subtle`.
+ */
 const GROUP_LABEL_CLASS =
-  "m-0 bg-surface-sunken px-4 py-2 type-footnote font-medium text-fg-subtlest md:px-6"
+  "m-0 flex h-10 items-center bg-surface-subtle px-4 type-body font-bold text-fg-subtle md:px-6"
+/** Cùng kiểu cho ô `th` của bảng (giữ `display: table-cell`, không dùng `flex`). */
+const GROUP_CELL_CLASS =
+  "h-10 bg-surface-subtle px-4 text-left align-middle type-body font-bold text-fg-subtle"
 
 /**
- * Bảng S1 (từ 1024; DS 7.10): nằm sát mép card. Mỗi nhóm thời gian là một `tbody` mở đầu bằng
- * hàng tiêu đề nhóm.
+ * Bảng S1 (từ 1024; DS 7.10 bản 2.1): nằm sát mép card, cột khai báo một lần ở
+ * `HISTORY_COLUMNS` (cột chọn chỉ khi đang chọn, cột thao tác ẩn khi đang chọn). Mỗi nhóm thời
+ * gian là một `tbody` mở đầu bằng hàng nhóm.
  */
 function HistoryTable({
   groups,
@@ -466,38 +509,23 @@ function HistoryTable({
   selecting: boolean
   children: (item: HistoryItem) => React.ReactNode
 }) {
-  const columns = 5
+  const columns = HISTORY_COLUMNS.list.filter((c) =>
+    c.key === "select" ? selecting : c.key === "actions" ? !selecting : true
+  )
   return (
     <div className="hidden lg:block">
       <Table framed={false}>
         <TableCaption>{T.PAGE_TITLE}</TableCaption>
         <TableHeader>
-          <TableRow>
-            {selecting && (
-              <TableHead className="w-12 pr-0">
-                <span className="sr-only">{T.SELECT}</span>
-              </TableHead>
-            )}
-            <TableHead>{T.COL_RESULT}</TableHead>
-            <TableHead>{T.COL_STATUS}</TableHead>
-            <TableHead>{T.TIME}</TableHead>
-            <TableHead className="text-right">
-              {DIAGNOSIS_TEXT.CONFIDENCE}
-            </TableHead>
-            {!selecting && (
-              <TableHead className="w-14 pl-0">
-                <span className="sr-only">{T.DELETE}</span>
-              </TableHead>
-            )}
-          </TableRow>
+          <TableColumnHeads columns={columns} />
         </TableHeader>
         {groups.map(({ group, items }) => (
           <TableBody key={group}>
             <tr className="border-t border-line-subtlest">
               <th
-                colSpan={columns}
+                colSpan={columns.length}
                 scope="colgroup"
-                className={cn(GROUP_LABEL_CLASS, "text-left md:px-4")}
+                className={GROUP_CELL_CLASS}
               >
                 {HISTORY_GROUP_LABEL[group]}
               </th>
@@ -568,20 +596,23 @@ function HistoryRowsSkeleton() {
     <div role="status" aria-live="polite">
       <span className="sr-only">Đang tải</span>
       <div className="hidden lg:block" aria-hidden>
-        <div className="h-[46px] bg-surface-sunken" />
+        {/* Đúng hình bảng bản 2.1: header 48, dòng 72 có ảnh 48, các cột Dạng kết quả, Mức độ
+            nguy hại, Độ tin cậy, Thời gian tra cứu. */}
+        <div className="h-12 bg-surface-sunken" />
         {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="flex h-13 items-center gap-6 border-t border-line-subtlest px-4"
+            className="flex h-18 items-center gap-6 border-t border-line-subtlest px-4"
           >
-            <Skeleton className="size-10 shrink-0 rounded-md" />
-            <div className="grid flex-1 gap-1.5">
-              <Skeleton className="h-4 w-1/3" />
-              <Skeleton className="h-3 w-1/5" />
+            <Skeleton className="size-12 shrink-0 rounded-md" />
+            <div className="grid flex-1 gap-2">
+              <Skeleton className="h-5 w-1/3" />
+              <Skeleton className="h-4 w-1/5" />
             </div>
             <Skeleton className="h-6 w-28 rounded-full" />
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-4 w-10" />
+            <Skeleton className="h-6 w-32 rounded-full" />
+            <Skeleton className="h-5 w-10" />
+            <Skeleton className="h-4 w-32" />
           </div>
         ))}
       </div>
@@ -595,7 +626,7 @@ function HistoryRowsSkeleton() {
             <div className="grid flex-1 content-start gap-2">
               <Skeleton className="h-5 w-2/3" />
               <Skeleton className="h-6 w-28 rounded-full" />
-              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-4 w-1/2" />
             </div>
           </div>
         ))}

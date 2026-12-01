@@ -1,5 +1,5 @@
 /**
- * Chỉnh ảnh trước khi chẩn đoán (BR-03; design/screens/diagnosis.md S3): cắt vuông, xoay
+ * Chỉnh ảnh trước khi chẩn đoán (BR-03; design_system/screens/diagnosis.md S3): cắt vuông, xoay
  * 90°, phóng to, độ sáng, độ tương phản. Chỉ dùng canvas, không thêm thư viện.
  * KHÔNG resize về 224×224: việc đó thuộc AI service (FL DIAG-02).
  */
@@ -33,7 +33,7 @@ export const INITIAL_EDIT: EditState = {
   contrast: 100,
 }
 
-/** Cạnh tối đa của ảnh đã chỉnh (design/screens/diagnosis.md S3). */
+/** Cạnh tối đa của ảnh đã chỉnh (design_system/screens/diagnosis.md S3). */
 export const PROCESSED_MAX_SIDE = 1600
 /** Chất lượng JPEG của ảnh đã chỉnh. */
 const PROCESSED_QUALITY = 0.9

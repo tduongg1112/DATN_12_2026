@@ -13,24 +13,25 @@ const BACK_LABEL = "Quay lại"
 function HistoryBackButton({ fallback }: { fallback: string }) {
   const goBack = useBackNavigation(fallback)
   return (
-    <IconButton label={BACK_LABEL} variant="tertiary-gray" onClick={goBack}>
+    <IconButton label={BACK_LABEL} variant="tertiary-gray" size="icon-lg" onClick={goBack}>
       <ArrowLeft aria-hidden />
     </IconButton>
   )
 }
 
 /**
- * Page header (DS 6.5), cách khối đầu tiên 24.
- * - Trái: nút quay lại (icon button M Tertiary Gray, chỉ ở màn chi tiết), breadcrumb
- *   `type-footnote`, tiêu đề `type-h3`, mô tả `type-body text-fg-subtle` (tuỳ chọn).
- * - Phải: nhóm hành động cách nhau 8, căn đáy với tiêu đề; tối đa 1 Primary, ngoài cùng
- *   bên phải. Mobile: nhóm hành động xuống dòng dưới tiêu đề.
+ * Page header (DS 6.5 bản 2.1): cách thanh trên 32 (padding của khung), cách khối đầu tiên 24.
+ * - Trái: nút quay lại 40 × 40 (Tertiary Gray, chỉ ở màn chi tiết), tiêu đề L1
+ *   `type-page-title`, mô tả `type-body text-fg-subtle` (tuỳ chọn). Breadcrumb nằm ở thanh
+ *   trên (prop `breadcrumb` của shell), không ở đây.
+ * - Phải: nhóm hành động cách nhau 8, căn giữa theo chiều dọc với khối tiêu đề; tối đa 1
+ *   Primary, ngoài cùng bên phải; nút cỡ L để cao bằng nút quay lại. **Màn chi tiết không đặt
+ *   nút ở đây** (DS2-24). Mobile: nhóm hành động xuống dòng dưới tiêu đề.
  * App đóng gói không có nút Back của trình duyệt nên luôn có nút quay lại ở màn chi tiết.
  */
 export function PageHeader({
   title,
   description,
-  breadcrumb,
   backHref,
   backBehavior = "link",
   actions,
@@ -38,7 +39,6 @@ export function PageHeader({
 }: {
   title?: React.ReactNode
   description?: React.ReactNode
-  breadcrumb?: React.ReactNode
   /** Đường quay lại. */
   backHref?: string
   /**
@@ -49,14 +49,14 @@ export function PageHeader({
   actions?: React.ReactNode
   className?: string
 }) {
-  if (!title && !backHref && !actions && !breadcrumb) return null
+  if (!title && !backHref && !actions) return null
 
   let back: React.ReactNode = null
   if (backHref && backBehavior === "history") {
     back = <HistoryBackButton fallback={backHref} />
   } else if (backHref) {
     back = (
-      <IconButton label={BACK_LABEL} variant="tertiary-gray" href={backHref}>
+      <IconButton label={BACK_LABEL} variant="tertiary-gray" size="icon-lg" href={backHref}>
         <ArrowLeft aria-hidden />
       </IconButton>
     )
@@ -66,18 +66,15 @@ export function PageHeader({
     <header
       data-slot="page-header"
       className={cn(
-        "mb-4 flex flex-col gap-4 md:mb-6 md:flex-row md:items-end md:justify-between",
+        "mb-4 flex flex-col gap-4 md:mb-6 md:flex-row md:items-center md:justify-between",
         className
       )}
     >
-      <div className="flex min-w-0 items-start gap-3">
-        {back && <div className="shrink-0 md:pt-0.5">{back}</div>}
+      <div className="flex min-w-0 items-start gap-4">
+        {back && <div className="shrink-0">{back}</div>}
         <div className="grid min-w-0 gap-1">
-          {breadcrumb && (
-            <div className="type-footnote text-fg-subtlest">{breadcrumb}</div>
-          )}
           {title && (
-            <h1 className="m-0 min-w-0 type-h3 break-words text-fg">{title}</h1>
+            <h1 className="m-0 min-w-0 type-page-title break-words text-fg">{title}</h1>
           )}
           {description && (
             <p className="m-0 max-w-[72ch] type-body text-fg-subtle">{description}</p>

@@ -45,23 +45,49 @@ const GRID_CLASS =
 export function LibraryListView() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const cropId = parsePositiveId(searchParams.get("crop"))
-  const query = (searchParams.get("q") ?? "").trim()
+  const crops = useApiRequest("crops", (signal) => libraryApi.crops(signal))
+  const urlCropId = parsePositiveId(searchParams.get("crop"))
+  // `?crop=` không có trong danh sách loại cây (đã ẩn, gõ tay sai): bỏ lọc, về "Tất cả".
+  const cropUnknown =
+    urlCropId !== null &&
+    crops.data !== undefined &&
+    !crops.data.some((c) => c.id === urlCropId)
+  const cropId = cropUnknown ? null : urlCropId
+  // URL gõ tay dài quá giới hạn của API thì chỉ lấy 100 ký tự đầu (OQ-37).
+  const query = (searchParams.get("q") ?? "").trim().slice(0, QUERY_MAX_LENGTH)
   const filterKey = `${cropId ?? "all"}|${query}`
 
-  const [text, setText] = React.useState(() => searchParams.get("q") ?? "")
+  const [text, setText] = React.useState(query)
   const searchTimer = React.useRef<number | undefined>(undefined)
   React.useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+
+  // URL đổi từ ngoài (bấm "Thư viện" ở sidebar, nút quay lại) thì ô tìm theo URL.
+  // `pushedQ`: giá trị `q` trang này vừa ghi, để không ghi đè chữ đang gõ khi URL cập nhật.
+  const [pushedQ, setPushedQ] = React.useState<string | null>(null)
+  const [seenQ, setSeenQ] = React.useState(query)
+  if (query !== seenQ) {
+    setSeenQ(query)
+    setPushedQ(null)
+    if (query !== pushedQ) setText(query)
+  }
 
   const applyFilter = React.useCallback(
     (next: { cropId: number | null; q: string }) => {
       window.clearTimeout(searchTimer.current)
-      router.replace(libraryHref({ cropId: next.cropId, q: next.q.trim() }), {
+      const q = next.q.trim()
+      if (q !== query) setPushedQ(q)
+      router.replace(libraryHref({ cropId: next.cropId, q }), {
         scroll: false,
       })
     },
-    [router]
+    [router, query]
   )
+
+  React.useEffect(() => {
+    if (cropUnknown) {
+      router.replace(libraryHref({ cropId: null, q: query }), { scroll: false })
+    }
+  }, [cropUnknown, router, query])
 
   function handleTextChange(value: string) {
     setText(value)
@@ -76,12 +102,15 @@ export function LibraryListView() {
     )
   }
 
-  const crops = useApiRequest("crops", (signal) => libraryApi.crops(signal))
-  const firstPage = useApiRequest(`diseases|${filterKey}`, (signal) =>
-    libraryApi.diseases(
-      { cropId, q: query, page: 1, pageSize: LIBRARY_PAGE_SIZE },
-      signal
-    )
+  // Có `?crop=` thì chờ danh sách loại cây để biết mã còn dùng được không.
+  const waitCrops = urlCropId !== null && !crops.data && !crops.error
+  const firstPage = useApiRequest(
+    waitCrops ? null : `diseases|${filterKey}`,
+    (signal) =>
+      libraryApi.diseases(
+        { cropId, q: query, page: 1, pageSize: LIBRARY_PAGE_SIZE },
+        signal
+      )
   )
 
   const [more, setMore] = React.useState<MorePages | null>(null)
@@ -91,7 +120,10 @@ export function LibraryListView() {
     ? [...firstPage.data.items, ...(extra?.items ?? [])]
     : []
   const total = firstPage.data?.total ?? 0
-  const hasMore = !firstPage.loading && items.length < total
+  // Đếm theo số trang đã tải: mục trùng bị lọc bỏ thì `items.length` có thể không bao giờ
+  // tới `total`, nút "Xem thêm" sẽ không tắt.
+  const pagesLoaded = extra?.page ?? 1
+  const hasMore = !firstPage.loading && pagesLoaded * LIBRARY_PAGE_SIZE < total
 
   async function handleLoadMore() {
     const page = (extra?.page ?? 1) + 1
@@ -221,11 +253,13 @@ export function LibraryListSkeleton() {
     <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">Đang tải</span>
       {[0, 1, 2, 3].map((i) => (
-        <Card key={i} className="gap-3 p-4 md:p-4">
+        // Đúng hình thẻ `tile` bản 2.1: padding 12, tên, loại cây, mô tả, tag mức nguy hại.
+        <Card key={i} className="gap-3 p-3 md:p-3">
           <Skeleton className="aspect-video rounded-md" />
-          <Skeleton className="h-5 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-4 w-full" />
+          <Skeleton className="mx-1 h-5 w-3/4" />
+          <Skeleton className="mx-1 h-4 w-1/3" />
+          <Skeleton className="mx-1 h-4 w-full" />
+          <Skeleton className="mx-1 h-6 w-28 rounded-full" />
         </Card>
       ))}
     </div>

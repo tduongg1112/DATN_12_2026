@@ -2,35 +2,53 @@
 
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
-import { ChevronDown } from "lucide-react"
+import { Check, ChevronDown } from "lucide-react"
 
 import { SelectContent, SelectItem } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
-/** Khung chip lọc (DS 7.7), dùng chung cho `FilterChip` và chip sổ của `FilterChipSelect`. */
+/** Cỡ chip (DS 7.7 bản 2.1): `filter` 32 cho hàng công cụ; `choice` 40 cho chọn bắt buộc trong form. */
+export type ChipSize = "filter" | "choice"
+
+const CHIP_SIZE_CLASS: Record<ChipSize, string> = {
+  filter: "h-8 px-3",
+  choice: "h-10 px-4",
+}
+
+/** Khung chip (DS 7.7), dùng chung cho `FilterChip` và chip sổ của `FilterChipSelect`. */
 const CHIP_CLASS = cn(
-  "relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 type-body font-medium whitespace-nowrap text-fg-control outline-none",
-  "transition-colors duration-[var(--dur-fast)] ease-standard enabled:hover:bg-item-hover focus-visible:ring-focus-brand",
+  "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface type-body font-medium whitespace-nowrap text-fg-control outline-none",
+  "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-brand enabled:hover:border-line-strong enabled:hover:bg-item-hover",
   "disabled:cursor-not-allowed disabled:border-line-disabled disabled:text-fg-disabled",
   // Vùng chạm 44 trên mobile
   "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:-translate-1/2 md:after:hidden"
 )
 
 /**
- * Chip lọc (DS 7.7): cao 32, padding 0 12, bo full, viền `border-line`, nền trắng, chữ
- * `text-fg-control font-medium`, có thể kèm số đếm. Đang chọn: nền `bg-item-selected`,
- * viền `border-line-selected`, chữ `text-fg-selected`. Có `aria-pressed`.
- * Quá 6 chip thì dùng Select.
+ * Trạng thái đang chọn (DS 7.7 bản 2.1, DS2-25): nền `bg-chip-selected` (olive-400, màu logo),
+ * viền `border-line-chip-selected` (olive-600), chữ `text-fg-strong` weight 600; hover
+ * `bg-chip-selected-hover`. Vô hiệu vẫn hiện là đang chọn (chỉ chữ nhạt đi).
+ */
+const CHIP_SELECTED_CLASS =
+  "border-line-chip-selected bg-chip-selected font-bold text-fg-strong enabled:hover:border-line-chip-selected enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected"
+
+/**
+ * Chip (DS 7.7 bản 2.1): bo full, viền `border-line`, nền trắng, chữ `text-fg-control
+ * font-medium`, có thể kèm số đếm; hover nền `bg-item-hover`, viền `border-line-strong`. Đang
+ * chọn tô màu logo và có icon `Check` 16 đứng đầu. Có `aria-pressed`. Cỡ `filter` (32) hoặc
+ * `choice` (40). Quá 6 chip thì dùng `FilterChipSelect` (DS2-19).
  */
 export function FilterChip({
   selected,
   count,
+  size = "filter",
   className,
   children,
   ...props
 }: Omit<React.ComponentProps<"button">, "type"> & {
   selected: boolean
   count?: number
+  size?: ChipSize
 }) {
   return (
     <button
@@ -39,14 +57,18 @@ export function FilterChip({
       data-slot="filter-chip"
       className={cn(
         CHIP_CLASS,
-        "aria-pressed:border-line-selected aria-pressed:bg-item-selected aria-pressed:text-fg-selected aria-pressed:enabled:hover:bg-item-selected-hover",
+        CHIP_SIZE_CLASS[size],
+        selected && CHIP_SELECTED_CLASS,
         className
       )}
       {...props}
     >
+      {selected && <Check aria-hidden className="-ml-0.5 size-4 shrink-0" />}
       {children}
       {count !== undefined && (
-        <span className="type-footnote text-fg-subtlest tabular-nums">{count}</span>
+        <span className="type-footnote text-fg-subtlest tabular-nums">
+          {count}
+        </span>
       )}
     </button>
   )
@@ -63,6 +85,8 @@ export interface ChipOption<T> {
  * `label` là tên nhóm cho trình đọc màn hình. `disabled`: khoá cả hàng (chip đang chọn vẫn
  * hiện là đang chọn), vd khi đang gửi đi. `invalid`: nhóm bắt buộc chưa chọn khi gửi form,
  * viền các chip `border-line-danger` như viền ô nhập lỗi (ui-design-rules mục 2).
+ * `size="choice"` (40) cho ô chọn bắt buộc trong form (loại cây ở chẩn đoán, form cây, form
+ * bệnh; DS 7.7 bản 2.1).
  */
 export function FilterChipGroup<T extends string | number | null>({
   options,
@@ -71,6 +95,7 @@ export function FilterChipGroup<T extends string | number | null>({
   label,
   disabled = false,
   invalid = false,
+  size = "filter",
   className,
 }: {
   options: ChipOption<T>[]
@@ -79,6 +104,7 @@ export function FilterChipGroup<T extends string | number | null>({
   label: string
   disabled?: boolean
   invalid?: boolean
+  size?: ChipSize
   className?: string
 }) {
   return (
@@ -87,7 +113,7 @@ export function FilterChipGroup<T extends string | number | null>({
       aria-label={label}
       data-invalid={invalid || undefined}
       className={cn(
-        "flex gap-2 overflow-x-auto py-1.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:py-0",
+        "flex [scrollbar-width:none] gap-2 overflow-x-auto py-1.5 md:flex-wrap md:overflow-visible md:py-0",
         invalid && "[&_[data-slot=filter-chip]]:border-line-danger",
         className
       )}
@@ -97,6 +123,7 @@ export function FilterChipGroup<T extends string | number | null>({
           key={String(option.value)}
           selected={option.value === value}
           count={option.count}
+          size={size}
           disabled={disabled}
           onClick={() => onChange(option.value)}
         >
@@ -160,11 +187,14 @@ export function FilterChipSelect<T extends string | number>({
           data-slot="filter-chip-select"
           className={cn(
             CHIP_CLASS,
+            CHIP_SIZE_CLASS.filter,
             "pr-2 data-popup-open:border-line-focus",
-            selected &&
-              "border-line-selected bg-item-selected text-fg-selected enabled:hover:bg-item-selected-hover"
+            selected && CHIP_SELECTED_CLASS
           )}
         >
+          {selected && (
+            <Check aria-hidden className="-ml-0.5 size-4 shrink-0" />
+          )}
           <SelectPrimitive.Value placeholder={placeholder} />
           <ChevronDown aria-hidden className="size-4 shrink-0" />
         </SelectPrimitive.Trigger>

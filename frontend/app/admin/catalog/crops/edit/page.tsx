@@ -11,7 +11,14 @@ export const metadata: Metadata = { title: T.EDIT_CROP }
 /** S5 Sửa loại cây `/admin/catalog/crops/edit?id=` (design_system/screens/catalog.md). */
 export default function Page() {
   return (
-    <AdminPageShell title={T.EDIT_CROP} backHref={ROUTES.catalogCrops}>
+    <AdminPageShell
+      title={T.EDIT_CROP}
+      backHref={ROUTES.catalogCrops}
+      breadcrumb={[
+        { label: T.CROPS, href: ROUTES.catalogCrops },
+        { label: T.EDIT_CROP },
+      ]}
+    >
       <Suspense fallback={<CropFormSkeleton />}>
         <EditCropView />
       </Suspense>

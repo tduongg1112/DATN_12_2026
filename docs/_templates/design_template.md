@@ -1,6 +1,6 @@
 # Design — <feature>
 
-> **Trạng thái:** DRAFT · Theo design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` (xem `design_overview.md`).
+> **Trạng thái:** DRAFT · Theo design system web v2 `design_system/web/DESIGN_SYSTEM_WEB.md` (xem `design_overview.md`).
 > **Nơi đặt (DS2-05):** `design_system/screens/<feature>.md`, trong git. Mẫu này để `/gen-docs` dùng.
 
 ## Danh sách màn hình

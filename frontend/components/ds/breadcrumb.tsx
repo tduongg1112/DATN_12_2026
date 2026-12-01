@@ -11,10 +11,10 @@ export interface BreadcrumbItem {
 }
 
 /**
- * Breadcrumb (DS 7.18), đặt trong page header ở khu quản trị và trang chi tiết (DS 6.5):
- * `type-footnote`; mục trước là link `text-fg-subtlest`, hover `text-fg`; mục hiện tại
- * `text-fg`; ngăn cách bằng `ChevronRight` 12. `label` là tên vùng cho trình đọc màn hình,
- * nơi dùng truyền đúng câu đã duyệt.
+ * Breadcrumb (DS 7.18 bản 2.1), đặt ở thanh trên vùng nội dung (DS 6.5, qua prop `breadcrumb`
+ * của shell): `type-body`; mục trước là link `text-fg-subtlest`, hover `text-fg`; mục hiện tại
+ * `text-fg font-medium`; ngăn cách bằng `ChevronRight` 16 `icon-subtle`. `label` là tên vùng
+ * cho trình đọc màn hình, nơi dùng truyền đúng câu đã duyệt (thanh trên: `BREADCRUMB_LABEL`).
  */
 export function Breadcrumb({
   items,
@@ -27,11 +27,11 @@ export function Breadcrumb({
 }) {
   return (
     <nav aria-label={label} className={className}>
-      <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0 type-footnote">
+      <ol className="m-0 flex min-w-0 list-none items-center gap-2 p-0 type-body">
         {items.map((item, index) => {
           const last = index === items.length - 1
           return (
-            <li key={`${item.label}-${index}`} className="inline-flex min-w-0 items-center gap-1">
+            <li key={`${item.label}-${index}`} className="inline-flex min-w-0 items-center gap-2">
               {item.href && !last ? (
                 <Link
                   href={item.href}
@@ -40,11 +40,11 @@ export function Breadcrumb({
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined} className={cn("truncate", last ? "text-fg" : "text-fg-subtlest")}>
+                <span aria-current={last ? "page" : undefined} className={cn("truncate", last ? "font-medium text-fg" : "text-fg-subtlest")}>
                   {item.label}
                 </span>
               )}
-              {!last && <ChevronRight aria-hidden className="size-3 shrink-0 text-icon-subtle" />}
+              {!last && <ChevronRight aria-hidden className="size-4 shrink-0 text-icon-subtle" />}
             </li>
           )
         })}

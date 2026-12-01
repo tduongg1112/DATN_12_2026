@@ -46,7 +46,7 @@ CHECK `(password_hash IS NOT NULL OR google_id IS NOT NULL)`.
 |---|---|---|---|
 | id | BIGINT | PK | |
 | code | VARCHAR(30) | NOT NULL, UNIQUE | `RICE`, `CORN`, `TOMATO`, `CHILI` (ớt chuông, OQ-67), `POTATO`, `APPLE`, `GRAPE` (OQ-66, 26/11) |
-| name | VARCHAR(100) | NOT NULL, UNIQUE | Lúa, Ngô, Cà chua, Ớt, Khoai tây |
+| name | VARCHAR(100) | NOT NULL, UNIQUE | Lúa, Ngô, Cà chua, Ớt chuông, Khoai tây, Táo, Nho (seed 7 cây từ 26/11, OQ-66, OQ-67) |
 | description | TEXT | NULL | |
 | image_url | VARCHAR(500) | NULL | |
 | care_guide | TEXT | NULL | Hiển thị khi kết quả là Cây khoẻ mạnh |

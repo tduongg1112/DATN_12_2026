@@ -7,7 +7,7 @@ import { notificationsApi } from "@/lib/api/notifications"
 import { onUnreadChanged, UNREAD_POLL_MS } from "@/lib/notifications"
 
 /**
- * Số thông báo chưa đọc cho chuông (my_plants BR-19; design/screens/my_plants.md S6): tải khi
+ * Số thông báo chưa đọc cho chuông (my_plants BR-19; design_system/screens/my_plants.md S6): tải khi
  * đổi trang, mỗi 60 giây khi tab đang hiện, khi quay lại tab, và khi trang thông báo vừa
  * đánh dấu đã đọc. Lỗi mạng thì giữ số cũ. setState chỉ trong callback của promise.
  * `enabled = false` (chưa có phiên) thì không gọi API.

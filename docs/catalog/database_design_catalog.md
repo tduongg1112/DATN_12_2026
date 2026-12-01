@@ -1,7 +1,7 @@
 # Database design — Quản lý danh mục cây trồng & bệnh (`catalog`)
 
 > **Trạng thái:** REVIEWED (build-first 25/11, review lại ở giai đoạn test) · Bảng và cột định nghĩa ở `docs/_shared/data_model.md`. File này **chỉ mô tả cách feature dùng chúng**, không định nghĩa lại.
-> Không thêm bảng, cột hay migration. Entity đã có từ migration đầu tiên: `catalog/entities/crop.entity.ts`, `disease.entity.ts`, `disease-image.entity.ts`, `model-label.entity.ts`, gồm đủ chỉ mục duy nhất và khoá ngoại kép mà feature này dựa vào.
+> Không thêm bảng hay cột. Lúc làm feature không có migration mới; ngày 26/11 có một migration sửa CHECK của `diseases.pathogen_group` (mục 4, OQ-71). Entity đã có từ migration đầu tiên: `catalog/entities/crop.entity.ts`, `disease.entity.ts`, `disease-image.entity.ts`, `model-label.entity.ts`, gồm đủ chỉ mục duy nhất và khoá ngoại kép mà feature này dựa vào.
 > Mã endpoint (C1 → C5, B1 → B7, M1, M2) theo `api_catalog.md`.
 > **Code:** DONE (25/11). Q1 ở `catalog/admin/admin-crops.service.ts`; Q2, Q3, Q5, Q7 ở `admin-diseases.service.ts`; Q4 ở `label-assignment.ts`; Q6 ở C5; Q8 là `LibraryService.relatedFor`; Q9, Q10 ở `ModelLabelService` (`modelMapping`, `deactivateMissing`).
 
@@ -59,8 +59,8 @@ Các ràng buộc có sẵn bảo đảm phần lớn quy tắc. Service chỉ k
 
 ## 4. Migration và seed
 
-- **Không có migration mới.**
-- Seed không đổi. 5 loại cây (`base-seed.ts`, BR-14) và dữ liệu mẫu (`seed:dev`) vẫn nạp như cũ. Khi có dữ liệu thật, nhóm nhập qua các màn này hoặc Claude chuyển thành seed thật (`real_data_needed.md` mục 5).
+- Lúc làm feature (25/11) không có migration mới. **26/11 (OQ-71, `cea1a47`):** migration `DiseasePathogenGroups1795737600000` mở rộng CHECK của `diseases.pathogen_group`, thêm `OOMYCETE` (nấm noãn) và `NEMATODE` (tuyến trùng) cho dữ liệu thật; `down` trả CHECK về 5 giá trị.
+- Seed `base-seed.ts` (BR-14) tạo 7 loại cây từ 26/11 (OQ-66, OQ-67; trước đó 5 cây). Dữ liệu mẫu (`seed:dev`) vẫn giữ để thử.
 - Seed dev (`seed:dev`) gán 11 nhãn mẫu cho 5 loại cây và 6 bệnh, chỉ để thử. **Từ 26/11 CSDL dev dùng dữ liệu thật** (`seed:real`, TD-37, TD-38): 7 loại cây, 26 bệnh, 32 nhãn (26 bệnh, 6 khoẻ; lúa không có nhãn khoẻ). AI giả và AI thật đều trả đúng 32 mã này, nên màn "Nhãn mô hình" báo 0 mã chưa gán.
 
 ## 5. Ảnh hưởng tới feature khác
@@ -87,3 +87,4 @@ Các ràng buộc có sẵn bảo đảm phần lớn quy tắc. Service chỉ k
 | 24/11/2026 | 0.1 | Sinh từ specs catalog v0.2 (build-first) | Claude |
 | 25/11/2026 | 0.2 | Dương duyệt. Chuyển REVIEWED | Claude theo quyết định của Dương |
 | 25/11/2026 | 0.3 | Code xong. Q7: lỗi khoá ngoại RESTRICT là mã `23001` | Claude |
+| 30/11/2026 | 0.4 | Khớp code sau `cea1a47`: migration `DiseasePathogenGroups1795737600000` (OQ-71), seed 7 loại cây (OQ-66) | Claude |

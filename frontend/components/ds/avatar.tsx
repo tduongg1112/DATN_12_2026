@@ -2,17 +2,14 @@ import { UserRound } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-type AvatarPx = 24 | 32 | 40 | 48 | 84
+type AvatarPx = 24 | 32 | 40 | 48
 
 interface AvatarProps {
   src?: string | null
   /** Họ tên: chưa có ảnh thì hiện chữ cái đầu (DS 7.18). Không có tên thì hiện icon. */
   name?: string | null
-  /**
-   * Cỡ theo DS 7.18: 24, 32, 40, 48. 84 chỉ cho trang hồ sơ (chờ U2 `auth`).
-   * Tên cũ: `md` = 40, `lg` = 84.
-   */
-  size?: AvatarPx | "md" | "lg"
+  /** Cỡ theo DS 7.18: 24, 32, 40, 48 (cỡ 84 của bản cũ đã bỏ, screens/auth.md). */
+  size?: AvatarPx
   className?: string
 }
 
@@ -21,7 +18,6 @@ const SIZE_CLASS: Record<AvatarPx, { box: string; text: string; icon: string }> 
   32: { box: "size-8", text: "type-body", icon: "size-4" },
   40: { box: "size-10", text: "type-body", icon: "size-5" },
   48: { box: "size-12", text: "type-title", icon: "size-6" },
-  84: { box: "size-21", text: "type-h3", icon: "size-10" },
 }
 
 function initialOf(name: string): string {
@@ -38,8 +34,7 @@ function initialOf(name: string): string {
  * (gray-700), ghi ở docs/ui_v2_migration.md.
  */
 export function Avatar({ src, name, size = 40, className }: AvatarProps) {
-  const px: AvatarPx = size === "md" ? 40 : size === "lg" ? 84 : size
-  const { box, text, icon } = SIZE_CLASS[px]
+  const { box, text, icon } = SIZE_CLASS[size]
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element

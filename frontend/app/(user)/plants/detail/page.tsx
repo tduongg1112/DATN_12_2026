@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: PLANTS_TEXT.PAGE_TITLE }
 /**
  * S3 Chi tiết cây `/plants/detail?id=…` (khuôn Chi tiết, DS 6.6; design_system/screens/
  * my_plants.md). Query string thay cho `[id]` để build được bản tĩnh (fe-coding-rules mục 3).
- * Page header nằm trong `PlantDetailView` vì tiêu đề là tên cây và hàng nút phụ thuộc dữ liệu.
+ * Page header nằm trong `PlantDetailView` vì tiêu đề là tên cây; breadcrumb "Cây trồng của tôi ›
+ * {tên cây}" cũng do view đặt (`usePageBreadcrumb`) khi đã có dữ liệu.
  */
 export default function Page() {
   return (

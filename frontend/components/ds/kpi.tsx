@@ -3,16 +3,16 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * KPI trong card (DS 7.18): nhãn `type-body text-fg-subtle`; số `type-h2` kèm đơn vị
- * `type-footnote text-fg-subtlest` cách 4, căn đáy; so sánh kỳ trước (tag tone) tuỳ chọn.
- * `hero`: một số hero cho cả màn, `type-h0 font-light`.
+ * KPI trong card (DS 7.18 bản 2.1): nhãn `type-body font-medium text-fg-subtle`; số
+ * `type-h2 font-bold` kèm đơn vị `type-body text-fg-subtlest` cách 4, căn đáy; so sánh kỳ
+ * trước (tag tone) tuỳ chọn. Các card KPI cùng hàng có cùng cấu trúc nên số nằm cùng một hàng.
+ * Bản 2.1 không có số hero (prop `hero` của v2 đã xoá ở R3).
  */
 export function Kpi({
   label,
   value,
   unit,
   trend,
-  hero = false,
   className,
 }: {
   label: React.ReactNode
@@ -20,22 +20,14 @@ export function Kpi({
   unit?: React.ReactNode
   /** Tag so sánh kỳ trước (StatusTag), tuỳ chọn. */
   trend?: React.ReactNode
-  hero?: boolean
   className?: string
 }) {
   return (
-    <div className={cn("grid gap-1", className)}>
-      <p className="m-0 type-body text-fg-subtle">{label}</p>
+    <div className={cn("grid min-w-0 grid-cols-1 gap-1", className)}>
+      <p className="m-0 type-body font-medium text-fg-subtle">{label}</p>
       <p className="m-0 flex flex-wrap items-baseline gap-1">
-        <span
-          className={cn(
-            "text-fg tabular-nums",
-            hero ? "type-h0 font-light" : "type-h2"
-          )}
-        >
-          {value}
-        </span>
-        {unit && <span className="type-footnote text-fg-subtlest">{unit}</span>}
+        <span className="type-h2 font-bold text-fg tabular-nums">{value}</span>
+        {unit && <span className="type-body text-fg-subtlest">{unit}</span>}
       </p>
       {trend && <div className="mt-1">{trend}</div>}
     </div>

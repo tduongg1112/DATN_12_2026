@@ -10,7 +10,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `catalog` (`backend/src/modules/
 | # | Method | Path | Mô tả | Quyền | Phục vụ (US/BR) |
 |---|---|---|---|---|---|
 | L1 | GET | `/crops` | Loại cây đang hiển thị, cho thanh lọc | USER, ADMIN | US-02 · BR-05 |
-| L2 | GET | `/diseases` | Thẻ tin bệnh công khai: lọc theo loại cây, tìm theo tên, phân trang. Trang chủ gọi trang 1 cỡ 6 | USER, ADMIN | US-01, US-02 · BR-01 → 05, 08, 10, 11 |
+| L2 | GET | `/diseases` | Thẻ tin bệnh công khai: lọc theo loại cây, tìm theo tên, phân trang. Trang chủ gọi trang 1 cỡ 4 (P6, BR-15) | USER, ADMIN | US-01, US-02 · BR-01 → 05, 08, 10, 11, 15 |
 | L3 | GET | `/diseases/:id` | Chi tiết một bệnh công khai, kèm bệnh liên quan | USER, ADMIN | US-03 · BR-01, 06, 07, 08 |
 
 - Mọi route cần đăng nhập (`JwtAuthGuard` mặc định) và gắn `@Roles('USER')`; ADMIN dùng được vì kế thừa USER (OQ-22).
@@ -34,7 +34,7 @@ Specs chỉ nói thứ tự cho trang chủ. Trang "Xem tất cả" dùng **cùn
 - dự đoán hạng 1 có `probability >= AI_CONFIDENCE_THRESHOLD`
 - bệnh của nhãn hạng 1 đang hiển thị được
 
-Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lượt đã xoá vẫn tính trong thống kê tổng hợp. Nếu `AI_CONFIDENCE_THRESHOLD` để trống thì chỉ xét `result_type = 'DISEASE'`, vì dạng kết quả đã được tính theo ngưỡng lúc chẩn đoán. Chỉ bệnh có ít nhất 1 lượt mới được gắn nhãn. API chỉ trả cờ `trending` cho từng bệnh, không trả số lượt hay dữ liệu người dùng.
+Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lượt đã xoá vẫn tính trong thống kê tổng hợp. `AI_CONFIDENCE_THRESHOLD` luôn có giá trị (mặc định 0.9, OQ-68, TD-26), nên điều kiện xác suất luôn được áp. Chỉ bệnh có ít nhất 1 lượt mới được gắn nhãn. API chỉ trả cờ `trending` cho từng bệnh, không trả số lượt hay dữ liệu người dùng.
 
 **Ảnh bìa (BR-08):** ảnh `disease_images` có `sort_order` nhỏ nhất (cùng `sort_order` thì `id` nhỏ hơn). Không có ảnh thì `coverImageUrl = null`, giao diện dùng ảnh thay thế. URL đổi từ khoá đối tượng qua `StorageService.resolveUrl` (TD-14).
 
@@ -66,7 +66,7 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
 
 - **Quyền:** USER, ADMIN.
 - **Request:** không có.
-- **Response 200:** mảng, sắp theo `id` tăng dần. Seed tạo theo thứ tự Lúa, Ngô, Cà chua, Ớt, Khoai tây, trùng thứ tự chip ở BR-05.
+- **Response 200:** mảng, sắp theo `id` tăng dần. Seed tạo theo thứ tự Lúa, Ngô, Cà chua, Ớt chuông, Khoai tây, Táo, Nho (OQ-66), trùng thứ tự trong bộ lọc ở BR-05.
 
   ```json
   [
@@ -91,7 +91,7 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
   | `pageSize` | số nguyên | Không | 1 → 50, mặc định 20 ✎ (OQ-37) | TD-05 |
 
 - **Response 200:** `{ "items": DiseaseCard[], "page": 1, "pageSize": 20, "total": 6 }`, thứ tự theo quy ước trên.
-  - **Trang chủ** gọi `?page=1&pageSize=6` ✎ (OQ-37). `total = 0` thì ẩn chuyên mục (BR-10).
+  - **Trang chủ** gọi `?page=1&pageSize=4` (BR-15, P6 ngày 30/11; trước là 6 theo OQ-37). `total = 0` thì ẩn chuyên mục (BR-10).
   - **"Xem tất cả"** gọi với `cropId`, `q` theo bộ lọc. `total = 0` thì giao diện hiện "Không tìm thấy bệnh phù hợp" (BR-11).
 - **Ghi chú:**
   - `cropId` không tồn tại hoặc loại cây đang ẩn: trả danh sách rỗng, không báo lỗi.
@@ -176,3 +176,5 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
 | 22/11/2026 | 0.2 | Dương duyệt: chốt TD-24, OQ-37, OQ-38. Chuyển REVIEWED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | Code xong (`backend/src/modules/catalog/library/`). API đúng như tài liệu; thêm N4 → N6 | Claude |
 | 25/11/2026 | 0.4 | `/review-code`: sửa N6 (nhãn dock); `escapeLike` chuyển sang `backend/src/common/sql/` | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.5 | Khớp code sau `cea1a47`: L1 có 7 loại cây (OQ-66); ngưỡng luôn có giá trị nên luôn lọc theo xác suất (TD-26, OQ-68) | Claude |
+| 01/12/2026 | 0.6 | R2c (giao diện v2.1): trang chủ gọi L2 cỡ 4 (P6, BR-15). Hợp đồng API không đổi | Claude theo quyết định của Dương |

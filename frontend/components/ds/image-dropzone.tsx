@@ -15,7 +15,16 @@ interface ImageDropzoneProps {
   onDropFile: (file: File) => void
   title: string
   browseLabel: string
-  hint: string
+  /** Icon đầu nút "Tải ảnh lên" (tuỳ chọn). */
+  browseIcon?: React.ReactNode
+  /** Nút thứ hai trong khung (vd "Chụp ảnh"): Secondary Gray L. */
+  secondaryAction?: {
+    label: string
+    icon?: React.ReactNode
+    onClick: () => void
+  }
+  /** Dòng gợi ý trong khung. Bản 2.1 đặt gợi ý dưới tiêu đề bước, nên thường bỏ trống. */
+  hint?: string
   /** Câu lỗi hiện ngay dưới vùng (vd sai định dạng), đúng câu trong specs. */
   error?: string | null
   disabled?: boolean
@@ -23,16 +32,20 @@ interface ImageDropzoneProps {
 }
 
 /**
- * Vùng tải ảnh (DS 7.17): viền nét đứt 1.5px `border-line`, bo 12, nền `surface-subtle`,
- * padding 32, căn giữa. Minh hoạ `upload.png` 80 (DS 5.2; tắt minh hoạ thì icon `ImageUp`
- * 24), dòng chữ, nút Primary M, dòng gợi ý `type-footnote`. Đang kéo ảnh vào: viền `border-line-brand`, nền `bg-brand-subtlest`.
- * Lỗi: viền `border-line-danger`. Bấm vào đâu cũng mở hộp chọn tệp; bàn phím dùng nút.
+ * Vùng tải ảnh (DS 7.17 bản 2.1): viền nét đứt 1.5px `border-line-focus`, bo 12, nền
+ * `bg-brand-subtlest`, padding 32, căn giữa. Minh hoạ `upload.png` 80 như bản v2 (DS 5.2;
+ * Dương chốt 1/12: giữ minh hoạ, không dùng icon trong ô tròn; tắt minh hoạ thì icon `ImageUp`
+ * 24), dòng chữ, rồi nút Primary L và nút thứ hai Secondary Gray L nằm trong khung.
+ * Đang kéo ảnh vào: viền `border-line-brand`, nền `bg-brand-subtle`. Lỗi: viền
+ * `border-line-danger`. Bấm vào khoảng trống trong khung cũng mở hộp chọn tệp; bàn phím dùng nút.
  */
 export function ImageDropzone({
   onBrowse,
   onDropFile,
   title,
   browseLabel,
+  browseIcon,
+  secondaryAction,
   hint,
   error,
   disabled = false,
@@ -45,9 +58,9 @@ export function ImageDropzone({
     <div className={cn("grid gap-1", className)}>
       <div
         className={cn(
-          "grid min-h-80 cursor-pointer content-center justify-items-center gap-2 rounded-xl border-[1.5px] border-dashed border-line bg-surface-subtle p-8 text-center",
+          "grid min-h-80 cursor-pointer content-center justify-items-center gap-3 rounded-xl border-[1.5px] border-dashed border-line-focus bg-brand-subtlest p-8 text-center",
           "transition-colors duration-[var(--dur-fast)] ease-standard",
-          dragging && "border-line-brand bg-brand-subtlest",
+          dragging && "border-line-brand bg-brand-subtle",
           error && !dragging && "border-line-danger",
           disabled && "pointer-events-none opacity-60"
         )}
@@ -71,20 +84,40 @@ export function ImageDropzone({
             alt=""
             width={80}
             height={80}
-            className="mb-2 h-auto w-20 select-none"
+            className="mb-1 h-auto w-20 select-none"
           />
         ) : (
           <ImageUp aria-hidden className="size-6 text-icon-subtle" />
         )}
-        <p className="m-0 type-body text-fg">{title}</p>
-        <Button
-          type="button"
-          disabled={disabled}
-          aria-describedby={error ? errorId : undefined}
-        >
-          {browseLabel}
-        </Button>
-        <p className="m-0 type-footnote text-fg-subtlest">{hint}</p>
+        <p className="m-0 type-title text-fg">{title}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button
+            type="button"
+            size="lg"
+            disabled={disabled}
+            aria-describedby={error ? errorId : undefined}
+          >
+            {browseIcon}
+            {browseLabel}
+          </Button>
+          {secondaryAction && (
+            <Button
+              type="button"
+              size="lg"
+              variant="secondary-gray"
+              disabled={disabled}
+              onClick={(e) => {
+                // Không mở hộp chọn tệp của khung.
+                e.stopPropagation()
+                secondaryAction.onClick()
+              }}
+            >
+              {secondaryAction.icon}
+              {secondaryAction.label}
+            </Button>
+          )}
+        </div>
+        {hint && <p className="m-0 type-footnote text-fg-subtlest">{hint}</p>}
       </div>
       {error && (
         <p id={errorId} role="alert" className="m-0 type-footnote text-fg-danger">

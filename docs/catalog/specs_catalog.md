@@ -30,7 +30,7 @@
 | BR-03 | Kiểm tra trường bắt buộc, và mã lớp chưa gán cho bệnh khác. Thiếu trường: đánh dấu và thông báo "Vui lòng nhập đầy đủ thông tin bắt buộc". Mã lớp đã gán: "Mã lớp này đã được gán cho bệnh [tên bệnh]" | C4 bước 6, 6.1, 6.2 |
 | BR-04 | Thành công: "Thêm bệnh thành công" khi thêm, "Cập nhật thành công" khi sửa | C4 bước 7, 5a |
 | BR-05 | Tên bệnh không được trùng trong cùng một loại cây | ERD 6.2 |
-| BR-06 | Bệnh mới có `status = DRAFT`, `is_featured = false`. **Chỉ được chuyển sang Công khai khi đã có** mô tả ngắn (`summary`), triệu chứng, biện pháp xử lý. Lần công khai đầu tiên thì đặt `published_at` | ERD 4.3, 6.5 |
+| BR-06 | Bệnh mới có `status = DRAFT`, `is_featured = false`, trừ khi quản trị viên chọn "Công khai" (và "Nổi bật") ngay trong form thêm (C4 bước 4 "Nháp hoặc Công khai", OQ-54). **Chỉ được chuyển sang Công khai khi đã có** mô tả ngắn (`summary`), triệu chứng, biện pháp xử lý. Lần công khai đầu tiên thì đặt `published_at` | ERD 4.3, 6.5 |
 | BR-07 | "Xem trước": hiển thị trang bệnh đúng như người dùng sẽ thấy | C4 5b |
 | BR-08 | Ẩn hoặc hiện: chuyển giữa "Công khai" và "Ẩn". Bệnh bị ẩn không còn trong thư viện nhưng vẫn được giữ trong lịch sử tra cứu của người dùng | C4 3c–4c |
 | BR-09 | Bệnh đã có dữ liệu chẩn đoán: **không cho xoá vĩnh viễn**, chỉ cho ẩn | C4 3c1; ERD 6.3 |
@@ -56,10 +56,10 @@
 ## 4. Data requirements
 - Bảng: `crops`, `diseases`, `disease_images`, `model_labels`.
 - Đã chốt 20/11: giữ `summary` (DC-03), bỏ `source_refs` (DC-04), giữ `watering_interval_days`, `fertilizing_interval_days` (DC-02), `model_labels` theo `data_model.md` (DC-05).
-- `pathogen_group` có thêm giá trị `PEST` so với C4. *(ERD D15)*
+- `pathogen_group` có thêm giá trị `PEST` so với C4 *(ERD D15)*, và `OOMYCETE` (nấm noãn), `NEMATODE` (tuyến trùng) cho dữ liệu thật của nhóm AI *(26/11, OQ-71)*.
 
 ## 5. UI/UX requirements
-- Khuôn "Quản trị": dock dọc, bảng, thiết kế cho desktop trước, vẫn phải xem được trên mobile. Thành phần "Bảng quản trị". *(design/05, 06)*
+- Khuôn "Danh sách" có bảng (DS 8), thiết kế cho desktop trước, vẫn phải xem được trên mobile; điều hướng bằng sidebar trái (DS2-02). Bố cục từng màn ở `design_system/screens/catalog.md` *(trước 26/11 theo bộ homai `05, 06`, nay ở `design_system/mobile/`)*.
 - Form bệnh dài, nên chia nhóm trường. Nút "Xem trước".
 - Hộp thoại xác nhận khi ẩn loại cây (BR-12).
 
@@ -94,3 +94,4 @@ Ghi chú:
 |---|---|---|---|
 | 20/11/2026 | 0.1 | Tách từ C4 v0.2, ERD-doc, FL v0.2 khi dựng workflow | Claude (chờ Dương duyệt) |
 | 20/11/2026 | 0.2 | Build-first: áp DC-02 → DC-05, OQ-05, OQ-15, OQ-17, TD-01. Form bệnh thêm `summary`, `recheck_days`, bỏ nguồn tham khảo; form loại cây thêm chu kỳ tưới/bón, mã lớp khoẻ mạnh. Chuyển VERIFIED | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.3 | 26/11 (`cea1a47`): BR-14 đổi sang 7 loại cây (OQ-66, OQ-67), thêm nhóm tác nhân `OOMYCETE`, `NEMATODE` (OQ-71). 30/11: BR-06 ghi ngoại lệ tạo thẳng bệnh Công khai (OQ-54); mục giao diện trỏ `design_system/` | Claude theo quyết định của Dương |

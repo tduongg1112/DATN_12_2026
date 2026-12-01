@@ -36,8 +36,14 @@ export const HISTORY_TEXT = {
   LOAD_MORE: "Xem thêm",
   /** ✎ tiêu đề cột bảng (U2, Dương duyệt 26/11) */
   COL_RESULT: "Kết quả",
-  /** ✎ tiêu đề cột bảng (U2, Dương duyệt 26/11) */
-  COL_STATUS: "Trạng thái",
+  /** ✎ tiêu đề cột bảng (v2.1, DS2-27; đổi từ "Trạng thái"; Dương duyệt 30/11) */
+  COL_RESULT_TYPE: "Dạng kết quả",
+  /** ✎ tiêu đề cột bảng mới (v2.1, DS2-27; Dương duyệt 30/11) */
+  COL_SEVERITY: "Mức độ nguy hại",
+  /** ✎ tiêu đề ẩn của cột thao tác (v2.1, DS 7.10; Dương duyệt 30/11) */
+  COL_ACTIONS: "Thao tác",
+  /** ✎ mô tả page header S1: tổng theo bộ lọc hiện tại (v2.1, P9; Dương duyệt 30/11) */
+  TOTAL: (n: string) => `${n} lượt tra cứu`,
   /** ✎ nhãn nút icon */
   DELETE_ONE: "Xoá lần tra cứu",
   /** ✎ */

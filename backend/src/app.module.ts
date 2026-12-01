@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { DiagnosisModule } from './modules/diagnosis/diagnosis.module.js';
 import { PlantsModule } from './modules/plants/plants.module.js';
 
@@ -27,6 +28,7 @@ import { PlantsModule } from './modules/plants/plants.module.js';
     CatalogModule,
     DiagnosisModule,
     PlantsModule,
+    DashboardModule,
   ],
   controllers: [HealthController],
 })

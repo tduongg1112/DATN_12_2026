@@ -1,6 +1,6 @@
 # Database design — Xem dashboard & báo cáo (`dashboard`)
 
-> **Trạng thái:** DRAFT (build-first 25/11, chờ Dương duyệt) · Bảng và cột định nghĩa ở `docs/_shared/data_model.md`. File này **chỉ mô tả cách feature dùng chúng**, không định nghĩa lại.
+> **Trạng thái:** REVIEWED (build-first; Dương duyệt 30/11) · Bảng và cột định nghĩa ở `docs/_shared/data_model.md`. File này **chỉ mô tả cách feature dùng chúng**, không định nghĩa lại.
 > Không thêm bảng, cột hay migration. Mô-đun `dashboard` không có entity: mọi truy vấn là SQL **chỉ đọc** qua `DataSource` (TD-08, ngoại lệ đầu tiên của ranh giới mô-đun ở be-coding-rules mục 2).
 > Mã endpoint (S1, S2) theo `api_dashboard.md`. `:from`, `:to` là khoảng `[from, to)`; `:tz` là múi giờ IANA.
 
@@ -34,6 +34,7 @@ Viết tắt **C** = `diagnoses d WHERE d.status = 'COMPLETED' AND d.created_at 
 - Q1 → Q8 chạy song song cho S1 (mỗi câu chỉ đọc, không cần giao dịch). Kết quả có thể lệch nhau vài lượt nếu có lượt mới hoàn tất giữa các câu; chấp nhận được với số liệu thống kê.
 - Q4 chia ngày theo `:tz` của máy quản trị viên, nên trục ngày khớp với ngày người xem thấy. `AVG` của PostgreSQL trả `numeric`, ép `::float8` (database-rules mục 3).
 - Q9: lượt có `deleted_at` thì service đặt `imageUrl = null` (`history` BR-09). Ảnh đổi khoá sang URL qua `StorageService.resolveUrl` (TD-14).
+- Khi code (30/11): Q4 ép kiểu tham số `$1::timestamptz`, `$3::text` để PostgreSQL suy được kiểu trong `AT TIME ZONE`; Q9 đếm tổng bằng một câu `COUNT(*)` riêng, chạy song song với câu lấy trang.
 
 ## 3. Giao dịch
 
@@ -56,10 +57,12 @@ Không có thao tác ghi.
 | OQ-23 (chốt 20/11) | Chỉ đếm `COMPLETED` |
 | OQ-05 (đổi 22/11) | Loại cây lấy thẳng từ `diagnoses.crop_id` (Q5, Q9) |
 | OQ-14, OQ-25, OQ-11 | Không có "Tỷ lệ đánh giá đúng", "Tổng số người dùng", xuất báo cáo |
-| OQ-61 → OQ-64, TD-35 (chờ duyệt) | Khoảng thời gian, tài khoản được đếm, cách tính, danh sách chi tiết |
+| OQ-61 → OQ-64, TD-35 (chốt 30/11) | Khoảng thời gian, tài khoản được đếm, cách tính, danh sách chi tiết |
 
 ## Lịch sử thay đổi
 
 | Ngày | Phiên bản | Nội dung | Người |
 |---|---|---|---|
 | 25/11/2026 | 0.1 | Sinh từ specs dashboard v0.3 (build-first) | Claude |
+| 30/11/2026 | 0.2 | Dương duyệt. Chuyển REVIEWED | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.3 | Code xong: ghi cách ép kiểu tham số của Q4 và cách đếm của Q9 | Claude |

@@ -22,8 +22,6 @@ export const LIBRARY_TEXT = {
   /** OQ-29 (câu dự phòng của backend) */
   NOT_FOUND: "Không tìm thấy dữ liệu",
   /** ✎ */
-  HOME_EMPTY: "Thư viện bệnh đang được cập nhật.",
-  /** ✎ */
   DETAIL_TITLE: "Thông tin bệnh",
   /** ✎ */
   SEARCH_LABEL: "Tìm theo tên bệnh",
@@ -34,6 +32,49 @@ export const LIBRARY_TEXT = {
   CROP_FILTER_LABEL: "Lọc theo loại cây",
   /** Chữ của chip sổ lọc loại cây (DS2-19, Dương đặt 27/11) */
   CHOOSE_CROP: "Chọn loại cây",
+} as const
+
+/**
+ * Chữ trang chủ hướng A (DS2-21, Dương đổi sang A ngày 1/12; hình `01-trang-chu-huong-A.png`;
+ * specs US-05, BR-12, BR-13, BR-15). Câu ✎ do Claude soạn (review v2.1 mục 7, phần hướng A),
+ * Dương duyệt khi chọn hướng A. Bỏ câu "Bạn đang trồng cây gì?" và hàng chip loại cây (Dương
+ * 1/12); không có thẻ "Ví dụ kết quả".
+ */
+export const HOME_TEXT = {
+  /** ✎ tag nổi bật đầu hero */
+  HERO_TAG: "Nhận diện bệnh qua ảnh lá",
+  /** ✎ câu chính, `h1` của trang */
+  HERO_TITLE: "Chẩn đoán bệnh cây từ một tấm ảnh lá",
+  /** ✎ */
+  HERO_DESCRIPTION:
+    "Chọn loại cây, chụp hoặc tải ảnh lá có dấu hiệu bệnh. Hệ thống nhận diện bệnh, cho biết độ tin cậy và gợi ý hướng xử lý.",
+  /** ✎ nút chính */
+  DIAGNOSE_NOW: "Chẩn đoán ngay",
+  /** ✎ nút phụ (tên chuyên mục đã có) */
+  SEE_LIBRARY: "Xem bệnh cây hay gặp",
+  /** ✎ dòng số liệu: số loại cây đang hiển thị (L1) */
+  STAT_CROPS: (n: number) => `${n} loại cây`,
+  /** ✎ dòng số liệu: số bệnh công khai (`total` của L2) */
+  STAT_DISEASES: (n: number) => `${n} bệnh trong thư viện`,
+  /** ✎ dòng số liệu */
+  STAT_CONFIDENCE: "Kết quả kèm độ tin cậy",
+  /** ✎ khối 3 bước, luôn hiện (BR-13) */
+  HOW_TITLE: "Cách hoạt động",
+  /** ✎ */
+  HOW_STEPS: [
+    {
+      title: "Chọn loại cây",
+      description: "Chọn đúng loại cây giúp kết quả chính xác hơn.",
+    },
+    {
+      title: "Chụp hoặc tải ảnh lá",
+      description: "Một lá rõ nét, đủ sáng, trên nền đơn giản.",
+    },
+    {
+      title: "Nhận kết quả và hướng xử lý",
+      description: "Lưu vào cây trồng của tôi để theo dõi tiếp.",
+    },
+  ],
 } as const
 
 /** Tiêu đề các mục của trang chi tiết (BR-06). */
@@ -70,6 +111,6 @@ export const SEVERITY_DISPLAY: Record<Severity, { label: string; tone: Tone }> =
   HIGH: { label: "Nguy hại cao", tone: "danger" },
 }
 
-/** OQ-37: trang chủ 6 thẻ; "Xem tất cả" 20 thẻ mỗi trang. */
-export const HOME_CARD_COUNT = 6
+/** Trang chủ 4 thẻ (P6, đổi OQ-37 từ 6, BR-15); "Xem tất cả" 20 thẻ mỗi trang (OQ-37). */
+export const HOME_CARD_COUNT = 4
 export const LIBRARY_PAGE_SIZE = 20

@@ -1,5 +1,5 @@
 /**
- * Chữ giao diện của feature `my_plants` (design/screens/my_plants.md). Câu lấy từ C4 hoặc
+ * Chữ giao diện của feature `my_plants` (design_system/screens/my_plants.md). Câu lấy từ C4 hoặc
  * specs được chép nguyên văn; câu đánh dấu ✎ do Claude soạn, Dương duyệt 23/11 (OQ-51).
  */
 export const PLANTS_TEXT = {
@@ -107,6 +107,8 @@ export const PLANTS_TEXT = {
   // S5 và màn chẩn đoán
   /** C4 UC02 bước 14 */
   SAVE_TO_PLANT: "Lưu vào cây trồng của tôi",
+  /** ✎ Bản rút gọn khi nút chỉ rộng nửa card kết quả (v2.1, Dương duyệt 30/11). */
+  SAVE_TO_PLANT_SHORT: "Lưu vào cây trồng",
   /** C4 UC02 bước 15 */
   SAVED_TO_PLANT: "Đã lưu vào hồ sơ cây",
   /** ✎ */

@@ -78,16 +78,16 @@ Alias `@/*` trỏ về gốc `frontend/`. Thư mục hiện có: `app/`, `compon
 
 Script SQL trong `../Phân tích Class và ERD/04_…sql` đã được chạy thử trên PostgreSQL 16 (Class/ERD 7.5).
 
-### AI service — chưa có trong repo
+### AI service — `ai_service/` (từ 26/11, TD-36)
 
-Dự kiến viết bằng Python, PyTorch, chuyển sang ONNX/TFLite (Đề cương mục 7; Function List DIAG-04). Mã đặt ở đâu và chạy cùng hệ thống thế nào: hoãn, chờ nhóm AI (TD-04). Trong lúc chờ, backend dùng AI mock (`AI_MODE=mock`), trả top-3 từ `model_labels` đã seed. Cổng dự kiến 8000 (TD-06).
+Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình PlantXMamba (mỗi loại cây một mô hình) từ `MODEL_DIR` (`model/Path/`, ngoài git); `model_version` = `pxm-<12 ký tự sha256>`. Kiến trúc do Claude dựng lại từ trọng số, chờ nhóm AI xác nhận bằng ảnh vàng (TD-39). Cách chạy: `ai_service/README.md`. Backend dùng AI service khi `AI_MODE=http`; dev và test tự động vẫn dùng được AI giả (`AI_MODE=mock`, trả đúng 32 mã lớp thật). Chưa có trong docker-compose (chờ TD-07).
 
 ## 3. Cách thức giao tiếp
 
 | Giữa | Cách | Trạng thái |
 |---|---|---|
 | Frontend ↔ Backend | REST/JSON, tiền tố `/api/v1`. JWT access token qua header Bearer, refresh token trong cookie httpOnly (FL AUTH-02). Thành công trả thẳng dữ liệu; lỗi `{statusCode, code, message, errors?}`; Swagger ở `/api/docs` khi dev | Đã chốt (TD-05, TD-12) |
-| Backend ↔ AI service | HTTP: `POST /predict` (multipart), `GET /labels` (mục 5) | Dự kiến, cần chốt với nhóm AI. Hiện dùng mock (TD-04) |
+| Backend ↔ AI service | HTTP: `POST /predict` (multipart), `GET /labels` (mục 5) | Đã chạy với `ai_service/` (26/11, TD-36); test tự động dùng AI giả |
 | Backend ↔ Google | OAuth đăng nhập, lấy họ tên, email, ảnh đại diện (UC01) | Làm ngay trong `auth` (TD-13) |
 | Backend ↔ lưu ảnh | Qua `StorageService`. Dev: `LocalDiskStorage`. Deploy: AWS S3, bucket riêng tư, presigned URL ngắn hạn | Đã chốt (TD-01, cập nhật 21/11) |
 | Backend ↔ Redis | Lưu bản băm refresh token, xoay vòng, xoá khi đăng xuất | Đã chốt (TD-03) |
@@ -103,7 +103,7 @@ Dự kiến viết bằng Python, PyTorch, chuyển sang ONNX/TFLite (Đề cư�
 - Không xác minh email khi đăng ký (OQ-02). Có cập nhật hồ sơ và đổi mật khẩu (AUTH-04, OQ-04); tài khoản chỉ dùng Google thì không đổi mật khẩu (OQ-27). Quên mật khẩu hoãn (OQ-03).
 - ADMIN dùng được mọi route của USER và có thêm route quản trị (OQ-22). Quy tắc sở hữu dữ liệu áp dụng cả với ADMIN.
 
-## 5. Hợp đồng AI service (dự kiến, cần chốt với nhóm AI)
+## 5. Hợp đồng AI service (`ai_service/` cài đúng hợp đồng này từ 26/11, TD-36)
 
 *Nguồn: Function List v0.2, sheet "Luồng chẩn đoán" mục C; Class/ERD 7.4.*
 
@@ -112,10 +112,10 @@ Dự kiến viết bằng Python, PyTorch, chuyển sang ONNX/TFLite (Đề cư�
 | `POST /predict` (multipart) | `image`: ảnh đã cắt vuông · `crop_code`: mã loại cây (**bắt buộc**, OQ-05 chốt 22/11) · `top_k`: mặc định 3 |
 | `200 OK` (JSON) | `model_version` · `inference_ms` · `predictions: [{ class_code, probability }]` giảm dần · `heatmap_url` (tuỳ chọn) |
 | Lỗi | `400` hoặc `422`: ảnh hỏng, sai định dạng, loại cây không hỗ trợ · `503`: AI service quá tải. Gặp lỗi thì backend đánh dấu lượt chẩn đoán `FAILED` và cho thử lại |
-| `GET /labels` | Danh sách `class_code` của phiên bản mô hình đang dùng, để đối chiếu với `model_labels` khi đổi mô hình. Dạng JSON chưa chốt với nhóm AI; `HttpAiClient` tạm nhận mảng chuỗi |
+| `GET /labels` | Danh sách `class_code` của phiên bản mô hình đang dùng, để đối chiếu với `model_labels` khi đổi mô hình. `ai_service/` trả mảng chuỗi (32 mã của 7 cây), `HttpAiClient` nhận đúng dạng này |
 | Thời gian chờ | 15 giây (Chương 4 UC02 ngoại lệ 10.1, ghi "define sau"). Để trong cấu hình |
 | Tiền xử lý | AI service resize về 224×224 và chuẩn hoá giống hệt lúc huấn luyện. Ứng dụng chỉ cắt vuông |
-| Ngưỡng độ tin cậy | **Một ngưỡng chung**, để trong cấu hình backend (`AI_CONFIDENCE_THRESHOLD`). Tạm mặc định 0.6 (TD-26); giá trị thật chờ nhóm AI (OQ-06) |
+| Ngưỡng độ tin cậy | **Một ngưỡng chung**, để trong cấu hình backend (`AI_CONFIDENCE_THRESHOLD`). Mặc định **0.9** theo model card (OQ-68, chốt 26/11 cho bản build; trước đó tạm 0.6, TD-26). Ngưỡng an toàn cuối cùng nhóm chốt sau |
 | Ánh xạ | Backend tra `class_code` trong `model_labels` (`is_active = true`). Không tìm thấy thì coi là lỗi cấu hình: `FAILED`, ghi log ERROR và gửi thông báo trong ứng dụng cho mọi ADMIN (OQ-26) |
 
 Phía backend, mọi lời gọi AI service đi qua một interface client duy nhất, chọn bản cài theo `AI_MODE` (`mock` hoặc `http`, TD-04). Khi dev và test backend thì dùng mock; khi nghiệm thu thì dùng mô hình thật cùng nhóm AI. `crop_code` luôn được gửi, vì người dùng bắt buộc chọn loại cây trước khi chẩn đoán (OQ-05, chốt 22/11). Mô hình chạy trên server (OQ-18, chốt 22/11).
@@ -124,7 +124,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 
 - Thiết kế CSDL dùng chung cho mọi feature: `docs/_shared/data_model.md`. Bản này chép từ Class/ERD mục 6 và đã áp quyết định DC-01 → DC-11 (20/11). Migration đầu tiên dựng theo `data_model.md`, không theo SQL 04 (SQL 04 chưa cập nhật, DC-12). Cột ảnh `*_url` lưu gì: chưa chốt (TD-14).
 - Quy tắc đặt tên, kiểu dữ liệu, migration, seed: `.claude/rules/backend/database-rules.md`.
-- Seed: 1 tài khoản ADMIN, email và mật khẩu đọc từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env`; 5 loại cây; nhãn mô hình do nhóm AI cung cấp; bệnh ở trạng thái `DRAFT`. *(Class/ERD 7.1, 7.2)*
+- Seed: 1 tài khoản ADMIN, email và mật khẩu đọc từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env`; 7 loại cây (OQ-66); nhãn mô hình do nhóm AI cung cấp; bệnh ở trạng thái `DRAFT`. *(Class/ERD 7.1, 7.2)* Dữ liệu thật của nhóm (26 bệnh, 32 nhãn) nạp bằng `seed:real` (TD-37, TD-38).
 
 ## 7. Môi trường, triển khai, Git
 
@@ -136,7 +136,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 | Git | Monorepo `code/` với nhánh `main` và remote `origin`. Xem lịch sử bằng `git log`. Bản sao `.git` cũ của hai repo riêng được lưu ở `../git-backup-20261108/` |
 | Commit | Conventional Commits. Phát triển trên nhánh `tduong-dev`, merge vào `main` sau bước 11; không bắt buộc nhánh riêng cho feature (Dương chốt 21/11) |
 | Biến môi trường | `.env` bị ignore ở cả gốc lẫn `backend/`. Mẫu ở `backend/.env.example`. Backend kiểm tra biến khi khởi động (`src/config/env.validation.ts`): thiếu hoặc sai thì dừng và nêu tên khoá. Migration và seed chỉ cần `DB_*` (seed cần thêm `ADMIN_*`) |
-| Tài liệu thiết kế | Design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` và mô tả màn hình `design_system/screens/<feature>.md` nằm trong git (DS2-05, 26/11); `design_system/ref/` không vào git. Bản cũ `../design/` chỉ để tra lịch sử. Nguồn SRS vẫn ở thư mục cha, ngoài git |
+| Tài liệu thiết kế | Design system web `design_system/web/DESIGN_SYSTEM_WEB.md` (v2.1) và mô tả màn hình `design_system/screens/<feature>.md` nằm trong git (DS2-05, 26/11); bộ homai (mobile v1) chép vào `design_system/mobile/` ngày 30/11, chỉ dùng khi làm bản app (DS2-20, DS2-29); `design_system/ref/` không vào git. Nguồn SRS vẫn ở thư mục cha, ngoài git |
 
 ## 8. Bộ quy tắc bắt buộc (`.claude/rules/`)
 
@@ -145,7 +145,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 | `backend/be-coding-rules.md` | `backend/**` | Cấu trúc mô-đun NestJS, ESM, config, auth, validation, transaction, gọi AI service, job |
 | `backend/database-rules.md` | entity, migration, seed, `docs/**/database_design_*.md` | Đặt tên, kiểu dữ liệu, khoá, xoá mềm, ON DELETE, migration |
 | `frontend/fe-coding-rules.md` | `frontend/**` | Next.js 16, cấu trúc thư mục, lớp gọi API, lớp dịch vụ thiết bị, xử lý ảnh |
-| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system web v2 `design_system/DESIGN_SYSTEM_WEB.md` và mô tả màn hình ở `design_system/screens/`; checklist theo DS mục 11, 12 |
+| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system web v2.1 `design_system/web/DESIGN_SYSTEM_WEB.md` và mô tả màn hình ở `design_system/screens/`; checklist theo DS mục 11, 12 |
 | `tester/testing-rules.md` | `docs/**/test_*.md`, file test | Mẫu test case, độ phủ, evidence, test report |
 
 Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. Vì vậy các skill `/feature-dev`, `/gen-docs`, `/run-tests` luôn yêu cầu đọc rule tương ứng ngay từ đầu.
@@ -159,7 +159,7 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | B1 | Cấu hình: `@nestjs/config` toàn cục, kiểm tra biến môi trường lúc khởi động (`src/config/env.validation.ts`), mẫu ở `backend/.env.example`. Cổng 4000, tiền tố `/api/v1`, CORS theo `FRONTEND_URL` có `credentials` (`src/configure-app.ts`) | TD-05, TD-06, TD-12 |
 | B2 | CSDL: data source dùng chung Nest và CLI, `synchronize: false`, `parseInt8: true`. Migration `InitSchema1795219200000` tạo 11 bảng đúng `data_model.md`. `schema:log` báo entity khớp CSDL | `database-rules.md` mục 3, 6 |
 | B3 | 11 entity chia theo 4 mô-đun `accounts`, `catalog`, `diagnosis`, `plants`; module khung đăng ký entity, chưa có controller | |
-| B4 | Seed: `npm run seed` (1 ADMIN + 5 loại cây), `npm run seed:dev` (thêm 6 bệnh, 11 nhãn **mẫu** từ SQL 04). Chạy lại không tạo trùng | |
+| B4 | Seed: `npm run seed` (1 ADMIN + 5 loại cây; từ 26/11 là 7 loại cây, OQ-66), `npm run seed:dev` (thêm 6 bệnh, 11 nhãn **mẫu** từ SQL 04). Chạy lại không tạo trùng. Từ 26/11 CSDL dev dùng dữ liệu thật qua `seed:real` (TD-37) | |
 | B5 | `src/common/`: `JwtAuthGuard` toàn cục + `@Public()`, `RolesGuard` + `@Roles()` (ADMIN qua được route USER, OQ-22), `@CurrentUser()`, `ValidationPipe` toàn cục, `AllExceptionsFilter` và `AppException` theo TD-05 | Câu lỗi dự phòng ở `default-errors.ts` chờ Dương duyệt |
 | B6 | `StorageService` + `LocalDiskStorage` (JPG/PNG theo magic bytes, ≤ 10 MB). Ảnh phục vụ tĩnh ở `/uploads`, ngoài tiền tố API nên 404 trả HTML mặc định của Express | TD-01 (dev) |
 | B7 | `AiClient` (mô-đun `diagnosis`): `HttpAiClient` đúng hợp đồng mục 5; `MockAiClient` lấy top-k từ `model_labels` đang dùng, giả lập lỗi bằng `AI_MOCK_SCENARIO` | TD-04 |
@@ -187,7 +187,7 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 
 | # | Hiện trạng | Ảnh hưởng |
 |---|---|---|
-| H2 | `../design/08-nextjs-shadcn.md` ghi "frontend repo git riêng" | Đã lỗi thời: `code/` hiện là monorepo. Từ 26/11 `../design/` là bản cũ, design system hiện hành ở `design_system/` trong git |
+| H2 | `design_system/mobile/08-nextjs-shadcn.md` (bộ homai) ghi "frontend repo git riêng" | Đã lỗi thời: `code/` hiện là monorepo. Từ 26/11 giao diện web theo `design_system/web/`; bộ homai chỉ còn là bộ mobile cho bản app (DS2-29), đầu file đã ghi phạm vi |
 
 ## 10. Quyết định kỹ thuật (TechLead)
 
@@ -198,7 +198,7 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | TD-01 | Ảnh đi qua interface `StorageService`. Dev: đĩa local (cập nhật 21/11). Deploy: **AWS S3**, bucket riêng tư, presigned URL ngắn hạn, thêm SDK S3 | Đã chốt | diagnosis, catalog, my_plants, auth |
 | TD-02 | Chưa chọn PWA hay Capacitor. Code tương thích cả hai: gọi API phía client qua `lib/api`, không dùng Server Actions, không dùng Server Components lấy dữ liệu động | Hoãn | — |
 | TD-03 | Redis lưu bản băm refresh token, xoay vòng khi refresh, xoá khi đăng xuất | Đã chốt | — |
-| TD-04 | AI mock trong backend (`AI_MODE=mock\|http`). Vị trí mã AI service và cách chạy chung: chờ nhóm AI | Chốt một phần | — |
+| TD-04 | AI mock trong backend (`AI_MODE=mock\|http`). Vị trí mã AI service: `ai_service/` (TD-36) | Đã chốt (26/11) | — |
 | TD-05 | Tiền tố `/api/v1`; trả thẳng dữ liệu; danh sách `{items, page, pageSize, total}`; lỗi `{statusCode, code, message, errors?}`; Swagger chỉ bật ở dev tại `/api/docs` | Đã chốt | — |
 | TD-06 | Frontend 3000, backend 4000, AI service 8000 | Đã chốt | — |
 | TD-07 | Môi trường demo/staging và cách triển khai | Chưa chốt | Bước 10–11 |
@@ -211,6 +211,6 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | TD-13 | Google OAuth làm ngay trong `auth` | Đã chốt | — |
 | TD-14 | Cột ảnh `*_url` lưu khoá đối tượng; ảnh ngoài (ảnh Google) lưu URL `https://…`; đổi ra URL qua `StorageService.resolveUrl`, nên đổi sang S3 hoặc Cloudinary không phải sửa dữ liệu | Đã chốt 21/11 | — |
 
-TD-15 → TD-35 (phát sinh khi làm từng feature) ghi ở `docs/_shared/open_questions.md` mục B. Các mục mở rộng ranh giới mô-đun (TD-24, TD-29, TD-31) đã chép vào be-coding-rules mục 2. Còn chờ duyệt: TD-17, TD-19, TD-20, TD-34, TD-35.
+TD-15 → TD-39 (phát sinh khi làm từng feature và khi nhóm AI giao mô hình) ghi ở `docs/_shared/open_questions.md` mục B. Các mục mở rộng ranh giới mô-đun (TD-24, TD-29, TD-31) đã chép vào be-coding-rules mục 2. Còn chờ duyệt: TD-17, TD-20 (Dương); TD-39 (nhóm AI xác nhận kiến trúc).
 
 Dependency mới đã được duyệt về nguyên tắc, tên gói và phiên bản cụ thể hỏi lại khi cài: SDK S3 (TD-01), client Redis (TD-03), `@nestjs/swagger` (TD-05), thư viện Google OAuth (TD-13), có thể thêm `cookie-parser` (TD-12).

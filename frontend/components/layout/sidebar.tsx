@@ -42,7 +42,8 @@ function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
   return (
     <div
       className={cn(
-        "flex h-14 shrink-0 items-center gap-2",
+        // Cao 64, thẳng hàng với thanh trên vùng nội dung (`--size-topbar`, v2.1).
+        "flex h-(--size-topbar) shrink-0 items-center gap-2",
         collapsed ? "justify-center px-0" : "px-4"
       )}
     >
@@ -148,42 +149,46 @@ export function AppSidebar({
 }) {
   const toggleLabel = collapsed ? SIDEBAR_TEXT.EXPAND : SIDEBAR_TEXT.COLLAPSE
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+  // Cột sidebar kéo hết chiều cao trang (nền tối liền cả khi chụp cả trang); phần trong mới
+  // dính `sticky top-0 h-dvh` (DS 6.5 bản 2.1, review v2.1 mục 3.8).
   return (
     <aside
       data-collapsed={collapsed || undefined}
       className={cn(
-        "sticky top-0 z-[var(--z-topnav)] hidden h-dvh shrink-0 flex-col bg-surface-inverse md:flex",
+        "relative z-[var(--z-topnav)] hidden shrink-0 self-stretch bg-surface-inverse md:block",
         "transition-[width] duration-[var(--dur-base)] ease-standard",
         collapsed ? "w-(--size-sidemenu-collapsed)" : "w-(--size-sidemenu)"
       )}
     >
-      <Brand area={area} collapsed={collapsed} />
-      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-2">
-        <NavGroups area={area} collapsed={collapsed} />
-      </div>
-      <div className="grid gap-0.5 px-3 pt-2 pb-3">
-        <div aria-hidden className="mx-2.5 mb-2 h-px bg-surface-inverse-hover" />
-        <AreaSwitchLink area={area} collapsed={collapsed} />
-        <Tooltip disabled={!collapsed}>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                aria-label={toggleLabel}
-                aria-expanded={!collapsed}
-                onClick={onToggle}
-                className={cn(
-                  "flex h-10 min-w-0 cursor-pointer items-center gap-3 rounded-md px-2.5 type-body font-medium text-fg-inverse-subtle outline-none",
-                  "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse"
-                )}
-              />
-            }
-          >
-            <ToggleIcon aria-hidden className="size-5 shrink-0" />
-            {!collapsed && <span className="truncate">{toggleLabel}</span>}
-          </TooltipTrigger>
-          <TooltipContent side="right">{toggleLabel}</TooltipContent>
-        </Tooltip>
+      <div className="sticky top-0 flex h-dvh flex-col">
+        <Brand area={area} collapsed={collapsed} />
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-2">
+          <NavGroups area={area} collapsed={collapsed} />
+        </div>
+        <div className="grid gap-0.5 px-3 pt-2 pb-3">
+          <div aria-hidden className="mx-2.5 mb-2 h-px bg-surface-inverse-hover" />
+          <AreaSwitchLink area={area} collapsed={collapsed} />
+          <Tooltip disabled={!collapsed}>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={toggleLabel}
+                  aria-expanded={!collapsed}
+                  onClick={onToggle}
+                  className={cn(
+                    "flex h-10 min-w-0 cursor-pointer items-center gap-3 rounded-md px-2.5 type-body font-medium text-fg-inverse-subtle outline-none",
+                    "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse"
+                  )}
+                />
+              }
+            >
+              <ToggleIcon aria-hidden className="size-5 shrink-0" />
+              {!collapsed && <span className="truncate">{toggleLabel}</span>}
+            </TooltipTrigger>
+            <TooltipContent side="right">{toggleLabel}</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
     </aside>
   )

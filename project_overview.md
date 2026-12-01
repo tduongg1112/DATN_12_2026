@@ -15,7 +15,7 @@
 
 | Trong phạm vi | Ngoài phạm vi (giai đoạn này) |
 |---|---|
-| 5 loại cây: lúa, ngô, cà chua, ớt, khoai tây | Quản lý thửa ruộng, mùa vụ, nhật ký canh tác đầy đủ |
+| 7 loại cây: lúa, ngô, cà chua, ớt chuông, khoai tây, táo, nho (theo 7 mô hình nhóm AI giao, OQ-66, OQ-67; đề cương ban đầu có 5 cây) | Quản lý thửa ruộng, mùa vụ, nhật ký canh tác đầy đủ |
 | Web app responsive dùng trên máy tính và điện thoại | Lịch chăm sóc theo giai đoạn sinh trưởng |
 | Chẩn đoán bệnh từ ảnh lá, lịch sử tra cứu, cây trồng của tôi, thư viện bệnh | Bản đồ dịch hại, cảnh báo theo vùng |
 | Quản trị danh mục cây, bệnh, nhãn mô hình; dashboard | Vai trò cán bộ khuyến nông, hỗ trợ chuyên gia |
@@ -141,7 +141,7 @@ Yêu cầu phi chức năng: Chương 4 mục 4.3 mới là khung. Function List
 | SQL / DBML / PlantUML / mã sinh | `../Phân tích Class và ERD/04_…sql`, `07_…dbml`, `_nguon_sinh_tu_dong/` | 08/11 | Bản máy đọc được của CSDL. **Chưa cập nhật** theo các sửa ngày 19/11 |
 | Chương 4 v0.2 | `../doc/Chuong_4_Phan_tich_yeu_cau_va_thiet_ke_he_thong_v0.2.docx` | 05/11 | SRS chính: đặc tả UC01–UC07, Bảng 4.4, 4.6, 4.8, 4.12 |
 | Function List v0.2 | `../Functions List/Function_List_He_thong_QLSKCT_v0.2.xlsx` | 26/10 | Mã chức năng, mức ưu tiên, luồng chẩn đoán, hợp đồng API AI, NFR gợi ý |
-| Design system | `design_system/DESIGN_SYSTEM_WEB.md` (web v2) | 26/11 | Toàn bộ quy tắc giao diện; mô tả màn hình ở `design_system/screens/`. Bản cũ `../design/` chỉ để tra lịch sử |
+| Design system | `design_system/web/DESIGN_SYSTEM_WEB.md` (web v2.1); `design_system/README.md` nói bộ nào dùng khi nào | 30/11 | Toàn bộ quy tắc giao diện web; mô tả màn hình ở `design_system/screens/`. Bộ homai (mobile v1) chép vào `design_system/mobile/`, chỉ dùng khi làm bản app (DS2-29) |
 | Đề cương sơ lược | `../Đề cương sơ lược ĐATN.md` | 09/2026 | Bối cảnh. Phạm vi đã thu hẹp sau đề cương |
 | Bài báo gốc | `../Báo gốc.pdf` | — | Đặc điểm mô hình: đầu vào 224×224×3, phân loại đóng, softmax |
 | Báo cáo mẫu | `../REF/` | — | Định dạng báo cáo, không dùng cho nghiệp vụ |
@@ -151,7 +151,7 @@ Yêu cầu phi chức năng: Chương 4 mục 4.3 mới là khung. Function List
 ## 10. Điểm còn mở
 
 Danh sách đầy đủ, có ID và mức ảnh hưởng, ở `docs/_shared/open_questions.md`. Các điểm chặn chính đã được chốt ngày 20/11 (build-first). Còn lại:
-- **OQ-06 (giá trị)**: giá trị ngưỡng độ tin cậy, chờ nhóm AI. Khi dev dùng tạm 0.6 (chốt 22/11).
+- **OQ-06 (giá trị)**: ngưỡng độ tin cậy **0.9** chung cho mọi cây theo model card (OQ-68, chốt 26/11 cho bản build; trước đó tạm 0.6). Ngưỡng an toàn cuối cùng nhóm họp chốt sau.
 - **OQ-05** (đổi 22/11): chọn loại cây khi chẩn đoán là **bắt buộc**. Nhóm AI báo mô hình cho kết quả tốt hơn nhiều khi biết loại cây. Luôn gửi `crop_code`; `diagnoses.crop_id` NOT NULL.
 - **OQ-18** (chốt 22/11): mô hình chạy trên server. Người dùng máy tính và điện thoại đều gửi ảnh lên backend để chẩn đoán. Chạy ngay trên điện thoại (DIAG-09) ngoài phạm vi bản build.
 - **OQ-39** (chốt 22/11): bản build này tập trung giao diện máy tính; tối ưu cho điện thoại và đóng gói app làm sau, khi luồng trên máy tính đã ổn.

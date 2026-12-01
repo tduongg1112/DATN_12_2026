@@ -1,7 +1,8 @@
 # Chuyển giao diện sang Design system Web v2
 
-> **Đã xong 28/11/2026 (U0 → U3).** File này giờ là hồ sơ của đợt chuyển: quyết định (mục 1, quy cách sidebar mục 1.3 mà rule còn trỏ tới), kết quả kiểm tra từng feature và U3 (mục 18).
-> **Mở đầu mọi phiên U1, U2, U3 bằng file này.** Nguồn sự thật về giao diện: `design_system/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**). Mô tả màn hình: `design_system/screens/<feature>.md` (DS2-05, đã chuyển vào repo ngày 26/11). Prompt từng giai đoạn: `design_system/PROMPT_claude_code.md`.
+> **Đợt v2 đã xong 28/11/2026 (U0 → U3).** Phần đầu file là hồ sơ của đợt đó: quyết định (mục 1, quy cách sidebar mục 1.3 mà rule còn trỏ tới), kết quả kiểm tra từng feature và U3 (mục 18).
+> **Đợt v2.1 đã xong 1/12/2026 (R0 → R3): mục 21.** Hồ sơ các phiên R0 → R3 nằm tại đó.
+> **Mở đầu mọi phiên U1, U2, U3 bằng file này.** Nguồn sự thật về giao diện: `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt **DS**; chuyển vào `web/` ngày 30/11, DS2-20). Mô tả màn hình: `design_system/screens/<feature>.md` (DS2-05, đã chuyển vào repo ngày 26/11). Prompt từng giai đoạn: `design_system/web/PROMPT_v2_migration.md` (đợt v2), `design_system/web/review_v2.1/PROMPT_v2.1.md` (đợt v2.1).
 > Đợt này **chỉ đổi giao diện**: không đổi nghiệp vụ, API, route, luồng, phân quyền hay câu chữ trong specs.
 > Lập 26/11/2026 ở phiên U0 · Người duyệt: Nguyễn Tùng Dương.
 
@@ -25,13 +26,13 @@
 | M1 | DS 2.4 xếp "Chưa xác định" vào `neutral`; OQ-40 đã chốt `watch` | Giữ ánh xạ cũ, chỉ đổi tên tone: `healthy` → `success`, `watch` → `warning`, `severe` → `danger`, `info` → `info`. "Chưa xác định" là `warning`; "Nguy hại thấp", "Nháp" là `info`; "Công khai", "Hiển thị" là `success`; "Ẩn" là `warning` |
 | M2 | DS 7.14 chỉ cho một hành động; `my_plants` BR-12 có hai | Specs thắng: Primary + Secondary Gray |
 | M3 | Câu chữ ở DS §8 khác câu đã chốt | Giữ câu đã chốt: "Chẩn đoán cây của bạn" (OQ-38), "Hướng xử lý" (OQ-40), "Đánh dấu tất cả đã đọc", "Chỉnh sửa", "Dòng thời gian", "Lịch nhắc" (OQ-51), "Đã chọn {n}" (OQ-44); chi tiết bệnh đủ 4 mục BR-06, có "nhóm tác nhân" và "Các bệnh liên quan" |
-| M4 | DS §8: Primary của màn kết quả là "Lưu vào cây trồng của tôi" | Giữ nút chính theo dạng kết quả như `screens/diagnosis.md` S5; hàng nút lên page header; "Lưu vào cây trồng của tôi" là Secondary Brand |
+| M4 | DS §8: Primary của màn kết quả là "Lưu vào cây trồng của tôi" | Giữ nút chính theo dạng kết quả như `screens/diagnosis.md` S5; hàng nút lên page header; "Lưu vào cây trồng của tôi" là Secondary Brand. **Thay bởi DS2-24 (30/11):** hàng nút chuyển vào card kết quả (DS 6.5 bản 2.1) |
 | M8 | Khuôn Biểu mẫu của DS là một card 720 | Form cây → card 720. Form bệnh (`catalog` S2) giữ lưới 8 + 4 có card "Xuất bản" |
 | M9 | Điều hướng khu quản trị | Menu: "Dashboard", nhóm "Danh mục" gồm "Danh mục bệnh", "Danh mục loại cây", "Nhãn mô hình". Bỏ mục "Khu người dùng" khỏi menu, thay bằng lối chuyển khu ở cuối sidebar. `catalog-nav` bỏ ở U2 `catalog`. Route giữ nguyên |
 | M10 | Chấm chưa đọc của thông báo: DS `info`, screens oliu | Theo DS (`bg-indicator-info`) |
 | M11 | `/profile`: DS khuôn Biểu mẫu, screens khuôn Chi tiết | Theo DS: Biểu mẫu 720, có nút quay lại |
 | M12 | Lưới: chẩn đoán 8 + 4, thư viện 4/3/2/1 cột | Bố cục theo DS. Riêng mobile của `/diagnose` giữ "Chụp ảnh" là nút chính như screens |
-| M13 | BR-14 nay 7 loại cây: bộ lọc loại cây có 8 lựa chọn, quá ngưỡng 6 chip của DS 7.7 | **Dương chốt 27/11 (DS2-19):** chip "Tất cả" + chip sổ "Chọn loại cây" mở dropdown (`FilterChipSelect`). Áp cho mọi bộ lọc loại cây: `catalog` S1, `history` S1, `disease_library` S2 (27/11, mục 16). Ô chọn bắt buộc trong form (`diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2) giữ hàng chip |
+| M13 | BR-14 nay 7 loại cây: bộ lọc loại cây có 8 lựa chọn, quá ngưỡng 6 chip của DS 7.7 | **Dương chốt 27/11 (DS2-19):** chip "Tất cả" + chip sổ "Chọn loại cây" mở dropdown (`FilterChipSelect`). Áp cho mọi bộ lọc loại cây: `catalog` S1, `history` S1, `disease_library` S2 (27/11, mục 16). Ô chọn bắt buộc trong form (`diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2) giữ hàng chip: dưới 768 cuộn ngang, từ 768 xuống dòng (Dương chốt 29/11, mục 19) |
 
 **Còn mở, chốt ở phiên U2 của feature tương ứng:**
 
@@ -45,15 +46,15 @@
 
 | Phần | Quy cách |
 |---|---|
-| Khung | Trái, dính, cao hết màn, nền `surface-inverse`. Rộng **240** khi mở, **64** khi thu (token `--size-sidemenu`, `--size-sidemenu-collapsed`). Nội dung bên phải có padding theo DS 6.4 |
+| Khung | *(v2.1, DS 6.5: `<aside>` là cột kéo hết chiều cao trang, phần trong `sticky top-0 h-dvh`.)* Trái, dính, cao hết màn, nền `surface-inverse`. Rộng **240** khi mở, **64** khi thu (token `--size-sidemenu`, `--size-sidemenu-collapsed`). Nội dung bên phải có padding theo DS 6.4 |
 | Mặc định | Chưa chọn thì ≥ 1280 mở, 768–1279 thu. Nút thu/mở ở cuối sidebar; lựa chọn lưu ở trình duyệt (chỉ là tiện ích, đọc lỗi thì về mặc định) |
 | Đầu sidebar | Logo (ô 28 bo 8 nền `bg-highlight`) + "Mambotanic" `type-title`. Khu quản trị thêm tag "Quản trị" (`bg-highlight`). Thu gọn thì chỉ còn ô logo |
 | Mục điều hướng | Cao 40, bo 8, icon 20 + chữ `type-body font-medium`, cách nhau 2. Nghỉ `text-inverse-subtle`; hover `surface-inverse-hover`; đang chọn `surface-inverse-hover` + chữ `text-inverse` + icon olive-400; focus `focus-inverse`. Thu gọn: chỉ icon, có tooltip tên |
 | Nhóm mục | Nhãn `type-footnote font-medium text-inverse-subtle`. Thu gọn: thay bằng vạch ngăn |
 | Cuối sidebar | Lối chuyển khu (ADMIN: "Khu quản trị" ↔ "Khu người dùng"), nút thu/mở |
-| Thanh trên vùng nội dung (≥ 768) | **Dương chốt 26/11:** thông báo và avatar ở góc trên phải. Thanh cao 56, nền `canvas`, dính trên cùng, không kẻ viền; bên phải là chuông (icon button M, badge `bg-indicator-danger`, tối đa "99+") và menu tài khoản (avatar 32 + tên `type-body font-medium` + `ChevronDown` 16 → "Hồ sơ", "Đăng xuất"). Page header và nội dung nằm dưới thanh này |
+| Thanh trên vùng nội dung (≥ 768) | **Thay bởi DS2-24 (30/11, DS 6.5 bản 2.1):** cao 64, nền `surface`, viền dưới `border-subtlest`, breadcrumb bên trái ở màn chi tiết và khu quản trị; chuông và menu tài khoản giữ bên phải. *Bản v2:* **Dương chốt 26/11:** thông báo và avatar ở góc trên phải. Thanh cao 56, nền `canvas`, dính trên cùng, không kẻ viền; bên phải là chuông (icon button M, badge `bg-indicator-danger`, tối đa "99+") và menu tài khoản (avatar 32 + tên `type-body font-medium` + `ChevronDown` 16 → "Hồ sơ", "Đăng xuất"). Page header và nội dung nằm dưới thanh này |
 | Mobile (< 768) | Thanh trên cao 56 nền `surface-inverse`: logo, chuông, avatar. Khu người dùng: dock nổi ở đáy (DS 6.2). Khu quản trị: nút `Menu` mở sidebar dạng drawer trái |
-| Page header | Trong vùng nội dung, theo DS 6.5 (nút quay lại, tiêu đề `type-h3`, nhóm hành động) |
+| Page header | Trong vùng nội dung, theo DS 6.5 (nút quay lại, tiêu đề `type-h3`, nhóm hành động). *v2.1: cách thanh trên 32, tiêu đề `type-page-title`, màn chi tiết không có nút (DS2-22, DS2-24)* |
 
 ### 1.4 Việc ngoài DS (R1–R6)
 
@@ -575,12 +576,12 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - 4 KPI: "Số lượt chẩn đoán", "Người dùng mới", "Người dùng hoạt động", "Độ tin cậy trung bình".
   - Duyệt hai câu mới "Hạng", "Số lượt".
   - Trang tạm `/admin` bỏ `card-stack` ngay ở đợt này.
-- Code dashboard làm theo prompt build feature khi tài liệu được duyệt (`design_system/PROMPT_claude_code.md`).
+- Code dashboard làm theo prompt build feature khi tài liệu được duyệt (`design_system/web/PROMPT_v2_migration.md`).
 - Hàng chip loại cây ở các màn người dùng: Dương chốt 27/11, xử lý ở mục 16.
 
 ## 16. U2 bổ sung · lọc loại cây theo DS2-19 (27/11)
 
-- **Quyết định (Dương chốt 27/11):** đổi mọi bộ lọc loại cây sang chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`). Ô chọn loại cây bắt buộc trong form vẫn giữ hàng chip, xuống dòng khi thiếu chỗ (chọn loại cây ở `diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2).
+- **Quyết định (Dương chốt 27/11):** đổi mọi bộ lọc loại cây sang chip "Tất cả" + chip sổ "Chọn loại cây" (`FilterChipSelect`). Ô chọn loại cây bắt buộc trong form vẫn giữ hàng chip, xuống dòng khi thiếu chỗ (chọn loại cây ở `diagnosis` S1, form cây `my_plants`, form bệnh `catalog` S2). *Sửa 29/11 (mục 19): xuống dòng từ 768; dưới 768 cuộn ngang.*
 - **Đã đổi:** `history` S1 (`components/history/history-filters.tsx`), `disease_library` S2 `/library` (`components/library/library-list-view.tsx`). `catalog` S1 đã dùng từ mục 14.
   - Đang tải danh sách loại cây: hiện khung chờ ở chỗ chip, tránh chip sổ hiện id thô khi mở link có sẵn bộ lọc (`/library?crop=3`). Tải danh sách lỗi: vẫn hiện bộ lọc, chỉ còn "Tất cả".
   - Chữ "Chọn loại cây" thêm vào `lib/history/text.ts`, `lib/library/text.ts`.
@@ -636,3 +637,244 @@ Dương duyệt toàn bộ bảng dưới ngày 26/11.
   - Không tràn ngang, không lỗi console. Các mục "bị cắt" ở 390 là hàng chip và segmented cuộn ngang theo thiết kế đã duyệt (`diagnosis`, form cây, `history`, `/dev/design-check`), giống hệt mốc.
   - Ảnh sau U3 ở `docs/ui_v2_u3/` (42 ảnh, tên `<khu>-<màn>-<bề rộng>.png`), dùng làm mốc cho vòng góp ý chi tiết của Dương.
 
+## 19. Sửa lỗi sau cross-check (29–30/11)
+
+- **Quyết định (Dương chốt 29/11):**
+  - Chip loại cây bắt buộc trong form (`diagnosis` S1, form cây, form bệnh) **giữ cuộn ngang dưới 768**, từ 768 xuống dòng. Sửa câu DS2-19 (DS mục 13), M13 và mục 16 cho khớp code; trước đó các tài liệu ghi "xuống dòng khi thiếu chỗ" mâu thuẫn với code và với mục 18.
+  - Khoảng chừa cho nút dính đáy trên mobile: `pb-16` (64) thay `pb-14` (56, không có trong thang DS 4.1). Áp cho `diagnosis` S1, S5, `history` S2, `my_plants` S1, S3, `disease_library` S3, `catalog` S2. Dòng "Khoảng cách thuộc thang DS 4.1" của checklist ở các mục 10, 11, 13, 14 ghi "đạt" là chưa đúng tới lần sửa này.
+  - Trang 404 bọc `RequireAuth`: chưa đăng nhập thì chuyển tới `/login` (auth BR-01). `screens/auth.md` đã ghi.
+  - Giữ "Đã chọn {n}" (OQ-44) dù DS 7.10 ghi "Đã chọn {n}/{tổng}".
+- **Đã sửa (giao diện):**
+  - `history` S1: toolbar đổi mốc từ 768 sang 1024 như screens (dưới 1024 mỗi thứ một hàng, ô tìm rộng hết, nhãn ngày trên ô, hai ô ngày chia đôi). Ô tìm và ô ngày theo URL khi URL đổi từ ngoài (bấm "Lịch sử tra cứu" ở sidebar, nút quay lại). Khoảng ngày sai thì không còn hiện danh sách của bộ lọc trước.
+  - `disease_library` S2: `?crop=` không có trong danh sách loại cây thì bỏ lọc, về "Tất cả" (trước đó chip sổ hiện id thô); `?q=` dài hơn 100 ký tự chỉ lấy 100 ký tự đầu; ô tìm theo URL như `history`. S3 rẽ nhánh "không tìm thấy" theo `code`.
+  - "Xem thêm" ở `history` S1 và `disease_library` S2 tính theo số trang đã tải, không theo số mục (mục trùng bị lọc thì nút không bao giờ tắt).
+  - `catalog` S1, S4: nút thao tác cỡ L dưới 1024; S4 lỗi tải nằm trong card, dòng phụ nối bằng "·"; S5 cuộn tới trường lỗi đầu tiên; lỗi theo trường từ API không hiện lặp ở câu lỗi chung.
+  - `my_plants`: thẻ cây cách ảnh 8 (trước 16); S4 cây có loại cây đã ẩn vẫn lưu được; S5 lỗi 409 toast và tải lại, lỗi tải danh sách có nút "Thử lại".
+  - `diagnosis`: kết quả giữ trong bộ nhớ gắn với tài khoản; nút "Tiếp tục" chặn bấm lặp khi đang xuất ảnh; nút "Thử lại" của ô loại cây cỡ L dưới 768; độ tin cậy làm tròn xuống.
+  - Dùng chung: nút đóng toast có tooltip; nút mở menu tài khoản có tooltip "Tài khoản" và tên trợ năng gồm cả tên đang hiện (WCAG 2.5.3); bỏ cỡ avatar 84; trang hồ sơ lỗi tải hiện đúng `message` (vd mất mạng).
+- **Tài liệu đồng bộ sau `cea1a47`** (7 loại cây, ngưỡng 0.9, AI service thật, nhóm tác nhân mới): `CLAUDE.md`, `project_overview.md`, `technical_overview.md`, rules backend, specs, api, database design và screens của các feature liên quan, `data_model.md`, `docs/README.md`.
+
+## 20. Build `dashboard` (30/11)
+
+- Dương duyệt OQ-61 → OQ-65, TD-35 (30/11); tài liệu `dashboard` chuyển REVIEWED rồi code theo `design_system/screens/dashboard.md` (U2 đã viết theo DS v2 ngày 27/11).
+- **Thành phần dùng chung thêm:** `ds/line-chart.tsx`, `ds/donut-chart.tsx`, `ds/bar-chart.tsx` (DS 7.19, TD-34), `hooks/use-element-size.ts`; `ds/segmented.tsx` có prop `disabled`.
+- Chi tiết cài đặt, câu chữ ✎ mới và evidence: `design_system/screens/dashboard.md` mục "Ghi chú khi code".
+- `/review-code dashboard` (30/11): `ds/bar-chart.tsx` dưới 768 vẽ cột ngang, mỗi hàng cao 44 (7 cột dọc ở 360 chỉ rộng 42 và cắt tên). Thêm hai quy tắc: chuẩn hoá giá trị nhập (fe-coding-rules mục 7), hàng phần tử chia đều theo số mục (ui-design-rules mục 2). Chụp lại `S1-dashboard-390`, `S1-tuy-chon-390`.
+
+## 21. Đợt v2.1 (từ 30/11)
+
+> Đề xuất gốc: `design_system/web/review_v2.1/UI_REVIEW_v2.1.md` và 6 hình mẫu 1440 px trong `mockups/`. Prompt từng phiên: `design_system/web/review_v2.1/PROMPT_v2.1.md` (R0 → R3). Nguồn sự thật: DS web bản 2.1 (`design_system/web/DESIGN_SYSTEM_WEB.md`), quyết định ở DS mục 13 (DS2-20 → DS2-29, P1 → P9). Mỗi phiên mở bằng mục này và cập nhật bảng 21.2 khi xong.
+> Đợt này chỉ đổi giao diện. Ngoại lệ đã ghi vào specs: trang chủ tổng hợp (`specs_disease_library.md` US-05, BR-12 → BR-15). Không đổi API, bảng, cột hay phân quyền.
+
+### 21.1 Quyết định (Dương chốt 30/11)
+
+| # | Chốt | Ghi ở |
+|---|---|---|
+| DS2-20 | Tách `design_system/web/` và `design_system/mobile/` (bộ homai chép từ `../design/`); `screens/`, `assets/`, `ref/` dùng chung; thêm `design_system/README.md` | DS 13, `design_system/README.md` |
+| DS2-21 | Trang chủ hướng C; 4 thẻ bệnh (P6) | DS 8, `specs_disease_library.md`, `screens/disease_library.md` S1 |
+| DS2-22 | Thang chữ 4 cấp (L1 30/600, L2 20/600, L3 16/600, đoạn đọc 16/26, meta 14); đăng nhập, đăng ký cũng L1 (sửa DS2-17) | DS 3.2, 3.3 |
+| DS2-23 | Canvas gray-100, viền card gray-250, bóng `elevation-card` | DS 2.3, 4.4, 7.8 |
+| DS2-24 | Thanh trên trắng 64 có breadcrumb; nút màn chi tiết vào card cột phải. Thay DS2-10, M4 và vị trí nút S3 của `my_plants` | DS 6.5 |
+| DS2-25 | Chip đang chọn olive-400, viền olive-600, dấu tích; chip lựa chọn cao 40 | DS 7.7 |
+| DS2-26 | **Phương án b:** đánh số hai bước, **không khoá** bước tải ảnh; vẫn kiểm tra loại cây lúc bấm "Tiếp tục" (giữ thứ tự C4 UC02) | DS 8, `screens/diagnosis.md` S1 |
+| DS2-27 | Căn cột khai báo một lần; số, %, tag căn giữa; lịch sử tách "Dạng kết quả", "Mức độ nguy hại" (chỉ `DISEASE`) | DS 1, 7.10, `screens/history.md` S1 |
+| DS2-28 | `DateField` tự làm, áp cả 4 ô ngày (lịch sử, dashboard, form cây, ghi chú) | DS 7.2 |
+| DS2-29 | Bộ mobile chỉ là tài liệu cho bản app; web dưới 768 giữ DS web | DS 13, `design_system/mobile/DESIGN_SYSTEM_MOBILE.md` |
+| P1 → P9 | Ảnh kết quả vuông; bỏ gợi ý phóng to; chấp nhận dải đầu lặp "Cây khoẻ mạnh"; hàng nút theo dạng kết quả; giữ nhãn "Tên cây"; 4 thẻ bệnh; bỏ dòng nhắc việc trên thẻ cây; dashboard giữ tên và câu đã duyệt; "{total} lượt tra cứu" theo bộ lọc | DS 13 |
+
+### 21.2 Tiến độ
+
+| Bước | Việc | Trạng thái | Phiên | Ghi chú |
+|---|---|---|---|---|
+| R0 | Chốt DS2-20 → DS2-29; tách thư mục; cập nhật đường dẫn; gộp v2.1 vào DS; `ui-design-rules.md`; specs và screens | Xong, chờ Dương xem diff | 30/11 | Chỉ tài liệu, không sửa `frontend/`. Còn trỏ đường dẫn cũ: chú thích dòng 2 của `frontend/styles/tokens.css` (là code, R1 sửa) |
+| R1 | Nền móng: token, 4 utility chữ, card (cấp tiêu đề, card nổi bật), thanh trên có breadcrumb, page header, sidebar, chip (cỡ 40, chip trên nền tối), bảng (`align`, cột khai báo một lần), sửa bảng ẩn của 3 biểu đồ, `DateField`, nút Primary trên nền tối, InfoRow bản 2.1, `/dev/design-check` | Xong, chờ Dương xem | 30/11 | Lint, typecheck, build qua (27 route). Không chụp màn (Dương 30/11: tự vào kiểm rồi góp ý). Chi tiết ở 21.4; màn lệch ở 21.3 |
+| R2a | `diagnosis` S1 → S5 + `history` S2 | Xong, chờ Dương xem | 30/11 | S1 hai bước không khoá (DS2-26 b); S5 và chi tiết tra cứu theo P1 → P5; cột phải chỉ dính khi vừa khung nhìn; sửa làm tròn của thanh độ tin cậy. Lint, typecheck, build qua. Không chụp màn (như R1). Chi tiết ở 21.5 |
+| R2b | `history` S1 | Xong, chờ Dương xem | 30/11 | Bảng cột mới (Dạng kết quả, Mức độ nguy hại, Độ tin cậy căn giữa), nút "Chọn" xuống hàng công cụ, `DateField`, mô tả "{total} lượt tra cứu". Lint, typecheck, build qua. Không chụp màn. Chi tiết ở 21.6 |
+| R2c | `disease_library` S1 → S3 | Xong, chờ Dương xem | 1/12 | Trang chủ **hướng A** (Dương đổi từ C ngày 1/12): hero trắng có ảnh ruộng lúa CC0, không câu hỏi, không chip, không thẻ ví dụ; "Cách hoạt động"; 4 thẻ bệnh. `/library` thẻ `tile` bản 2.1; `/library/detail` breadcrumb, chữ đọc 16/26, cột phải dính khi vừa khung nhìn. Đã sửa `api_disease_library.md` (L2 cỡ 4), OQ-37. Lint, typecheck, build qua. Không chụp màn. Chi tiết ở 21.7 |
+| R2d | `my_plants` S1 → S6 | Xong, chờ Dương xem | 1/12 | S3: page header không còn nút, nút vào card thông tin cột phải (DS2-24), breadcrumb "Cây trồng của tôi › {tên cây}", cột phải dính khi vừa khung nhìn. `DateTextField` ở form cây và ghi chú. Thẻ cây bản 2.1, không thêm dòng nhắc việc (P7). Chữ của dòng thời gian, lịch nhắc, thông báo, modal S5 theo thang 2.1. `/profile` không cần sửa. Lint, typecheck, build qua. Không chụp màn. Chi tiết ở 21.8 |
+| R2e | `dashboard` S1, S2 | Xong, chờ Dương xem | 1/12 | S1: page header có mô tả "Từ … đến …" và `Segmented`; "Tuỳ chọn" mở hàng `DateField` dưới page header; 4 nhóm L2 cách 32, card L3; KPI, "Chất lượng mô hình" (info row số liệu), donut, hai bảng theo bản 2.1. S2: breadcrumb "Dashboard › …", bảng căn cột, dòng 72. Lint, typecheck, build qua. **Chưa** xem chữ đè biểu đồ trên Chrome/Firefox (không chụp màn). Chi tiết ở 21.9 |
+| R2f | `catalog` S1 → S6 | Xong, chờ Dương xem | 1/12 | S1, S4, S6: mô tả số lượng ở page header, "Thêm bệnh", "Thêm loại cây" cỡ L, hàng công cụ 20 24, bảng căn cột, tên `type-title` + meta 14, S4 dòng có ảnh 72. S2: chip nhóm tác nhân, mức độ nguy hại cỡ 40; card "Xuất bản" chỉ dính khi vừa khung nhìn; breadcrumb S2, S5. S3: thanh trên 64 nền `surface`. Lint, typecheck, build qua. **Chưa** đo bảng S1 ở 1024. Chi tiết ở 21.10 |
+| R3 | Rà chéo, kiểm trình duyệt, dọn | Xong | 1/12 | Grep sạch 8 mục v2.1; xoá `type-h0`, `type-h4`, `--border-inverse`, `primary-inverse`, `tone="inverse"`, `Kpi` `hero`, `ui/separator.tsx`; sửa lỗi tràn ngang 360/390 ở `Kpi`/dashboard và `design-check`; `lint`/`typecheck`/`build`, `/review-code`, `/cross-check` PASS; DS đổi sang `2.1 · đã áp dụng` và cập nhật `ui-design-rules.md`. Bỏ qua chụp ảnh evidence theo yêu cầu Dương (1/12). Chi tiết ở 21.11 |
+
+### 21.3 Ghi chú cho các phiên R
+
+- **R0 đã đối chiếu review với code (30/11):**
+  - "Trạng thái bị lặp" ở review mục 1 không đúng với code: `ResultStatus` chỉ vẽ trên ảnh, trong card là `SeverityPill`. Vẫn chuyển dạng kết quả sang dải đầu card theo P3.
+  - Sidebar "dừng giữa trang" chỉ thấy khi chụp cả trang; khi dùng thật `sticky h-dvh` vẫn phủ khung nhìn. Vẫn sửa theo DS 6.5 để ảnh chụp cả trang đúng.
+  - Ô ngày còn ở `components/plants/plant-form.tsx`, `plant-sheets.tsx` ngoài lịch sử và dashboard; DS2-28 áp cả hai.
+- **Hình mẫu khác quyết định, làm theo DS:** 03 (phần khoá bước 2: DS2-26 b); 04 (gợi ý phóng to: P2; nhãn "Cây trồng đã gắn", "Chưa gắn": P5); 06 ("Số liệu từ …", "Số lượt chẩn đoán theo ngày", cột "#", trục ghi mọi ngày: P8); 01 chỉ lấy khối "Cách hoạt động".
+- **Màn hỏng hoặc lệch sau R1** (rà từ code ngày 30/11, chưa chụp màn; R2 xử lý theo cột "Phiên"):
+
+  | Màn | Lệch sau R1 | Phiên |
+  |---|---|---|
+  | Mọi màn có `CardTitle` (24 chỗ) | Tiêu đề card mặc định là L2 20/600. Card nằm trong nhóm phải đổi sang `level="subsection"`: ~~card con của dashboard~~ (xong R2e), ~~"Các khả năng…" ở `result-cards.tsx`~~ (xong R2a) | — |
+  | Mọi `CardDescription` | Nay là 14 `text-fg-subtle` (trước 12 `text-fg-subtlest`): dòng "Chẩn đoán cho cây {tên}" ở card "Loại cây", "Theo danh mục hiện tại" ở dashboard (R2e giữ 14, đúng cỡ meta), mô tả các card form bệnh to hơn (R2f giữ 14) | — |
+  | Page header có nút | Nút vẫn cỡ M (32), thấp hơn nút quay lại 40 và lệch với tiêu đề 30: ~~`plants-list-view` "Thêm cây"~~ (xong R2d), ~~`disease-list-view` "Thêm bệnh", `crop-list-view` "Thêm loại cây"~~ (xong R2f). ~~`history-list-view` "Chọn"~~ (xong R2b) | — |
+  | ~~Màn chi tiết~~ | ~~Hàng nút ở page header, thiếu breadcrumb~~ (xong: kết quả chẩn đoán, chi tiết tra cứu R2a; thông tin bệnh R2c; chi tiết cây R2d) | — |
+  | ~~Trang chủ~~ | ~~Tiêu đề chuyên mục 30/600; làm lại theo hướng C~~ (xong R2c) | — |
+  | Bộ lọc loại cây (`FilterChipSelect`) | Chip "Tất cả" khi không lọc nay tô olive-400 có dấu tích (đúng DS 7.7 bản 2.1, hình 05) | — (theo DS) |
+  | Nền canvas gray-100 | Trùng màu `surface-sunken` và `bg-neutral-subtlest`: khối đặt thẳng trên nền trang mà dùng hai màu này sẽ chìm (rà ở ~~`plant-timeline`~~ (R2d: nằm trong card trắng, không chìm), ~~`dashboard-diagnoses-view`~~ (R2e: ô xám nằm trong card), `history-list-view`, `camera-view`); `Segmented` khoảng thời gian của dashboard nằm thẳng trên nền (rãnh gray-200 trên gray-100; R2e giữ như hình 06) | R2b, R3 |
+  | ~~Thanh chọn nhiều của lịch sử (dưới 768)~~ | ~~Khối nổi tự vẽ, chưa theo card bản 2.1~~ (xong R2b: viền `border-line-card`) | — |
+  | Bảng | Header nay 48 weight 600 `text-fg-control`, dòng 52; các ô số còn `className="text-right"` nên vẫn căn phải tới khi chuyển sang `align` theo DS2-27 (~~`history`~~ xong R2b, ~~dashboard~~ xong R2e, ~~danh mục~~ xong R2f) | — |
+  | ~~Ô ngày~~ | ~~`input type="date"`~~: đã thay bằng `DateField` ở cả 4 chỗ (`history-filters` R2b; `plant-form`, `plant-sheets` R2d; `range-bar` R2e) | — |
+
+### 21.4 R1 · Nền móng (30/11)
+
+- **Quyết định trong phiên (Dương chốt 30/11):** không thêm `type-display` (theo DS2-22); làm thêm nút Primary trên nền tối và InfoRow bản 2.1; đổi khoảng dính, `scroll-mt` theo thanh trên 64; chip cỡ 40 chỉ cho 3 hàng chip loại cây bắt buộc (chẩn đoán, form cây, form bệnh), các nhóm chip khác để R2d/R2f; không chụp màn.
+- **Token, class** (`styles/tokens.css`, `app/globals.css`, DS 10.1, 10.2): canvas gray-100; `--bg-chip-selected(-hover)`, `--border-card`, `--border-chip-selected`, `--border-inverse`, `--elevation-card`, `--elevation-card-highlight`, `--size-topbar`; class `border-line-card`, `border-line-chip-selected`, `border-line-inverse`, `bg-chip-selected(-hover)`, `shadow-card`, `shadow-card-highlight`; utility `type-page-title`, `type-section`, `type-subsection`, `type-body-lg`. **Kiểm trùng tên:** biên dịch thử với Tailwind 4.3.3, `shadow-card` sinh đúng `box-shadow` dù `--color-card` (nền card của shadcn) đã có; các tên mới không trùng biến của Tailwind và shadcn.
+- **API component đổi:**
+  - `ui/card`: `Card` thêm `highlight="ring"` (card nổi bật kiểu B); thêm `CardBand` (`tone`, `icon`, `aside`; kiểu A); `CardTitle` thêm `level` (`"section"` mặc định, `"subsection"`); `CardDescription` 14 `text-fg-subtle`.
+  - `ui/table`: `TableHead`, `TableCell` thêm `align`; `TableRow` thêm `media` (72); thêm `defineTableColumns`, `TableColumnHeads`, kiểu `TableColumn`, `TableAlign`. `className` cũ (`text-right`) vẫn thắng `align` mặc định.
+  - `ds/page-header`: bỏ prop `breadcrumb` (chỉ design-check dùng); tiêu đề `type-page-title`; nút quay lại 40; nhóm nút căn giữa.
+  - `layout/page-shells`: `UserPageShell`, `AdminPageShell` thêm prop `breadcrumb`; `main` cách thanh trên 32 (`md:pt-8`). Mới `layout/page-breadcrumb.tsx` (`PageBreadcrumbProvider`, `usePageBreadcrumb`, `useCurrentBreadcrumb`).
+  - `layout/content-bar`: cao 64, nền `surface`, viền dưới, breadcrumb bên trái. `layout/sidebar`: cột kéo hết trang, phần trong dính; đầu sidebar cao 64 cho thẳng hàng thanh trên.
+  - `ds/filter-chip`: đang chọn theo DS 7.7 bản 2.1 (kèm `Check`); `FilterChip`, `FilterChipGroup` thêm `size` (`"filter"` 32, `"choice"` 40) và `tone` (`"inverse"` cho nền tối); chip sổ tô như chip đang chọn.
+  - `ds/breadcrumb`: `type-body`, mục hiện tại `font-medium`, `ChevronRight` 16. `ds/info-row`: cao tối thiểu 44, có đường chia, nhãn 150, giá trị `font-medium`.
+  - `ui/button`: kiểu mới `primary-inverse`. Mới `ds/date-field.tsx` (`DateField`).
+  - Ba biểu đồ: bảng dữ liệu ẩn bọc trong `<div className="sr-only">`.
+- **Sửa cơ học ngoài phần dùng chung** (theo các quyết định trên, không đổi bố cục): `size="choice"` và khung chờ chip cao 40 ở `crop-picker`, `plant-form`, `disease-form`; tiêu đề `auth-card` sang `type-page-title`; `lg:top-20` → `lg:top-[calc(var(--size-topbar)+24px)]` ở `disease-form`, `disease-detail-view`, `history-detail-view`, `diagnosis-result-view`; `top-14` → `top-(--size-topbar)` ở thanh chọn nhiều của `history-list-view`; `scroll-mt-20` → theo `--size-topbar` ở `disease-form`, `crop-form`, `crop-picker`; chú thích đường dẫn ở `styles/tokens.css`.
+- **Chữ Claude soạn mới (✎, Dương duyệt 30/11):** "Chọn ngày" (nút lịch của `DateField`, nhãn ẩn và tooltip) · "Ngày không hợp lệ" (lỗi dưới `DateField`) · "Đường dẫn trang" (tên vùng breadcrumb cho trình đọc màn hình) · gợi ý "dd/mm/yyyy" (DS 9.2).
+- **Kiểm tra:** `npm run typecheck`, `npm run lint`, `npm run build` qua (27 route tĩnh). Server dev trả 200 cho `/dev/design-check`, `/dev/shells/user?layout=detail`, `/dev/shells/admin`, `/login`, `/`. Grep: không còn mã màu thô trong component (trừ `themeColor` ở `app/layout.tsx`, R5); không còn `type-h3` ở page header; không còn `sr-only` trên `<table>`. `type-h3` còn ở `result-cards`, `disease-detail-view`, `donut-chart` (không phải page header; R2a, R2c, R2e). Không chụp màn theo yêu cầu.
+- **Prettier:** repo chưa sạch Prettier từ trước R1 (các file `HEAD` đã lệch), nên chỉ format hai file mới (`date-field.tsx`, `page-breadcrumb.tsx`), không format lại cả file cũ.
+- **`/dev/design-check`:** thang chữ bản 2.1 (kèm class v2 còn tới R3), khoảng cách theo cấp, card thường, card con L3, card nổi bật kiểu A (3 tone) và kiểu B, chip (nghỉ, hover ép, đang chọn, vô hiệu; cỡ 32 và 40; trên nền tối), nút Primary trên nền tối, bảng căn cột bằng `defineTableColumns` có dòng ảnh 72, `DateField` (M, L, lỗi, vô hiệu), thanh trên có breadcrumb, page header có và không có nút. `/dev/shells/user?layout=detail`, `/dev/shells/admin` có breadcrumb.
+
+### 21.5 R2a · `diagnosis` + chi tiết tra cứu (30/11)
+
+- **Quyết định trong phiên (Dương chốt 30/11, theo đề xuất):** cột phải của màn kết quả chỉ dính khi vừa khung nhìn (ghi vào DS 6.5); sửa làm tròn của thanh độ tin cậy (lỗi có từ trước, ghi vào DS 7.16); không chụp màn.
+- **Màn đã đổi:**
+  - `/diagnose` S1: page header có mô tả; card bước 1 (ô số, tag "Bắt buộc", mô tả, chip cỡ 40; chưa chọn là card nổi bật kiểu B, đã chọn có dấu tích và "Đã chọn: {tên}"); card bước 2 "Tải ảnh lá cây" với vùng tải ảnh bản 2.1, hai nút trong khung, không khoá (DS2-26 b); "Hướng dẫn chụp" có mô tả, đường chia, mục L3. S3, S4: card ảnh giữ ô số và tiêu đề bước 2.
+  - `/diagnose/result` S5 và `/history/detail` S2: breadcrumb ở thanh trên; page header không còn nút, có mô tả "Tra cứu lúc …"; lưới 7 + 5: card ảnh vuông (không tag, không gợi ý phóng to) và card đọc dài bên trái; card kết quả có dải đầu và hàng nút theo P4, card các khả năng (L3, thanh mảnh), card "Thông tin lượt tra cứu", lưu ý bên phải. Dưới 1024 một cột theo thứ tự trong screens.
+- **Phần dùng chung đã đổi:** `UserPageShell`, `AdminPageShell` thêm prop `description`; `ds/image-dropzone` (bản 2.1, nút thứ hai); `ds/confidence-meter` (hộp, làm tròn xuống); `components/diagnosis/result-cards` (viết lại: `ResultDetail`, `ResultPhotoCard`, `ResultSkeleton`, `NumberedList`; bỏ `ResultCards`); `NumberedList` mới làm "Bệnh đang mắc" ở chi tiết cây đổi theo; `plants/save-to-plant` thêm `label`, `size`, `className`. Mới: `components/diagnosis/step-card.tsx`.
+- **Chữ:** dùng các câu ✎ v2.1 đã duyệt (screens `diagnosis.md`, `history.md`); thêm `PLANTS_TEXT.SAVE_TO_PLANT_SHORT` "Lưu vào cây trồng" (đã duyệt ở R0). Không thêm câu mới.
+- **Kiểm tra:** `npm run typecheck`, `npm run lint`, `npm run build` qua (27 route). Server dev trả 200 cho `/diagnose`, `/diagnose/result?id=1`, `/history/detail?id=1`, `/plants/detail?id=1`, `/dev/design-check`. Grep file của nhóm: không mã màu thô, không `font-semibold`, không `type-h0`/`type-h4`; `type-h3` chỉ còn ở số độ tin cậy (DS 7.16); không còn nút ở page header và tag trên ảnh của hai màn chi tiết; `type-footnote` chỉ ở lỗi dưới ô, tag, ô số, lưu ý.
+- **Checklist DS 11 (bản 2.1):** đạt các dòng kiểm được bằng code (token, thang chữ, 4 cấp tiêu đề, một Primary mỗi màn, card mới, không nút ở page header màn chi tiết, chip đang chọn, trạng thái có màu và chữ, icon button có nhãn và tooltip, đủ trạng thái đang tải, rỗng, lỗi, mất mạng). **Chưa kiểm:** không vỡ ở 6 bề rộng, dock không che nút cuối trang, ảnh evidence (không chụp theo yêu cầu).
+- **Còn lại cho phiên sau:** chi tiết cây vẫn còn nút ở page header (R2d); số độ tin cậy ở danh sách lịch sử dạng thẻ vẫn dùng `type-body font-medium` (R2b).
+
+### 21.6 R2b · `history` S1 (30/11)
+
+- **Quyết định trong phiên (Dương chốt 30/11, theo đề xuất):** mô tả "{total} lượt tra cứu" chỉ hiện khi đã tải xong và `total > 0`; bề rộng cột cố định của screens chỉ áp từ 1280, ở 1024–1279 các cột co theo nội dung; không chụp màn.
+- **Màn đã đổi (`/history`):** page header có mô tả tổng theo bộ lọc, không còn nút; hàng công cụ padding 20 24, nút Tertiary Gray "Chọn"/"Xong" có icon `ListChecks` ở cuối hàng 1 (dưới 1024 cùng hàng chip lọc); hai ô ngày là `DateField`; bảng theo DS 7.10 bản 2.1: cột "Kết quả" (ảnh 48, tên `type-title`, meta 14), "Dạng kết quả", "Mức độ nguy hại" (chỉ `DISEASE`, còn lại "—"), "Độ tin cậy" (`type-title font-bold`) căn giữa, "Thời gian tra cứu" căn trái, thao tác căn phải; dòng 72; hàng nhóm cao 40 nền `surface-subtle` chữ 14/600. Danh sách thẻ dưới 1024: meta 14, hàng nhóm mới. Khung chờ theo dòng 72 và cột mới.
+- **Phần dùng chung đã đổi:** `ui/table` `TableColumn` thêm `className` (cho bề rộng theo mốc). Không đổi API, hành vi lọc, chọn, xoá, hoàn tác, URL.
+- **Chữ:** dùng câu ✎ v2.1 đã duyệt ở R0: "Dạng kết quả", "Mức độ nguy hại", "Thao tác" (tiêu đề ẩn, thay "Xoá"), "{total} lượt tra cứu". Bỏ khoá `COL_STATUS` "Trạng thái" của `history` (không còn chỗ dùng).
+- **Kiểm tra:** `npm run typecheck`, `npm run lint`, `npm run build` qua (27 route); server dev trả 200 cho `/history`. Grep file của nhóm: không mã màu thô, không `font-semibold`, không `type-h*`, không còn `text-right` tự căn, không còn `input type="date"`, không còn nút ở page header; `type-footnote` chỉ ở lỗi khoảng ngày và dòng giới hạn 100 mục.
+- **Checklist DS 11 (bản 2.1):** đạt các dòng kiểm được bằng code. **Chưa kiểm:** bề rộng bảng ở 1024 với dữ liệu dài nhất (rule "bảng nhiều cột"), không vỡ ở 6 bề rộng, dock và thanh chọn nhiều không che mục cuối, ảnh evidence (không chụp theo yêu cầu).
+
+### 21.7 R2c · `disease_library` (1/12)
+
+- **Quyết định trong phiên (Dương chốt 1/12):** trang chủ theo hướng C nhưng **bỏ khối chọn loại cây** ở hero (hàng chip và tiêu đề "Bước 1 · Chọn loại cây"); hero còn một cột chữ và nút "Chẩn đoán ngay" mở `/diagnose`. Đã sửa specs (US-05, BR-12), screens S1, DS 8 và DS2-21. Trước phiên: vùng tải ảnh ở `/diagnose` dùng lại minh hoạ `upload.png` thay cho icon trong ô tròn (DS 7.17, `screens/diagnosis.md`).
+- **Màn đã đổi:**
+  - `/`: hero tối (lời chào theo họ tên, câu chính `h1`, mô tả có số loại cây, dòng 3 bước, nút Primary trên nền tối); "Tra cứu gần đây" (3 lượt) + "Cây cần theo dõi" (cây đầu nếu đang có bệnh hoặc đang điều trị), hoặc "Cách hoạt động" khi chưa có lượt nào; "Bệnh cây hay gặp" 4 thẻ `tile`. Mỗi khối có đang tải, lỗi, rỗng riêng.
+  - `/library`: thẻ `tile` bản 2.1 (padding 12, tên L3, loại cây 14, mô tả 2 dòng, tag ghim đáy); khung chờ theo thẻ mới.
+  - `/library/detail` (và màn "Xem trước" của `catalog`, OQ-58): breadcrumb "Bệnh cây hay gặp › Thông tin bệnh"; tên `type-h2 font-bold`; mô tả và 4 mục `type-body-lg`, tiêu đề mục L2 cách nhau 32; bệnh liên quan tên L3; cột phải chỉ dính khi vừa khung nhìn.
+- **Phần dùng chung:** mới `hooks/use-fits-viewport.ts` (dùng ở `result-cards` và chi tiết bệnh). `DiseaseCard` bỏ kiểu `feature`. Xoá `components/library/home-highlights.tsx`, câu "Thư viện bệnh đang được cập nhật.". Chip trên nền tối (`tone="inverse"`, R1) hiện không còn chỗ dùng, để R3 xem xoá.
+- **Tài liệu cùng lượt code:** `api_disease_library.md` (trang chủ gọi L2 cỡ 4), `open_questions.md` OQ-37 (ghi đổi 6 → 4), `specs_disease_library.md` v0.5.
+- **Kiểm tra:** `npm run typecheck`, `npm run lint`, `npm run build` qua (27 route); server dev trả 200 cho `/`, `/library`, `/library/detail?id=1`. Grep file của nhóm: không mã màu thô, không `font-semibold`, không `type-h0`/`h3`/`h4`; `type-footnote` chỉ ở lưu ý tham khảo và số trong ô tròn.
+- **Checklist DS 11 (bản 2.1):** đạt các dòng kiểm được bằng code. **Chưa kiểm:** không vỡ ở 6 bề rộng (nhất là 4 thẻ bệnh ở 1024 và hàng "Tra cứu gần đây" ở 768), dock không che, ảnh evidence (không chụp theo yêu cầu).
+- **Đổi sang hướng A (Dương 1/12, sau khi xem bản hướng C):** "Đổi homepage sang phương án A, tìm một ảnh cây đẹp, nét, vẫn bỏ các chip và câu đã đề cập".
+  - Trang chủ: hero card trắng 7 + 5 (tag "Nhận diện bệnh qua ảnh lá", câu chính `type-display`, mô tả, "Chẩn đoán ngay" + "Xem bệnh cây hay gặp", dòng số liệu L1/L2) và ảnh bên phải; "Cách hoạt động" luôn hiện; 4 thẻ bệnh. Bỏ thẻ "Ví dụ kết quả" (kết quả giả, chưa có nội dung được duyệt; thêm lại được nếu Dương muốn). Chỉ gọi L1, L2; bỏ H1, P1.
+  - Ảnh hero: `frontend/public/images/home-hero.jpg`, thu nhỏ từ "Man rice paddy work.jpg" (Wikimedia Commons, Sasin Tipchai qua Pixabay, **CC0**, không bắt buộc ghi công; 2832 × 4240 → 1068 × 1600, 490 KB). Đã xem các ứng viên khác: ảnh 7 loại cây trong `data/images/crops/` (CC BY, CC BY-SA, phải ghi công), ảnh USDA ARS miền công cộng (lá ngô có hạt chế phẩm, dễ tưởng sâu bệnh; bắp ngô).
+  - Thêm lại utility `type-display` (DS 3.3); `HOME_TEXT` đổi sang câu của hướng A; specs v0.6 (mục 1, US-05, BR-12, BR-13; bỏ BR-14); screens S1 viết lại; DS 8, DS2-21. Nút Primary trên nền tối và chip trên nền tối (R1) hiện không còn chỗ dùng, để R3 xem xoá.
+
+### 21.8 R2d · `my_plants` S1 → S6 (1/12)
+
+- **Quyết định trong phiên (Dương duyệt kế hoạch 1/12):** cột phải của chi tiết cây cũng theo quy tắc "chỉ dính khi vừa khung nhìn" (DS 6.5 bản 2.1) như R2a, R2c. Không thêm dòng nhắc việc trên thẻ cây (P7).
+- **Màn đã đổi:**
+  - `/plants`: thẻ cây bản 2.1 (padding 12, tên L2, meta 14); "Thêm cây" cỡ L; khung chờ theo thẻ mới.
+  - `/plants/new`, `/plants/edit`, modal "Thêm ghi chú": "Ngày trồng", "Ngày thực hiện" dùng `DateTextField` (mới trong `components/ds/field.tsx`, bọc `DateField` kèm nhãn, gợi ý, lỗi).
+  - `/plants/detail`: page header chỉ còn nút quay lại, tên cây L1 và tag tình trạng. Card thông tin cột phải: Primary L "Chẩn đoán lại" (dưới 768 vẫn dính đáy, không lặp trong card), hàng Secondary Gray "Cập nhật tình trạng" (khi được chuyển) và "Nhắc tôi kiểm tra lại", đường chia, "Chỉnh sửa" và "Xoá cây". Hai hàng nút chia đôi theo bề rộng card (`@container`: hàng Secondary từ 448, hàng Tertiary từ 256), hẹp hơn thì xếp dọc; ở 1024 → 1440 cột phải 4 cột nên hàng Secondary thường xếp dọc, ở tablet chia đôi. Breadcrumb "Cây trồng của tôi › {tên cây}" qua `usePageBreadcrumb`, chỉ có khi đã tải xong. Tên bệnh, "Hướng xử lý", tiêu đề nhắc L3; dòng "Lần tới" meta 14.
+  - Dòng thời gian: tiêu đề ngày `type-body font-bold text-fg-subtle`; tiêu đề mục L3.
+  - `/notifications`: tiêu đề mục `type-title` (đã đọc weight thường, `text-fg-subtle`), thời gian meta 14; khung chờ khớp cỡ mới.
+  - Modal "Lưu vào cây trồng của tôi" (S5): loại cây meta 14.
+  - `/profile`: đã rà, không cần sửa.
+- **Tài liệu cùng lượt code:** `design_system/screens/my_plants.md` (khối v2.1 ở S1, S3, dòng thời gian, S5, S6; mục "Ghi chú khi code bản 2.1"). Không đổi specs, API.
+- **Kiểm tra:** `npm run lint`, `npm run typecheck`, `npm run build` qua (27 route). Các lớp `@md:grid-cols-2`, `@md:col-span-2`, `@3xs:grid-cols-2` có trong CSS đã build. Grep file `plants`, `notifications`, `profile`: không còn `input type="date"`, `type-h3`, `type-h4`, `font-semibold`, `rounded-lg`; `type-footnote` chỉ còn ở dòng lỗi của `/profile` (đúng DS 3.3).
+- **Checklist DS 11 (bản 2.1):** đạt các dòng kiểm được bằng code. **Chưa kiểm:** không vỡ ở 6 bề rộng (nhất là hàng nút trong card thông tin ở 1024 và 768), dock không che nút dính đáy, ảnh evidence (không chụp theo yêu cầu).
+
+### 21.9 R2e · `dashboard` S1, S2 (1/12)
+
+- **Quyết định trong phiên (Dương duyệt kế hoạch 1/12):** S1 không có breadcrumb; S2 có "Dashboard › {tiêu đề}". Không thêm chữ chưa duyệt của hình 06 ("Đơn vị: lượt", đơn vị "người"). Chỉ nhóm "Bệnh và danh mục" dùng `items-start`. `Segmented` giữ như hình 06. Theo P8: mô tả "Từ … đến …", tên "Số lượt chẩn đoán", trục ngày đầu/giữa/cuối, tiêu đề ẩn "Hạng".
+- **Màn đã đổi:**
+  - `/admin`:
+    - Page header L1 "Dashboard", mô tả "Từ dd/MM/yyyy đến dd/MM/yyyy", `Segmented` bên phải (dưới 768 xuống dòng, rộng hết). "Tuỳ chọn" mở hàng hai `DateField` ngay dưới page header, căn phải. Bỏ hàng khoảng thời gian riêng.
+    - Bốn nhóm L2 ("Tổng quan", "Hoạt động chẩn đoán", "Loại cây và mô hình", "Bệnh và danh mục") cách nhau 32, card L3.
+    - KPI theo DS 7.18 bản 2.1. "Chất lượng mô hình" là info row số liệu, phiên bản là tag chữ mono.
+    - Donut: số giữa 24 đậm, chấm chú giải tròn 10.
+    - Hai bảng khai báo cột một lần (số đếm căn giữa), dòng "Tổng" weight 600. Thẻ dưới 768 meta 14.
+    - Khung chờ 4 nhóm.
+  - `/admin/diagnoses`:
+    - Breadcrumb "Dashboard › Lượt chẩn đoán" (hoặc "Lượt "Chưa xác định"").
+    - Bảng: "Dạng kết quả" (đổi từ "Trạng thái") và "Độ tin cậy" căn giữa, độ tin cậy `type-title font-bold`. Dòng có ảnh 72, ảnh 48 bo 8, tên `type-title`, meta 14.
+    - Thẻ dưới 768 và hộp thoại ảnh theo chữ mới. Khung chờ header 48, dòng 72.
+- **Thành phần dùng chung đổi:**
+  - `ds/kpi.tsx`: cũng đổi hai số liệu ở trang Nhãn mô hình (`catalog`).
+  - `ds/info-row.tsx`: thêm prop `metric`.
+  - `ds/donut-chart.tsx`: hết `type-h3`.
+- **Tài liệu cùng lượt code:** `design_system/screens/dashboard.md` (khối chốt R2e ở S1, khối v2.1 ở S2, mục "Ghi chú khi code bản 2.1"). Không đổi specs, API.
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build` qua (27 route). Các lớp mới có trong CSS đã build.
+  - Grep `components/dashboard` và ba biểu đồ: không có `type-h0`/`h3`/`h4`, `font-semibold`, `input type="date"`, `text-right` tự căn, `sr-only` trên `<table>`.
+  - `type-footnote` chỉ còn ở nhãn trục và nhãn cột biểu đồ, tooltip ngày, đơn vị trong donut, "Kỳ trước", lỗi dưới ô ngày.
+- **Checklist DS 11 (bản 2.1):** đạt các dòng kiểm được bằng code. **Chưa kiểm:**
+  - chữ đè biểu đồ trên Chrome và Firefox;
+  - không vỡ ở 6 bề rộng (nhất là hàng ô ngày "Tuỳ chọn" ở 1024 và 768, info row số liệu ở cột 4 tại 1024);
+  - ảnh evidence (không chụp theo yêu cầu).
+
+### 21.10 R2f · `catalog` S1 → S6 (1/12)
+
+- **Quyết định trong phiên (Dương duyệt kế hoạch 1/12):**
+  - Card "Xuất bản" của S2 chỉ dính khi vừa khung nhìn, như cột phải các màn chi tiết.
+  - Breadcrumb chỉ ở màn con: S2 "Danh mục bệnh › Thêm bệnh / Sửa bệnh", S5 "Danh mục loại cây › Thêm loại cây / Sửa loại cây". Ba màn danh sách không có breadcrumb, như dashboard.
+  - "{total} bệnh" là tổng theo bộ lọc hiện tại (như `history`, P9).
+  - S4 dùng ảnh 48 theo DS 7.10 (review ghi 40).
+  - Ô tải trong lưới ảnh S2 giữ kiểu bản gọn.
+- **Màn đã đổi:**
+  - **S1 `/admin/catalog`:**
+    - Mô tả "{total} bệnh" (khi đã tải và > 0); "Thêm bệnh" cỡ L; hàng công cụ 20 24.
+    - Bảng khai báo cột một lần (trạng thái, "Nổi bật" căn giữa; thao tác phải). Tên `type-title`, loại cây meta 14.
+    - "Hiển thị {a}–{b} trên {tổng}" `type-body text-fg-subtle`. Thẻ dưới 1024 meta 14.
+  - **S4 `/admin/catalog/crops`:** mô tả "{n} loại cây"; "Thêm loại cây" cỡ L; bảng căn cột ("Số bệnh", trạng thái giữa); dòng có ảnh 72, ảnh 48, tên `type-title`; thẻ meta 14.
+  - **S6 `/admin/catalog/labels`:**
+    - Page header chuyển vào view, mô tả "{n} mã lớp"; hàng công cụ 20 24; bảng căn cột.
+    - "Gán cho" ở thẻ, danh sách "Không còn trong mô hình", ghi chú chân card lên 14.
+    - KPI theo bản 2.1 từ R2e.
+  - **S2 form bệnh:** chip "Nhóm tác nhân", "Mức độ nguy hại" cỡ 40; card "Xuất bản" chỉ dính khi vừa khung nhìn; breadcrumb ở thanh trên.
+  - **S3 xem trước:** thanh trên cao 64, nền `surface`, viền dưới; tiêu đề "Xem trước" `type-subsection` (hết `type-h4`); nội dung cách thanh 24/32.
+  - **S5 form loại cây:** breadcrumb ở thanh trên; phần còn lại đã đúng, không sửa.
+- **Thành phần dùng chung đổi:**
+  - `ds/pagination.tsx`: dòng tóm tắt `type-body text-fg-subtle`. Chỉ `catalog` truyền dòng này.
+  - `catalog/list-parts.tsx`: thêm `TOOLBAR_CLASS`. `RowsSkeleton` có hàng tiêu đề 48 và ba cỡ dòng `text` 52, `meta` 64, `media` 72.
+- **Tài liệu cùng lượt code:** `design_system/screens/catalog.md` (khối "Đã làm ở R2f", các mục bảng, S2, S3, S6). Không đổi specs, API.
+- **Kiểm tra:**
+  - `npm run lint`, `npm run typecheck`, `npm run build` qua (27 route). Các lớp mới có trong CSS đã build.
+  - Grep `components/catalog`: không có `type-h0`/`h3`/`h4`, `font-semibold`, `rounded-lg`, `text-right` tự căn. `type-footnote` chỉ còn ở gợi ý và lỗi dưới ô tải ảnh.
+- **Checklist DS 11 (bản 2.1):** đạt các dòng kiểm được bằng code. **Chưa kiểm:**
+  - bề rộng bảng S1 ở 1024 (header weight 600 và tên 16 làm bảng rộng thêm; nếu tràn thì cắt bớt cột hoặc gộp ngày vào dòng meta);
+  - không vỡ ở 6 bề rộng;
+  - ảnh evidence (không chụp theo yêu cầu).
+
+### 21.11 R3 · Rà chéo, kiểm trình duyệt, dọn phần cũ (1/12)
+
+- **Grep toàn `frontend/` (mục 1, sạch 8/8):**
+  - `type-h3` làm tiêu đề trang: **0** (chỉ còn `type-h3 font-bold` cho số độ tin cậy ở `ds/confidence-meter.tsx`, đúng DS 7.16). `PageHeader` và `AuthCardHeader` đều dùng `type-page-title`.
+  - `CardTitle` không có cấp: **0** (`ui/card.tsx` ép prop `level: "section" | "subsection"` bắt buộc, `tsc` qua).
+  - `type-footnote` cho meta: **0** (chỉ còn ở tag/badge, trục/nhãn biểu đồ, gợi ý/lỗi dưới ô, lưu ý tham khảo, giới hạn 100 mục, "Kỳ trước" KPI, số thứ tự bước).
+  - `sr-only` trên `<table>`: **0** (`bar-chart.tsx`, `line-chart.tsx`, `donut-chart.tsx` bọc `<div className="sr-only">`).
+  - `TableHead` và `TableCell` lệch căn: **0** (mọi bảng dùng `defineTableColumns` + `TableColumnHeads` + `TableCell align={...}`).
+  - Nút ở `PageHeader` màn chi tiết: **0** (`/diagnose/result`, `/history/detail`, `/plants/detail`, `/library/detail`, `/admin/diagnoses`).
+  - Chip đang chọn dùng `bg-item-selected`: **0** (`filter-chip.tsx` dùng `bg-chip-selected`).
+  - `input type="date"` hiện trực tiếp: **0** (chỉ còn `<input type="date">` ẩn bên trong `DateField`).
+  - Grep phụ `ui-design-rules.md`: `font-semibold` = 0, `rounded-lg` = 0, primitive trong TSX = 0, màu mặc định Tailwind = 0, `transition` thiếu thời lượng = 0, mã màu thô chỉ còn `themeColor` (R5) và 4 màu logo Google.
+- **Dọn phần cũ (mục 2):**
+  - Xoá utility/token/prop không còn dùng: `type-h0`, `type-h4` (`SheetTitle` và `Logo` cỡ 40 chuyển sang `type-section`), `--border-inverse` / `border-line-inverse`, `Button` variant `primary-inverse`, `FilterChip`/`FilterChipGroup` prop `tone="inverse"`, `Kpi` prop `hero`.
+  - Xoá `frontend/components/ui/separator.tsx` (0 nơi import). Cập nhật ghi chú ở `app/dev/design-check/page.dev.tsx`.
+  - Giữ `type-h1` (`home-view.tsx` hero `< 768`), `type-h2` (`type-h2 font-bold` tên kết quả/KPI/donut), `type-h3` (`confidence-meter.tsx`) theo DS 3.3 / 7.16; giữ `ui/popover`, `ui/radio-group`, `ui/tabs` (hiển thị ở `/dev/design-check`, thuộc bộ DS 10.4).
+- **Kiểm trình duyệt (mục 3) và sửa lỗi phát hiện:**
+  - Chạy Playwright trên Chromium (dữ liệu API giả lập) qua **23 route × 6 bề rộng (1440, 1280, 1024, 768, 390, 360) = 138 lượt**: mọi màn thật gồm bảng S1 `catalog` ở 1024 (với mã lớp 39 ký tự), nút dính đáy trên mobile và biểu đồ đều vừa khung.
+  - **Lỗi phát hiện & đã sửa:**
+    1. `/admin` và `/admin?range=custom` ở **360 px** tràn ngang `368 > 360`: `Kpi` (`components/ds/kpi.tsx`) thiếu `min-w-0 grid-cols-1`, và tag so sánh kỳ trước `"+50,0% so với kỳ trước"` (`whitespace-nowrap`, rộng 163 px) đẩy card KPI 2 cột vượt khung. Đã thêm `min-w-0 grid-cols-1` vào `Kpi` và cho phép tag `Trend` trong `components/dashboard/dashboard-view.tsx` xuống dòng khi `< 640` (`max-sm:whitespace-normal`). Kiểm lại cả 6 bề rộng: `scrollWidth === clientWidth`.
+    2. `/dev/design-check` ở **390 px** và **360 px** tràn ngang `447 > 390`: khung grid ngoài, `Section` và hàng card trong mục `#cards` thiếu `grid-cols-1`/`min-w-0` nên `FilterChipGroup` cuộn ngang làm nở trang. Đã thêm `grid-cols-1` và `min-w-0`; kiểm lại cả 6 bề rộng hết tràn.
+  - **Firefox (148.0.2):** máy không có binary Firefox của Playwright nên đã kiểm render trực tiếp bằng `firefox --headless` trên `/dev/design-check` (xác nhận nền canvas, card `shadow-card`, `StatusTag`, `Be Vietnam Pro` hiển thị đúng). Các màn cần đăng nhập trên Firefox và bước chụp ảnh evidence (`docs/*/evidence/ui-v2.1/`) được bỏ qua theo xác nhận của Dương (1/12).
+- **Kiểm tra chất lượng (mục 4 & 6):**
+  - `npm run lint`, `npm run typecheck`, `npm run build` (27 route tĩnh) đều qua sau lần sửa cuối.
+  - `/review-code` và `/cross-check` độc lập (subagent riêng ngữ cảnh): **PASS**, không có lỗi Chặn / Quan trọng / Nhỏ.
+  - Cập nhật `design_system/web/DESIGN_SYSTEM_WEB.md` (`2.1 · đã áp dụng · 1/12/2026`, chỉnh `DS2-22`), `.claude/rules/frontend/ui-design-rules.md` (bản 2.1 sau R3, bổ sung quy tắc grid `min-w-0` + tag KPI hẹp), và hoàn tất mục `Đợt v2.1` trong `docs/ui_v2_migration.md`.

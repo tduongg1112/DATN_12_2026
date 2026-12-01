@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import type { BreadcrumbItem } from "@/components/ds/breadcrumb"
 import { MobileDock } from "@/components/ds/mobile-dock"
 import { PageHeader } from "@/components/ds/page-header"
 import { useUnreadCount } from "@/hooks/use-unread-count"
@@ -12,31 +13,42 @@ import { cn } from "@/lib/utils"
 
 import { ContentBar } from "./content-bar"
 import { MobileBar } from "./mobile-bar"
+import { PageBreadcrumbProvider } from "./page-breadcrumb"
 import { AppSidebar, type AppArea } from "./sidebar"
 import { useSidebarCollapsed } from "./sidebar-state"
 
 interface ShellProps {
   title?: string
+  /** Mô tả dưới tiêu đề page header (`type-body text-fg-subtle`, DS 6.5). */
+  description?: string
   backHref?: string
   /** Xem `PageHeader`. "history": về trang trước trong app, mở thẳng thì về `backHref`. */
   backBehavior?: "link" | "history"
   /** Nhóm hành động bên phải page header (tối đa 1 Primary, DS 6.5). */
   actions?: React.ReactNode
+  /**
+   * Breadcrumb ở thanh trên (DS 6.5 bản 2.1): chỉ màn chi tiết và khu quản trị. Mục cuối là
+   * trang hiện tại (không có `href`). Tên động thì view gọi `usePageBreadcrumb`.
+   */
+  breadcrumb?: BreadcrumbItem[]
   children: React.ReactNode
 }
 
 /**
- * Khung app (DS 6.4 + DS2-02): sidebar trái từ 768, kèm thanh trên vùng nội dung chứa thông
- * báo và menu tài khoản ở góc phải (Dương chốt 26/11); dưới 768 là thanh trên nền tối + dock
- * đáy (khu người dùng) hoặc drawer (khu quản trị). Nội dung nằm dưới thanh trên: padding ngang
- * 16 / 24 / 32, dưới 48 (mobile khu người dùng chừa 88 cho dock). Khu người dùng giới hạn 1216
- * và căn giữa; khu quản trị dùng hết bề rộng để bảng có chỗ (DS 6.3).
+ * Khung app (DS 6.4, 6.5 bản 2.1 + DS2-02): sidebar trái từ 768, kèm thanh trên vùng nội dung
+ * (cao 64, breadcrumb bên trái, thông báo và menu tài khoản bên phải; DS2-24); dưới 768 là
+ * thanh trên nền tối + dock đáy (khu người dùng) hoặc drawer (khu quản trị). Nội dung nằm dưới
+ * thanh trên: page header cách thanh trên 32 (mobile 16), padding ngang 16 / 24 / 32, dưới 48
+ * (mobile khu người dùng chừa 88 cho dock). Khu người dùng giới hạn 1216 và căn giữa; khu quản
+ * trị dùng hết bề rộng để bảng có chỗ (DS 6.3).
  */
 function AppFrame({
   area,
+  breadcrumb,
   children,
 }: {
   area: AppArea
+  breadcrumb?: BreadcrumbItem[]
   children: React.ReactNode
 }) {
   const { user } = useAuth()
@@ -44,47 +56,52 @@ function AppFrame({
   const [collapsed, toggle] = useSidebarCollapsed()
 
   return (
-    <div className="flex min-h-dvh bg-canvas">
-      <AppSidebar area={area} collapsed={collapsed} onToggle={toggle} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <MobileBar area={area} unreadCount={unreadCount} />
-        <ContentBar area={area} unreadCount={unreadCount} />
-        <main
-          className={cn(
-            "w-full min-w-0 flex-1 px-4 pt-4 md:px-6 md:pt-2 md:pb-12 lg:px-8",
-            area === "user"
-              ? "pb-[calc(88px+env(safe-area-inset-bottom,0px))]"
-              : "pb-12"
-          )}
-        >
-          <div
+    <PageBreadcrumbProvider items={breadcrumb}>
+      <div className="flex min-h-dvh bg-canvas">
+        <AppSidebar area={area} collapsed={collapsed} onToggle={toggle} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <MobileBar area={area} unreadCount={unreadCount} />
+          <ContentBar area={area} unreadCount={unreadCount} />
+          <main
             className={cn(
-              "mx-auto w-full min-w-0",
-              area === "user" && "max-w-(--size-container)"
+              "w-full min-w-0 flex-1 px-4 pt-4 md:px-6 md:pt-8 md:pb-12 lg:px-8",
+              area === "user"
+                ? "pb-[calc(88px+env(safe-area-inset-bottom,0px))]"
+                : "pb-12"
             )}
           >
-            {children}
-          </div>
-        </main>
+            <div
+              className={cn(
+                "mx-auto w-full min-w-0",
+                area === "user" && "max-w-(--size-container)"
+              )}
+            >
+              {children}
+            </div>
+          </main>
+        </div>
+        {area === "user" && <MobileDock items={USER_NAV} />}
       </div>
-      {area === "user" && <MobileDock items={USER_NAV} />}
-    </div>
+    </PageBreadcrumbProvider>
   )
 }
 
 /** Khung trang khu người dùng (USER và ADMIN, OQ-22). */
 export function UserPageShell({
   title,
+  description,
   backHref,
   backBehavior,
   actions,
+  breadcrumb,
   children,
 }: ShellProps) {
   useRecordPageVisit()
   return (
-    <AppFrame area="user">
+    <AppFrame area="user" breadcrumb={breadcrumb}>
       <PageHeader
         title={title}
+        description={description}
         backHref={backHref}
         backBehavior={backBehavior}
         actions={actions}
@@ -97,15 +114,18 @@ export function UserPageShell({
 /** Khung trang khu quản trị (chỉ ADMIN): cùng sidebar, menu quản trị (DS2-12). */
 export function AdminPageShell({
   title,
+  description,
   backHref,
   backBehavior,
   actions,
+  breadcrumb,
   children,
 }: ShellProps) {
   return (
-    <AppFrame area="admin">
+    <AppFrame area="admin" breadcrumb={breadcrumb}>
       <PageHeader
         title={title}
+        description={description}
         backHref={backHref}
         backBehavior={backBehavior}
         actions={actions}
@@ -116,14 +136,15 @@ export function AdminPageShell({
 }
 
 /**
- * Khuôn "Xác thực" (DS 6.6, mục 8): nền `canvas`, card 440 giữa màn, viền mảnh, bo 16,
+ * Khuôn "Xác thực" (DS 6.6, mục 8): nền `canvas`, card 440 giữa màn, viền `border-line-card`
+ * và bóng `shadow-card` (DS 7.8 bản 2.1), bo 16,
  * padding 32 (mobile 24). Logo, tiêu đề và nội dung do từng màn vẽ trong card
  * (design_system/screens/auth.md).
  */
 export function FormShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 pt-[calc(32px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
-      <div className="w-full max-w-110 rounded-2xl border border-line-subtlest bg-surface p-6 md:p-8">
+      <div className="w-full max-w-110 rounded-2xl border border-line-card bg-surface p-6 shadow-card md:p-8">
         {children}
       </div>
     </main>

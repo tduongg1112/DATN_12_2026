@@ -11,7 +11,14 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+
+const CLOSE_LABEL = "Đóng"
 
 /**
  * Thông báo nổi (DS 7.13). Trình quản lý dùng chung toàn app, nên toast vẫn hiện sau khi
@@ -117,12 +124,20 @@ function ToastList() {
           <Toast.Description className="m-0 type-body text-fg" />
         </Toast.Content>
         <Toast.Action className="-my-1 shrink-0 cursor-pointer rounded-md px-2 py-1 type-body font-medium text-fg-brand outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-brand" />
-        <Toast.Close
-          aria-label="Đóng"
-          className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-sm text-icon-subtle outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-neutral"
-        >
-          <X className="size-4" aria-hidden />
-        </Toast.Close>
+        {/* Icon button nên có tooltip (DS 7.5). */}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Toast.Close
+                aria-label={CLOSE_LABEL}
+                className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-sm text-icon-subtle outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-neutral"
+              />
+            }
+          >
+            <X className="size-4" aria-hidden />
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{CLOSE_LABEL}</TooltipContent>
+        </Tooltip>
       </Toast.Root>
     )
   })

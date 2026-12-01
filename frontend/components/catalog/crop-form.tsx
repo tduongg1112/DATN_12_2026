@@ -8,11 +8,7 @@ import { ImagePicker } from "@/components/ds/image-picker"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import {
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-} from "@/components/ui/field"
+import { FieldDescription, FieldError, FieldGroup } from "@/components/ui/field"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
@@ -181,7 +177,10 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
             aria-invalid={invalid("name")}
             onChange={(e) => set("name", e.target.value)}
           />
-          <div id="crop-image" className="grid scroll-mt-20 gap-2">
+          <div
+            id="crop-image"
+            className="grid scroll-mt-[calc(var(--size-topbar)+24px)] gap-2"
+          >
             <ImagePicker
               label={T.CROP_IMAGE}
               value={values.image}
@@ -245,9 +244,7 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
                 max={365}
                 value={values.fertilizingIntervalDays}
                 error={errors.fertilizingIntervalDays}
-                onChange={(e) =>
-                  set("fertilizingIntervalDays", e.target.value)
-                }
+                onChange={(e) => set("fertilizingIntervalDays", e.target.value)}
               />
             </div>
             <FieldDescription>{T.INTERVAL_HINT}</FieldDescription>

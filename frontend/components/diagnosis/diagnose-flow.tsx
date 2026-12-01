@@ -29,6 +29,7 @@ import { CameraView } from "./camera-view"
 import { CropPicker } from "./crop-picker"
 import { EditTools, ImageEditor } from "./image-editor"
 import { CaptureGuide, PhotoSource } from "./pick-photo"
+import { StepLayout } from "./step-card"
 
 interface Photo {
   /** Ảnh đã chọn hoặc chụp, đã nén (TD-17). Gửi lên làm ảnh gốc. */
@@ -278,8 +279,8 @@ export function DiagnoseFlow() {
       <div
         className={cn(
           "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
-          // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 40 + cách 16).
-          idle && photo && "max-md:pb-14"
+          // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+          idle && photo && "max-md:pb-16"
         )}
       >
         <CropPicker
@@ -309,6 +310,8 @@ export function DiagnoseFlow() {
           />
         ) : (
           <Card className="min-w-0 lg:col-span-8 lg:col-start-1 lg:row-start-2">
+            {/* Bước 2 giữ ô số và tiêu đề; vùng tải ảnh được thay bằng trình chỉnh ảnh (S3, S4). */}
+            <StepLayout step={2} title={T.UPLOAD_STEP_TITLE} />
             {/* Cạnh tối đa 448: cả card và nút "Tiếp tục" nằm gọn trong màn 1440 × 960. */}
             <ImageEditor
               image={photo.bitmap}

@@ -136,7 +136,7 @@ Không trả `model_version` (Bảng 4.6: không hiển thị).
 |---|---|---|
 | OQ-42 | Bộ lọc "khoảng thời gian" và cách chia nhóm thời gian (C4 chỉ nêu tên) | Lọc bằng hai ô ngày "Từ ngày", "Đến ngày"; API nhận `from`, `to` dạng ngày giờ có múi giờ do giao diện tính. Nhóm theo giờ máy người dùng: "Hôm nay" = cùng ngày; "7 ngày qua" = 6 ngày trước đó; "Trước đó" = cũ hơn |
 | OQ-43 | Lượt `UNCERTAIN` vẫn có bệnh hạng 1. Nếu tiêu đề mục và ô tìm dùng tên bệnh này thì trái BR-17 của `diagnosis` (chưa phải kết luận) | Tiêu đề mục theo dạng kết quả: `DISEASE` là tên bệnh; `HEALTHY` là "Cây khoẻ mạnh"; `UNCERTAIN` là "Chưa đủ chắc chắn để kết luận" (C4 Bảng 4.4). Ô tìm chỉ khớp lượt `DISEASE` |
-| OQ-44 | Câu chữ Claude soạn cho `history` | Danh sách ở `design/screens/history.md` mục "Chữ Claude soạn" |
+| OQ-44 | Câu chữ Claude soạn cho `history` | Danh sách ở `design_system/screens/history.md` mục "Chữ Claude soạn" |
 | TD-27 | Hình thức API xoá nhiều mục và hoàn tác | `POST /diagnoses/delete`, `POST /diagnoses/restore` với `{ ids }` (1–100), tất cả hoặc không, trả 204. Backend không giới hạn thời gian hoàn tác (chỉ là dữ liệu của chính người dùng, xoá mềm). Hoàn tác lặp lại không lỗi |
 
 ## Ghi chú cài đặt (23/11)

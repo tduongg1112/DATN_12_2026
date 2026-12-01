@@ -26,6 +26,11 @@ function Preview() {
     <UserPageShell
       title={TITLES[layout]}
       backHref={layout === "detail" ? "/dev" : undefined}
+      breadcrumb={
+        layout === "detail"
+          ? [{ label: "Cây trồng của tôi", href: "/dev/shells/user?layout=list" }, { label: TITLES.detail ?? "Chi tiết" }]
+          : undefined
+      }
       actions={
         layout === "list" ? (
           <Button>

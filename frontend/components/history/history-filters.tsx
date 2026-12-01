@@ -2,10 +2,10 @@
 
 import * as React from "react"
 
+import { DateField } from "@/components/ds/date-field"
 import { FilterChipSelect } from "@/components/ds/filter-chip"
 import { SearchField } from "@/components/ds/search-field"
 import { Segmented, type SegmentOption } from "@/components/ds/segmented"
-import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RESULT_STATUS_DISPLAY } from "@/lib/diagnosis/text"
 import { HISTORY_TEXT as T } from "@/lib/history/text"
@@ -41,44 +41,53 @@ interface HistoryFiltersProps {
   onDateChange: (range: { fromDate: string; toDate: string }) => void
   /** Câu lỗi khi ngày bắt đầu sau ngày kết thúc. */
   dateError: string | null
+  /** Nút "Chọn" / "Xong" ở cuối hàng 1 (v2.1, DS 6.5: thao tác trên dữ liệu nằm ở hàng công cụ). */
+  selectButton?: React.ReactNode
   className?: string
 }
 
 /**
- * Toolbar của S1 (BR-03; design_system/screens/history.md, DS 8): hàng 1 là ô tìm 320 và lọc
- * loại cây (chip "Tất cả" + chip sổ "Chọn loại cây", DS2-19); hàng 2 là segmented dạng kết
- * quả và khoảng ngày (OQ-42). Segmented cuộn ngang khi không đủ chỗ (rule "hàng cuộn ngang
- * trong grid").
+ * Hàng công cụ của S1 (BR-03; design_system/screens/history.md S1 bản 2.1, hình 05): hàng 1 là
+ * ô tìm 320, lọc loại cây (chip "Tất cả" + chip sổ "Chọn loại cây", DS2-19) và nút "Chọn" đẩy
+ * sang phải; hàng 2 là segmented dạng kết quả và khoảng ngày (`DateField`, DS2-28, OQ-42).
+ * Dưới 1024: ô tìm rộng hết, chip lọc và nút "Chọn" cùng một hàng. Segmented cuộn ngang khi
+ * không đủ chỗ (rule "hàng cuộn ngang trong grid").
  */
 export function HistoryFilters(props: HistoryFiltersProps) {
   const dateErrorId = React.useId()
 
   return (
     <div className={cn("grid grid-cols-1 gap-4", props.className)}>
-      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4">
+      {/* Mốc 1024 như bảng (screens/history.md): dưới 1024 mỗi thứ một hàng, ô tìm rộng hết. */}
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
         <SearchField
           value={props.text}
           onChange={props.onTextChange}
           label={T.SEARCH_LABEL}
           clearLabel={T.CLEAR_SEARCH}
           maxLength={QUERY_MAX_LENGTH}
-          className="md:flex-none"
+          className="md:w-full lg:w-80 lg:flex-none"
         />
-        {props.crops ? (
-          <FilterChipSelect<number>
-            options={props.crops.map((c) => ({ value: c.id, label: c.name }))}
-            value={props.cropId}
-            onChange={props.onCropChange}
-            label={T.CROP_FILTER_LABEL}
-            allLabel={T.ALL}
-            placeholder={T.CHOOSE_CROP}
-            className="min-w-0"
-          />
-        ) : (
-          <Skeleton className="h-8 w-56 rounded-full" />
-        )}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {props.crops ? (
+            <FilterChipSelect<number>
+              options={props.crops.map((c) => ({ value: c.id, label: c.name }))}
+              value={props.cropId}
+              onChange={props.onCropChange}
+              label={T.CROP_FILTER_LABEL}
+              allLabel={T.ALL}
+              placeholder={T.CHOOSE_CROP}
+              className="min-w-0"
+            />
+          ) : (
+            <Skeleton className="h-8 w-56 rounded-full" />
+          )}
+          {props.selectButton && (
+            <div className="ml-auto shrink-0">{props.selectButton}</div>
+          )}
+        </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-4">
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-4">
         <Segmented<ResultOption>
           options={RESULT_OPTIONS}
           value={props.resultType ?? ALL_RESULTS}
@@ -89,8 +98,8 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           className="min-w-0"
         />
         <div className="grid min-w-0 gap-1">
-          <div className="grid grid-cols-2 gap-2 md:flex md:gap-4">
-            <DateField
+          <div className="grid grid-cols-2 gap-2 lg:flex">
+            <LabeledDate
               label={T.FROM_DATE}
               value={props.fromDate}
               max={props.toDate || undefined}
@@ -100,7 +109,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
                 props.onDateChange({ fromDate, toDate: props.toDate })
               }
             />
-            <DateField
+            <LabeledDate
               label={T.TO_DATE}
               value={props.toDate}
               min={props.fromDate || undefined}
@@ -127,10 +136,11 @@ export function HistoryFilters(props: HistoryFiltersProps) {
 }
 
 /**
- * Ô ngày `input type="date"` theo kiểu ô nhập DS 7.2 (OQ-42). Từ 768 nhãn nằm bên trái ô,
- * cách 8, ô rộng 160; dưới 768 nhãn nằm trên ô, ô cỡ L.
+ * Ô ngày có nhãn (OQ-42): `DateField` dạng `dd/mm/yyyy` (DS 7.2 bản 2.1, DS2-28). Từ 1024 nhãn
+ * nằm bên trái ô, cách 8, ô rộng 160; dưới 1024 nhãn nằm trên ô, hai ô chia đôi (mobile: ô cỡ
+ * L). Lỗi khoảng ngày do toolbar hiện một lần dưới hai ô; ô tự báo "Ngày không hợp lệ" khi gõ sai.
  */
-function DateField({
+function LabeledDate({
   label,
   value,
   min,
@@ -149,23 +159,22 @@ function DateField({
 }) {
   const id = React.useId()
   return (
-    <div className="grid min-w-0 gap-1 md:flex md:items-center md:gap-2">
+    <div className="grid min-w-0 gap-1 lg:flex lg:items-start lg:gap-2">
       <label
         htmlFor={id}
-        className="type-body font-medium whitespace-nowrap text-fg-subtle"
+        className="type-body font-medium whitespace-nowrap text-fg-subtle lg:leading-8"
       >
         {label}
       </label>
-      <input
+      <DateField
         id={id}
-        type="date"
         value={value}
         min={min}
         max={max}
-        aria-invalid={invalid || undefined}
+        invalid={invalid}
         aria-describedby={describedBy}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS.md, "md:w-40")}
+        onValueChange={onChange}
+        className="lg:w-40"
       />
     </div>
   )

@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 
 import { Alert } from "./alert"
+import { DateField } from "./date-field"
 import { IconButton } from "./icon-button"
 
 interface TextFieldProps extends Omit<
@@ -71,6 +72,60 @@ export function TextField({
           </span>
         )}
       </div>
+      {error ? (
+        <FieldError id={helpId}>{error}</FieldError>
+      ) : (
+        help && <FieldDescription id={helpId}>{help}</FieldDescription>
+      )}
+    </Field>
+  )
+}
+
+/**
+ * Ô ngày có nhãn cho biểu mẫu (DS 7.2 bản 2.1, DS2-28): như `TextField` (nhãn trên ô, lỗi hoặc
+ * gợi ý dưới ô) nhưng ô là `DateField` dạng `dd/mm/yyyy` có nút lịch. Giá trị vào ra vẫn là
+ * `yyyy-MM-dd` hoặc `""`. Ô tự báo "Ngày không hợp lệ" khi gõ sai; lỗi của biểu mẫu (vd ngày
+ * sau hôm nay) truyền qua `error`.
+ */
+export function DateTextField({
+  id,
+  label,
+  value,
+  onValueChange,
+  min,
+  max,
+  error,
+  help,
+  required,
+  className,
+}: {
+  id: string
+  label: string
+  value: string
+  onValueChange: (value: string) => void
+  min?: string
+  max?: string
+  error?: string
+  help?: string
+  required?: boolean
+  className?: string
+}) {
+  const message = error ?? help
+  const helpId = message ? `${id}-help` : undefined
+  return (
+    <Field invalid={Boolean(error)} className={className}>
+      <FieldLabel htmlFor={id} required={required}>
+        {label}
+      </FieldLabel>
+      <DateField
+        id={id}
+        value={value}
+        onValueChange={onValueChange}
+        min={min}
+        max={max}
+        invalid={Boolean(error)}
+        aria-describedby={helpId}
+      />
       {error ? (
         <FieldError id={helpId}>{error}</FieldError>
       ) : (

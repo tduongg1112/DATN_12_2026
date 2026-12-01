@@ -5,46 +5,34 @@ import { useSearchParams } from "next/navigation"
 import { History } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
-import { InfoList, InfoRow } from "@/components/ds/info-row"
 import { PageHeader } from "@/components/ds/page-header"
-import { ResultStatus } from "@/components/ds/result-status"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import {
-  ResultCards,
-  ResultLinkButton,
-  resultLinks,
+  ResultDetail,
+  ResultPhotoCard,
   ResultSkeleton,
 } from "@/components/diagnosis/result-cards"
 import { Card } from "@/components/ui/card"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { diagnosesApi } from "@/lib/api/diagnoses"
-import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
-import { formatInfoDateTime } from "@/lib/history/dates"
+import { DIAGNOSIS_TEXT, formatDiagnosisTime } from "@/lib/diagnosis/text"
 import { HISTORY_TEXT as T } from "@/lib/history/text"
-import { PATHOGEN_GROUP_LABEL } from "@/lib/library/text"
 import { parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
-import { cn } from "@/lib/utils"
-
-import { SaveToPlant } from "../plants/save-to-plant"
 
 /**
- * Page header của S2: nút quay lại (về trang trước trong app, giữ bộ lọc; mở thẳng thì về
- * `/history`), tiêu đề "Chi tiết tra cứu", hàng nút khi đã có dữ liệu (như diagnosis S5,
- * DS2-10). Trang tự vẽ header trong nội dung vì hàng nút phụ thuộc dữ liệu.
+ * Page header của S2 (DS 6.5 bản 2.1, DS2-24): nút quay lại (về trang trước trong app, giữ bộ
+ * lọc; mở thẳng thì về `/history`), tiêu đề "Chi tiết tra cứu", mô tả "Tra cứu lúc {thời gian}"
+ * khi đã có dữ liệu. Không có nút: hàng nút nằm cuối card kết quả.
  */
-export function HistoryDetailHeader({
-  actions,
-}: {
-  actions?: React.ReactNode
-}) {
+export function HistoryDetailHeader({ description }: { description?: string }) {
   return (
     <PageHeader
       title={T.DETAIL_TITLE}
+      description={description}
       backHref={ROUTES.history}
       backBehavior="history"
-      actions={actions}
     />
   )
 }
@@ -103,81 +91,22 @@ export function HistoryDetailView() {
 }
 
 /**
- * Bố cục S2 (khuôn Chi tiết, DS 8 "như trang kết quả, cột phải thêm info row"): lưới 7 + 5.
- * Trái là ảnh vuông dính khi cuộn, tag dạng kết quả ở góc dưới trái, segmented đổi ảnh đã
- * chỉnh/ảnh gốc. Phải là card thông tin, cụm card kết quả và lưu ý. Hàng nút ở page header;
- * dưới 768 nút chính dính đáy ngay trên dock.
+ * S2 bản 2.1 (design_system/screens/history.md S2; DS2-24, P1 → P5): bố cục dùng chung
+ * `ResultDetail` với màn kết quả chẩn đoán. Khác S5: card ảnh có `Segmented` đổi ảnh đã chỉnh /
+ * ảnh gốc; nút chính của lượt `UNCERTAIN` là "Chẩn đoán lại" (C4 7c); lưu ý chỉ có câu tham khảo.
  */
 function DetailContent({ result }: { result: DiagnosisResult }) {
-  const disease = result.predictions[0]?.disease ?? null
-  const { primary, secondary } = resultLinks(
-    result,
-    DIAGNOSIS_TEXT.DIAGNOSE_AGAIN
-  )
-  const rows: { term: string; value: string }[] = [
-    { term: T.CROP, value: result.crop.name },
-    ...(result.plant ? [{ term: T.PLANT, value: result.plant.name }] : []),
-    { term: T.TIME, value: formatInfoDateTime(result.createdAt) },
-    ...(result.resultType === "DISEASE" && disease
-      ? [
-          {
-            term: T.PATHOGEN_GROUP,
-            value: PATHOGEN_GROUP_LABEL[disease.pathogenGroup],
-          },
-        ]
-      : []),
-  ]
-
   return (
     <>
       <HistoryDetailHeader
-        actions={
-          <>
-            <SaveToPlant result={result} />
-            {secondary && (
-              <ResultLinkButton link={secondary} variant="secondary-gray" />
-            )}
-            {primary && (
-              <ResultLinkButton link={primary} className="max-md:hidden" />
-            )}
-          </>
-        }
+        description={DIAGNOSIS_TEXT.LOOKUP_AT(formatDiagnosisTime(result.createdAt))}
       />
-
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
-          // Mobile: chừa chỗ cho nút chính dính đáy (cao 40 + cách 16).
-          primary && "max-md:pb-14"
-        )}
-      >
-        <div className="min-w-0 lg:sticky lg:top-20 lg:col-span-7">
-          <PhotoSwitcher result={result} />
-        </div>
-
-        <div className="grid min-w-0 gap-4 lg:col-span-5 lg:gap-6">
-          <Card>
-            <InfoList>
-              {rows.map((row) => (
-                <InfoRow key={row.term} label={row.term}>
-                  {row.value}
-                </InfoRow>
-              ))}
-            </InfoList>
-          </Card>
-          <ResultCards result={result} />
-          <p className="m-0 type-footnote text-fg-subtlest">
-            {DIAGNOSIS_TEXT.DISCLAIMER}
-          </p>
-        </div>
-      </div>
-
-      {/* Dưới 768: dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
-      {primary && (
-        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
-          <ResultLinkButton link={primary} size="lg" className="w-full" />
-        </div>
-      )}
+      <ResultDetail
+        result={result}
+        uncertainLabel={DIAGNOSIS_TEXT.DIAGNOSE_AGAIN}
+        notes={[DIAGNOSIS_TEXT.DISCLAIMER]}
+        photo={<PhotoSwitcher result={result} />}
+      />
     </>
   )
 }
@@ -185,8 +114,8 @@ function DetailContent({ result }: { result: DiagnosisResult }) {
 type PhotoKind = "processed" | "original"
 
 /**
- * Ảnh đã chỉnh (mặc định) và ảnh gốc (Bảng 4.6: ảnh gốc chỉ ở CT), đổi bằng `Segmented`
- * (DS 7.7) dưới ảnh. Ảnh vuông bo 12, tag dạng kết quả ở góc dưới trái.
+ * Card ảnh (P1, P3): ảnh đã chỉnh (mặc định) và ảnh gốc (Bảng 4.6: ảnh gốc chỉ ở CT), vuông
+ * bo 8, đổi bằng `Segmented` (DS 7.7) dưới ảnh. Không đặt tag dạng kết quả trên ảnh.
  */
 function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
   const [kind, setKind] = React.useState<PhotoKind>("processed")
@@ -196,19 +125,13 @@ function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
       : { label: T.ORIGINAL_IMAGE, url: result.originalImageUrl }
 
   return (
-    <div className="grid gap-3 md:max-w-120 lg:max-w-none">
+    <ResultPhotoCard>
       <CoverImage
         src={photo.url}
         alt={photo.label}
         iconSize={56}
-        className="aspect-square"
-      >
-        {/* Đặt trên ảnh chỉ tag có nền riêng (DS 5.3). */}
-        <ResultStatus
-          resultType={result.resultType}
-          className="absolute bottom-3 left-3"
-        />
-      </CoverImage>
+        className="aspect-square rounded-md"
+      />
       <Segmented<PhotoKind>
         options={[
           { value: "processed", label: T.PROCESSED_IMAGE },
@@ -218,6 +141,6 @@ function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
         onChange={setKind}
         label={DIAGNOSIS_TEXT.RESULT_IMAGE}
       />
-    </div>
+    </ResultPhotoCard>
   )
 }

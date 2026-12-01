@@ -15,7 +15,8 @@ interface PaginationProps {
   /** Tên vùng điều hướng, nút trước, nút sau (cho trình đọc màn hình). */
   labels: { nav: string; prev: string; next: string }
   /**
-   * Dòng tóm tắt bên trái, vd "Hiển thị {a}–{b} trên {tổng}" (DS 7.10). Chỉ truyền khi
+   * Dòng tóm tắt bên trái `type-body text-fg-subtle`, vd "Hiển thị {a}–{b} trên {tổng}" (DS 7.10
+   * bản 2.1). Chỉ truyền khi
    * specs hoặc file screens có câu này.
    */
   summary?: string
@@ -61,11 +62,14 @@ export function Pagination({
       )}
     >
       {summary ? (
-        <p className="m-0 type-footnote text-fg-subtlest">{summary}</p>
+        <p className="m-0 type-body text-fg-subtle">{summary}</p>
       ) : (
         <span />
       )}
-      <nav aria-label={labels.nav} className="flex flex-wrap items-center gap-1">
+      <nav
+        aria-label={labels.nav}
+        className="flex flex-wrap items-center gap-1"
+      >
         <IconButton
           label={labels.prev}
           variant="tertiary-gray"
@@ -91,7 +95,8 @@ export function Pagination({
               aria-current={p === page ? "page" : undefined}
               className={cn(
                 "min-w-10 tabular-nums md:min-w-8",
-                p === page && "bg-item-selected font-medium text-fg-selected hover:bg-item-selected-hover"
+                p === page &&
+                  "bg-item-selected font-medium text-fg-selected hover:bg-item-selected-hover"
               )}
               onClick={() => onChange(p)}
             >

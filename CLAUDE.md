@@ -6,7 +6,7 @@
 
 - **Hệ thống hỗ trợ quản lý sức khoẻ cây trồng**, đồ án tốt nghiệp PTIT 2026, nhóm 3 người.
 - Web app responsive chạy trên máy tính và điện thoại. Sau này đóng gói thành app, không code mobile thuần.
-- Lõi: chẩn đoán bệnh trên lá cây từ ảnh. Backend gọi AI service (mô hình lai CNN–Mamba do nhóm AI xây). 5 loại cây: lúa, ngô, cà chua, ớt, khoai tây.
+- Lõi: chẩn đoán bệnh trên lá cây từ ảnh. Backend gọi AI service (`ai_service/`, 7 mô hình PlantXMamba lai CNN–Mamba do nhóm AI giao). 7 loại cây: lúa, ngô, cà chua, ớt chuông, khoai tây, táo, nho (OQ-66, OQ-67).
 - 2 vai trò USER và ADMIN; ADMIN dùng được mọi chức năng của USER (OQ-22). Bắt buộc đăng nhập (email hoặc Google), không có chế độ khách.
 - Nghiệp vụ chi tiết: `project_overview.md`. Kỹ thuật: `technical_overview.md`. Giao diện: `design_overview.md`.
 
@@ -18,7 +18,7 @@ code/
 ├── project_overview.md       ← Business context: mục tiêu, vai trò, UC, quy tắc chung, nguồn tài liệu
 ├── technical_overview.md     ← Technical context: kiến trúc, stack, hợp đồng AI service, quyết định kỹ thuật
 ├── design_overview.md        ← Design context: ánh xạ các mục framework sang design system web v2
-├── design_system/            ← DESIGN_SYSTEM_WEB.md (nguồn sự thật giao diện), screens/ (mô tả màn hình), assets/; ref/ không vào git
+├── design_system/            ← README.md (bộ nào dùng khi nào); web/DESIGN_SYSTEM_WEB.md (nguồn sự thật giao diện, v2.1), mobile/ (bộ homai v1, chỉ cho app sau này), screens/ (mô tả màn hình), assets/; ref/ không vào git
 ├── .claude/
 │   ├── rules/                ← Quy tắc bắt buộc, tự nạp theo đường dẫn file đang làm (frontmatter `paths`)
 │   │   ├── backend/          be-coding-rules.md, database-rules.md
@@ -31,10 +31,11 @@ code/
 │   ├── _templates/           Mẫu các loại tài liệu feature
 │   └── <feature>/            specs_, api_, database_design_, test_case_, test_plan_, test_report_ + evidence/
 ├── backend/                  NestJS 12 + TypeORM + PostgreSQL
-└── frontend/                 Next.js 16 + Tailwind v4 + shadcn/ui (có AGENTS.md riêng, phải đọc)
+├── frontend/                 Next.js 16 + Tailwind v4 + shadcn/ui (có AGENTS.md riêng, phải đọc)
+└── ai_service/               FastAPI + PyTorch CPU, suy luận 7 mô hình (TD-36; README riêng)
 ```
 
-Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4, tài liệu Class/ERD, Function List, sơ đồ. Design system cũ `../design/` (bản homai, mobile) chỉ còn để tra lịch sử; gặp đường dẫn `../design/…` trong tài liệu cũ thì đọc bản tương ứng trong `design_system/`. Danh sách và thứ tự ưu tiên ở `project_overview.md` mục 9. Lần đầu đọc file ngoài repo, Claude Code sẽ hỏi xác nhận, hãy đồng ý.
+Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4, tài liệu Class/ERD, Function List, sơ đồ. Bộ homai (mobile v1) đã chép vào `design_system/mobile/` (30/11, DS2-20) và chỉ dùng khi làm bản app; gặp nhãn `design/xx` hoặc đường dẫn `../design/…` trong tài liệu cũ thì đọc bản cùng tên trong `design_system/mobile/` (riêng `../design/screens/` nay là `design_system/screens/`). Danh sách và thứ tự ưu tiên ở `project_overview.md` mục 9. Lần đầu đọc file ngoài repo, Claude Code sẽ hỏi xác nhận, hãy đồng ý.
 
 ## 3. Đọc gì, khi nào
 
@@ -43,7 +44,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 | Đầu phiên | Chạy `/load-context [feature]` |
 | Làm một feature | Toàn bộ `docs/<feature>/`, rồi `docs/_shared/data_model.md` nếu đụng CSDL |
 | Viết code backend | `.claude/rules/backend/*` (tự nạp khi đọc file trong `backend/`) |
-| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `design_system/DESIGN_SYSTEM_WEB.md`, `design_system/screens/<feature>.md`; quyết định của đợt chuyển giao diện (đã xong 28/11, vd quy cách sidebar) ở `docs/ui_v2_migration.md` |
+| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `design_system/web/DESIGN_SYSTEM_WEB.md`, `design_system/screens/<feature>.md`; quyết định của các đợt giao diện (v2 xong 28/11, vd quy cách sidebar; v2.1 đang làm, mục "Đợt v2.1") ở `docs/ui_v2_migration.md` |
 | Gặp chỗ chưa rõ | `docs/_shared/open_questions.md` |
 
 ## 4. Luật cứng, áp dụng mọi phiên
@@ -55,7 +56,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 5. **Tài liệu đi cùng code.** Nếu đổi API, schema hoặc luồng, cập nhật file tương ứng trong `docs/<feature>/` ngay trong cùng lượt.
 6. **"Xong" nghĩa là đã kiểm chứng.** Phải chạy build, lint, typecheck và test liên quan, sau đó báo rõ lệnh nào đã chạy và kết quả ra sao. Chưa chạy thì không được báo xong.
 7. **Bảo mật.** Không đọc, in hay commit `.env`. Khoá cấu hình mới ghi vào `.env.example`. Không hard-code secret, mật khẩu, token.
-8. **Giao diện** theo `design_system/DESIGN_SYSTEM_WEB.md` (design system web v2); mô tả màn hình ở `design_system/screens/<feature>.md`. `../design/` là bản cũ, chỉ để tra lịch sử. Gặp mâu thuẫn với thói quen mặc định thì design system thắng.
+8. **Giao diện** theo `design_system/web/DESIGN_SYSTEM_WEB.md` (design system web v2.1), ở mọi bề rộng; mô tả màn hình ở `design_system/screens/<feature>.md`. Bộ `design_system/mobile/` chỉ dành cho bản app sau này, không áp vào `frontend/` (DS2-29). Gặp mâu thuẫn với thói quen mặc định thì design system thắng.
 9. **Không tự sửa** `.claude/`, `CLAUDE.md` và 3 file overview. Muốn sửa thì đề xuất trong bước `/review-code`, Dương duyệt mới sửa.
 10. **Ngôn ngữ.** Tài liệu, chú thích nghiệp vụ và chữ trên giao diện viết bằng tiếng Việt có dấu. Tên biến, hàm, bảng, cột, endpoint viết bằng tiếng Anh.
 

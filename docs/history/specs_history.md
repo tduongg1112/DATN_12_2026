@@ -44,14 +44,14 @@ Thông tin một lượt tra cứu theo **Bảng 4.6**. Chương 4 có ghi chú 
 |---|---|---|---|---|
 | Ảnh | Ảnh chẩn đoán | Ảnh sau khi cắt, chỉnh sửa; dạng thu nhỏ ở danh sách | DS, CT | `processed_image_url` |
 | Ảnh | Ảnh gốc | Ảnh trước khi chỉnh sửa | CT | `original_image_url` |
-| Cây trồng | Loại cây | Lúa, ngô, cà chua, ớt, khoai tây | DS, CT | `crops` qua `diagnoses.crop_id` (luôn có, OQ-05 đổi 22/11) |
+| Cây trồng | Loại cây | 7 loại cây của catalog BR-14: lúa, ngô, cà chua, ớt chuông, khoai tây, táo, nho (OQ-66, OQ-67; C4 ghi 5 cây) | DS, CT | `crops` qua `diagnoses.crop_id` (luôn có, OQ-05 đổi 22/11) |
 | Cây trồng | Tên cây | Tên cây trong "Cây trồng của tôi" nếu đã gắn | DS, CT | `plants.name` |
 | Kết quả | Dạng kết quả | Phát hiện bệnh / Cây khoẻ mạnh / Chưa xác định | DS, CT | `result_type` |
 | Kết quả | Tên bệnh | Tên thường gọi | DS, CT | nhãn hạng 1 → `diseases.name` |
 | Kết quả | Độ tin cậy | Xác suất (%) | DS, CT | `probability` hạng 1 |
 | Kết quả | Các khả năng khác | Hai bệnh có xác suất tiếp theo | CT | hạng 2, 3 |
 | Thông tin bệnh | Mức độ nguy hại | Thấp / Trung bình / Cao | DS, CT | `diseases.severity` |
-| Thông tin bệnh | Nhóm tác nhân | Nấm / vi khuẩn / virus / sinh lý (ERD thêm côn trùng, nhện hại) | CT | `diseases.pathogen_group` |
+| Thông tin bệnh | Nhóm tác nhân | Nấm / vi khuẩn / virus / sinh lý (ERD thêm côn trùng, nhện hại; thêm nấm noãn, tuyến trùng 26/11, OQ-71) | CT | `diseases.pathogen_group` |
 | Thông tin bệnh | Triệu chứng và hướng xử lý | Tóm tắt, kèm liên kết tới trang chi tiết bệnh | CT | `diseases.symptoms`, `treatment` |
 | Hệ thống | Thời gian tra cứu | Ngày giờ chẩn đoán | DS, CT | `created_at` |
 | Hệ thống | Phiên bản mô hình | Chỉ lưu để thống kê, **không hiển thị** cho người dùng | — | `model_version` |
@@ -61,7 +61,7 @@ Thông tin một lượt tra cứu theo **Bảng 4.6**. Chương 4 có ghi chú 
 > Bảng 4.6 còn hai trường nhóm "Theo dõi" không làm ở bản build này: "Đánh giá của người dùng" (bỏ theo OQ-14) và "Ghi chú" (bỏ theo OQ-08, dùng ghi chú chăm sóc của cây).
 
 ## 5. UI/UX requirements
-- Danh sách: khuôn "Danh sách" (nền `#F7F7F7`, tiêu đề, ô tìm kiếm, chip lọc, list). Chi tiết: khuôn "Chi tiết". *(design/06)*
+- Danh sách: khuôn "Danh sách"; chi tiết: khuôn "Chi tiết" (DS 8). Bố cục từng màn ở `design_system/screens/history.md` (DS2-05; trước 26/11 theo bộ homai `06`, nay ở `design_system/mobile/`).
 - Hộp thoại xác nhận xoá. Toast có nút "Hoàn tác" trong 5 giây.
 - Có trạng thái rỗng (BR-10, BR-11), loading và lỗi.
 
@@ -93,3 +93,4 @@ Thông tin một lượt tra cứu theo **Bảng 4.6**. Chương 4 có ghi chú 
 | 20/11/2026 | 0.1 | Tách từ C4 v0.2, ERD-doc, FL v0.2 khi dựng workflow | Claude (chờ Dương duyệt) |
 | 20/11/2026 | 0.2 | Build-first: áp OQ-05, 07, 08, 14, 22, 23, 24. Sửa BR-01, BR-08, Bảng 4.6. Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | OQ-05 đổi (chọn loại cây bắt buộc): Bảng 4.6 bỏ cách lấy loại cây theo nhãn hạng 1 | Claude theo quyết định của Dương |
+| 30/11/2026 | 0.4 | Bảng 4.6: 7 loại cây (OQ-66, OQ-67), thêm nhóm tác nhân nấm noãn, tuyến trùng (OQ-71). Mục giao diện trỏ `design_system/` thay design cũ | Claude theo quyết định của Dương |

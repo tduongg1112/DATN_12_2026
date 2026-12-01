@@ -1,21 +1,36 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { EmptyState } from "@/components/ds/states"
+import {
+  DashboardHeader,
+  DashboardSkeleton,
+  DashboardView,
+} from "@/components/dashboard/dashboard-view"
 import { AdminPageShell } from "@/components/layout/page-shells"
-import { Card } from "@/components/ui/card"
+import { DASHBOARD_TEXT } from "@/lib/dashboard/text"
 
-export const metadata: Metadata = { title: "Dashboard" }
+export const metadata: Metadata = { title: DASHBOARD_TEXT.PAGE_TITLE }
 
 /**
- * Trang tạm của khu quản trị (khuôn Tổng quan). Nghiệp vụ làm ở feature `dashboard`
- * (design_system/screens/dashboard.md). Minh hoạ `maintenance` (DS 5.2), Dương chốt 27/11.
+ * S1 Dashboard `/admin` (UC07; design_system/screens/dashboard.md), trang mặc định của quản
+ * trị viên sau khi đăng nhập (C4 UC01 5a). Khoảng thời gian trên URL, đọc bằng
+ * `useSearchParams` nên bọc `<Suspense>`. Page header nằm trong `DashboardView` vì mô tả và
+ * `Segmented` khoảng thời gian theo URL (bản 2.1, P8); không có breadcrumb (trang gốc của khu
+ * quản trị, Dương duyệt 1/12 ở R2e).
  */
 export default function Page() {
   return (
-    <AdminPageShell title="Dashboard">
-      <Card>
-        <EmptyState illustration="maintenance" message="Trang đang được xây dựng." />
-      </Card>
+    <AdminPageShell>
+      <Suspense
+        fallback={
+          <>
+            <DashboardHeader />
+            <DashboardSkeleton />
+          </>
+        }
+      >
+        <DashboardView />
+      </Suspense>
     </AdminPageShell>
   )
 }

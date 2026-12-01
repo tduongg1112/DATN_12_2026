@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 /**
  * Đầu card của khuôn Xác thực (design_system/screens/auth.md S1, S2; DS 8): `Logo` 40 rồi
- * tiêu đề `type-h3` (DS2-17). Khối phía trên logo (vd nút quay lại của S2) truyền qua `top`.
+ * tiêu đề L1 `type-page-title` (DS2-22, sửa DS2-17 bản 2.1). Khối phía trên logo (vd nút quay lại của S2) truyền qua `top`.
  */
 export function AuthCardHeader({
   title,
@@ -19,7 +19,7 @@ export function AuthCardHeader({
     <div className="mb-6 grid justify-items-start gap-6">
       {top}
       <Logo size={40} />
-      <h1 className="m-0 type-h3 text-fg">{title}</h1>
+      <h1 className="m-0 type-page-title text-fg">{title}</h1>
     </div>
   )
 }
