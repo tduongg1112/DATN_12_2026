@@ -1,7 +1,7 @@
 "use client"
 
 import { SelectField, type SelectOption } from "@/components/ds/select-field"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { catalogApi } from "@/lib/api/catalog"
 import { CATALOG_TEXT, type CatalogText } from "@/lib/catalog/text"
@@ -78,7 +78,7 @@ export function ClassCodeField({
             type="button"
             variant="text"
             size="sm"
-            className="justify-self-start max-md:h-10 max-md:px-4 max-md:type-title"
+            className={`justify-self-start ${BUTTON_TOUCH_CLASS}`}
             onClick={labels.reload}
           >
             {T.RETRY}

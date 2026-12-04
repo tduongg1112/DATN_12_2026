@@ -128,6 +128,8 @@ function ToastList() {
         swipeDirection="up"
         className={cn(
           "pointer-events-auto flex w-full max-w-100 items-start gap-3 rounded-md border border-line-subtlest bg-surface-overlay px-4 py-3 text-fg shadow-overlay md:w-80",
+          // Bộ mobile (`05` mục Phản hồi, DS2-33): khối đen than bo 24, không viền.
+          "max-md:rounded-(--radius-m-inner) max-md:border-transparent max-md:bg-surface-inverse max-md:py-3.5 max-md:text-fg-inverse",
           "transition-[translate,opacity] duration-[var(--dur-base)] ease-standard data-ending-style:opacity-0 data-limited:hidden data-starting-style:-translate-y-2 data-starting-style:opacity-0"
         )}
       >
@@ -143,16 +145,16 @@ function ToastList() {
           </span>
         )}
         <Toast.Content className="min-w-0 flex-1 self-center">
-          <Toast.Description className="m-0 type-body text-fg" />
+          <Toast.Description className="m-0 type-body text-fg max-md:text-fg-inverse" />
         </Toast.Content>
-        <Toast.Action className="-my-1 shrink-0 cursor-pointer rounded-md px-2 py-1 type-body font-medium text-fg-brand outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-brand" />
+        <Toast.Action className="-my-1 shrink-0 cursor-pointer rounded-md px-2 py-1 type-body font-medium text-fg-brand outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-brand max-md:rounded-full max-md:text-highlight max-md:hover:bg-surface-inverse-hover max-md:focus-visible:ring-focus-inverse" />
         {/* Icon button nên có tooltip (DS 7.5). */}
         <Tooltip>
           <TooltipTrigger
             render={
               <Toast.Close
                 aria-label={ui.CLOSE}
-                className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-sm text-icon-subtle outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-neutral"
+                className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-sm text-icon-subtle outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-neutral max-md:rounded-full max-md:text-icon-inverse max-md:hover:bg-surface-inverse-hover max-md:focus-visible:ring-focus-inverse"
               />
             }
           >

@@ -139,7 +139,10 @@ function Hero({
             )}
           </ul>
         </div>
-        <div className="relative min-h-60 overflow-hidden rounded-xl max-lg:aspect-[4/3] lg:col-span-5 lg:min-h-112">
+        {/* `max-md:w-full`: ô lưới có `aspect-ratio` không tự giãn theo cột mà suy bề rộng từ
+         * `min-h-60` (240 → rộng 320), tràn card ở 390 và tràn trang ở 360 (lỗi có từ trước, sửa ở
+         * đợt mobile). Đặt bề rộng thì chiều cao lấy max(4/3, 240). */}
+        <div className="relative min-h-60 overflow-hidden rounded-xl max-lg:aspect-[4/3] max-md:w-full lg:col-span-5 lg:min-h-112">
           {/* Thẻ `img` (fe-coding-rules mục 3: bản tĩnh không dùng loader của next/image). Ảnh
            * trang trí, chữ bên cạnh đã nói đủ nên `alt=""`. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -168,10 +171,20 @@ function HowItWorks() {
       <h2 id="home-how-title" className="m-0 type-section text-fg">
         {T.HOW_TITLE}
       </h2>
-      <ol className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-3 lg:gap-6">
+      {/* Dưới 768: 3 card nối nhau bằng seam, card đầu có notch; vết lõm tô màu nền sage của
+       * trang chủ (bộ mobile 03, DS2-33). */}
+      <ol className="m-0 grid list-none grid-cols-1 gap-4 p-0 [--seam-bg:var(--surface-hero)] max-md:gap-(--seam-h) md:grid-cols-3 lg:gap-6">
         {T.HOW_STEPS.map((step, i) => (
-          <li key={step.title} className="min-w-0">
-            <Card className="h-full flex-row items-start gap-4">
+          <li
+            key={step.title}
+            className={cn("min-w-0", i > 0 && "seam-before")}
+          >
+            <Card
+              className={cn(
+                "h-full flex-row items-start gap-4",
+                i === 0 && "card-notch"
+              )}
+            >
               <span
                 aria-hidden
                 className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-subtle type-body font-bold text-fg tabular-nums"

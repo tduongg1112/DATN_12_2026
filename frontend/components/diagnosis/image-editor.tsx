@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Camera, RotateCw } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import {
   cropRect,
   cssFilter,
@@ -140,9 +140,8 @@ export function ImageEditor({
   )
 }
 
-/** Nút công cụ: S (24) từ 768, L (40) trên mobile (DS 4.3). */
-const TOOL_BUTTON_MOBILE =
-  "max-md:h-10 max-md:rounded-md max-md:px-4 max-md:type-title max-md:[&_svg:not([class*='size-'])]:size-5"
+/** Nút công cụ: S (24) từ 768, cỡ nút bộ mobile dưới 768 (DS 4.3, DS2-33). */
+const TOOL_BUTTON_MOBILE = `${BUTTON_TOUCH_CLASS} max-md:[&_svg:not([class*='size-'])]:size-5`
 
 /**
  * Công cụ dưới ảnh ở S3 (BR-03; DS 8): hàng nút Tertiary Gray S "Xoay" và "Chụp lại" (mobile

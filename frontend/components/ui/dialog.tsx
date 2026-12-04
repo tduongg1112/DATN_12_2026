@@ -32,8 +32,8 @@ export type PopupSize = keyof typeof POPUP_SIZE
 export function popupClass(size: PopupSize) {
   return cn(
     "fixed z-[var(--z-modal)] grid gap-6 bg-surface-overlay text-fg shadow-overlay outline-none",
-    // Mobile: sheet đáy
-    "inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-2xl p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))]",
+    // Mobile: sheet đáy, bo trên 32, padding 20 (bộ mobile `05` mục Phản hồi, DS2-33)
+    "inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-(--radius-m-card) p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))]",
     "transition-[translate,opacity,scale] duration-[var(--dur-slow)] ease-standard",
     "data-ending-style:translate-y-full data-starting-style:translate-y-full",
     // Từ 768: hộp giữa màn
@@ -44,12 +44,12 @@ export function popupClass(size: PopupSize) {
   )
 }
 
-/** Thanh nắm 32 × 4 của sheet mobile. */
+/** Thanh nắm của sheet mobile: 84 × 5 như tay nắm `notch` của bộ mobile (03, DS2-33). */
 export function SheetHandle() {
   return (
     <div
       aria-hidden
-      className="mx-auto -mb-2 h-1 w-8 shrink-0 rounded-full bg-line md:hidden"
+      className="mx-auto -mb-2 h-(--notch-handle-h) w-(--notch-handle-w) shrink-0 rounded-full bg-line md:hidden"
     />
   )
 }

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { FormError, TextareaField, TextField } from "@/components/ds/field"
 import { ImagePicker } from "@/components/ds/image-picker"
 import { notify } from "@/components/ds/toast"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { FieldDescription, FieldError, FieldGroup } from "@/components/ui/field"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -198,7 +198,7 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
                 type="button"
                 variant="text"
                 size="sm"
-                className="justify-self-start max-md:h-10 max-md:px-4 max-md:type-title"
+                className={`justify-self-start ${BUTTON_TOUCH_CLASS}`}
                 disabled={saving}
                 onClick={() => set("removeImage", true)}
               >

@@ -7,12 +7,15 @@ import { Check, ChevronDown } from "lucide-react"
 import { SelectContent, SelectItem } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
-/** Cỡ chip (DS 7.7 bản 2.1): `filter` 32 cho hàng công cụ; `choice` 40 cho chọn bắt buộc trong form. */
+/**
+ * Cỡ chip (DS 7.7 bản 2.1): `filter` 32 cho hàng công cụ; `choice` 40 cho chọn bắt buộc trong form.
+ * Dưới 768 cả hai cao 46, padding 20 (bộ mobile `05` mục Chip, DS2-33).
+ */
 export type ChipSize = "filter" | "choice"
 
 const CHIP_SIZE_CLASS: Record<ChipSize, string> = {
-  filter: "h-8 px-3",
-  choice: "h-10 px-4",
+  filter: "h-8 px-3 max-md:h-(--size-m-chip) max-md:px-5",
+  choice: "h-10 px-4 max-md:h-(--size-m-chip) max-md:px-5",
 }
 
 /** Khung chip (DS 7.7), dùng chung cho `FilterChip` và chip sổ của `FilterChipSelect`. */
@@ -27,10 +30,14 @@ const CHIP_CLASS = cn(
 /**
  * Trạng thái đang chọn (DS 7.7 bản 2.1, DS2-25): nền `bg-chip-selected` (olive-400, màu logo),
  * viền `border-line-chip-selected` (olive-600), chữ `text-fg-strong` weight 600; hover
- * `bg-chip-selected-hover`. Vô hiệu vẫn hiện là đang chọn (chỉ chữ nhạt đi).
+ * `bg-chip-selected-hover`. Vô hiệu vẫn hiện là đang chọn (chỉ chữ nhạt đi). Dưới 768 theo bộ
+ * mobile: nền `surface-inverse`, chữ `text-fg-inverse`.
  */
-const CHIP_SELECTED_CLASS =
-  "border-line-chip-selected bg-chip-selected font-bold text-fg-strong enabled:hover:border-line-chip-selected enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected"
+const CHIP_SELECTED_CLASS = cn(
+  "border-line-chip-selected bg-chip-selected font-bold text-fg-strong enabled:hover:border-line-chip-selected enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected",
+  // Bộ mobile (DS2-33): chip đang chọn nền đen than, chữ trắng; vẫn giữ dấu tích.
+  "max-md:border-surface-inverse max-md:bg-surface-inverse max-md:text-fg-inverse max-md:enabled:hover:border-surface-inverse-hover max-md:enabled:hover:bg-surface-inverse-hover max-md:disabled:border-surface-inverse"
+)
 
 /**
  * Chip (DS 7.7 bản 2.1): bo full, viền `border-line`, nền trắng, chữ `text-fg-control
@@ -66,7 +73,12 @@ export function FilterChip({
       {selected && <Check aria-hidden className="-ml-0.5 size-4 shrink-0" />}
       {children}
       {count !== undefined && (
-        <span className="type-footnote text-fg-subtlest tabular-nums">
+        <span
+          className={cn(
+            "type-footnote text-fg-subtlest tabular-nums",
+            selected && "max-md:text-fg-inverse-subtle"
+          )}
+        >
           {count}
         </span>
       )}

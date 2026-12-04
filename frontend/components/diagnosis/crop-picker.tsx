@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { FilterChipGroup } from "@/components/ds/filter-chip"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { ApiError } from "@/lib/api"
@@ -58,7 +58,7 @@ export function CropPicker({
         <Button
           variant="secondary-gray"
           size="sm"
-          className="max-md:h-10 max-md:px-4 max-md:type-title"
+          className={BUTTON_TOUCH_CLASS}
           onClick={onReload}
         >
           {T.RETRY}

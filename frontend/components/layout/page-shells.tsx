@@ -33,6 +33,11 @@ interface ShellProps {
    * trang hiện tại (không có `href`). Tên động thì view gọi `usePageBreadcrumb`.
    */
   breadcrumb?: BreadcrumbItem[]
+  /**
+   * Nền dưới 768 (bộ mobile `06` mục Khuôn trang, DS2-33): `hero` là nền sage của màn trung
+   * tâm (trang chủ); mặc định là nền trang `canvas`. Từ 768 luôn là `canvas`.
+   */
+  tone?: "default" | "hero"
   children: React.ReactNode
 }
 
@@ -47,10 +52,12 @@ interface ShellProps {
 function AppFrame({
   area,
   breadcrumb,
+  tone = "default",
   children,
 }: {
   area: AppArea
   breadcrumb?: BreadcrumbItem[]
+  tone?: ShellProps["tone"]
   children: React.ReactNode
 }) {
   const userNav = useText(USER_NAV)
@@ -60,7 +67,12 @@ function AppFrame({
 
   return (
     <PageBreadcrumbProvider items={breadcrumb}>
-      <div className="flex min-h-dvh bg-canvas">
+      <div
+        className={cn(
+          "flex min-h-dvh bg-canvas",
+          tone === "hero" && "max-md:bg-(--surface-hero)"
+        )}
+      >
         <AppSidebar area={area} collapsed={collapsed} onToggle={toggle} />
         <div className="flex min-w-0 flex-1 flex-col">
           <MobileBar area={area} unreadCount={unreadCount} />
@@ -97,11 +109,12 @@ export function UserPageShell({
   backBehavior,
   actions,
   breadcrumb,
+  tone,
   children,
 }: ShellProps) {
   useRecordPageVisit()
   return (
-    <AppFrame area="user" breadcrumb={breadcrumb}>
+    <AppFrame area="user" breadcrumb={breadcrumb} tone={tone}>
       <PageHeader
         title={title}
         description={description}
@@ -141,7 +154,8 @@ export function AdminPageShell({
 /**
  * Khuôn "Xác thực" (DS 6.6, mục 8): nền `canvas`, card 440 giữa màn, viền `border-line-card`
  * và bóng `shadow-card` (DS 7.8 bản 2.1), bo 16,
- * padding 32 (mobile 24). Logo, tiêu đề và nội dung do từng màn vẽ trong card
+ * padding 32 (mobile 24; dưới 768 bo 32, không viền, không bóng theo bộ mobile, DS2-33). Logo,
+ * tiêu đề và nội dung do từng màn vẽ trong card
  * (design_system/screens/auth.md).
  * Nút đổi ngôn ngữ ở góc trên phải màn, ngoài card, cách mép 16 (< 768) hoặc 24 (≥ 768) cộng
  * safe-area (DS 7.20, design_system/screens/i18n.md T3). Nút nằm trên một hàng riêng để không
@@ -154,7 +168,7 @@ export function FormShell({ children }: { children: React.ReactNode }) {
         <LanguageToggle />
       </div>
       <div className="flex flex-1 items-center justify-center pt-4">
-        <div className="w-full max-w-110 rounded-2xl border border-line-card bg-surface p-6 shadow-card md:p-8">
+        <div className="w-full max-w-110 rounded-2xl border border-line-card bg-surface p-6 shadow-card max-md:rounded-(--radius-m-card) md:p-8">
           {children}
         </div>
       </div>
