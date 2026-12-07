@@ -10,7 +10,7 @@ Hợp đồng API theo `technical_overview.md` mục 5, khớp `HttpAiClient` c�
 
 ## Chạy
 
-Cần Python 3.11, thư mục mô hình `model/Path/` (ngoài git, mỗi cây có `model_best.pt` và `model_card.json`)
+Cần Python 3.11, thư mục mô hình `model/Path/` (có trong git, mỗi cây có `model_best.pt` và `model_card.json`)
 và trọng số lớp lọc `model/gate/open_clip_model.safetensors` (ngoài git, ~600 MB, tải một lần bằng script).
 
 ```bash

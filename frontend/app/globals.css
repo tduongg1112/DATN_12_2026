@@ -5,6 +5,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/tokens.css";
+/* Bộ mobile dưới 768 (DS2-33): nạp sau tokens.css để ghi đè được token ngữ nghĩa. */
+@import "../styles/mobile.css";
 
 @custom-variant dark (&:is(.dark *));   /* chỉ để class dark: của shadcn biên dịch được; v2 chỉ có light */
 

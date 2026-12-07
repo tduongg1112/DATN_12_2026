@@ -163,7 +163,7 @@ function ResultContent({
               src={result.processedImageUrl}
               alt={T.RESULT_IMAGE}
               iconSize={56}
-              className="aspect-square rounded-md"
+              className="aspect-square rounded-md max-md:rounded-(--radius-m-thumb)"
             />
           </ResultPhotoCard>
         }

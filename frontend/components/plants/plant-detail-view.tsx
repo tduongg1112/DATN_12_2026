@@ -21,7 +21,7 @@ import { SeverityPill } from "@/components/ds/severity-pill"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { NumberedList } from "@/components/diagnosis/result-cards"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -276,7 +276,9 @@ function DetailContent({
         <div className="grid min-w-0 gap-4 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:gap-6">
           {disease && (
             <Card>
-              <CardHeader>
+              {/* Dưới 640: link "Xem chi tiết bệnh" không đủ chỗ thì xuống dòng, không bóp tiêu đề
+               * thành 3 dòng (đợt mobile, docs/mobile_app_plan.md). */}
+              <CardHeader className="max-sm:flex-wrap">
                 <CardHeading>
                   <CardTitle level="section">{T.CURRENT_DISEASE}</CardTitle>
                 </CardHeading>
@@ -321,7 +323,7 @@ function DetailContent({
                 <Button
                   variant="secondary-gray"
                   size="sm"
-                  className="max-md:h-10 max-md:px-4 max-md:type-title"
+                  className={BUTTON_TOUCH_CLASS}
                   onClick={() => setSheet("note")}
                 >
                   {T.ADD_NOTE}

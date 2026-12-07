@@ -2,7 +2,7 @@
 
 > Lập 26/11/2026, trước khi làm tiếp U2 `catalog` và `dashboard`. Người duyệt: Nguyễn Tùng Dương; phần đụng tới mô hình cần thêm nhóm AI (Phan Lê Huy, Nguyễn Chí Hiếu).
 > **Trạng thái: đã triển khai 26/11.** Quyết định ở `docs/_shared/open_questions.md` OQ-66 → OQ-74, TD-36 → TD-39. Còn mở: **TD-39** (nhóm AI xác nhận kiến trúc), **OQ-74** (dữ liệu còn thiếu).
-> Nguồn: `model/Path/*/model_card.json`, `model/Path/*/model_best.pt`, `model/Bao_cao_7_cay.docx`, `data/data_vie.xlsx` (thư mục `model/`, `data/` nằm ngoài git).
+> Nguồn: `model/Path/*/model_card.json`, `model/Path/*/model_best.pt`, `model/Bao_cao_7_cay.docx`, `data/data_vie.xlsx` (từ 07/12 `model/Path/` và `data/` có trong git; `model/gate/` và `data/backup/` vẫn ngoài git).
 
 ## 1. Nhóm AI đã giao gì
 
@@ -40,7 +40,7 @@ Tổng **32 lớp: 26 bệnh, 6 khoẻ**. Model card: ảnh RGB, `Resize((224,22
 
 ```
 frontend ──► backend :4000 (AI_MODE=http) ──POST /predict──► ai_service :8000 (FastAPI)
-                                          ──GET /labels───►   ├─ đọc MODEL_DIR (= model/Path, ngoài git)
+                                          ──GET /labels───►   ├─ đọc MODEL_DIR (= model/Path, trong git)
                                                               ├─ CROP_MODEL_MAP: crop_code → thư mục mô hình
                                                               └─ 7 mô hình PlantXMamba, nạp sẵn khi khởi động
 ```

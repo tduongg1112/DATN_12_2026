@@ -2,9 +2,9 @@
 
 > **Phạm vi (DS2-29, Dương chốt 30/11/2026).** Đây là **bộ mobile v1** (bản homai), chép nguyên từ `../design/README.md` (thư mục cha của repo) ngày 30/11/2026 và đổi tên thành `DESIGN_SYSTEM_MOBILE.md`. Nội dung bên dưới giữ nguyên như bản gốc.
 >
-> - Dùng cho **bản app di động** đóng gói sau này. Trong đợt này **không áp vào code**.
-> - Bản web, kể cả dưới 768 px, theo design system web: `../web/DESIGN_SYSTEM_WEB.md` (mục 6: thanh trên tối và dock đáy đã mượn từ bộ này).
-> - Khi làm app mới chốt cách tách giao diện theo nền tảng (vd cờ build cho Capacitor hoặc nhóm route riêng). Lý do không trộn chung: hai bộ có token trùng tên mà khác giá trị (bo góc 12 với 32, nút 32/40 với 52).
+> - **Cập nhật 02/12 (DS2-33, thay DS2-29):** bộ này áp **dưới 768 px** cho bản app PWA (TD-02 chốt PWA), ở mức "lớp da" đặt trên design system web: tông và chiều sâu, hình khối của component dùng chung, seam + notch, nền sage trang chủ. Thang chữ, màu chữ, màu trạng thái và bố cục màn vẫn theo `../web/DESIGN_SYSTEM_WEB.md`. Từ 768 px không đổi.
+> - Cách tách theo nền tảng đã chốt: **theo bề rộng** (`@media (width < 48rem)` = lớp `max-md:` của Tailwind), không dò thiết bị, không nhóm route riêng. Vì hai bộ trùng tên token mà khác giá trị, frontend **không chép** `code/tokens.css`; giá trị của bộ này nằm ở `frontend/styles/mobile.css` (token tên `-m-`, ghi đè vài token ngữ nghĩa của DS web, lớp `seam-before` và `card-notch`). Kế hoạch, ánh xạ và kết quả kiểm tra: `docs/mobile_app_plan.md`.
+> - Các bước ở `08-nextjs-shadcn.md` (chép CSS, đổi `button.tsx`…) **không làm**: đã thay bằng cách trên.
 > - Các đoạn bên dưới mô tả trạng thái lúc viết (21/11), vd "Cài design system vào repo: Chưa làm". Repo hiện chạy design system web; đừng làm theo các bước cài đặt ở đây cho bản web.
 
 Bộ quy tắc giao diện cho đồ án tốt nghiệp. Phong cách lấy từ dự án Behance *Smart home mobile app homai* của Pocolo, chuyển sang web app Next.js chạy trên máy tính và điện thoại, sau này đóng gói thành app mà không code mobile thuần.

@@ -10,6 +10,8 @@ import { cn } from "cn"
  * - `highlight="ring"`: card nổi bật kiểu B (bước đang cần làm): viền 1.5 px
  *   `border-line-chip-selected` cộng vòng `shadow-card-highlight`. Kiểu A (dải đầu theo tone)
  *   dùng `CardBand` làm phần tử đầu tiên của card. Mỗi màn tối đa một card nổi bật.
+ * - Dưới 768 theo bộ mobile (DS2-33; `design_system/mobile/05` mục Card): bo 32, padding 20;
+ *   không viền, không bóng nhờ token `--border-card`, `--elevation-card` (`styles/mobile.css`).
  */
 function Card({
   className,
@@ -29,7 +31,7 @@ function Card({
       data-selected={selected || undefined}
       data-highlight={highlight}
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-line-card bg-surface p-4 text-fg shadow-card md:p-6",
+        "flex flex-col gap-4 rounded-xl border border-line-card bg-surface p-5 text-fg shadow-card max-md:rounded-(--radius-m-card) md:p-6",
         interactive &&
           "cursor-pointer transition-[box-shadow,border-color] duration-[var(--dur-fast)] ease-standard outline-none hover:border-line-strong hover:shadow-raised focus-visible:ring-focus-brand",
         selected && "border-line-selected bg-brand-subtlest",
@@ -74,7 +76,7 @@ function CardBand({
     <div
       data-slot="card-band"
       className={cn(
-        "-mx-4 -mt-4 flex min-h-12 items-center gap-2 rounded-t-[calc(var(--radius-xl)-1px)] border-b border-line-subtlest px-4 md:-mx-6 md:-mt-6 md:px-6",
+        "-mx-5 -mt-5 flex min-h-12 items-center gap-2 rounded-t-[calc(var(--radius-xl)-1px)] border-b border-line-subtlest px-5 max-md:rounded-t-[calc(var(--radius-m-card)-1px)] md:-mx-6 md:-mt-6 md:px-6",
         "[&_svg]:size-5 [&_svg]:shrink-0",
         BAND_TONE[tone],
         className

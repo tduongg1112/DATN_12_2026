@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, ImageUp, X } from "lucide-react"
 import { CoverImage } from "@/components/ds/cover-image"
 import { IconButton } from "@/components/ds/icon-button"
 import { Tag } from "@/components/ds/status-tag"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { CATALOG_TEXT, LIMITS, MAX_DISEASE_IMAGES } from "@/lib/catalog/text"
 import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
@@ -168,7 +168,7 @@ export function ImageGallery({
                 type="button"
                 variant="secondary-gray"
                 size="sm"
-                className="max-md:h-10 max-md:px-4 max-md:type-title"
+                className={BUTTON_TOUCH_CLASS}
                 loading={busy}
                 disabled={disabled}
                 aria-describedby={message ? errorId : undefined}

@@ -9,7 +9,7 @@ import { Alert } from "@/components/ds/alert"
 import { HealthStatus } from "@/components/ds/health-status"
 import { Sheet } from "@/components/ds/sheet"
 import { notify } from "@/components/ds/toast"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
@@ -246,7 +246,7 @@ function PickPlantSheet({
             <Button
               variant="secondary-gray"
               size="sm"
-              className="max-md:h-10 max-md:px-4 max-md:type-title"
+              className={BUTTON_TOUCH_CLASS}
               onClick={firstPage.reload}
             >
               {diagnosisText.RETRY}

@@ -1,0 +1,56 @@
+{
+  "class_names": [
+    "Grape___black_rot",
+    "Grape___esca",
+    "Grape___healthy",
+    "Grape___isariopsis_leaf_spot"
+  ],
+  "lop_theo_cay": {
+    "Grape": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "ten_cay": {
+    "Grape": "Nho"
+  },
+  "input": {
+    "size": [
+      224,
+      224
+    ],
+    "resize": "Resize((224,224)) bilinear, không giữ tỉ lệ",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "rgb": true
+  },
+  "nguong_khong_chac_chan": 0.9,
+  "hien_thi": "model riêng 1 cây, không cần che; hiện top-2; dưới ngưỡng -> 'Không chắc chắn, hãy chụp lại'",
+  "canh_bao_lop": {
+    "Grape___esca": "train khong co anh that (chi PV); chua danh gia tren anh that",
+    "Grape___isariopsis_leaf_spot": "train khong co anh that (chi PV); chua danh gia tren anh that",
+    "_lop_da_bo": "bacterial canker, downy mildew, fanleaf virus, powdery mildew, rust: chi co anh EMB -> bo khoi model (chua ho tro)"
+  },
+  "kien_truc": {
+    "num_blocks": 4,
+    "n_layers": 2,
+    "patch_size": 5,
+    "d_model": 16,
+    "d_state": 64,
+    "d_conv": 64,
+    "expand": 4,
+    "dropout": 0.1
+  },
+  "variant": "rieng_Grape",
+  "best_epoch": 10
+}

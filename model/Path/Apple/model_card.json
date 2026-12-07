@@ -1,0 +1,54 @@
+{
+  "class_names": [
+    "Apple___black_rot",
+    "Apple___healthy",
+    "Apple___rust",
+    "Apple___scab"
+  ],
+  "lop_theo_cay": {
+    "Apple": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "ten_cay": {
+    "Apple": "Táo"
+  },
+  "input": {
+    "size": [
+      224,
+      224
+    ],
+    "resize": "Resize((224,224)) bilinear, không giữ tỉ lệ",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "rgb": true
+  },
+  "nguong_khong_chac_chan": 0.9,
+  "hien_thi": "model riêng 1 cây, không cần che; hiện top-2; dưới ngưỡng -> 'Không chắc chắn, hãy chụp lại'",
+  "canh_bao_lop": {
+    "Apple___black_rot": "train khong co anh that (chi PV); chua danh gia tren anh that"
+  },
+  "kien_truc": {
+    "num_blocks": 4,
+    "n_layers": 2,
+    "patch_size": 5,
+    "d_model": 16,
+    "d_state": 64,
+    "d_conv": 64,
+    "expand": 4,
+    "dropout": 0.1
+  },
+  "variant": "rieng_Apple",
+  "best_epoch": 26
+}

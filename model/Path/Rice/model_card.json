@@ -1,0 +1,60 @@
+{
+  "class_names": [
+    "Lua___Bacterial leaf streak",
+    "Lua___Leaf scald",
+    "Lua___Leaf smut",
+    "Lua___Stackburn",
+    "Lua___White tip"
+  ],
+  "lop_theo_cay": {
+    "Lua": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "ten_cay": {
+    "Lua": "Lúa"
+  },
+  "input": {
+    "size": [
+      224,
+      224
+    ],
+    "resize": "Resize((224,224)) bilinear, không giữ tỉ lệ",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "rgb": true
+  },
+  "nguong_khong_chac_chan": 0.9,
+  "hien_thi": "model riêng 1 cây, không cần che; hiện top-2; dưới ngưỡng -> 'Không chắc chắn, hãy chụp lại'",
+  "canh_bao_lop": {
+    "Lua___Bacterial leaf streak": "lua chi co 1 nguon (RICE), khong co lop Healthy",
+    "Lua___Leaf scald": "lua chi co 1 nguon (RICE), khong co lop Healthy",
+    "Lua___Leaf smut": "lua chi co 1 nguon (RICE), khong co lop Healthy",
+    "Lua___Stackburn": "lua chi co 1 nguon (RICE), khong co lop Healthy",
+    "Lua___White tip": "lua chi co 1 nguon (RICE), khong co lop Healthy"
+  },
+  "kien_truc": {
+    "num_blocks": 4,
+    "n_layers": 2,
+    "patch_size": 5,
+    "d_model": 16,
+    "d_state": 64,
+    "d_conv": 64,
+    "expand": 4,
+    "dropout": 0.1
+  },
+  "variant": "rieng_Lua",
+  "best_epoch": 29
+}

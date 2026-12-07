@@ -105,9 +105,10 @@ export function DiseaseDetailContent({
         !preview && "pb-16 md:pb-0"
       )}
     >
-      <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">
+      {/* Dưới 768: các card nối nhau bằng seam, card đầu có notch (bộ mobile 03, DS2-33). */}
+      <div className="grid min-w-0 gap-4 max-md:gap-(--seam-h) lg:col-span-8 lg:gap-6">
         <Gallery disease={disease} />
-        <Card>
+        <Card className="card-notch">
           <div className="grid gap-1">
             <h2 className="m-0 type-h2 font-bold text-fg">{disease.name}</h2>
             {disease.pathogen && (
@@ -130,7 +131,7 @@ export function DiseaseDetailContent({
         </Card>
         {visibleSections.length > 0 && (
           // Các mục BR-06 gộp một card, tách bằng khoảng trắng (DS mục 1; Dương chốt 26/11).
-          <Card className="gap-8">
+          <Card className="seam-before gap-8">
             {visibleSections.map((section) => (
               <section key={section.title} className="grid gap-4">
                 <h3 className="m-0 type-section text-fg">{section.title}</h3>
@@ -145,7 +146,7 @@ export function DiseaseDetailContent({
           <RelatedCard
             items={disease.related}
             inert={preview}
-            className="lg:hidden"
+            className="seam-before lg:hidden"
           />
         )}
         <p className="m-0 type-footnote text-fg-subtlest">{T.DISCLAIMER}</p>
@@ -212,7 +213,7 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
         src={current?.url ?? null}
         alt={current?.caption ?? disease.name}
         iconSize={56}
-        className="aspect-video"
+        className="aspect-video max-md:rounded-(--radius-m-card)"
       >
         {/* Đặt trên ảnh chỉ tag có nền riêng (DS 5.3). */}
         <SeverityPill
