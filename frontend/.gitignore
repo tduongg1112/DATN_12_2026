@@ -38,3 +38,10 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright (TD-10): kết quả chạy và trạng thái đăng nhập không đưa vào git
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/e2e/.auth/
