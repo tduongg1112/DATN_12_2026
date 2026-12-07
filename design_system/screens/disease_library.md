@@ -24,7 +24,7 @@ S3 dùng query string thay cho `[id]` để build được bản tĩnh (fe-codin
 | `Card` | `ui/card.tsx` | Card viền mảnh bo 12 (DS 7.8). Card bấm được: hover `shadow-raised`, viền `border-line-subtle` |
 | `CoverImage` | `ds/cover-image.tsx` | Thẻ `img` (fe-coding-rules mục 3); nền chờ `bg-skeleton`; không có ảnh thì minh hoạ `image-missing` (ô lớn) hoặc icon `Leaf` (ô nhỏ), nền `surface-sunken` (DS 5.3). `alt` là tên bệnh |
 | `SeverityPill` | `ds/severity-pill.tsx` | Mức độ nguy hại bằng `StatusTag` (DS 7.6), cả màu lẫn chữ. Bảng tone ở dưới |
-| `Tag` `highlight` | `ds/status-tag.tsx` | Nhãn "Đang phổ biến" (BR-04): nền `bg-highlight`, chữ `text-fg`, không viết hoa toàn bộ. Một màn chỉ có loại tag nổi bật này |
+| `Tag` `highlight` | `ds/status-tag.tsx` | Nhãn "Đang phổ biến" (BR-04): nền `bg-highlight`, chữ `text-fg`, không viết hoa toàn bộ. Một màn chỉ có loại tag nổi bật này, trừ tag hero của trang chủ (OQ-94) |
 | `DiseaseCard` | `components/library/` | 3 kiểu: `feature`, `tile` (thẻ có ảnh, DS 7.8) và `row` (mục danh sách, DS 7.10). Liên kết nằm ở tên bệnh và phủ cả thẻ (cả thẻ bấm được, trình đọc màn hình chỉ đọc tên bệnh) |
 | `SearchField` | `ds/search-field.tsx` | Ô tìm DS 7.2: icon `Search` 16 đầu ô, nút xoá `X` có tooltip. Nhãn ẩn ✎ "Tìm theo tên bệnh"; nút xoá ✎ "Xoá nội dung tìm kiếm" |
 | `FilterChipSelect` | `ds/filter-chip.tsx` | Lọc loại cây (DS2-19, 27/11): chip "Tất cả" + chip sổ "Chọn loại cây", tên nhóm "Lọc theo loại cây". Thay hàng chip vì BR-14 nay 7 loại cây (8 lựa chọn, quá ngưỡng 6 của DS 7.7) |
@@ -162,7 +162,7 @@ Kết quả chẩn đoán, lịch sử ── "Xem chi tiết bệnh" ──► 
 
 - Chỉ dùng token Semantic.
 - Tối đa 1 nút Primary mỗi màn: S1 chỉ có Primary ở trạng thái rỗng; S2 chỉ ở trạng thái không có kết quả; S3 là "Chẩn đoán cây của bạn".
-- Tối đa 1 loại tag nổi bật ("Đang phổ biến").
+- Tối đa 1 loại tag nổi bật ("Đang phổ biến"). Riêng trang chủ có thêm tag hero ✎ "Nhận diện bệnh qua ảnh lá" ở vùng giới thiệu, khác vai trò với "Đang phổ biến" (OQ-94).
 - Card theo DS 7.8 bản 2.1: viền `border-line-card`, bóng `shadow-card` khi nghỉ (DS2-23; v2: viền mảnh, không bóng).
 - Mức độ nguy hại có cả màu lẫn chữ.
 - Icon button có `aria-label` và tooltip.

@@ -49,7 +49,7 @@
 ## 5. UI/UX requirements
 - Màn **Đăng nhập** và **Đăng ký** dùng khuôn "Biểu mẫu" (nền trắng, một cột; trên desktop là card rộng 440 giữa trang). *(design/06)*
 - Menu ảnh đại diện có mục "Đăng xuất". *(C4 1c)*
-- Lỗi hiển thị dưới từng trường. Không xoá dữ liệu đã nhập khi có lỗi. *(C4 6b2)*
+- Lỗi hiển thị dưới từng trường. Không xoá dữ liệu đã nhập khi có lỗi. *(C4 6b2)* Ngoại lệ: đăng nhập sai email hoặc mật khẩu thì xoá ô mật khẩu, giữ email *(OQ-90)*.
 
 ## 6. Technical requirements
 - JWT access + refresh token. *(FL AUTH-02)* Refresh token: lưu bản băm trong Redis, xoay vòng mỗi lần refresh, xoá khi đăng xuất (TD-03). Phía trình duyệt: access token trong bộ nhớ, refresh token trong cookie httpOnly, SameSite=Lax, path `/api/v1/auth` (TD-12).
@@ -86,3 +86,4 @@ Ghi chú: FL AUTH-01 nhắc đăng ký bằng SĐT, nhưng C4 chỉ có email v�
 |---|---|---|---|
 | 20/11/2026 | 0.1 | Tách từ C4 v0.2, ERD-doc, FL v0.2 khi dựng workflow | Claude (chờ Dương duyệt) |
 | 20/11/2026 | 0.2 | Build-first: áp OQ-02, 03, 04, 12, 22, 27, TD-01, 03, 05, 12, 13. Thêm US-05, BR-15 → BR-17. Chuyển VERIFIED | Claude theo quyết định của Dương |
+| 05/12/2026 | 0.3 | Nghiệm thu web W1: mục 5 thêm ngoại lệ xoá ô mật khẩu khi đăng nhập sai (OQ-90) | Claude theo quyết định của Dương |

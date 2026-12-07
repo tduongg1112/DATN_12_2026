@@ -29,7 +29,7 @@
 | BR-05 | Tên bệnh và độ tin cậy lấy từ dự đoán `rank_no = 1`. "Các khả năng khác" là `rank_no` 2–3 | ERD 10.3 |
 | BR-06 | Gắn vào cây: với lượt chưa gắn cây, người dùng chọn "Lưu vào cây trồng của tôi", chọn cây đã có hoặc tạo cây mới. Hệ thống gắn và thông báo "Đã lưu vào hồ sơ cây". Áp dụng chung các quy tắc gắn cây của `diagnosis` (BR-22, 23, 25–27) | C4 7a–8a |
 | BR-07 | "Chẩn đoán lại": mở luồng UC02 với loại cây được chọn sẵn | C4 7c |
-| BR-08 | Xoá: chọn biểu tượng xoá ở một mục, hoặc chọn nhiều mục rồi nhấn "Xoá". Hệ thống hiện hộp thoại xác nhận. Người dùng xác nhận thì xoá các mục khỏi lịch sử; mục nào đã gắn cây thì đồng thời gỡ khỏi dòng thời gian của cây. Sau đó hiển thị thông báo kèm nút "Hoàn tác" trong **5 giây**. Xoá hoặc hoàn tác **không làm đổi** tình trạng sức khoẻ của cây | C4 5d–8d; OQ-24 |
+| BR-08 | Xoá: chọn biểu tượng xoá ở một mục, hoặc chọn nhiều mục rồi nhấn "Xoá". Hệ thống hiện hộp thoại xác nhận. Người dùng xác nhận thì xoá các mục khỏi lịch sử; mục nào đã gắn cây thì đồng thời gỡ khỏi dòng thời gian của cây. Sau đó hiển thị thông báo kèm nút "Hoàn tác" trong **5 giây**; đếm giờ tạm dừng khi người dùng đang rê chuột hoặc đặt tiêu điểm vào thông báo, hoặc khi cửa sổ mất tiêu điểm (WCAG 2.2.1, OQ-102). Xoá hoặc hoàn tác **không làm đổi** tình trạng sức khoẻ của cây | C4 5d–8d; OQ-24, OQ-102 |
 | BR-09 | Xoá là **xoá mềm**: đặt `deleted_at`. Hoàn tác thì đặt lại NULL. Lượt đã xoá vẫn được tính trong thống kê tổng hợp. Ảnh đã xoá không được dùng làm dữ liệu huấn luyện | ERD 4.10, D1; C4 4.5; FL HIST-03 |
 | BR-10 | Chưa có lượt nào: "Bạn chưa thực hiện chẩn đoán nào" và nút "Chẩn đoán ngay" | C4 2.1 |
 | BR-11 | Không có kết quả phù hợp: "Không tìm thấy lần tra cứu phù hợp" và nút "Xoá bộ lọc" | C4 4.1 |
@@ -94,3 +94,4 @@ Thông tin một lượt tra cứu theo **Bảng 4.6**. Chương 4 có ghi chú 
 | 20/11/2026 | 0.2 | Build-first: áp OQ-05, 07, 08, 14, 22, 23, 24. Sửa BR-01, BR-08, Bảng 4.6. Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 22/11/2026 | 0.3 | OQ-05 đổi (chọn loại cây bắt buộc): Bảng 4.6 bỏ cách lấy loại cây theo nhãn hạng 1 | Claude theo quyết định của Dương |
 | 30/11/2026 | 0.4 | Bảng 4.6: 7 loại cây (OQ-66, OQ-67), thêm nhóm tác nhân nấm noãn, tuyến trùng (OQ-71). Mục giao diện trỏ `design_system/` thay design cũ | Claude theo quyết định của Dương |
+| 05/12/2026 | 0.5 | Nghiệm thu web W1: BR-08 ghi rõ đếm 5 giây tạm dừng khi người dùng đang tương tác với thông báo (OQ-102) | Claude theo quyết định của Dương |
