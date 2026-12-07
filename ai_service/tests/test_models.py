@@ -1,4 +1,4 @@
-"""Nạp mô hình thật từ MODEL_DIR (mặc định ../model/Path, ngoài git). Không có thì bỏ qua.
+"""Nạp mô hình thật từ MODEL_DIR (mặc định ../model/Path, có trong git từ 07/12). Không có thì bỏ qua.
 
 Kiểm tra độ đúng trên ảnh PlantVillage khi đặt SANITY_IMAGES_DIR: thư mục con theo tên thư mục
 mô hình (Tomato, Bell Pepper…), file `<class_index>_<n>.jpg`. Ảnh lab là ảnh mô hình đã học nên

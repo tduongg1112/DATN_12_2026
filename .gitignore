@@ -38,7 +38,14 @@ pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# ---- Dữ liệu thật và mô hình AI (Dương yêu cầu 26/11) ----
-# model/: trọng số + model card của nhóm AI. data/: dữ liệu thật nhóm điền, ảnh minh hoạ, ảnh nghiệm thu
-/model/
-/data/
+# ---- Dữ liệu thật và mô hình AI ----
+# Từ 07/12 model/Path (7 mô hình, ~13 MB) và data/ (xlsx, ảnh minh hoạ) vào git để server clone là chạy.
+# Vẫn để ngoài git:
+#   model/gate/   trọng số CLIP ~577 MB, quá giới hạn 100 MB của GitHub; tải bằng ai_service/scripts/fetch_gate_weights.py
+#   model/golden/ ảnh vàng nhóm AI gửi (TD-39)
+#   data/backup/  bản sao CSDL dev, có email và mật khẩu băm của người thật (repo public)
+#   data/test_images/ ảnh nghiệm thu tuỳ chọn
+/model/gate/
+/model/golden/
+/data/backup/
+/data/test_images/

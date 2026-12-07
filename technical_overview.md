@@ -80,7 +80,7 @@ Script SQL trong `../Phân tích Class và ERD/04_…sql` đã được chạy t
 
 ### AI service — `ai_service/` (từ 26/11, TD-36)
 
-Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình PlantXMamba (mỗi loại cây một mô hình) từ `MODEL_DIR` (`model/Path/`, ngoài git); `model_version` = `pxm-<12 ký tự sha256>`. Kiến trúc do Claude dựng lại từ trọng số, chờ nhóm AI xác nhận bằng ảnh vàng (TD-39). Cách chạy: `ai_service/README.md`. Backend dùng AI service khi `AI_MODE=http`; dev và test tự động vẫn dùng được AI giả (`AI_MODE=mock`, trả đúng 32 mã lớp thật). Chưa có trong docker-compose (chờ TD-07).
+Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình PlantXMamba (mỗi loại cây một mô hình) từ `MODEL_DIR` (`model/Path/`, có trong git; trọng số CLIP của lớp lọc ở `model/gate/` thì ngoài git); `model_version` = `pxm-<12 ký tự sha256>`. Kiến trúc do Claude dựng lại từ trọng số, chờ nhóm AI xác nhận bằng ảnh vàng (TD-39). Cách chạy: `ai_service/README.md`. Backend dùng AI service khi `AI_MODE=http`; dev và test tự động vẫn dùng được AI giả (`AI_MODE=mock`, trả đúng 32 mã lớp thật). Chưa có trong docker-compose (chờ TD-07).
 
 ## 3. Cách thức giao tiếp
 
