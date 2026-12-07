@@ -1,7 +1,7 @@
 # Kế hoạch bản app di động (PWA + bộ mobile)
 
-> Trạng thái: **Đang làm (02/12/2026).** Dương chốt Q1 → Q5 theo đề xuất ngày 02/12 (mục 8); đã ghi TD-02 (PWA) vào `docs/_shared/open_questions.md` và DS2-33 (thay DS2-29) vào DS web mục 13. M1 → M4 xong; M5 xong phần kiểm tự động, còn thử trên máy thật; M6 chờ TD-07. Các file được bảo vệ chưa sửa, chờ Dương duyệt mục 10.
-> Làm trước khi `i18n` xong P5, P6, theo yêu cầu của Dương. Đợt này chỉ đổi cách trình bày và cách đóng gói, không đổi nghiệp vụ, API hay CSDL.
+> Trạng thái: **Đang làm (cập nhật 07/12/2026, sau khi có server).** M1 → M4 xong và **đang chạy trên production `https://mambatonic.site`** từ 07/12 (PR #5; CI/CD PR #6; TD-07). Dương chốt Q1 → Q5 ngày 02/12 và Q6 → Q10 ngày 07/12 (mục 8): `main` đã merge vào `tduong-dev`, thử iPhone vòng 1 ngày 08–09/12, đăng nhập Google trong app đã cài trên iOS chấp nhận là giới hạn, dữ liệu thử trên production xoá trước buổi bảo vệ. Còn: thử máy thật, sửa lỗi, bằng chứng cho quyển, đóng băng trước buổi bảo vệ (mục 7). Các file được bảo vệ chưa sửa, chờ Dương duyệt mục 10.
+> Làm trước khi `i18n` xong P5, P6, theo yêu cầu của Dương; từ 07/12 làm trên `tduong-dev`, song song đợt nghiệm thu web (`web_test_plan.md` mục 7). Đợt này chỉ đổi cách trình bày và cách đóng gói, không đổi nghiệp vụ, API hay CSDL.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -37,7 +37,7 @@ Hai bộ design system **không nạp chung được**: trùng tên token mà kh
 | Công cụ | Chỉ cần HTTPS | JDK + Android SDK (hoặc PWABuilder online), khoá ký | Android Studio, Xcode (máy Mac, tài khoản Apple) | Như C |
 | Cập nhật | Deploy web là xong | Như A | Build lại app | Build lại app |
 
-A làm chính. B là tuỳ chọn ở M6 nếu cần file APK để demo. C ghi là hướng phát triển (code vẫn giữ tương thích theo TD-02). D trái C4 4.1.
+A làm chính. B là tuỳ chọn ở M6 nếu cần file APK để demo; **07/12:** đã có HTTPS nên B làm được, nhưng cả nhóm dùng iPhone, không có máy Android để demo, nên đề xuất không làm và ghi là hướng phát triển. C ghi là hướng phát triển (code vẫn giữ tương thích theo TD-02). D trái C4 4.1.
 
 ## 4. Áp bộ mobile vào code (đã làm, 02/12)
 
@@ -111,17 +111,19 @@ Một điều kiện CSS `@media (width < 48rem)`, trùng lớp `max-md:` của 
 | T2 | Bàn phím ảo che ô nhập | **Quyết định:** không đặt `interactiveWidget: "resizes-content"`. Giá trị đó làm dock và nút dính đáy trồi lên trên bàn phím, che ô đang nhập; mặc định `resizes-visual` để chúng nằm sau bàn phím. Chờ thử trên máy thật (M5) |
 | T3 | iOS tự phóng to ô nhập | **Đạt:** chữ ô nhập giữ 16 px dưới 768 |
 | T4 | Tai thỏ, thanh home | **Đạt:** thanh trên, dock, màn đăng nhập, camera (trên và dưới), sheet đáy đều cộng `safe-area` |
-| T5 | Camera cần HTTPS | Thử trên Android: mục 12. iPhone cần HTTPS (M6) |
-| T6 | Ảnh HEIC của iPhone | **Chờ máy thật** |
+| T5 | Camera cần HTTPS | **Đã có HTTPS** (`mambatonic.site`, 07/12). Chờ thử trên iPhone (vòng 1). Trong app đã cài, iOS có thể hỏi lại quyền camera mỗi lần mở app (WebKit bug 215884): phiền, không chặn việc chụp |
+| T6 | Ảnh HEIC của iPhone | **Chờ máy thật.** Dự đoán đạt: ô chọn ảnh chỉ nhận JPEG, PNG (`IMAGE_RULES`) nên iOS tự đổi HEIC sang JPEG khi chọn từ thư viện Ảnh (WebKit bug 292350); ảnh gửi đi còn được nén về 1600 px |
 | T7 | Ảnh điện thoại nặng | Đạt (nén còn 1600 px) |
 | T8 | App đã cài trên iOS không có nút Back | Page header có nút quay lại; **chờ rà đủ ở M5** |
 | T9 | Không kéo để tải lại được | Trạng thái lỗi có "Thử lại"; **chờ rà đủ ở M5** |
-| T10 | Đăng nhập Google trong app đã cài trên iOS | **Chờ máy thật.** Không được thì ghi giới hạn; đăng nhập email vẫn chạy |
+| T10 | Đăng nhập Google trong app đã cài trên iOS | **Dương chốt 07/12: chấp nhận giới hạn** (Q8), chỉ cần vòng 1 xác nhận. Dự đoán hỏng: iOS mở trang Google trong một lớp Safari có kho cookie riêng với app đã cài, nên cookie `state` đặt lúc bắt đầu (`auth.controller.ts`, route `google`) không về tới callback. App đã cài dùng đăng nhập email; Google dùng trong Safari. Ghi vào quyển như giới hạn đã biết của iOS; sửa hẳn (cửa sổ bật lên, hoặc giữ trạng thái ở server qua Redis) là hướng phát triển |
 | T11 | Tràn ngang | **Đạt:** 0 tràn ở 76 lượt (19 route × 390, 360 × 2 ngôn ngữ) |
 | T12 | Giảm chuyển động | Đạt |
+| T13 | Lớp proxy DNS của iNET đứng trước server (header `x-osh-dp`) | HTML trang tĩnh gửi `Cache-Control: s-maxage=31536000` (mặc định của Next). Kiểm 07/12: proxy chưa cache (không có `Age`, `Date` đổi mỗi lần gọi). Nếu proxy cache, sau deploy điện thoại sẽ nhận HTML cũ trỏ tới file JS đã xoá, ra trang trắng. Xác nhận ngay sau một lần deploy (mục 12, S2) |
+| T14 | App đã cài nhận bản mới sau deploy | Không có service worker nên lần mở sau tải bản mới. Chờ thử (mục 12, S1) |
 | Thêm | Lỗi có từ trước, phát hiện khi kiểm | **Đã sửa:** trang chủ tràn 361 px ở 360 (ô ảnh hero có `aspect-ratio` suy bề rộng từ `min-h-60`; thêm `max-md:w-full`). Tiêu đề "Bệnh đang mắc" ở chi tiết cây bị bóp thành 3 dòng (cho link xuống dòng dưới 640). **Để lại:** segmented ở Lịch sử cuộn ngang, chữ mục cuối bị che một phần ở 360; ô ngày hai cột ở 360 cắt mất ký tự cuối của gợi ý "dd/mm/yyyy" |
 
-## 6. Kết quả kiểm tra (02/12)
+## 6. Kết quả kiểm tra (02/12, 07/12)
 
 Môi trường: frontend `next dev`, backend `nest start --watch`, AI service thật; Chrome trên macOS qua Playwright (`playwright-core` cài trong thư mục tạm, không thêm vào repo). Dữ liệu: tài khoản QA `qa.mobile+…@example.test` trong CSDL dev (5 lượt chẩn đoán qua AI thật, 2 cây, 2 ghi chú), có thể xoá khi không cần.
 
@@ -136,6 +138,15 @@ Môi trường: frontend `next dev`, backend `nest start --watch`, AI service th
 
 Evidence: `docs/mobile_app/evidence/` (13 ảnh 390 × 844, tiếng Việt). **Chưa kiểm:** máy thật Android và iPhone, Safari/WebKit (máy chưa có bản WebKit của Playwright).
 
+**Kiểm 07/12, sau khi có server:**
+
+| Kiểm | Kết quả |
+|---|---|
+| Production `https://mambatonic.site` | `/manifest.webmanifest` 200 (`application/manifest+json`, đúng nội dung `app/manifest.ts`); 4 icon 200 (`image/png`); `/api/v1/health` 200 cùng tên miền; HSTS bật |
+| Đăng nhập Google trên production | `/api/v1/auth/google` trả 302 tới Google, `redirect_uri` = `https://mambatonic.site/api/v1/auth/google/callback` |
+| Ảnh gửi chẩn đoán qua proxy | Cả ảnh gốc lẫn ảnh đã chỉnh đều nén còn cạnh dài 1600 px, JPEG 0,85 (`diagnose-flow.tsx`, `lib/device/image.ts`), nên giới hạn dung lượng của lớp proxy không chạm luồng chính |
+| `tduong-dev` sau khi merge `main` | `npm run lint`, `typecheck`, `check:i18n` (0), `build` (mọi route tĩnh, có `/manifest.webmanifest`); Playwright `e2e/smoke.spec.ts` 4/4 ở cả khổ `desktop` 1440 lẫn `mobile` 390 |
+
 ## 7. Lộ trình và tiến độ
 
 | Giai đoạn | Việc | Trạng thái |
@@ -145,9 +156,14 @@ Evidence: `docs/mobile_app/evidence/` (13 ảnh 390 × 844, tiếng Việt). **C
 | **M2** · Token | `styles/mobile.css` tầng 1 | **Xong** |
 | **M3** · Component dùng chung | Tầng 2 | **Xong** |
 | **M4** · Dấu ấn | `seam-before`, `card-notch`, nền sage | **Xong** |
-| **M5** · Kiểm | Tự động (mục 6) | **Xong phần tự động.** Còn máy thật: T2, T5, T6, T8 → T10 |
-| **M6** · Triển khai, demo | Môi trường HTTPS (TD-07); cài lên hai máy; tuỳ chọn APK qua PWABuilder + `assetlinks.json` | Chờ TD-07 |
-| **M7** · Nghiệm thu | `/review-code`, cập nhật ghi chú bảo vệ | Chưa |
+| **M5** · Kiểm tự động | Mục 6 | **Xong** (02/12; kiểm lại sau merge 07/12) |
+| **Đồng bộ nhánh** | Gỡ commit lỡ thêm `HANDOFF_CHUYEN_MAY_CLAUDE_CODE.md`; merge `main` vào `tduong-dev`; kiểm lại; ghi TD-07, TD-01, kế hoạch này, `web_test_plan.md` mục 6.1 và 7 | **Xong 07/12** (chưa push) |
+| **M5a** · iPhone vòng 1 | Cả nhóm thử trên production theo mục 12, ghi đời máy và bản iOS. Chưa sửa gì; lỗi ghi vào bảng kết quả ở mục 12 | 08–09/12, song song W2 (Q9) |
+| **M5b** · Sửa lỗi | B1, B2 và V1 → V10 (`web_test_plan.md` mục 7) cùng lỗi tìm được ở vòng 1; chốt V9. Gộp chung đợt sửa W2/W3 trên `tduong-dev`. Mỗi lần đưa lên `main`: CI, tự deploy, rồi xem lại trên iPhone | 09–12/12 |
+| **M7** · Rules và review | Dương duyệt R1 → R16 (mục 10), gấp vì rule đang cấm đúng những thứ code production dùng; `/review-code` phần mobile | Trước 13/12 |
+| **M6a** · Bằng chứng cho quyển | Ảnh trên iPhone thật (icon ở màn hình chính, app mở toàn màn, camera, kết quả có seam và notch), video luồng chính; kết quả M5a vào chương kiểm thử | Trước 14/12 (nộp quyển 10–17/12) |
+| **M5c** · iPhone vòng 2 | Thử lại toàn bộ mục 12 sau khi sửa xong | 18–20/12 |
+| **M6** · Triển khai, demo | Server, HTTPS, CI/CD: **xong 07/12** (TD-07). Còn: xoá dữ liệu thử trên production (Q10); từ 21/12 không merge vào `main` trừ sửa gấp, tạm tắt `DEPLOY_ENABLED` trong tuần bảo vệ; diễn tập demo trên iPhone, có video và 4G dự phòng | 21–22/12 |
 
 ## 8. Quyết định
 
@@ -158,14 +174,21 @@ Evidence: `docs/mobile_app/evidence/` (13 ảnh 390 × 844, tiếng Việt). **C
 | Q3 | Mức áp | **Lớp da 3 tầng** (02/12) |
 | Q4 | Thang chữ dưới 768 | **Giữ thang web** (02/12) |
 | Q5 | Khu quản trị dưới 768 | **Dùng chung lớp da** (02/12) |
-| Q6 | Môi trường HTTPS (TD-07) | **Còn mở.** Cần trước M6 và để thử trên iPhone |
+| Q6 | Môi trường HTTPS (TD-07) | **Đã có (07/12):** production `https://mambatonic.site`, một tên miền cho cả frontend và API, CI/CD tự deploy từ `main` |
+| Q7 | Nhánh làm tiếp | **Merge `main` vào `tduong-dev`** (07/12), làm mobile trên `tduong-dev` cùng đợt nghiệm thu web; `mobile-pwa` không dùng nữa |
+| Q8 | Đăng nhập Google trong app đã cài trên iOS (T10) | **Chấp nhận giới hạn** (07/12): app đã cài dùng email, Google dùng trong Safari; ghi vào quyển. Không thêm dòng hướng dẫn, không sửa luồng OAuth |
+| Q9 | Lịch thử iPhone | **Vòng 1 ngày 08–09/12, song song W2** (07/12) |
+| Q10 | Dữ liệu thử trên production | **Xoá trước buổi bảo vệ** (07/12) |
 
 ## 9. Rủi ro còn lại
 
-- **Chỉ biết khi thử máy thật:** bàn phím ảo trên iOS, ảnh HEIC, đăng nhập Google trong app đã cài trên iOS.
-- **TD-07 chưa chốt** thì chưa cài được lên iPhone, chưa có APK.
+- **Chỉ biết khi thử máy thật:** bàn phím ảo trên iOS, ảnh HEIC, đăng nhập Google trong app đã cài trên iOS (đã chốt chấp nhận nếu hỏng, Q8).
+- **Mọi commit vào `main` tự deploy.** Sửa lỗi mobile đi qua PR, CI, deploy. Trong 1–3 phút build frontend trang có thể lỗi tạm: báo nhóm trước khi merge nếu đang có người thử. Lỡ hỏng thì revert, hoặc tắt `DEPLOY_ENABLED` (`deploy/README.md`).
+- **Không có staging:** thử trên điện thoại là thử trên production. Dữ liệu thử cộng vào số liệu Dashboard (xoá trước buổi bảo vệ, Q10). Muốn thử một bản sửa trên iPhone trước khi merge thì mở đường hầm từ máy dev (mục 12).
+- **Không có service worker:** mất mạng thì app đã cài không mở được (ngoài phạm vi, mục 1). Ngày bảo vệ mang 4G dự phòng.
+- **Proxy DNS của iNET** có thể cache HTML (T13): kiểm lại sau mỗi lần deploy trước buổi bảo vệ.
 - **Component mới sau đợt này** phải theo cách viết lớp ở mục 4.2. Sai cách (vd thêm `md:rounded-xl` để "trả lại" desktop) có thể làm đổi desktop khi nơi dùng truyền lớp đè. Cách bắt: so ảnh 1440/1024/768 trước và sau như mục 6.
-- **Rule hiện hành mâu thuẫn với code** cho tới khi duyệt mục 10: `ui-design-rules.md` mục 4 vẫn cấm card bo 32, nút 52, seam, notch, nền sage.
+- **Rule hiện hành mâu thuẫn với code đang chạy production** cho tới khi duyệt mục 10: `ui-design-rules.md` mục 4 vẫn cấm card bo 32, nút 52, seam, notch, nền sage.
 
 ## 10. Sửa file được bảo vệ (CLAUDE.md luật 9; đề xuất, chờ Dương duyệt)
 
@@ -184,6 +207,8 @@ Evidence: `docs/mobile_app/evidence/` (13 ảnh 390 × 844, tiếng Việt). **C
 | R11 | `.claude/rules/frontend/fe-coding-rules.md` mục 3, câu đầu | "Chưa chọn PWA hay Capacitor (hoãn). Code phải **chạy được ở cả hai**…" | "Đã chốt PWA (TD-02, 02/12): manifest ở `app/manifest.ts`, icon ở `public/icons/`. Vẫn giữ các ràng buộc dưới đây để còn chuyển sang Capacitor được…" |
 | R12 | `fe-coding-rules.md` mục 2, dòng `styles/` | "`tokens.css` (bản chạy thật của DS 10.1)…" | Thêm: "`mobile.css` (bộ mobile dưới 768, DS2-33)." |
 | R13 | `technical_overview.md` mục 1 (sơ đồ) và mục 10 dòng TD-02 | "tương thích PWA và Capacitor (TD-02)"; TD-02 "Hoãn" | "cài dạng PWA (TD-02)"; TD-02 "PWA: `app/manifest.ts`, icon, `appleWebApp`; code vẫn tương thích Capacitor · Đã chốt (02/12)" |
+| R15 | `technical_overview.md`: bảng "Môi trường" (dòng 133), bảng quyết định dòng TD-07 (dòng 204), đoạn AI service (dòng 83) | "Chỉ có môi trường dev local: … Staging và production chưa định nghĩa (TD-07)"; TD-07 "Chưa chốt"; "Chưa có trong docker-compose (chờ TD-07)." | "Dev local như cũ. Production `https://mambatonic.site` (TD-07, 07/12): VPS, Caddy gom một tên miền (`/api`, `/uploads` vào backend), PostgreSQL và Redis bằng Docker Compose, backend, frontend, AI service bằng systemd; commit vào `main` tự deploy (`deploy/README.md`). Không có staging."; TD-07 "Production `mambatonic.site`, CI/CD · Đã chốt (07/12)"; "Production chạy bằng systemd (`datn-ai`), chưa có trong docker-compose." |
+| R16 | `technical_overview.md`: sơ đồ (dòng 15), bảng cấu hình "Lưu ảnh" (dòng 75), "Backend ↔ lưu ảnh" (dòng 92), TD-01 (dòng 198) | "AWS S3 (deploy)"; "Deploy: AWS S3, bucket riêng tư, presigned URL ngắn hạn" | "đĩa local (dev và production, 07/12); S3 là hướng phát triển (TD-01)"; "Production (07/12): đĩa VPS, `STORAGE_DRIVER=local`, ảnh ở `/uploads` cùng tên miền. S3 (bucket riêng tư, presigned URL) chưa làm" |
 | R14 | `design_overview.md`, dòng "Bộ mobile" và "Cách đóng gói app" | "…chỉ là tài liệu cho bản app sau này, không áp vào `frontend/` (DS2-29)"; "Hoãn chọn công cụ (TD-02)…" | "Áp dưới 768 px ở mức lớp da (DS2-33), `frontend/styles/mobile.css`"; "PWA (TD-02, 02/12), kế hoạch `docs/mobile_app_plan.md`" |
 
 ## 11. Lập luận khi bảo vệ
@@ -193,38 +218,67 @@ Evidence: `docs/mobile_app/evidence/` (13 ảnh 390 × 844, tiếng Việt). **C
 3. **Vì sao chưa dùng Capacitor?** Google chặn đăng nhập OAuth trong WebView từ 2021, cookie phiên thành khác site, cần thêm Xcode và Android Studio. Code vẫn giữ tương thích (route tĩnh, gọi API phía client, lớp `lib/device`), nên chuyển sau được.
 4. **Hai design system cùng tồn tại thế nào?** Một mã nguồn, một điều kiện bề rộng. Component đọc token ngữ nghĩa; dưới 768, file `styles/mobile.css` đổi giá trị vài token và các component dùng chung thêm lớp `max-md:`. Bằng chứng: 57 cặp ảnh desktop trước và sau giống nhau về bố cục; mobile đạt 8/10 dấu ấn của bộ mobile; 0 tràn ngang ở 76 lượt.
 5. **Ảnh từ điện thoại xử lý thế nào?** Chụp qua lớp `lib/device` (camera sau, xin quyền, báo lỗi khi bị từ chối), nén còn cạnh dài 1600 px trước khi gửi; AI service tự đưa về 224 × 224.
+6. **Hội đồng cài thử thế nào?** Mở `mambatonic.site` trên điện thoại, Chia sẻ → "Thêm vào MH chính". Không qua cửa hàng ứng dụng, không cài file.
+7. **Cập nhật app ra sao?** Commit vào `main` → GitHub Actions kiểm tra → tự deploy; app đã cài nhận bản mới ở lần mở sau (mục 12, S1). Không phải build lại hay chờ duyệt như app gốc.
+8. **Vì sao một tên miền cho cả frontend và API?** Cookie refresh token (httpOnly, TD-12) là cookie cùng site. Tách frontend và backend sang hai tên miền khác site thì cookie thành cookie bên thứ ba, Safari chặn hẳn, iPhone mất phiên mỗi lần tải lại.
+9. **Giới hạn đã biết:** đăng nhập Google trong app đã cài trên iOS (T10, chấp nhận theo Q8: iOS tách kho cookie của app đã cài với lớp Safari mở trang Google); không chạy offline (không service worker); iOS có thể hỏi lại quyền camera mỗi lần mở app đã cài.
 
-## 12. Thử trên điện thoại
+## 12. Thử trên điện thoại (production, từ 07/12)
 
-**Chuẩn bị trên Mac:** Postgres và Redis chạy (`backend/docker-compose.yml`); `backend`: `npm run dev`; `ai_service`: `.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000`; `frontend`: `npm run dev`.
+Thử thẳng trên `https://mambatonic.site`. Đã có HTTPS và một tên miền cho cả frontend lẫn API, nên camera, cài app và đăng nhập Google đều thử được, không cần cáp, không sửa `.env`. Cách thử bằng Android cắm cáp và iPhone chung Wi-Fi của bản 02/12 bỏ.
 
-**Android, cắm cáp USB (cách chính: không cần HTTPS, không sửa `.env`):**
+**Cách thử (mỗi người, mỗi máy):**
 
-1. Điện thoại: Cài đặt → Thông tin điện thoại → bấm 7 lần vào "Số hiệu bản tạo" để mở Tuỳ chọn nhà phát triển, bật "Gỡ lỗi USB". Cắm cáp, chọn "Cho phép" khi máy hỏi.
-2. Mac: Chrome mở `chrome://inspect/#devices`, thấy tên điện thoại. Bấm "Port forwarding…", thêm `3000` → `localhost:3000` và `4000` → `localhost:4000`, tick "Enable port forwarding", Done. Giữ tab này mở trong lúc thử. Chrome có sẵn adb nên không cần cài Android SDK; đã có adb thì dùng `adb reverse tcp:3000 tcp:3000` và `adb reverse tcp:4000 tcp:4000` cũng được.
-3. Điện thoại: Chrome mở `http://localhost:3000`. `localhost` được tính là an toàn nên camera chạy, cookie vẫn cùng site, đăng nhập Google quay về đúng `localhost:4000`. Cổng 4000 phải chuyển cùng vì frontend gọi API và tải ảnh ở đó.
-4. Xem console và lỗi mạng: nút "inspect" dưới tab đó trên `chrome://inspect`.
+1. Safari mở `https://mambatonic.site`, đăng nhập bằng tài khoản thử của mình, chạy hết bảng kịch bản.
+2. Chia sẻ → "Thêm vào MH chính", mở từ icon, chạy lại bảng. Phải đăng nhập lại là bình thường: app đã cài giữ cookie riêng với Safari.
+3. Gặp lỗi: chụp hoặc quay màn hình, ghi vào bảng kết quả. Chưa sửa gì trong vòng 1.
 
-**iPhone, cùng Wi-Fi (tạm thời, khi chưa có HTTPS):** thử được giao diện trên Safari thật, bàn phím, ảnh HEIC (qua "Tải ảnh lên"), cài lên màn hình chính và đăng nhập email. **Không** thử được camera trực tiếp (Safari chỉ mở camera trên HTTPS hoặc `localhost`) và đăng nhập Google (Google không nhận địa chỉ IP nội bộ làm callback). Kết quả cài app trên iPhone vẫn phải thử lại khi có HTTPS (TD-07).
+**Tài khoản thử:** mỗi người tự đăng ký một tài khoản email trên production, tên dễ nhận ra (có chữ "Thử"). Danh sách email giữ trong nhóm, **không ghi vào repo** (repo public), để xoá cùng dữ liệu thử trước buổi bảo vệ (Q10, bước M6). Khu quản trị dưới 768 (Q5) thử bằng tài khoản ADMIN của Dương.
 
-1. Lấy IP của Mac: `ipconfig getifaddr en0`. Đổi tạm 3 giá trị: `frontend/.env.local` `NEXT_PUBLIC_API_URL=http://<IP>:4000/api/v1`; `backend/.env` `FRONTEND_URL=http://<IP>:3000` và `STORAGE_PUBLIC_BASE_URL=http://<IP>:4000/uploads`.
-2. Chạy lại backend. Frontend chạy `npm run dev -- -H <IP>`: dev server của Next chặn tài nguyên dev khi trang mở từ host lạ, trừ host nó được bật cùng. macOS hỏi cho `node` nhận kết nối thì chọn Cho phép.
-3. Safari mở `http://<IP>:3000`. Thử xong thì trả 3 giá trị về `localhost` và chạy lại như cũ.
+**Xem lỗi trên máy thật:** iPhone: Cài đặt → Safari → Nâng cao → bật Web Inspector. Cắm cáp vào Mac; Safari trên Mac: Cài đặt → Nâng cao → bật tính năng cho nhà phát triển web (Show features for web developers); menu Phát triển (Develop) → tên iPhone → chọn trang. Xem được cả app đã cài.
 
-**Kịch bản** (ghi kết quả vào mục 5 và dòng M5 ở mục 7):
+**Kịch bản:**
 
 | # | Thử | Đạt khi |
 |---|---|---|
-| 1 | Cài app: Android Chrome ⋮ → "Cài đặt ứng dụng" (hoặc "Thêm vào màn hình chính"); iPhone Safari → Chia sẻ → "Thêm vào MH chính". Mở từ icon | Icon logo nền olive, tên Mambotanic, không có thanh địa chỉ |
-| 2 | Đăng nhập email, rồi Google trong app đã cài (T10) | Vào trang chủ; đóng mở lại app vẫn còn phiên |
-| 3 | Chọn loại cây → chụp lá bằng camera → cắt, xoay → gửi (T5). Lần khác từ chối quyền camera | Mở camera sau, có kết quả; bị từ chối thì có hướng dẫn cấp quyền và gợi ý "Tải ảnh lên" |
-| 4 | "Tải ảnh lên" từ thư viện ảnh; trên iPhone chọn ảnh chụp bằng máy (HEIC) (T6) | Nhận ảnh, hoặc báo đúng câu "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB" |
-| 5 | Gõ ở màn đăng nhập, ô tìm kiếm thư viện, sheet "Thêm ghi chú", form sửa cây (T2, T3) | Ô đang gõ không bị dock hay nút dính đáy che; trang không tự phóng to |
-| 6 | Đi qua mọi màn trong app đã cài, chỉ dùng nút trong giao diện (T8); có tài khoản ADMIN thì xem cả khu quản trị (Q5) | Màn nào cũng có đường quay lại; nút Back của Android cũng chạy |
+| 1 | Cài app: iPhone Safari → Chia sẻ → "Thêm vào MH chính" (Android nếu có: Chrome ⋮ → "Cài đặt ứng dụng"). Mở từ icon | Icon logo nền olive, tên Mambotanic, không có thanh địa chỉ |
+| 2 | Đăng nhập email trong Safari và trong app đã cài; đăng nhập Google trong Safari, rồi trong app đã cài (T10) | Email: vào trang chủ, đóng mở lại app vẫn còn phiên. Google: chạy trong Safari; trong app đã cài nếu hỏng thì ghi "hỏng như dự đoán" (Q8), không tính là lỗi mới |
+| 3 | Chọn loại cây → chụp lá bằng camera → cắt, xoay → gửi (T5). Lần khác từ chối quyền camera | Mở camera sau, có kết quả trong khoảng 15 giây (BR-10); bị từ chối thì có hướng dẫn cấp quyền và gợi ý "Tải ảnh lên" |
+| 4 | "Tải ảnh lên" từ thư viện Ảnh, chọn ảnh chụp bằng iPhone (HEIC) (T6) | Nhận ảnh và có kết quả, hoặc báo đúng câu "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB" |
+| 5 | Gõ ở màn đăng nhập, ô tìm kiếm thư viện, sheet "Thêm ghi chú", sheet "Đặt lịch nhắc", form sửa cây (T2, T3, V7); ưu tiên iPhone màn nhỏ (SE, mini) nếu nhóm có | Ô đang gõ không bị dock hay nút dính đáy che; tới được nút cuối khi bàn phím mở; trang không tự phóng to |
+| 6 | Đi qua mọi màn trong app đã cài, chỉ dùng nút trong giao diện (T8); tài khoản ADMIN xem cả khu quản trị (Q5) | Màn nào cũng có đường quay lại; vuốt mép trái để quay lại cũng chạy |
 | 7 | Bật chế độ máy bay ở một màn có dữ liệu, rồi tắt (T9) | Có báo mất mạng hoặc lỗi kèm "Thử lại"; bấm lại thì tải được |
 | 8 | So giao diện với ảnh ở `docs/mobile_app/evidence/` | Nút viên thuốc, card bo lớn không viền, chip đang chọn nền đen, sheet đáy, toast đen; seam, notch ở kết quả chẩn đoán, chi tiết bệnh, "Cách hoạt động" |
 | 9 | Đổi sang tiếng Anh; xoay ngang máy | Không tràn ngang, không chữ bị cắt; xoay ngang mà rộng từ 768 thì chuyển sang bố cục web là đúng |
-| 10 | Nhìn vùng tai thỏ và thanh home | Không che thanh trên, dock, nút chụp của camera, sheet đáy |
+| 10 | Nhìn vùng tai thỏ (Dynamic Island) và thanh home | Không che thanh trên, dock, nút chụp của camera, sheet đáy |
+| S1 | Sau một lần deploy mới (báo trong nhóm), mở lại app đã cài (T14) | Thấy thay đổi mới, không phải cài lại |
+| S2 | Ngay sau lần deploy đó, mở cả Safari lẫn app đã cài (T13) | Không có trang trắng, không lỗi tải trang |
+| S3 | Tắt Wi-Fi, mở trang lần đầu bằng 4G | Trang chủ dùng được; ghi số giây để đưa vào quyển |
+
+**Bảng kết quả vòng 1 (08–09/12):** ghi "Đạt" hoặc mô tả lỗi kèm tên ảnh chụp. Tổng hợp vào mục 5 (T2, T5, T6, T8 → T10, T13, T14) và mục 7.
+
+| Mục | Dương | Huy | Hiếu |
+|---|---|---|---|
+| Đời máy · bản iOS | | | |
+| 1 Cài app | | | |
+| 2 Đăng nhập | | | |
+| 3 Camera | | | |
+| 4 Ảnh HEIC | | | |
+| 5 Bàn phím | | | |
+| 6 Quay lại | | | |
+| 7 Mất mạng | | | |
+| 8 Giao diện | | | |
+| 9 Tiếng Anh, xoay ngang | | | |
+| 10 Tai thỏ, thanh home | | | |
+| S1 Cập nhật sau deploy | | | |
+| S2 Không trang trắng | | | |
+| S3 Mở bằng 4G (giây) | | | |
+
+**Thử một bản sửa trên iPhone trước khi merge (tuỳ chọn, thường không cần):** kiểm khổ 390 bằng Playwright là đủ để merge, rồi xem trên production sau deploy. Khi thật cần, mở đường hầm HTTPS từ máy dev tới bản chạy local:
+
+- ngrok gói miễn phí chỉ có một địa chỉ và không chia đường được, nên cần Caddy trên máy dev gom về cổng 8080 (`/api/*`, `/uploads/*` vào 4000, còn lại vào 3000) rồi `ngrok http 8080`. Trang cảnh báo của ngrok gói miễn phí có báo cáo làm hỏng tải JS trên iOS.
+- Cloudflare Tunnel bản nhanh (`cloudflared tunnel --url http://localhost:8080`) không có trang cảnh báo, nhưng đổi địa chỉ mỗi lần chạy.
+- Địa chỉ đường hầm truyền bằng biến môi trường trên dòng lệnh, không sửa `.env`: `NEXT_PUBLIC_API_URL` khi build frontend (`npm run build` rồi `npm run start`, không dùng bản dev); `FRONTEND_URL`, `STORAGE_PUBLIC_BASE_URL`, `GOOGLE_CALLBACK_URL` khi chạy backend.
 
 ## 13. Nguồn
 
@@ -232,3 +286,7 @@ Evidence: `docs/mobile_app/evidence/` (13 ảnh 390 × 844, tiếng Việt). **C
 - iOS báo sai `display-mode`: [WebKit bug 264218](https://bugs.webkit.org/show_bug.cgi?id=264218); ghi chú PWA trên iOS: [firt.dev](https://firt.dev/notes/pwa-ios/).
 - Google chặn OAuth trong WebView: [Google Developers Blog, 2021](https://developers.googleblog.com/upcoming-security-changes-to-googles-oauth-20-authorization-endpoint-in-embedded-webviews/).
 - Trusted Web Activity: [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap), [web.dev: dùng PWA trong app Android](https://web.dev/articles/using-a-pwa-in-your-android-app).
+- App đã cài trên iOS giữ cookie riêng với lớp Safari mở trang OAuth (T10): [Netguru](https://www.netguru.com/blog/how-to-share-session-cookie-or-state-between-pwa-in-standalone-mode-and-safari-on-ios), [PR #663](https://github.com/warren-wyn-dev/wynteam/pull/663), [issue #1267](https://github.com/bulwarkmail/webmail/issues/1267).
+- Quyền camera trong app đã cài trên iOS: [WebKit bug 215884](https://bugs.webkit.org/show_bug.cgi?id=215884). iOS đổi HEIC sang JPEG khi `accept` không có HEIC: [WebKit bug 292350](https://bugs.webkit.org/show_bug.cgi?id=292350).
+- ngrok gói miễn phí: [hạn mức](https://ngrok.com/docs/pricing-limits/free-plan-limits), [internal endpoints chỉ ở gói Pay-as-you-go](https://ngrok.com/docs/universal-gateway/internal-endpoints), [trang cảnh báo (ERR_NGROK_6024)](https://ngrok.com/docs/errors/err_ngrok_6024), [báo cáo trang cảnh báo làm hỏng tải JS trên iOS](https://ktaka-ccmp.github.io/oauth2-passkey/compatibility/ios-safari.html).
+- Next.js 16: `allowedDevOrigins` (`node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/allowedDevOrigins.md`), thứ tự nạp biến môi trường (`01-app/02-guides/environment-variables.md`, `process.env` trước `.env.local`).

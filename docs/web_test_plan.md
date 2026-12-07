@@ -84,12 +84,11 @@ Cột theo mẫu, **thêm cột cuối "Kiểm bằng"** để W3 biết chạy 
 
 ### 6.1 Git và nhánh
 
-- Làm và test trên **`tduong-dev`**. `mobile-pwa` đã có trên GitHub từ 07/12 (dùng để deploy); vẫn không merge khi Dương chưa bảo.
-- Khi sửa lỗi ở W3 mà đụng component dùng chung đã sửa ở `mobile-pwa` (`ui/button`, `ui/input`, `ui/card`, `ui/dialog`, `ui/textarea`, `ds/toast`, `ds/filter-chip`, `ds/segmented`, `ds/mobile-dock`, `layout/page-shells` và 17 file màn), ghi lại ở mục 7 để rebase sau không sót.
-- Hai lỗi web có từ trước, **chỉ mới sửa trên `mobile-pwa`**. W3 gặp lại thì sửa trên `tduong-dev` đúng y như bản mobile để rebase không xung đột:
-  - Trang chủ tràn ngang ở 360: ô ảnh hero thêm `max-md:w-full` (`components/library/home-view.tsx`).
-  - Tiêu đề "Bệnh đang mắc" ở chi tiết cây bị bóp 3 dòng dưới 640: `CardHeader` thêm `max-sm:flex-wrap` (`components/plants/plant-detail-view.tsx`).
-- `HANDOFF_CHUYEN_MAY_CLAUDE_CODE.md` không bao giờ commit. Chỉ commit hoặc push khi Dương yêu cầu; Conventional Commits tiếng Việt, không thêm dòng `Co-Authored-By`. Push từ máy này cần Dương đăng nhập GitHub (xem `gh auth status`).
+- Làm và test trên **`tduong-dev`**. **07/12:** `main` (đã có bản mobile PWA, PR #5, và CI/CD, PR #6) được merge vào `tduong-dev` (Dương chốt), nên test web chạy trên đúng bản đang chạy production; nhánh `mobile-pwa` không dùng nữa. Đã kiểm sau merge: lint, typecheck, build, `check:i18n`, `e2e/smoke.spec.ts` (4/4, cả khổ `desktop` lẫn `mobile`).
+- **Mọi commit vào `main` tự deploy lên production** (`deploy/README.md`). Chỉ mở PR vào `main` khi Dương bảo; push `tduong-dev` thì không deploy.
+- Component dùng chung (`ui/button`, `ui/input`, `ui/card`, `ui/dialog`, `ui/textarea`, `ds/toast`, `ds/filter-chip`, `ds/segmented`, `ds/mobile-dock`, `layout/page-shells`) nay có lớp `max-md:` của bộ mobile (DS2-33). Sửa chúng ở W3 thì giữ cách viết lớp ở `mobile_app_plan.md` mục 4.2 và chạy cả khổ `mobile` của Playwright.
+- Hai lỗi web có từ trước đã sửa trong bản mobile, nay có trên `tduong-dev`: trang chủ tràn ngang ở 360 (`max-md:w-full` ở ô ảnh hero, `components/library/home-view.tsx`); tiêu đề "Bệnh đang mắc" ở chi tiết cây bị bóp 3 dòng dưới 640 (`max-sm:flex-wrap`, `components/plants/plant-detail-view.tsx`).
+- `HANDOFF_CHUYEN_MAY_CLAUDE_CODE.md` không bao giờ commit (repo public). Máy này đã loại file bằng `.git/info/exclude`; commit lỡ thêm file (`3e1a176`) đã gỡ ngày 07/12, trước khi push. Chỉ commit hoặc push khi Dương yêu cầu; Conventional Commits tiếng Việt, không thêm dòng `Co-Authored-By`.
 
 ### 6.2 Môi trường đang chạy
 
@@ -127,9 +126,9 @@ Cột theo mẫu, **thêm cột cuối "Kiểm bằng"** để W3 biết chạy 
 - **Frontend:** trạng thái tải, rỗng, lỗi, mất mạng; `?id=` sai hoặc của người khác; Back/Forward; chữ viết cứng; câu lỗi đúng specs.
 - **Phụ thuộc và cấu hình:** `npm audit` (mục 4), không có throttler, CORS, cờ cookie.
 
-## 7. Việc chuyển sang đợt mobile (làm sau khi web xong)
+## 7. Việc của đợt mobile (làm song song từ 07/12)
 
-Ghi từ lượt rà code mobile ngày 04/12 (trên `mobile-pwa`), chưa sửa. `mobile_app_plan.md` và thư mục `docs/mobile_app/` chỉ có trên nhánh đó (`git show mobile-pwa:docs/mobile_app_plan.md`).
+Ghi từ lượt rà code mobile ngày 04/12, chưa sửa. **07/12:** bản mobile đã chạy production và có trên `tduong-dev`, nên không chờ web xong nữa: Dương chốt thử iPhone vòng 1 ngày 08–09/12 song song W2, các việc dưới đây sửa gộp cùng đợt sửa W2/W3 (`mobile_app_plan.md` mục 7, bước M5b).
 
 | # | Chỗ | Việc |
 |---|---|---|
@@ -146,7 +145,7 @@ Ghi từ lượt rà code mobile ngày 04/12 (trên `mobile-pwa`), chưa sửa. 
 | V9 | Hai lỗi "để lại" của `mobile_app_plan.md` mục 5 | Segmented ở Lịch sử, ô ngày hai cột ở 360: Dương chốt sửa hay chấp nhận |
 | V10 | Desktop | So ảnh trước/sau cả lớp nổi: hộp thoại, toast, focus ô nhập |
 
-Kèm: quét đủ 24 trang (đợt mobile mới quét 19), đo tràn trong từng phần tử, thử 320 px, xoay ngang, giảm chuyển động; duyệt R1 → R14 (`mobile_app_plan.md` mục 10) trước khi commit lên `tduong-dev`.
+Kèm: quét đủ 24 trang (đợt mobile mới quét 19), đo tràn trong từng phần tử, thử 320 px, xoay ngang, giảm chuyển động; duyệt R1 → R16 (`mobile_app_plan.md` mục 10) trước 13/12, vì rule hiện hành đang cấm đúng những thứ code production dùng.
 
 ## 8. Chỗ specs lệch code phát hiện trong đợt
 
