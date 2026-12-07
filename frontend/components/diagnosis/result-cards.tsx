@@ -148,6 +148,9 @@ export function ResultDetail({
       <div
         className={cn(
           "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
+          // Dưới 768: các card nối nhau bằng seam (bộ mobile 03, DS2-33): khe bằng `--seam-h`,
+          // card đầu (ảnh) có notch, các card sau gắn `seam-before` (styles/mobile.css).
+          "max-md:gap-(--seam-h)",
           // Mobile: chừa chỗ cho nút chính dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
           primary && "max-md:pb-16"
         )}
@@ -155,7 +158,7 @@ export function ResultDetail({
         <div className="max-lg:contents lg:col-span-7 lg:grid lg:min-w-0 lg:gap-6">
           <div className="min-w-0 max-lg:order-1">{photo}</div>
           {reading.map((card) => (
-            <div key={card.key} className="min-w-0 max-lg:order-4">
+            <div key={card.key} className="seam-before min-w-0 max-lg:order-4">
               {card.node}
             </div>
           ))}
@@ -173,12 +176,17 @@ export function ResultDetail({
             primary={primary}
             secondary={secondary}
             plantLink={plantLink}
-            className="max-lg:order-2"
+            className="seam-before max-lg:order-2"
           />
           {possibilities && (
-            <div className="min-w-0 max-lg:order-3">{possibilities}</div>
+            <div className="seam-before min-w-0 max-lg:order-3">
+              {possibilities}
+            </div>
           )}
-          <LookupInfoCard result={result} className="max-lg:order-5" />
+          <LookupInfoCard
+            result={result}
+            className="seam-before max-lg:order-5"
+          />
           <div className="grid gap-1 max-lg:order-6">
             {notes.map((note) => (
               <p key={note} className="m-0 type-footnote text-fg-subtlest">
@@ -506,9 +514,10 @@ export function NumberedList({ items }: { items: string[] }) {
  * Card ảnh của màn kết quả (P1, P2): padding 16, ảnh vuông bo 8; không đặt tag dạng kết quả
  * trên ảnh (P3) và không có gợi ý phóng to. Tablet (768–1023) tối đa 480, căn trái.
  */
+/** Card ảnh của màn kết quả. Dưới 768 là card đầu cụm nên có notch (bộ mobile 03, DS2-33). */
 export function ResultPhotoCard({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="gap-3 p-4 md:max-w-128 md:p-4 lg:max-w-none">
+    <Card className="card-notch gap-3 p-4 md:max-w-128 md:p-4 lg:max-w-none">
       {children}
     </Card>
   )

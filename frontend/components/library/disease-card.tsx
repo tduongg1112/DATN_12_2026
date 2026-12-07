@@ -100,7 +100,7 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
         src={disease.coverImageUrl}
         alt={disease.name}
         iconSize={32}
-        className="aspect-video rounded-md"
+        className="aspect-video rounded-md max-md:rounded-(--radius-m-thumb)"
       >
         {disease.trending && <TrendingTag className="absolute top-3 left-3" />}
       </CoverImage>

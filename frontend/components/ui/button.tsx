@@ -13,6 +13,9 @@ import { Spinner } from "@/components/ds/spinner"
  * Kiểu: `primary`, `secondary-brand`, `secondary-gray`, `tertiary-brand`, `tertiary-gray`,
  * `text`, `link`, `primary-negative`, `secondary-negative`, `tertiary-negative`. (`primary-inverse`
  * thêm ở R1 cho hero tối của trang chủ đã xoá ở R3: trang chủ chốt hướng A, hero nền trắng.)
+ * - Dưới 768 theo bộ mobile (DS2-33; `design_system/mobile/05` mục Nút): `md`, `lg` là viên thuốc
+ *   cao 52, padding ngang 24; nút chỉ có icon là nút tròn 44; nhấn thu về `scale(.98)`. Cỡ `sm`
+ *   giữ 24 (chỉ dùng từ 768); chỗ nào hiện trên mobile thì thêm `BUTTON_TOUCH_CLASS`.
  */
 const PRIMARY =
   "bg-brand-bold text-fg-inverse shadow-btn-primary hover:bg-brand-bold-hover active:bg-brand-bold-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-brand-bold-disabled disabled:text-fg-inverse disabled:shadow-none"
@@ -46,6 +49,8 @@ const buttonVariants = cva(
     "[&>[data-slot=spinner]+svg]:hidden",
     // Vùng chạm 44 × 44 trên mobile (DS 4.3).
     "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 md:after:hidden",
+    // Bộ mobile (07): nhấn thu về 98%.
+    "max-md:transition-[background-color,border-color,color,box-shadow,transform] max-md:active:scale-[.98]",
   ],
   {
     variants: {
@@ -63,11 +68,12 @@ const buttonVariants = cva(
       },
       size: {
         sm: "h-6 rounded-sm px-2 type-body font-medium [&_svg:not([class*='size-'])]:size-4",
-        md: "h-10 rounded-md px-4 type-title md:h-8 md:px-3 md:type-body md:font-medium [&_svg:not([class*='size-'])]:size-5",
-        lg: "h-10 rounded-md px-4 type-title [&_svg:not([class*='size-'])]:size-5",
+        md: "h-(--size-m-control) rounded-md px-6 type-title max-md:rounded-full md:h-8 md:px-3 md:type-body md:font-medium [&_svg:not([class*='size-'])]:size-5",
+        lg: "h-10 rounded-md px-4 type-title max-md:h-(--size-m-control) max-md:rounded-full max-md:px-6 [&_svg:not([class*='size-'])]:size-5",
         "icon-sm": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-4",
-        icon: "size-10 rounded-md md:size-8 [&_svg:not([class*='size-'])]:size-5",
-        "icon-lg": "size-10 rounded-md [&_svg:not([class*='size-'])]:size-5",
+        icon: "size-(--size-m-control-sm) rounded-md max-md:rounded-full md:size-8 [&_svg:not([class*='size-'])]:size-5",
+        "icon-lg":
+          "size-10 rounded-md max-md:size-(--size-m-control-sm) max-md:rounded-full [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
@@ -76,6 +82,13 @@ const buttonVariants = cva(
     },
   }
 )
+
+/**
+ * Nâng nút cỡ `sm` (24, chỉ dùng từ 768) lên cỡ nút của bộ mobile khi hiện dưới 768: viên thuốc
+ * cao 52, padding 24, chữ 16 (ui-design-rules mục 2 "Control"; DS2-33). Dùng ở `className`.
+ */
+const BUTTON_TOUCH_CLASS =
+  "max-md:h-(--size-m-control) max-md:rounded-full max-md:px-6 max-md:type-title"
 
 type ButtonProps = ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
@@ -108,5 +121,5 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+export { Button, BUTTON_TOUCH_CLASS, buttonVariants }
 export type { ButtonProps }

@@ -1,0 +1,129 @@
+# CI/CD (TD-07). Mỗi PR vào main: kiểm tra 3 phần. Mỗi lần main có commit mới: kiểm tra rồi deploy lên production.
+# Cài đặt lần đầu, cách dùng và xử lý lỗi: deploy/README.md
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Build và khởi động lại cả 3 service, kể cả phần không đổi"
+        type: boolean
+        default: false
+
+# PR: lượt mới huỷ lượt cũ của cùng PR. main: các lượt xếp hàng, không huỷ giữa chừng.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://mambatonic.site
+
+jobs:
+  backend:
+    name: Backend · lint, build, unit test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+  frontend:
+    name: Frontend · lint, typecheck, i18n, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:i18n
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ env.SITE_URL }}/api/v1
+
+  ai_service:
+    name: AI service · pytest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ai_service
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ai_service/requirements*.txt
+      # PyTorch bản chỉ CPU: bản mặc định trên Linux kèm CUDA, nặng vài GB
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-dev.txt
+      # Không có trọng số CLIP (ngoài git) nên test lớp lọc thật tự bỏ qua; test API dùng lớp lọc giả
+      - run: python -m pytest -q
+
+  deploy:
+    name: Deploy · production
+    needs: [backend, frontend, ai_service]
+    # Chỉ chạy trên main (push hoặc bấm Run workflow), khi biến DEPLOY_ENABLED của repo là true
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://mambatonic.site
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Chuẩn bị khoá SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # Khoá này trên server bị ép chạy deploy/deploy.sh; chuỗi gửi đi chỉ là tham số (commit SHA, "full")
+      - name: Chạy deploy/deploy.sh trên server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          FULL: ${{ inputs.full && 'full' || '' }}
+        run: >-
+          ssh -i ~/.ssh/deploy_key -p "$PORT"
+          -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30
+          "$DEPLOY_USER@$HOST" "$GITHUB_SHA $FULL"
+
+      # Server đã tự kiểm tra từng service. Bước này thử thêm đường đi qua tên miền và Caddy;
+      # lỗi ở đây chỉ báo vàng (mạng giữa GitHub và proxy DNS của iNET có thể chặn), không làm hỏng lượt deploy.
+      - name: Kiểm tra từ Internet
+        continue-on-error: true
+        run: curl -fsS --retry 10 --retry-delay 5 --retry-all-errors --max-time 15 "$SITE_URL/api/v1/health"

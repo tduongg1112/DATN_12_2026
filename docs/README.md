@@ -85,6 +85,8 @@ Thứ tự gợi ý ban đầu (cột #) dựa trên phụ thuộc dữ liệu: 
 
 **Song ngữ Việt – Anh (từ 01/12, làm trước đợt layout mobile):** change request cắt ngang 7 feature, không đổi nghiệp vụ. Đi đủ các bước như một feature mới dưới tên `i18n` (dòng 8). Kế hoạch, giai đoạn P0 → P6 và tiến độ ở [`i18n_plan.md`](i18n_plan.md).
 
+**Bản app di động: PWA + bộ mobile dưới 768 (từ 02/12):** chỉ đổi cách trình bày và đóng gói, không đổi nghiệp vụ, API hay CSDL. Dương chốt TD-02 (PWA) và DS2-33 (áp bộ mobile dưới 768, thay DS2-29). Làm trước khi `i18n` xong P5, P6 theo yêu cầu của Dương. Kế hoạch, so sánh phương án, tiến độ M0 → M7 và kết quả kiểm tra ở [`mobile_app_plan.md`](mobile_app_plan.md).
+
 **Thứ tự Dương chốt 22/11, sau `auth`:** `disease_library` → `diagnosis` → `history` → `my_plants` → `catalog` → `dashboard`. Làm các trang người dùng trước. Thư viện dựng trang chi tiết bệnh mà kết quả chẩn đoán cần mở. **Dữ liệu đang dùng tạm** (nhãn mô hình, ngưỡng, nội dung bệnh, chu kỳ chăm sóc…) và mẫu gửi lại giá trị thật: [`_shared/real_data_needed.md`](_shared/real_data_needed.md). Trong lúc chưa có `catalog`, dùng dữ liệu seed dev, với nội dung bệnh mẫu do Claude soạn (OQ-36). "Lưu vào cây trồng" của `diagnosis` và `history` nối khi làm `my_plants`, vì lúc đó mới có cây để chọn. Mỗi feature duyệt hai lần như `auth`: duyệt tài liệu, rồi duyệt kế hoạch code.
 
 | # | Feature | UC | Mã chức năng (M/S/C) | Phụ thuộc | Còn chặn | specs | docs | code | test |

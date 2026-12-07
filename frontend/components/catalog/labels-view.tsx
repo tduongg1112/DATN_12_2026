@@ -13,7 +13,7 @@ import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { StatusTag } from "@/components/ds/status-tag"
 import { notify } from "@/components/ds/toast"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -344,7 +344,7 @@ function LabelAction({ item }: { item: ModelLabelItem }) {
       <Button
         variant="secondary-gray"
         size="sm"
-        className="max-md:h-10 max-md:px-4 max-md:type-title"
+        className={BUTTON_TOUCH_CLASS}
         nativeButton={false}
         render={<Link href={diseaseNewHref(item.classCode)} />}
       >

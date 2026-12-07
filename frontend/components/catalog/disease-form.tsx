@@ -10,7 +10,7 @@ import { PublishStatusTag } from "@/components/ds/publish-status"
 import { Segmented } from "@/components/ds/segmented"
 import { SwitchField } from "@/components/ds/switch"
 import { notify } from "@/components/ds/toast"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import {
   Card,
   CardDescription,
@@ -528,7 +528,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                     type="button"
                     variant="secondary-gray"
                     size="sm"
-                    className="max-md:h-10 max-md:px-4 max-md:type-title"
+                    className={BUTTON_TOUCH_CLASS}
                     loading={statusBusy}
                     disabled={saving || deleting}
                     onClick={() => void toggleStatus()}

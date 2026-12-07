@@ -161,7 +161,7 @@ function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
         src={photo.url}
         alt={photo.label}
         iconSize={56}
-        className="aspect-square rounded-md"
+        className="aspect-square rounded-md max-md:rounded-(--radius-m-thumb)"
       />
       <Segmented<PhotoKind>
         options={[

@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { UserPageShell } from "@/components/layout/page-shells"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -545,9 +545,8 @@ function HistoryTable({
   )
 }
 
-/** Nút của thanh chọn nhiều: S (24) từ 768, L (40) trên mobile (DS 4.3). */
-const BAR_BUTTON_MOBILE =
-  "max-md:h-10 max-md:rounded-md max-md:px-4 max-md:type-title"
+/** Nút của thanh chọn nhiều: S (24) từ 768, cỡ nút bộ mobile dưới 768 (DS 4.3, DS2-33). */
+const BAR_BUTTON_MOBILE = BUTTON_TOUCH_CLASS
 
 /**
  * Thanh thao tác của chế độ chọn nhiều (BR-08, TD-27): "Đã chọn {n}", Secondary Gray S
