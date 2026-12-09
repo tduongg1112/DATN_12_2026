@@ -1,4 +1,6 @@
-# Design system Web v2.1 — Hệ thống quản lý sức khoẻ cây trồng
+# Design system Web v3 "Mầm" — Hệ thống quản lý sức khoẻ cây trồng
+
+> **Phiên bản: 3.0 "Mầm" · đang áp dụng · 10/12/2026** (Dương chốt hướng B và DS3-01 → DS3-12 ngày 09/12; kế hoạch và tiến độ ở `docs/ui_v3_migration.md`). **Mục 0.1 và các quyết định DS3-xx ở mục 13 thắng nội dung các mục 1 → 12** cho tới khi từng mục được viết lại; khối 10.1 và bảng 10.3 đã là bản v3. Nguồn thiết kế: Figma (file Planning, trang "Tùng Dương Playground", Section `2991:80887`, khung "T0 · Token để code"). Dòng phiên bản bên dưới là lịch sử của bản 2.1.
 
 > **Phiên bản:** 2.1 · đã áp dụng · 1/12/2026 (soạn 30/11, áp dụng xong R1 → R3 ngày 1/12). Bản 2.0 (26/11) đã áp dụng xong 28/11 (U1 → U3). Bản 2.1 gộp các quyết định DS2-20 → DS2-29 (mục 13, Dương chốt 30/11); đề xuất gốc và 6 hình mẫu 1440 px ở `review_v2.1/`. Code đã theo 2.1; quyết định và ghi chú từng phiên ở `docs/ui_v2_migration.md` mục "Đợt v2.1".
 > **Phạm vi:** giao diện web trong `code/frontend`. Đây là **nguồn sự thật** cho giao diện từ 768 px trở lên và cho phần dưới 768 mà bộ mobile không ghi đè. Từ 02/12 (DS2-33, thay DS2-29), dưới 768 px áp thêm "lớp da" của bộ mobile ở `../mobile/` cho bản app PWA: token và kiểu component dùng chung, xem `frontend/styles/mobile.css` và `docs/mobile_app_plan.md`. Mục 12 "Không làm" (card bo 32, nút viên thuốc 52, seam, notch, nền sage) chỉ còn áp từ 768. Bộ nào dùng khi nào: `../README.md`.
@@ -22,6 +24,33 @@ Ký hiệu nguồn dùng trong file:
 2. **Không mở ảnh trong `ref/`** (`design_system/ref/`): ảnh rất lớn (tới 18 000 px) và mọi số liệu cần dùng đã được chép vào file này. Minh hoạ đã cắt sẵn nằm ở `../assets/empty-states/`. Hình mẫu v2.1 (`review_v2.1/mockups/`, 1440 px) chỉ minh hoạ bố cục và phân cấp; số đo theo file này.
 3. Mọi giá trị nằm trong token ở mục 10.1. Component chỉ dùng token **Semantic**, không dùng Primitive, không dùng mã màu thô.
 4. Gặp chỗ file này không nói: áp dụng các nguyên tắc ở mục 1, rồi ghi vào phần "Câu hỏi mở" (mục 13) để Dương chốt. Không tự đặt quy tắc mới.
+
+---
+
+## 0.1 Bản v3 "Mầm": đổi gì so với 2.1 (thắng các mục dưới)
+
+Bản v3 **giữ tên token và tên class**, đổi giá trị; giữ nguyên nghiệp vụ, câu chữ, ánh xạ tone trạng thái (2.4), quy tắc bảng, biểu mẫu, trợ năng và chuyển động. Những điểm đổi:
+
+| Nhóm | Bản v3 | Thay cho |
+|---|---|---|
+| Font (DS3-01) | **Plus Jakarta Sans** cho chữ; **Geist Mono** cho chữ số (`type-num`: KPI, %, số đếm) | Be Vietnam Pro (3.1) |
+| Độ đậm (DS3-02) | 400 thường · 500 `font-medium` · 600 `font-semibold` (nhãn, nút, tag) · 700 `font-bold` (tiêu đề) · 800 `font-extrabold` (câu chính) | 300 / 400 / 500 / 600; "không dùng `font-semibold`" (3.2) |
+| Thang chữ (DS3-02) | `type-display` 44/52 · 800; `type-page-title` 28/36 · 700; `type-section` 18/26 · 700; `type-subsection` 16/24 · 700; `type-title` 16/24 · 600; `type-body-lg` 16/26; `type-body` 14/22; `type-footnote` **13**/18; `type-badge` 11/14 · 600; `type-h1` 36/44 · 800; `type-h2` 28/36; `type-h3` 22/30 · 600. Vẫn tối đa 4 cấp tiêu đề mỗi màn; meta vẫn là `type-body text-fg-subtlest` | Bảng 3.3 |
+| Màu trung tính (DS3-04) | Dải `stone` ngả olive: nền trang `#E9EBDD`, card `#FFFFFF`, nền chìm và ô nhập `#F3F4EC`, viền `#E4E6D9` / `#D2D5C4`, chữ `#1C1C1A` / `#2A2A28` / `#5B5E55` / `#666A5E`, nút chính `#262626`. Olive, hazel, crimson, sky giữ nguyên | Dải `gray` (2.2, 2.3) |
+| Màu nhấn (DS3-08) | `bg-accent-bold` (olive-400) + `text-fg-on-accent` (olive-950): nút trên nền tối, mục dock đang chọn, chip đang chọn, tag nổi bật | — |
+| Nền trạng thái | `bg-*-subtlest` lên bậc 100 (tag viên thuốc có chấm màu) | Bậc 50 (2.4) |
+| Bo góc (DS3-03) | `rounded-xs` 6 (ô tích) · `rounded-sm` 10 (mục menu, tooltip) · `rounded-md` 16 (ảnh nhỏ, panel thả xuống) · `rounded-lg` 20 (khối lồng trong card, textarea) · `rounded-xl` 28 (card) · `rounded-2xl` 28 (modal, sheet) · `rounded-full` (nút, ô nhập, chip, tag) | Bảng 4.2 |
+| Control (DS3-03) | S / M / L = **32 / 40 / 48**, tất cả là viên thuốc; dưới 768 nút và ô nhập mặc định cao 48 | 24 / 32 / 40 (4.3) |
+| Card (DS3-04) | Nền trắng trên nền trang, **không viền, không bóng**, bo 28, padding 28 (dưới 768: 20) qua `--space-card`. Card lồng trong card là khối chìm bo 20. Card bấm được khi hover: `shadow-raised` | Viền + `shadow-card`, bo 12 (7.8, DS2-23) |
+| Khu quản trị (DS3-09) | Kiểu "D1": card bo 20, padding 24, **viền mảnh** `stone-200`; dòng bảng cao 48; số liệu mono. Cài bằng token ghi đè theo phạm vi `[data-area="admin"]`, không nhân đôi component | Chung một kiểu với khu người dùng |
+| Khung từ 768 (DS3-05, DS3-06) | Sidebar **trắng, nổi** (cách mép 16, bo như card), rộng 248, thu gọn 72; mục cao 44 viên thuốc, mục đang chọn nền `surface-inverse` chữ trắng icon accent; đáy sidebar: lối chuyển khu, nút thu/mở, **menu tài khoản**. **Không có thanh trên**: nút đổi ngôn ngữ và chuông nằm bên phải hàng tiêu đề trang. Không vẽ breadcrumb | Sidebar tối 240/64, thanh trên 64 (6.2, 6.3, 6.5; DS2-02, DS2-24) |
+| Phần tử nằm thẳng trên nền trang | Vùng có `data-on="canvas"` (hàng tiêu đề trang, thanh trên mobile): nút Secondary Gray và ô nhập dùng nền trắng | — |
+| Nút ở màn chi tiết (DS3-07) | Kết quả chẩn đoán và chi tiết tra cứu: "Chẩn đoán lại" ở hàng tiêu đề trang. Chi tiết cây: nút trong card thông tin như cũ. Áp ở V2 của từng feature, ghi vào `screens/<feature>.md` | "Màn chi tiết không có nút ở page header" (6.5, P4) |
+| Card kết quả (DS3-08) | Card nền tối (`surface-inverse`), nút chính `variant="accent"`, nút phụ `variant="inverse"` | Dải đầu theo tone (7.8 kiểu A) ở màn kết quả |
+| Dưới 768 (DS3-10) | Cùng token với bản rộng. Thanh trên **sáng** (nền trang) cao 56: logo, chuông, avatar. Dock đáy tối, mục đang chọn là viên thuốc accent có **nhãn ngắn**. Modal thành bottom sheet bo 28 có thanh nắm. Bỏ seam, notch, nền sage, nút cao 52 | Lớp da homai (DS2-33) |
+| Minh hoạ rỗng (DS3-11) | Giữ 14 minh hoạ ở `assets/empty-states/` | — |
+
+**Tương phản:** `text-fg-subtlest` dùng `#666A5E` thay cho `#8B8E84` của bản vẽ để đạt 4,5:1 trên cả card lẫn nền trang; `#8B8E84` chỉ dùng cho placeholder. `text-fg-warning` giữ `hazel-800`. Không đặt chữ trắng lên nền accent.
 
 ---
 
@@ -971,14 +1000,21 @@ Phần này đổi **cách trình bày**. Danh sách màn, nội dung, câu ch�
 
 ### 10.1 `styles/tokens.css` (nguồn sự thật)
 
+Bản v3 (10/12/2026), chép nguyên từ `frontend/styles/tokens.css`.
+
 ```css
-/* Design system Web v2.1 — tokens.css. Primitives chỉ để alias; component dùng Semantic.
-   Dòng có chú thích v2.1 là thay đổi của bản 2.1 (cài ở R1). */
+/* Design system Web v3 "Mầm" — tokens.css. Primitives chỉ để alias; component dùng Semantic.
+   Nguồn: design_system/web/DESIGN_SYSTEM_WEB.md mục 10.1. Đổi token thì sửa DS cùng lúc.
+   v3 (V1, 10/12; quyết định DS3-01 → DS3-12 ở docs/ui_v3_migration.md): giữ tên token, đổi giá
+   trị. Dải trung tính `stone` (ngả olive) thay `gray`; nền trang stone-150, card trắng không
+   viền không bóng, control viên thuốc, card bo 28; thêm token accent (nút trên nền tối) và
+   bo `inner`. Khu quản trị ghi đè vài token ở cuối file (`[data-area="admin"]`, DS3-09). */
 :root {
   /* ── 1. PRIMITIVES ── */
-  --gray-0:#FFFFFF; --gray-50:#FAFAFA; --gray-75:#F7F7F7; --gray-100:#F4F4F4; --gray-200:#ECECEC;
-  --gray-250:#E1E1E1; --gray-300:#D5D5D5; --gray-400:#A1A1A1; --gray-500:#707070; --gray-600:#535353;
-  --gray-700:#3F3F3F; --gray-800:#282828; --gray-900:#181818; --gray-1000:#000000;
+  --stone-0:#FFFFFF; --stone-50:#F7F8F2; --stone-75:#F3F4EC; --stone-90:#F0F1E8; --stone-100:#ECEEDF;
+  --stone-150:#E9EBDD; --stone-200:#E4E6D9; --stone-250:#DBDDCF; --stone-300:#D2D5C4; --stone-400:#A9AC9F;
+  --stone-500:#8B8E84; --stone-550:#666A5E; --stone-600:#5B5E55; --stone-700:#3A3A38; --stone-800:#2A2A28;
+  --stone-850:#262626; --stone-900:#1C1C1A; --stone-1000:#000000;
 
   --olive-50:#F6F9E5; --olive-100:#EEF3D0; --olive-200:#E3EBB2; --olive-300:#D7E196; --olive-400:#CBD77E;
   --olive-500:#ADBB5F; --olive-600:#8E9D46; --olive-700:#707E35; --olive-800:#576327; --olive-900:#3F491A; --olive-950:#29300E;
@@ -993,71 +1029,81 @@ Phần này đổi **cách trình bày**. Danh sách màn, nội dung, câu ch�
   --sky-500:#6298C5; --sky-600:#4680AF; --sky-700:#326893; --sky-800:#225176;
 
   /* ── 2. SEMANTIC ── */
-  --text-default:var(--gray-800); --text-strong:var(--gray-900); --text-control:var(--gray-700);
-  --text-subtle:var(--gray-600); --text-subtlest:var(--gray-500); --text-placeholder:var(--gray-400);
-  --text-disabled:var(--gray-400); --text-inverse:var(--gray-0); --text-inverse-subtle:var(--gray-300);
-  --text-brand:var(--olive-800); --text-brand-hover:var(--olive-900); --text-selected:var(--gray-900);
+  /* subtlest là stone-550 (không phải #8B8E84 của bản vẽ) để đạt 4.5:1 trên cả card lẫn nền trang. */
+  --text-default:var(--stone-800); --text-strong:var(--stone-900); --text-control:var(--stone-700);
+  --text-subtle:var(--stone-600); --text-subtlest:var(--stone-550); --text-placeholder:var(--stone-500);
+  --text-disabled:var(--stone-400); --text-inverse:var(--stone-0); --text-inverse-subtle:var(--stone-300);
+  --text-brand:var(--olive-800); --text-brand-hover:var(--olive-900); --text-selected:var(--stone-900);
+  --text-on-accent:var(--olive-950); /* v3: chữ trên nền accent (olive-400) */
   --text-danger:var(--crimson-700); --text-success:var(--olive-800); --text-warning:var(--hazel-800); --text-info:var(--sky-700);
 
-  --icon-default:var(--gray-700); --icon-subtle:var(--gray-500); --icon-disabled:var(--gray-400); --icon-inverse:var(--gray-0);
+  --icon-default:var(--stone-700); --icon-subtle:var(--stone-500); --icon-disabled:var(--stone-400); --icon-inverse:var(--stone-0);
   --icon-brand:var(--olive-700); --icon-success:var(--olive-700); --icon-warning:var(--hazel-700);
   --icon-danger:var(--crimson-600); --icon-info:var(--sky-600);
 
-  --surface-default:var(--gray-0); --surface-subtle:var(--gray-50); --surface-sunken:var(--gray-100);
-  --surface-canvas:var(--gray-100); /* v2.1, trước gray-75 */ --surface-overlay:var(--gray-0);
-  --surface-inverse:var(--gray-800); --surface-inverse-hover:var(--gray-700);
+  --surface-default:var(--stone-0); --surface-subtle:var(--stone-50); --surface-sunken:var(--stone-75);
+  --surface-canvas:var(--stone-150); --surface-overlay:var(--stone-0);
+  --surface-inverse:var(--stone-850); --surface-inverse-hover:var(--stone-700);
 
-  --bg-brand-bold:var(--gray-800); --bg-brand-bold-hover:var(--gray-700); --bg-brand-bold-pressed:var(--gray-900); --bg-brand-bold-disabled:var(--gray-400);
+  --bg-brand-bold:var(--stone-850); --bg-brand-bold-hover:var(--stone-700); --bg-brand-bold-pressed:var(--stone-900); --bg-brand-bold-disabled:var(--stone-400);
   --bg-brand-subtle:var(--olive-100); --bg-brand-subtle-hover:var(--olive-200); --bg-brand-subtle-pressed:var(--olive-300);
   --bg-brand-subtlest:var(--olive-50); --bg-highlight:var(--olive-400);
-  --bg-chip-selected:var(--olive-400); --bg-chip-selected-hover:var(--olive-300); /* v2.1 */
-  --bg-neutral:var(--gray-200); --bg-neutral-hover:var(--gray-250); --bg-neutral-pressed:var(--gray-300);
-  --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:var(--gray-200); --bg-neutral-subtle-pressed:var(--gray-250);
+  --bg-accent-bold:var(--olive-400); --bg-accent-bold-hover:var(--olive-300); --bg-accent-bold-pressed:var(--olive-500); /* v3 */
+  --bg-chip-selected:var(--olive-400); --bg-chip-selected-hover:var(--olive-300);
+  --bg-neutral:var(--stone-100); --bg-neutral-hover:var(--stone-200); --bg-neutral-pressed:var(--stone-250);
+  --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:var(--stone-100); --bg-neutral-subtle-pressed:var(--stone-200);
   --bg-danger-bold:var(--crimson-600); --bg-danger-bold-hover:var(--crimson-500); --bg-danger-bold-pressed:var(--crimson-700);
   --bg-danger-subtle:var(--crimson-100); --bg-danger-subtle-hover:var(--crimson-200); --bg-danger-subtle-pressed:var(--crimson-300);
-  --bg-disabled:var(--gray-100); --bg-field:var(--gray-0); --bg-field-disabled:var(--gray-100);
-  --bg-item-hover:var(--gray-100); --bg-item-selected:var(--olive-100); --bg-item-selected-hover:var(--olive-200);
-  --bg-control-off:var(--gray-300); --bg-control-off-hover:var(--gray-400);
+  --bg-disabled:var(--stone-100); --bg-field:var(--stone-75); --bg-field-disabled:var(--stone-100);
+  --bg-item-hover:var(--stone-75); --bg-item-selected:var(--olive-100); --bg-item-selected-hover:var(--olive-200);
+  --bg-control-off:var(--stone-300); --bg-control-off-hover:var(--stone-400);
   --bg-control-on:var(--olive-700); --bg-control-on-hover:var(--olive-800);
 
-  --bg-success-subtlest:var(--olive-50); --bg-warning-subtlest:var(--hazel-50); --bg-danger-subtlest:var(--crimson-50);
-  --bg-info-subtlest:var(--sky-50); --bg-neutral-subtlest:var(--gray-100);
+  /* v3: nền trạng thái lên bậc 100 (tag viên thuốc có chấm màu, DS3-03). */
+  --bg-success-subtlest:var(--olive-100); --bg-warning-subtlest:var(--hazel-100); --bg-danger-subtlest:var(--crimson-100);
+  --bg-info-subtlest:var(--sky-100); --bg-neutral-subtlest:var(--stone-90);
   --bg-indicator-success:var(--olive-600); --bg-indicator-warning:var(--hazel-600); --bg-indicator-danger:var(--crimson-600);
-  --bg-indicator-info:var(--sky-600); --bg-indicator-neutral:var(--gray-400); --bg-skeleton:var(--gray-200);
+  --bg-indicator-info:var(--sky-600); --bg-indicator-neutral:var(--stone-400); --bg-skeleton:var(--stone-200);
 
-  --border-default:var(--gray-300); --border-subtle:var(--gray-250); --border-subtlest:var(--gray-200); --border-strong:var(--gray-400);
+  --border-default:var(--stone-300); --border-subtle:var(--stone-200); --border-subtlest:var(--stone-100); --border-strong:var(--stone-400);
   --border-brand:var(--olive-700); --border-brand-hover:var(--olive-800); --border-focus:var(--olive-600);
-  --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--gray-250);
-  --border-card:var(--gray-250); --border-chip-selected:var(--olive-600); /* v2.1 */
+  --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--stone-200);
+  --border-card:transparent; /* v3: card không viền (DS3-04); khu quản trị ghi đè bên dưới */
+  --border-chip-selected:var(--olive-400);
 
-  --overlay-backdrop:rgb(40 40 40 / 0.5);
+  --overlay-backdrop:rgb(28 28 26 / 0.5);
   --focus-brand:0 0 0 4px var(--olive-200); --focus-danger:0 0 0 4px var(--crimson-100);
-  --focus-neutral:0 0 0 4px var(--gray-200); --focus-inverse:0 0 0 2px var(--olive-400);
+  --focus-neutral:0 0 0 4px var(--stone-200); --focus-inverse:0 0 0 2px var(--olive-400);
 
-  --chart-1:var(--gray-800); --chart-2:var(--olive-400); --chart-3:var(--hazel-400);
-  --chart-4:var(--sky-400); --chart-5:var(--crimson-400); --chart-6:var(--gray-300);
+  --chart-1:var(--stone-850); --chart-2:var(--olive-400); --chart-3:var(--hazel-400);
+  --chart-4:var(--sky-400); --chart-5:var(--crimson-400); --chart-6:var(--stone-300);
 
   --stripe-brand:repeating-linear-gradient(135deg, var(--olive-400) 0 6px, var(--olive-300) 6px 12px);
 
   /* ── 3. DIMENSION ── */
-  --font-family-sans:var(--font-be-vietnam, "Be Vietnam Pro"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-family-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-family-sans:var(--font-jakarta, "Plus Jakarta Sans"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-family-mono:var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --space-025:2px; --space-050:4px; --space-075:6px; --space-100:8px; --space-125:10px; --space-150:12px; --space-200:16px;
-  --space-250:20px; --space-300:24px; --space-400:32px; --space-500:40px; --space-600:48px; --space-800:64px;
+  --space-250:20px; --space-300:24px; --space-350:28px; --space-400:32px; --space-500:40px; --space-600:48px; --space-800:64px;
 
-  --radius-xs-v:4px; --radius-sm-v:6px; --radius-md-v:8px; --radius-xl-v:12px; --radius-xxl-v:16px;
+  /* v3 (DS3-03): xs ô tích · sm mục menu, tooltip · md ảnh nhỏ, panel thả xuống · inner khối
+     lồng trong card · xl card · xxl modal, sheet. Nút, ô nhập, chip, tag là viên thuốc (999). */
+  --radius-xs-v:6px; --radius-sm-v:10px; --radius-md-v:16px; --radius-inner-v:20px; --radius-xl-v:28px; --radius-xxl-v:28px;
 
-  --size-control-sm:24px; --size-control-md:32px; --size-control-lg:40px;
-  --size-topnav:56px; /* thanh trên mobile */ --size-topbar:64px; /* v2.1, thanh trên vùng nội dung ≥ 768 */
-  --size-sidemenu:240px; --size-sidemenu-collapsed:64px; --size-container:1216px; --size-form:720px;
+  --size-control-sm:32px; --size-control-md:40px; --size-control-lg:48px;
+  --size-topnav:56px; /* thanh trên mobile */
+  --size-topbar:0px; /* v3: bỏ thanh trên vùng nội dung (DS3-05); còn giữ token cho các lớp sticky đang dùng, xoá ở V3 */
+  --size-sidemenu:248px; --size-sidemenu-collapsed:72px; --size-shell-gap:16px; /* sidebar nổi cách mép 16 */
+  --size-container:1216px; --size-form:720px;
+  --space-card:28px; /* padding card từ 768; dưới 768 là 20 */
 
-  --elevation-card:0 1px 2px rgb(40 40 40 / 0.05), 0 1px 3px rgb(40 40 40 / 0.04); /* v2.1 */
-  --elevation-card-highlight:0 0 0 4px var(--olive-100); /* v2.1, card nổi bật kiểu B */
-  --elevation-raised:0 1px 2px rgb(40 40 40 / 0.06), 0 2px 6px -2px rgb(40 40 40 / 0.1);
-  --elevation-overlay:0 6px 16px 0 rgb(40 40 40 / 0.08), 0 3px 6px -4px rgb(40 40 40 / 0.12), 0 9px 28px 8px rgb(40 40 40 / 0.05);
-  --elevation-button-primary:0 1px 2px rgb(40 40 40 / 0.08);
-  --elevation-button-default:0 1px 2px rgb(40 40 40 / 0.04);
+  --elevation-card:0 0 #0000; /* v3: card không bóng, chiều sâu bằng lớp tông (DS3-04) */
+  --elevation-card-highlight:0 0 0 4px var(--olive-100);
+  --elevation-raised:0 1px 2px rgb(28 28 26 / 0.04), 0 6px 16px -6px rgb(28 28 26 / 0.12);
+  --elevation-overlay:0 8px 24px -4px rgb(28 28 26 / 0.12), 0 2px 6px -2px rgb(28 28 26 / 0.08);
+  --elevation-button-primary:0 0 #0000;
+  --elevation-button-default:0 0 #0000;
 
   --dur-fast:120ms; --dur-base:200ms; --dur-slow:320ms; --easing-standard:cubic-bezier(0.2, 0, 0, 1);
 
@@ -1066,6 +1112,13 @@ Phần này đổi **cách trình bày**. Danh sách màn, nội dung, câu ch�
 
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast:0ms; --dur-base:0ms; --dur-slow:0ms; }
+}
+
+/* ── Khu quản trị kiểu D1 (DS3-09): mật độ cao hơn. `AdminPageShell` gắn data-area="admin". ── */
+[data-area="admin"] {
+  --radius-xl-v:20px; --radius-inner-v:14px;
+  --border-card:var(--stone-200);
+  --space-card:24px;
 }
 ```
 
@@ -1228,20 +1281,26 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 
 ### 10.3 Bảng tên class
 
+Bản v3. Giá trị thang chữ và bo góc ở mục 0.1.
+
 | Cần | Class |
 |---|---|
-| Chữ chính, phụ, meta | `text-fg`, `text-fg-subtle`, `text-fg-subtlest` |
+| Chữ chính, phụ, meta | `text-fg`, `text-fg-subtle`, `text-fg-subtlest`; tiêu đề `text-fg-strong` |
 | Link | `text-fg-brand hover:text-fg-brand-hover` |
-| Nền trang, card, header bảng | `bg-canvas`, `bg-surface`, `bg-surface-sunken` |
-| Viền card, input, đường chia trong card | `border border-line-card`, `border border-line`, `border-line-subtlest` |
-| Nút Primary | `bg-brand-bold text-fg-inverse hover:bg-brand-bold-hover active:bg-brand-bold-pressed shadow-btn-primary` |
-| Dòng đang chọn | `bg-item-selected` |
-| Tag "Khoẻ mạnh" | `bg-success-subtlest text-fg-success` + chấm `bg-indicator-success` |
-| Card | `rounded-xl border border-line-card bg-surface p-6 shadow-card` |
-| Chip đang chọn | `bg-chip-selected border-line-chip-selected text-fg-strong font-bold` (+ icon `Check` 16) |
-| Panel dropdown | `rounded-md border border-line-subtlest bg-surface-overlay p-1 shadow-overlay` |
+| Nền trang, card, khối chìm và header bảng | `bg-canvas`, `bg-surface`, `bg-surface-sunken` |
+| Viền ô nhập, đường chia trong card | `border border-line-subtle`, `border-line-subtlest` |
+| Nút | `<Button>`: viên thuốc, không tự ghép class. Trên nền tối: `variant="accent"` (chính), `variant="inverse"` (phụ) |
+| Nền accent, chữ trên accent | `bg-accent-bold` (`-hover`, `-pressed`), `text-fg-on-accent` |
+| Dòng bảng, mục menu đang chọn | `bg-item-selected` |
+| Tag "Khoẻ mạnh" | `<StatusTag tone="success">`: `bg-success-subtlest text-fg-success` + chấm `bg-indicator-success`, viên thuốc cao 26 |
+| Card | `<Card>`: `rounded-xl border border-line-card bg-surface p-(--space-card) shadow-card` (viền trong suốt và bóng rỗng ở khu người dùng; khu quản trị có viền) |
+| Khối lồng trong card | `rounded-lg bg-surface-sunken p-5` |
+| Chip đang chọn | `bg-chip-selected border-line-chip-selected text-fg-on-accent` (+ icon `Check` 16) |
+| Panel dropdown | `rounded-md border border-line-subtlest bg-surface-overlay p-1.5 shadow-overlay` |
 | Tiêu đề trang, khối, con | `type-page-title`, `type-section`, `type-subsection` |
 | Đoạn đọc, meta | `type-body-lg text-fg`, `type-body text-fg-subtlest` |
+| Chữ số (KPI, %, số đếm) | `type-num` |
+| Vùng nằm thẳng trên nền trang | thuộc tính `data-on="canvas"` trên khối bọc |
 
 ### 10.4 Chuyển từ bản cũ
 
@@ -1316,12 +1375,12 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 ## 11. Checklist trước khi bàn giao một màn
 
 - [ ] Không có mã màu thô, Primitive (`--olive-400`…) hay class màu mặc định của Tailwind trong component
-- [ ] Cỡ chữ chỉ thuộc thang mục 3.3 (bản 2.1). Không có `font-semibold`, cỡ 11 hoặc 13
+- [ ] Cỡ chữ chỉ thuộc thang ở mục 0.1 (bản v3), dùng qua lớp `type-*`; không ghi cỡ chữ thô (`text-[15px]`)
 - [ ] Tối đa 4 cấp tiêu đề; tiêu đề trang `type-page-title`, card dùng đúng cấp L2 hoặc L3. Meta 14 (`type-body text-fg-subtlest`); `type-footnote` chỉ cho các trường hợp ở 3.3
 - [ ] Khoảng cách thuộc thang mục 4.1. Bo góc đúng bảng mục 4.2
 - [ ] Mỗi màn tối đa 1 nút Primary. Tối đa 1 loại tag nổi bật
-- [ ] Card: viền `border-line-card`, bóng `shadow-card` khi nghỉ; bóng đậm hơn chỉ cho card bấm được khi hover và lớp nổi
-- [ ] Màn chi tiết không có nút ở page header; nút nằm trong card cột phải (6.5)
+- [ ] Card dùng `<Card>` (không viền, không bóng; khu quản trị viền mảnh qua token); bóng chỉ cho card bấm được khi hover và lớp nổi; khối trong card dùng `bg-surface-sunken rounded-lg`
+- [ ] Vị trí nút ở màn chi tiết theo DS3-07 và `screens/<feature>.md`; nút Secondary Gray, ô nhập nằm thẳng trên nền trang ở trong vùng `data-on="canvas"`
 - [ ] Bảng: mỗi cột khai báo căn một lần cho cả header và ô (7.10); mỗi cột một loại thông tin
 - [ ] Chip đang chọn theo 7.7 (`bg-chip-selected`, có dấu tích), không dùng `bg-item-selected`
 - [ ] Không đặt `sr-only` lên `<table>` (7.19). Ô ngày dùng `DateField` (7.2)
@@ -1336,11 +1395,13 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 ## 12. Không làm
 
 - Không dùng mã màu thô, Primitive trực tiếp, hay class màu mặc định của Tailwind.
-- Không dùng card bo 32, nút viên thuốc cao 52, `seam`, `notch`, nền sage. Đó là ngôn ngữ của bản mobile cũ.
-- Card nghỉ chỉ dùng `shadow-card` (4.4). Không dùng bóng đậm.
+- Không dùng `seam`, `notch`, nền sage, nút cao 52 của bộ homai (bỏ ở v3, DS3-10). Không tự đặt bo góc ngoài thang ở mục 0.1.
+- Card nghỉ không viền, không bóng (v3). Không thêm viền hay bóng cho card ở khu người dùng; không dùng bóng đậm.
 - Không đặt `sr-only` lên `<table>`; bọc bảng trong `<div className="sr-only">` (7.19).
 - Không dùng `type-footnote` cho meta (loại cây, tên cây, thời gian dưới tên).
-- Không đặt nút hành động ở page header của màn chi tiết (6.5).
+- Không đặt nút ở hàng tiêu đề trang của màn chi tiết ngoài các nút đã chốt ở DS3-07.
+- Không đặt chữ trắng lên nền accent (`bg-accent-bold`, `bg-highlight`, `bg-chip-selected`): dùng `text-fg-on-accent`. Không dùng nút `accent`, `inverse` ngoài nền tối.
+- Không dựng lại thanh trên vùng nội dung, sidebar nền tối hay breadcrumb khi chưa có quyết định mới (DS3-05, DS3-06).
 - Không đặt chữ trắng lên olive-400 hoặc hazel-400.
 - Không thêm màu xanh lá thứ hai. Không dùng 11 dải màu tag của ref cho nội dung nghiệp vụ.
 - Không dùng divider nét đứt giữa các mục.
@@ -1388,6 +1449,23 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
 | DS2-30 | Song ngữ Việt – Anh: định dạng số, ngày và nút đổi ngôn ngữ (`docs/i18n_plan.md`, OQ-75 → OQ-81) | Số theo ngôn ngữ; ngày giữ `dd/MM/yyyy` ở cả hai ngôn ngữ; một nút bật/tắt ở thanh trên (≥ 768), trong menu tài khoản (< 768) và góc trên phải màn đăng nhập, đăng ký | Theo đề xuất. Áp vào 6.5, 7.20, 9.1, 9.2; mô tả màn ở `../screens/i18n.md` | Đã chốt (01/12) |
 | DS2-32 | Ô chọn giờ cho "Đặt lịch nhắc" (CR `my_plants` 01/12, OQ-83); DS chưa có ô giờ | `input type="time"` gốc (định dạng theo trình duyệt, có thể 12 giờ); ô chữ mặt nạ `hh:mm` như `DateField`; thêm thư viện chọn giờ | **Ô chữ mặt nạ `hh:mm` 24 giờ + nút `Clock` mở bảng chọn của trình duyệt**, cùng cách DS2-28, không thêm thư viện. Áp vào 7.2 | Claude làm theo CR 01/12, chờ Dương duyệt |
 | DS2-33 | Áp bộ mobile (homai v1) cho bản app PWA (thay DS2-29; `docs/mobile_app_plan.md` mục 4, 8) | Bộ mobile áp theo bề rộng dưới 768, mức "lớp da" 3 tầng; giữ thang chữ web; khu quản trị dùng chung | **Theo đề xuất ở mọi mục** (Q2 → Q5). Dưới 768: token tông và chiều sâu (`--surface-canvas` #F7F7F7, card không viền không bóng, thời lượng chuyển động của bộ mobile); nút và ô nhập viên thuốc cao 52; nút chỉ có icon tròn 44; card bo 32 padding 20; chip cao 46, đang chọn nền `surface-inverse`; segmented bo tròn, mục cao 44; sheet đáy bo 32, thanh nắm 84 × 5; toast nền `surface-inverse` bo 24; dock nút 54, không bóng; seam + notch ở cụm card kết quả chẩn đoán, chi tiết bệnh, "Cách hoạt động"; nền sage trang chủ. Từ 768 giữ nguyên DS web. Bản chạy thật: `frontend/styles/mobile.css` và lớp `max-md:` trong component dùng chung. Giữ của DS web: thang chữ, màu chữ, màu trạng thái, padding ngang ô nhập (12), mép trang (16) | Đã chốt (02/12) |
+
+**Bản v3 "Mầm" (Dương chốt 09/12/2026; chi tiết và chỗ lệch bản vẽ ở `docs/ui_v3_migration.md` mục 2.2, 7.2). Các dòng này thắng DS2-xx và P1 → P9 khi mâu thuẫn:**
+
+| # | Câu hỏi | Quyết định | Trạng thái |
+|---|---|---|---|
+| DS3-01 | Font | Plus Jakarta Sans cho chữ, Geist Mono cho chữ số; qua `next/font/google`, không thêm dependency. **Thay DS2-01** | Đã chốt (09/12), cài 10/12 |
+| DS3-02 | Thang chữ | Giữ tên `type-*`, đổi giá trị theo mục 0.1; dùng độ đậm 600 / 700 / 800 và cỡ 13. **Thay DS2-22** (giá trị) | Đã chốt (09/12), cài 10/12 |
+| DS3-03 | Hình khối | Card bo 28; nút, ô nhập, chip, tag là viên thuốc; tag trạng thái có chấm màu; control 32 / 40 / 48 | Đã chốt (09/12), cài 10/12 |
+| DS3-04 | Nền và card | Nền trang `#E9EBDD`; card trắng không viền, không bóng; nền chìm `#F3F4EC`. **Thay DS2-23** | Đã chốt (09/12), cài 10/12 |
+| DS3-05 | Khung từ 768 | Sidebar trắng nổi bo 28 rộng 248; menu tài khoản ở đáy sidebar; bỏ thanh trên 64, nút đổi ngôn ngữ và chuông cùng hàng tiêu đề trang. **Thay DS2-02 (màu, kích thước), DS2-12 (màu), DS2-24 (thanh trên)** | Đã chốt (09/12), cài 10/12 |
+| DS3-06 | Sidebar thu gọn và breadcrumb | Giữ nút thu/mở (thu còn 72, tự thu ở 768–1279); không vẽ breadcrumb | Mặc định của Claude (10/12), **Dương duyệt 10/12** |
+| DS3-07 | Nút ở màn chi tiết | Kết quả chẩn đoán và chi tiết tra cứu có "Chẩn đoán lại" ở hàng tiêu đề trang; chi tiết cây giữ nút trong card thông tin. **Sửa DS2-24 và P4** | Đã chốt (09/12), cài ở V2 |
+| DS3-08 | Card kết quả | Card nền tối; nút chính `accent`, nút phụ `inverse`. **Sửa P3** (dải đầu theo tone) ở màn kết quả | Đã chốt (09/12); kiểu nút cài 10/12, màn cài ở V2 |
+| DS3-09 | Khu quản trị | Kiểu D1: card bo 20 viền mảnh, số liệu mono, tiêu đề bảng nền chìm, dòng 48 | Đã chốt (09/12), cài 10/12 |
+| DS3-10 | Dưới 768 | Thanh trên sáng; dock tối có nhãn ngắn ở mục đang chọn; sheet bo 28; bỏ seam, notch, nền sage. **Thay DS2-33** | Đã chốt (09/12), cài 10/12 (gỡ lớp cũ trong từng màn ở V2) |
+| DS3-11 | Minh hoạ trạng thái rỗng | Giữ 14 minh hoạ đang có | Đã chốt (09/12) |
+| DS3-12 | Hình mẫu trong repo | Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/` | Đã chốt (09/12), chưa làm |
 
 **Câu phụ chốt cùng DS2-21, DS2-24 (Dương chốt 30/11, theo đề xuất):**
 
