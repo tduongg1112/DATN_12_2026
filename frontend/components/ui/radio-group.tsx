@@ -16,14 +16,14 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
 }
 
 /**
- * Radio (DS 7.3): tròn 16. Tắt như checkbox; bật là viền 5px `bg-control-on`, lõi trắng.
+ * Radio (DS 7.3 bản v3): tròn 18. Tắt như checkbox; bật là viền 5px `bg-control-on`, lõi trắng.
  */
 function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
   return (
     <RadioPrimitive.Root
       data-slot="radio-group-item"
       className={cn(
-        "relative size-4 shrink-0 cursor-pointer rounded-full border border-line-subtle bg-surface outline-none",
+        "relative size-4.5 shrink-0 cursor-pointer rounded-full border border-line bg-surface outline-none",
         "transition-[border-color,border-width] duration-[var(--dur-fast)] ease-standard hover:border-line-focus focus-visible:ring-focus-brand",
         "data-checked:border-[5px] data-checked:border-control-on",
         "data-disabled:cursor-not-allowed data-disabled:border-line-disabled data-disabled:bg-disabled",

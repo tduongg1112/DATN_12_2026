@@ -7,14 +7,14 @@ import { cn } from "cn"
 
 /**
  * Dropdown menu (DS 7.4), dựng trên `@base-ui/react/menu`.
- * - Panel: nền `surface-overlay`, viền `border-line-subtlest`, bo 8, padding 4,
+ * - Panel (bản v3): nền `surface-overlay`, viền `border-line-subtlest`, bo 16, padding 6,
  *   `shadow-overlay`, cách control 4, rộng 200–320, cao tối đa khoảng 8 mục.
- * - Mục cao 32 (2 dòng: 52), padding ngang 8, bo 6, icon 16, chữ `type-body`.
+ * - Mục cao 36 (2 dòng: 56), padding ngang 10, bo 10, icon 16, chữ `type-body`.
  * - Hover hoặc focus bàn phím `bg-item-hover`; hành động nguy hiểm `variant="danger"`.
  * Bàn phím (lên/xuống, Enter, Esc trả focus) do base-ui xử lý.
  */
 const ITEM_CLASS = cn(
-  "flex min-h-8 cursor-pointer items-center gap-2 rounded-sm px-2 type-body text-fg outline-none select-none",
+  "flex min-h-9 cursor-pointer items-center gap-2 rounded-sm px-2.5 type-body text-fg outline-none select-none",
   "data-highlighted:bg-item-hover data-disabled:cursor-not-allowed data-disabled:text-fg-disabled",
   "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-icon"
 )
@@ -48,7 +48,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "max-h-[min(272px,var(--available-height))] min-w-50 max-w-80 origin-(--transform-origin) overflow-y-auto rounded-md border border-line-subtlest bg-surface-overlay p-1 text-fg shadow-overlay outline-none",
+            "max-h-[min(304px,var(--available-height))] min-w-50 max-w-80 origin-(--transform-origin) overflow-y-auto rounded-md border border-line-subtlest bg-surface-overlay p-1.5 text-fg shadow-overlay outline-none",
             "transition-[opacity,transform] duration-[var(--dur-base)] ease-standard data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0",
             className
           )}
@@ -63,7 +63,7 @@ function DropdownMenuGroup(props: MenuPrimitive.Group.Props) {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
-/** Nhãn nhóm `type-footnote font-medium text-fg-subtlest`, padding 8 8 4. */
+/** Nhãn nhóm `type-footnote font-semibold text-fg-subtlest`, padding 8 10 4. */
 function DropdownMenuLabel({
   className,
   ...props
@@ -72,7 +72,7 @@ function DropdownMenuLabel({
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
       className={cn(
-        "px-2 pt-2 pb-1 type-footnote font-medium text-fg-subtlest",
+        "px-2.5 pt-2 pb-1 type-footnote font-semibold text-fg-subtlest",
         className
       )}
       {...props}
@@ -145,7 +145,7 @@ function DropdownMenuSeparator({
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-line-subtlest", className)}
+      className={cn("-mx-1.5 my-1.5 h-px bg-line-subtlest", className)}
       {...props}
     />
   )

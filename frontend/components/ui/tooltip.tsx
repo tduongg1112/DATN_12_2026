@@ -6,7 +6,7 @@ import { cn } from "cn"
 /**
  * Tooltip (DS 7.5): hiện sau 300 ms rê chuột hoặc ngay khi focus bàn phím, ẩn khi rời chuột
  * hoặc nhấn Esc. **Bắt buộc** cho mọi icon button.
- * - Mặc định (tối): nền `surface-inverse`, chữ `text-fg-inverse`, padding 8 12, bo 8.
+ * - Mặc định (tối): nền `surface-inverse`, chữ `text-fg-inverse`, padding 6 12, bo 10.
  * - `tone="light"`: nền `surface-overlay`, chỉ dùng khi tooltip nằm trên nền tối hoặc cho
  *   điểm dữ liệu biểu đồ (DS 7.19).
  */
@@ -65,7 +65,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "max-w-80 origin-(--transform-origin) rounded-md px-3 py-2 type-body shadow-overlay",
+            "max-w-80 origin-(--transform-origin) rounded-sm px-3 py-1.5 type-footnote font-medium shadow-overlay",
             "transition-[opacity,transform] duration-[var(--dur-base)] ease-standard data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0",
             tone === "dark"
               ? "bg-surface-inverse text-fg-inverse"

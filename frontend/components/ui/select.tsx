@@ -8,9 +8,10 @@ import { cn } from "cn"
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "./input"
 
 /**
- * Select (DS 7.2 + 7.4), dựng trên `@base-ui/react/select`: ô như input, `ChevronDown` 16
- * `icon-subtle` bên phải, mở panel dropdown (bo 8, padding 4, `shadow-overlay`, cao tối đa
- * khoảng 8 mục). Mục cao 32, bo 6; đang chọn `bg-item-selected` + dấu `Check` `icon-brand`.
+ * Select (DS 7.2 + 7.4 bản v3), dựng trên `@base-ui/react/select`: ô viên thuốc như input,
+ * `ChevronDown` 16 `icon-subtle` bên phải, mở panel dropdown (bo 16, padding 6, `shadow-overlay`,
+ * cao tối đa khoảng 8 mục). Mục cao 36, bo 10; đang chọn `bg-item-selected` + dấu `Check`
+ * `icon-brand`.
  * Truyền `items` ({ value, label }[]) cho `Select` để ô hiện nhãn thay vì giá trị thô.
  */
 const Select = SelectPrimitive.Root
@@ -47,7 +48,7 @@ function SelectTrigger({
       className={cn(
         FIELD_CONTROL_CLASS,
         FIELD_SIZE_CLASS[size],
-        "flex cursor-pointer items-center gap-2 pr-2 data-placeholder:text-fg-placeholder data-popup-open:border-line-focus",
+        "flex cursor-pointer items-center gap-2 pr-3.5 data-placeholder:text-fg-placeholder",
         className
       )}
       {...props}
@@ -85,7 +86,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "max-h-[min(272px,var(--available-height))] w-(--anchor-width) min-w-50 origin-(--transform-origin) overflow-y-auto rounded-md border border-line-subtlest bg-surface-overlay p-1 text-fg shadow-overlay outline-none",
+            "max-h-[min(304px,var(--available-height))] w-(--anchor-width) min-w-50 origin-(--transform-origin) overflow-y-auto rounded-md border border-line-subtlest bg-surface-overlay p-1.5 text-fg shadow-overlay outline-none",
             "transition-[opacity,transform] duration-[var(--dur-base)] ease-standard data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0",
             className
           )}
@@ -106,7 +107,7 @@ function SelectLabel({
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
       className={cn(
-        "px-2 pt-2 pb-1 type-footnote font-medium text-fg-subtlest",
+        "px-2.5 pt-2 pb-1 type-footnote font-semibold text-fg-subtlest",
         className
       )}
       {...props}
@@ -123,7 +124,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "flex min-h-8 cursor-pointer items-center gap-2 rounded-sm px-2 type-body text-fg outline-none select-none",
+        "flex min-h-9 cursor-pointer items-center gap-2 rounded-sm px-2.5 type-body text-fg outline-none select-none",
         "data-highlighted:bg-item-hover data-selected:bg-item-selected data-selected:font-medium data-selected:data-highlighted:bg-item-selected-hover",
         "data-disabled:cursor-not-allowed data-disabled:text-fg-disabled",
         className
@@ -147,7 +148,7 @@ function SelectSeparator({
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("-mx-1 my-1 h-px bg-line-subtlest", className)}
+      className={cn("-mx-1.5 my-1.5 h-px bg-line-subtlest", className)}
       {...props}
     />
   )

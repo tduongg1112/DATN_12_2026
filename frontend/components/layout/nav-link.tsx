@@ -7,10 +7,21 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils"
 
 /**
- * Mục điều hướng trên nền tối của sidebar (DS2-02, quy cách ở docs/ui_v2_migration.md 1.3):
- * cao 40, bo 8, icon 20 + chữ `type-body font-medium`. Nghỉ `text-fg-inverse-subtle`; hover
- * nền `surface-inverse-hover`; đang chọn nền `surface-inverse-hover`, chữ `text-fg-inverse`,
- * icon olive-400 (`text-highlight`); focus `ring-focus-inverse`.
+ * Lớp chung cho một hàng trong sidebar trắng của v3 (DS3-05): viên thuốc cao 44, icon 20 + chữ
+ * `type-body font-semibold text-fg-subtle`; hover nền `bg-item-hover`, chữ `text-fg`; focus
+ * `ring-focus-brand`. Thu gọn: ô tròn 44, chỉ icon.
+ */
+export function sidebarRowClass(collapsed: boolean) {
+  return cn(
+    "group/nav relative flex h-11 min-w-0 cursor-pointer items-center gap-3 rounded-full type-body font-semibold text-fg-subtle outline-none",
+    "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover hover:text-fg focus-visible:ring-focus-brand",
+    collapsed ? "w-11 justify-center px-0" : "px-3.5"
+  )
+}
+
+/**
+ * Mục điều hướng của sidebar (DS 6.4 bản v3, DS3-05). Đang chọn: viên thuốc nền
+ * `surface-inverse`, chữ `text-fg-inverse`, icon màu accent (`text-highlight`).
  * Thu gọn: chỉ icon, tên vẫn đọc được bằng trình đọc màn hình và hiện trong tooltip bên phải.
  */
 export function SidebarLink({
@@ -31,9 +42,8 @@ export function SidebarLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group/nav relative flex h-10 min-w-0 items-center gap-3 rounded-md px-2.5 type-body font-medium text-fg-inverse-subtle outline-none",
-        "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse",
-        "aria-[current=page]:bg-surface-inverse-hover aria-[current=page]:text-fg-inverse"
+        sidebarRowClass(collapsed),
+        "aria-[current=page]:bg-surface-inverse aria-[current=page]:text-fg-inverse aria-[current=page]:hover:bg-surface-inverse-hover"
       )}
     />
   )
@@ -51,7 +61,3 @@ export function SidebarLink({
     </Tooltip>
   )
 }
-
-/** Lớp cho icon button đặt trên nền tối (thanh trên mobile). */
-export const INVERSE_ICON_BUTTON =
-  "text-icon-inverse hover:bg-surface-inverse-hover active:bg-surface-inverse-hover focus-visible:ring-focus-inverse"

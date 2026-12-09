@@ -8,8 +8,8 @@ import { I18N_TEXT } from "@/lib/i18n/common-text"
  * Web app manifest cho bản app PWA (TD-02 chốt PWA, docs/mobile_app_plan.md M1). Trình duyệt
  * cho cài lên màn hình chính khi có manifest này và trang chạy HTTPS (Next 16
  * `02-guides/progressive-web-apps.md`). Route tĩnh: không đọc request, dùng được với bản tĩnh.
- * - `theme_color` trùng `viewport.themeColor` (#282828, thanh trên tối); `background_color` là
- *   nền trang dưới 768 (#F7F7F7, `styles/mobile.css`) để màn chờ khi mở app cùng màu với app.
+ * - `theme_color` trùng `viewport.themeColor` và `background_color` là nền trang (#E9EBDD,
+ *   `--surface-canvas` của v3) để thanh trạng thái và màn chờ khi mở app cùng màu với app.
  * - Icon sinh từ `LogoGlyph` (`components/ds/logo.tsx`) trên nền `bg-highlight`; bản `maskable`
  *   để hình trong vùng an toàn khi Android cắt theo hình của máy.
  */
@@ -23,8 +23,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#F7F7F7",
-    theme_color: "#282828",
+    background_color: "#E9EBDD",
+    theme_color: "#E9EBDD",
     icons: [
       {
         src: "/icons/icon-192.png",

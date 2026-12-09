@@ -73,7 +73,7 @@ export function PhotoSource({
         </StepLayout>
       </Card>
 
-      <div className="grid gap-3 md:hidden">
+      <div data-on="canvas" className="grid gap-3 md:hidden">
         <Button size="lg" onClick={onOpenCamera} disabled={busy}>
           <Camera aria-hidden />
           {T.TAKE_PHOTO}

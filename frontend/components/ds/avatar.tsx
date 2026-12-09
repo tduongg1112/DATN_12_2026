@@ -2,7 +2,7 @@ import { UserRound } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-type AvatarPx = 24 | 32 | 40 | 48
+type AvatarPx = 24 | 32 | 36 | 40 | 48
 
 interface AvatarProps {
   src?: string | null
@@ -16,6 +16,7 @@ interface AvatarProps {
 const SIZE_CLASS: Record<AvatarPx, { box: string; text: string; icon: string }> = {
   24: { box: "size-6", text: "type-footnote", icon: "size-4" },
   32: { box: "size-8", text: "type-body", icon: "size-4" },
+  36: { box: "size-9", text: "type-body", icon: "size-4.5" },
   40: { box: "size-10", text: "type-body", icon: "size-5" },
   48: { box: "size-12", text: "type-title", icon: "size-6" },
 }
@@ -33,10 +34,9 @@ function initialOf(name: string): string {
 
 /**
  * Ảnh đại diện tròn (DS 7.18). Chưa có ảnh: chữ cái đầu của tên (tên gọi tiếng Việt nằm cuối)
- * `font-medium`, chữ trắng trên nền tối. Dùng thẻ `img` vì ảnh đến từ URL do API trả, không
+ * `font-semibold`, chữ trắng trên nền tối. Dùng thẻ `img` vì ảnh đến từ URL do API trả, không
  * qua bộ tối ưu ảnh của Next (fe-coding-rules mục 3, TD-02).
- * DS ghi nền gray-600; chưa có token Semantic cho nền này nên dùng `surface-inverse-hover`
- * (gray-700), ghi ở docs/ui_v2_migration.md.
+ * Nền `surface-inverse-hover` (stone-700).
  */
 export function Avatar({ src, name, size = 40, className }: AvatarProps) {
   const { box, text, icon } = SIZE_CLASS[size]
@@ -54,7 +54,7 @@ export function Avatar({ src, name, size = 40, className }: AvatarProps) {
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-surface-inverse-hover font-medium text-fg-inverse select-none",
+        "grid shrink-0 place-items-center rounded-full bg-surface-inverse-hover font-semibold text-fg-inverse select-none",
         box,
         text,
         className

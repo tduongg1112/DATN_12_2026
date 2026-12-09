@@ -10,9 +10,10 @@ import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
  * Modal (DS 7.11), dựng trên `@base-ui/react/dialog`.
- * - Từ 768: hộp giữa màn, bo 16, padding 24, các khối cách 24. `size`: `form` 520 (nhập
+ * - Từ 768: hộp giữa màn, bo 28, padding 28, các khối cách 24. `size`: `form` 520 (nhập
  *   liệu), `content` 880 (nội dung), `alert` 440 (xác nhận, xem `alert-dialog.tsx`).
- * - Dưới 768: sheet rộng hết, bo 16 ở 2 góc trên, padding 16 + safe-area, có thanh nắm.
+ * - Dưới 768: sheet đáy rộng hết, bo 28 ở 2 góc trên, padding 20 + safe-area, có thanh nắm
+ *   (bản v3, DS3-10).
  * - Nền mờ `overlay-backdrop`; mở thì focus vào phần tử đầu, Esc trả focus (base-ui).
  */
 export const OVERLAY_CLASS = cn(
@@ -32,19 +33,19 @@ export type PopupSize = keyof typeof POPUP_SIZE
 export function popupClass(size: PopupSize) {
   return cn(
     "fixed z-[var(--z-modal)] grid gap-6 bg-surface-overlay text-fg shadow-overlay outline-none",
-    // Mobile: sheet đáy, bo trên 32, padding 20 (bộ mobile `05` mục Phản hồi, DS2-33)
+    // Dưới 768: sheet đáy, bo trên 28, padding 20
     "inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-(--radius-m-card) p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))]",
     "transition-[translate,opacity,scale] duration-[var(--dur-slow)] ease-standard",
     "data-ending-style:translate-y-full data-starting-style:translate-y-full",
     // Từ 768: hộp giữa màn
-    "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[calc(100dvh-48px)] md:-translate-1/2 md:rounded-2xl md:p-6",
+    "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[calc(100dvh-48px)] md:-translate-1/2 md:rounded-2xl md:p-7",
     "md:data-starting-style:-translate-y-1/2 md:data-starting-style:scale-98 md:data-starting-style:opacity-0",
     "md:data-ending-style:-translate-y-1/2 md:data-ending-style:scale-98 md:data-ending-style:opacity-0",
     POPUP_SIZE[size]
   )
 }
 
-/** Thanh nắm của sheet mobile: 84 × 5 như tay nắm `notch` của bộ mobile (03, DS2-33). */
+/** Thanh nắm của sheet dưới 768: 40 × 4, `bg-line`. */
 export function SheetHandle() {
   return (
     <div
@@ -96,7 +97,7 @@ function DialogContent({
               <Button
                 variant="text"
                 size="icon"
-                className="absolute top-3 right-3 md:top-5 md:right-5"
+                className="absolute top-3 right-3 md:top-5.5 md:right-5.5"
               />
             }
             aria-label={closeLabel ?? ui.CLOSE}
@@ -109,12 +110,12 @@ function DialogContent({
   )
 }
 
-/** Header: tiêu đề `type-title` + mô tả một câu. Không kẻ viền dưới. */
+/** Header: tiêu đề `type-section` + mô tả một câu. Không kẻ viền dưới. */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("grid gap-1 pr-10", className)}
+      className={cn("grid gap-1.5 pr-10", className)}
       {...props}
     />
   )
@@ -138,7 +139,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("m-0 type-title text-fg", className)}
+      className={cn("m-0 type-section text-fg-strong", className)}
       {...props}
     />
   )

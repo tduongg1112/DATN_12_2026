@@ -228,7 +228,10 @@ export function LibraryListView() {
     <div className="grid grid-cols-1 gap-4 lg:gap-6">
       {/* Toolbar (DS 7.2, 7.7): ô tìm rộng 320 (mobile rộng hết), lọc loại cây bằng chip
        * "Tất cả" + chip sổ "Chọn loại cây" (DS2-19). */}
-      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4">
+      <div
+        data-on="canvas"
+        className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4"
+      >
         <SearchField
           value={text}
           onChange={handleTextChange}

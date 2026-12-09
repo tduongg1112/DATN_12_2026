@@ -23,12 +23,12 @@ function CurrentFlag({ flag }: { flag: "vn" | "gb" }) {
   return flag === "vn" ? <FlagVN /> : <FlagGB />
 }
 
-/** T1 (thanh trên vùng nội dung, ≥ 768) và T3 (màn đăng nhập, đăng ký): Tertiary Gray M. */
+/** T1 (hàng tiêu đề trang, ≥ 768; v3) và T3 (màn đăng nhập, đăng ký): Secondary Gray M, nền trắng trên nền trang. */
 export function LanguageToggle({ className }: { className?: string }) {
   const { LANGUAGE } = useText(I18N_TEXT)
   const button = (
     <Button
-      variant="tertiary-gray"
+      variant="secondary-gray"
       className={className}
       aria-label={`${LANGUAGE.code}, ${LANGUAGE.hint}`}
       onClick={() => setLocale(LANGUAGE.target)}

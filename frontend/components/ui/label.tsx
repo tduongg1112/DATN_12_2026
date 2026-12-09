@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 /**
- * Nhãn trường (DS 7.2): `type-body font-medium text-fg-subtle`. Trường bắt buộc có dấu
+ * Nhãn trường (DS 7.2 bản v3): `type-footnote font-semibold text-fg-control`. Trường bắt buộc có dấu
  * `*` màu `text-fg-danger` sau nhãn (dấu chỉ để nhìn, nơi dùng đặt `required` trên ô).
  */
 function Label({
@@ -15,7 +15,7 @@ function Label({
     <label
       data-slot="label"
       className={cn(
-        "inline-flex items-center gap-1 type-body font-medium text-fg-subtle select-none",
+        "inline-flex items-center gap-1 type-footnote font-semibold text-fg-control select-none",
         className
       )}
       {...props}

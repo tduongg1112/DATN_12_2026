@@ -1,105 +1,41 @@
-/* Bộ mobile (homai v1) dưới 768 px: "lớp da" đặt trên design system web v2.1.
-   Quyết định: DS2-33 (thay DS2-29, Dương chốt 02/12), kế hoạch ở docs/mobile_app_plan.md.
-   Nguồn giá trị: design_system/mobile/code/tokens.css, components.css, 03-shape-space-depth.md,
-   07-motion-states.md.
-
-   Không chép tokens.css của homai: hai bộ có token trùng tên mà khác giá trị. File này chỉ
-   1. khai báo token riêng của bộ mobile (tên có `-m-`), component dùng qua lớp `max-md:`,
-      vd `max-md:rounded-(--radius-m-card)`;
-   2. dưới 768 ghi đè vài token ngữ nghĩa của DS web (tông, chiều sâu, chuyển động);
-   3. khai báo hai dấu ấn khớp nối card: `seam-before` và `card-notch`.
-   Điều kiện `width < 48rem` trùng với lớp `max-md:` của Tailwind. Từ 768 trở lên file này
-   không đổi gì. */
+/* Phần dưới 768 px của design system web v3 "Mầm" (DS3-10, thay DS2-33).
+   V1 (10/12): bỏ lớp da homai (seam, notch, nền sage, nút cao 52). Dưới 768 giao diện dùng cùng
+   token với bản rộng; file này chỉ còn
+   1. token riêng cho màn chạm (tên có `-m-`), component dùng qua lớp `max-md:`;
+   2. vài token ngữ nghĩa ghi đè dưới 768 (chuyển động).
+   Các tên cũ (`--seam-h`, `--surface-hero`, lớp `seam-before`, `card-notch`) còn được vài màn gọi
+   tới: giữ tên với giá trị trung tính để không vỡ, gỡ dần theo từng feature ở V2 rồi xoá ở V3.
+   Điều kiện `width < 48rem` trùng với lớp `max-md:` của Tailwind. */
 :root {
-  /* ── 1. Token riêng của bộ mobile ── */
-  --sage-200: #E1E3D7;               /* [REF] nền màn hình trung tâm (trang chủ) */
-  --surface-hero: var(--sage-200);
+  --size-m-control: 48px;            /* nút chính, ô nhập trên màn chạm */
+  --size-m-control-sm: 44px;         /* nút tròn, ngưỡng vùng chạm */
+  --size-m-chip: 40px;
+  --size-m-dock: 64px;               /* chiều cao dock */
+  --size-m-dock-btn: 48px;           /* nút trong dock */
 
-  --size-m-control: 52px;            /* --ctl-md: nút, ô nhập */
-  --size-m-control-sm: 44px;         /* --ctl-sm: nút tròn, ngưỡng vùng chạm */
-  --size-m-chip: 46px;               /* --chip-h */
-  --size-m-dock-btn: 54px;           /* --dock-btn */
+  --radius-m-card: var(--radius-xl-v);
+  --radius-m-inner: var(--radius-inner-v);
+  --radius-m-thumb: var(--radius-md-v);
 
-  --radius-m-card: 32px;             /* --r-xl: card, ảnh lớn, bottom sheet */
-  --radius-m-inner: 24px;            /* --r-lg: khối lồng trong card, ô nhiều dòng, toast */
-  --radius-m-thumb: 16px;            /* --r-md: ảnh nhỏ */
+  --notch-handle-w: 40px;            /* thanh nắm của bottom sheet */
+  --notch-handle-h: 4px;
 
-  /* Khớp nối card (03) */
-  --seam-h: 8px;                     /* khe giữa hai card xếp dọc */
-  --seam-neck: 130px;                /* cổ nối ở giữa khe */
-  --notch-w: 120px;                  /* vết lõm ở mép trên card đầu cụm */
-  --notch-h: 10px;
-  --notch-handle-w: 84px;            /* thanh nắm trong vết lõm, cũng là thanh nắm của sheet */
-  --notch-handle-h: 5px;
+  /* Tên cũ, giá trị trung tính (xoá ở V3). */
+  --surface-hero: var(--surface-canvas);
+  --seam-h: 12px;
 }
 
 @media (width < 48rem) {
   :root {
-    /* ── 2. Ghi đè token ngữ nghĩa của DS web ── */
-    --surface-canvas: var(--gray-75);          /* Gray Whisper #F7F7F7 (--bg-page) */
-    --border-card: transparent;                /* card không viền (03) */
-    --elevation-card: 0 0 #0000;               /* card không bóng: chiều sâu bằng lớp tông (03) */
-
-    --dur-fast: 150ms;                         /* 07 */
+    --space-card: 20px;
+    --dur-fast: 150ms;
     --dur-base: 240ms;
     --dur-slow: 400ms;
     --easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-
-  /* ── 3. Khớp nối card (03, dấu ấn 3) ──
-     Khối chứa các card xếp dọc đặt khoảng cách hàng `--seam-h` (`max-md:gap-(--seam-h)`).
-
-     `seam-before`: gắn vào card (hoặc ô lưới bọc card) cần nối với card ngay phía trên. Vẽ cổ
-     nối trắng rộng `--seam-neck` trong khe, hai bên khoét nửa vòng tròn nên cổ loe vào hai card
-     như bản homai. Khoét bằng `mask` nên không cần biết màu nền phía sau. */
-  .seam-before { position: relative; }
-  .seam-before::before {
-    content: "";
-    position: absolute;
-    top: calc(-1 * var(--seam-h));
-    left: 50%;
-    width: calc(var(--seam-neck) + var(--seam-h));
-    height: var(--seam-h);
-    transform: translateX(-50%);
-    background: var(--surface-default);
-    -webkit-mask:
-      radial-gradient(circle at 0 50%, #0000 calc(var(--seam-h) / 2), #000 calc(var(--seam-h) / 2 + 0.5px)) left / 51% 100% no-repeat,
-      radial-gradient(circle at 100% 50%, #0000 calc(var(--seam-h) / 2), #000 calc(var(--seam-h) / 2 + 0.5px)) right / 51% 100% no-repeat;
-            mask:
-      radial-gradient(circle at 0 50%, #0000 calc(var(--seam-h) / 2), #000 calc(var(--seam-h) / 2 + 0.5px)) left / 51% 100% no-repeat,
-      radial-gradient(circle at 100% 50%, #0000 calc(var(--seam-h) / 2), #000 calc(var(--seam-h) / 2 + 0.5px)) right / 51% 100% no-repeat;
-  }
-
-  /* `card-notch`: card đầu cụm. Mép trên lõm xuống, thanh trắng nổi trong vết lõm như tay nắm
-     ngăn kéo. Vết lõm tô bằng màu nền phía sau: `--seam-bg`, mặc định nền trang. Chép từ
-     `.card--notch` của design_system/mobile/code/components.css. */
-  .card-notch { position: relative; }
-  .card-notch::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 50%;
-    width: var(--notch-w);
-    height: calc(var(--notch-h) + 1px);
-    transform: translateX(-50%);
-    background: var(--seam-bg, var(--surface-canvas));
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 11' preserveAspectRatio='none'%3E%3Cpath d='M0 0C9 0 11 2 14 5.5 17 9 19.5 11 25 11H95C100.5 11 103 9 106 5.5 109 2 111 0 120 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 11' preserveAspectRatio='none'%3E%3Cpath d='M0 0C9 0 11 2 14 5.5 17 9 19.5 11 25 11H95C100.5 11 103 9 106 5.5 109 2 111 0 120 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  }
-  .card-notch::after {
-    content: "";
-    position: absolute;
-    top: -2px;
-    left: 50%;
-    width: var(--notch-handle-w);
-    height: var(--notch-handle-h);
-    transform: translateX(-50%);
-    border-radius: 9999px;
-    background: var(--surface-default);
-  }
 }
 
-/* Đặt sau khối trên, nếu không thời lượng của bộ mobile thắng giá trị 0 của tokens.css. */
+/* Đặt sau khối trên, nếu không thời lượng dưới 768 thắng giá trị 0 của tokens.css. */
 @media (width < 48rem) and (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
 }

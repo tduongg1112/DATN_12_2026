@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Label } from "./label"
 
 /**
- * Cấu tạo một trường (DS 7.2): nhãn → cách 4 → ô nhập → cách 4 → dòng gợi ý hoặc lỗi
+ * Cấu tạo một trường (DS 7.2 bản v3): nhãn → cách 6 → ô nhập → cách 6 → dòng gợi ý hoặc lỗi
  * `type-footnote`. Dựng gọn từ `field` của shadcn (base-nova), chỉ giữ phần DS cần.
  */
 function Field({
@@ -17,7 +17,7 @@ function Field({
       role="group"
       data-slot="field"
       data-invalid={invalid || undefined}
-      className={cn("grid min-w-0 gap-1", className)}
+      className={cn("grid min-w-0 gap-1.5", className)}
       {...props}
     />
   )

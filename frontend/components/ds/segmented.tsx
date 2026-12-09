@@ -10,13 +10,13 @@ export interface SegmentOption<T> {
 }
 
 /**
- * Segmented (DS 7.7): 2–4 lựa chọn loại trừ nhau. Rãnh `bg-neutral`, bo 8, padding 2;
- * mục cao 28, bo 6, chữ `text-fg-subtle font-medium`; mục đang chọn nền trắng, chữ
- * `text-fg`, `shadow-btn`. `role="radiogroup"`, phím mũi tên chuyển lựa chọn.
+ * Segmented (DS 7.7 bản v3): 2–4 lựa chọn loại trừ nhau. Rãnh viên thuốc `bg-neutral`, padding
+ * 4; mục viên thuốc cao 32, chữ `text-fg-subtle font-semibold`; mục đang chọn nền trắng, chữ
+ * `text-fg-strong`. `role="radiogroup"`, phím mũi tên chuyển lựa chọn.
  * `disabled`: khoá cả nhóm (vd dashboard đang tải lại khi đổi khoảng thời gian), lựa chọn
  * đang chọn vẫn hiện là đang chọn. Dùng `aria-disabled` và bỏ qua thao tác thay cho thuộc
  * tính `disabled`, để nút đang focus không mất focus bàn phím. Thêm ở `dashboard` (30/11).
- * Dưới 768 (bộ mobile, DS2-33): rãnh và mục bo tròn hẳn, mục cao 44 (vùng chạm), rãnh padding 4.
+ * Dưới 768: mục cao 44 (vùng chạm).
  */
 export function Segmented<T extends string | number>({
   options,
@@ -53,7 +53,7 @@ export function Segmented<T extends string | number>({
       aria-label={label}
       aria-disabled={disabled || undefined}
       className={cn(
-        "inline-flex w-fit max-w-full [scrollbar-width:none] items-center gap-0.5 justify-self-start overflow-x-auto rounded-md bg-neutral p-0.5 max-md:rounded-full max-md:p-1",
+        "inline-flex w-fit max-w-full [scrollbar-width:none] items-center gap-0.5 justify-self-start overflow-x-auto rounded-full bg-neutral p-1",
         className
       )}
       onKeyDown={(e) => {
@@ -83,9 +83,9 @@ export function Segmented<T extends string | number>({
               if (!disabled) onChange(option.value)
             }}
             className={cn(
-              "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-sm px-3 type-body font-medium whitespace-nowrap text-fg-subtle outline-none max-md:h-(--size-m-control-sm) max-md:rounded-full max-md:px-4",
+              "inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 type-body font-semibold whitespace-nowrap text-fg-subtle outline-none max-md:h-(--size-m-control-sm) max-md:px-4",
               "transition-[background-color,color,box-shadow] duration-[var(--dur-fast)] ease-standard hover:text-fg focus-visible:ring-focus-neutral",
-              "aria-checked:bg-surface aria-checked:text-fg aria-checked:shadow-btn",
+              "aria-checked:bg-surface aria-checked:text-fg-strong",
               disabled &&
                 "cursor-not-allowed hover:text-fg-subtle aria-checked:hover:text-fg"
             )}

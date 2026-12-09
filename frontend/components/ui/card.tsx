@@ -2,16 +2,17 @@ import * as React from "react"
 import { cn } from "cn"
 
 /**
- * Card (DS 7.8 bản 2.1): nền `surface`, viền `border-line-card`, bo 12, padding 24 (mobile 16),
- * bóng rất nhẹ `shadow-card` ở trạng thái nghỉ (DS2-23). Header cách thân 16, footer cách
- * thân 24 (căn phải, không kẻ viền).
+ * Card (DS 7.8 bản v3, DS3-04): nền `surface` trên nền trang `canvas`, **không viền, không
+ * bóng**, bo 28, padding 28 (dưới 768 là 20) qua token `--space-card`. Khu quản trị (DS3-09) tự
+ * đổi sang bo 20, padding 24, viền mảnh nhờ token ghi đè ở `[data-area="admin"]`
+ * (`styles/tokens.css`). Vẫn giữ lớp `border border-line-card` để hai khu dùng chung component.
+ * Card lồng trong card tự thành khối chìm (`surface-sunken`, bo 20) để còn tách lớp.
+ * Header cách thân 16, footer cách thân 24 (căn phải, không kẻ viền).
  * - `interactive`: cả card là link hoặc nút; hover đổi sang `shadow-raised`, viền `border-line-strong`.
  * - `selected`: viền `border-line-selected`, nền `bg-brand-subtlest`.
  * - `highlight="ring"`: card nổi bật kiểu B (bước đang cần làm): viền 1.5 px
  *   `border-line-chip-selected` cộng vòng `shadow-card-highlight`. Kiểu A (dải đầu theo tone)
  *   dùng `CardBand` làm phần tử đầu tiên của card. Mỗi màn tối đa một card nổi bật.
- * - Dưới 768 theo bộ mobile (DS2-33; `design_system/mobile/05` mục Card): bo 32, padding 20;
- *   không viền, không bóng nhờ token `--border-card`, `--elevation-card` (`styles/mobile.css`).
  */
 function Card({
   className,
@@ -31,7 +32,9 @@ function Card({
       data-selected={selected || undefined}
       data-highlight={highlight}
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-line-card bg-surface p-5 text-fg shadow-card max-md:rounded-(--radius-m-card) md:p-6",
+        "flex flex-col gap-4 rounded-xl border border-line-card bg-surface p-(--space-card) text-fg shadow-card",
+        // Card lồng trong card: khối chìm bo 20 (DS 7.8 bản v3), vì card không còn viền để tách.
+        "in-data-[slot=card]:rounded-lg in-data-[slot=card]:border-transparent in-data-[slot=card]:bg-surface-sunken",
         interactive &&
           "cursor-pointer transition-[box-shadow,border-color] duration-[var(--dur-fast)] ease-standard outline-none hover:border-line-strong hover:shadow-raised focus-visible:ring-focus-brand",
         selected && "border-line-selected bg-brand-subtlest",
@@ -76,7 +79,7 @@ function CardBand({
     <div
       data-slot="card-band"
       className={cn(
-        "-mx-5 -mt-5 flex min-h-12 items-center gap-2 rounded-t-[calc(var(--radius-xl)-1px)] border-b border-line-subtlest px-5 max-md:rounded-t-[calc(var(--radius-m-card)-1px)] md:-mx-6 md:-mt-6 md:px-6",
+        "-mx-(--space-card) -mt-(--space-card) flex min-h-12 items-center gap-2 rounded-t-[calc(var(--radius-xl-v)-1px)] border-b border-line-subtlest px-(--space-card)",
         "[&_svg]:size-5 [&_svg]:shrink-0",
         BAND_TONE[tone],
         className

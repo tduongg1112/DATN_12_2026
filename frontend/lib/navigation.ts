@@ -19,6 +19,11 @@ export interface NavItem {
   href: string
   label: string
   icon: LucideIcon
+  /**
+   * Nhãn ngắn hiện cạnh icon của mục đang chọn trên dock dưới 768 (DS3-10). Là phần đầu của
+   * `label` để tên nhìn thấy nằm trong tên trợ năng (WCAG 2.5.3). Bỏ trống thì dùng `label`.
+   */
+  shortLabel?: string
   /** true: chỉ đánh dấu đang chọn khi trùng đường dẫn tuyệt đối. */
   exact?: boolean
   /** Tiền tố đường dẫn khác cũng tính là đang chọn (vd trang thêm/sửa của mục). */
@@ -52,15 +57,18 @@ export const ROUTES = {
 
 /*
  * Nhãn điều hướng, hai bản vi/en (P4 song ngữ). Bản tiếng Việt giữ nguyên chữ cũ: tên mục theo
- * dock và C4; nhóm "Danh mục" và ba mục con theo DS2-12 (trùng `CATALOG_TEXT`, giữ riêng ở đây để
+ * dock và C4; nhãn ngắn `*_SHORT` (v3, DS3-10) là phần đầu của tên mục, chỉ hiện trên dock; nhóm "Danh mục" và ba mục con theo DS2-12 (trùng `CATALOG_TEXT`, giữ riêng ở đây để
  * điều hướng không phụ thuộc file chữ của feature `catalog`).
  */
 const navVi = {
   HOME: "Trang chủ",
   DIAGNOSE: "Chẩn đoán",
   HISTORY: "Lịch sử tra cứu",
+  HISTORY_SHORT: "Lịch sử",
   PLANTS: "Cây trồng của tôi",
+  PLANTS_SHORT: "Cây trồng",
   LIBRARY: "Bệnh cây hay gặp",
+  LIBRARY_SHORT: "Bệnh cây",
   DASHBOARD: "Dashboard",
   CATALOG_GROUP: "Danh mục",
   CATALOG_DISEASES: "Danh mục bệnh",
@@ -74,8 +82,11 @@ const navEn: typeof navVi = {
   HOME: "Home",
   DIAGNOSE: "Diagnose",
   HISTORY: "Diagnosis history",
+  HISTORY_SHORT: "History",
   PLANTS: "My plants",
+  PLANTS_SHORT: "Plants",
   LIBRARY: "Common plant diseases",
+  LIBRARY_SHORT: "Diseases",
   DASHBOARD: "Dashboard",
   CATALOG_GROUP: "Catalog",
   CATALOG_DISEASES: "Disease catalog",
@@ -92,9 +103,24 @@ function userNav(t: NavText): NavItem[] {
   return [
     { href: ROUTES.home, label: t.HOME, icon: House, exact: true },
     { href: ROUTES.diagnose, label: t.DIAGNOSE, icon: Camera },
-    { href: ROUTES.history, label: t.HISTORY, icon: History },
-    { href: ROUTES.plants, label: t.PLANTS, icon: Sprout },
-    { href: ROUTES.library, label: t.LIBRARY, icon: BookOpen },
+    {
+      href: ROUTES.history,
+      label: t.HISTORY,
+      shortLabel: t.HISTORY_SHORT,
+      icon: History,
+    },
+    {
+      href: ROUTES.plants,
+      label: t.PLANTS,
+      shortLabel: t.PLANTS_SHORT,
+      icon: Sprout,
+    },
+    {
+      href: ROUTES.library,
+      label: t.LIBRARY,
+      shortLabel: t.LIBRARY_SHORT,
+      icon: BookOpen,
+    },
   ]
 }
 

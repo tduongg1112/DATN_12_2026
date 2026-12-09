@@ -126,8 +126,7 @@ import {
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { ContentBar } from "@/components/layout/content-bar"
-import { PageBreadcrumbProvider } from "@/components/layout/page-breadcrumb"
+import { LanguageToggle } from "@/components/layout/language-toggle"
 import type { HealthStatus as HealthStatusValue } from "@/lib/types/domain"
 
 /*
@@ -572,30 +571,24 @@ export default function DesignCheckPage() {
           </Card>
         </Section>
 
-        <Section id="layout" title="Thanh trên, page header" ds="6.5, 7.18">
+        <Section id="layout" title="Page header (v3: không còn thanh trên)" ds="6.5 · DS3-05">
           <Card className="block overflow-hidden p-0 md:p-0">
-            {/* Thanh trên thật (bỏ sticky để xem tĩnh); breadcrumb qua provider như khung. */}
-            <PageBreadcrumbProvider
-              items={[
-                { label: "Lịch sử tra cứu", href: "/dev/design-check#layout" },
-                { label: "Chi tiết tra cứu" },
-              ]}
-            >
-              <ContentBar area="admin" unreadCount={0} className="static md:block" />
-            </PageBreadcrumbProvider>
+            {/* v3 (DS3-05): không còn thanh trên; đổi ngôn ngữ và chuông nằm ở hàng tiêu đề trang. */}
             <div className="grid gap-8 bg-canvas px-6 pt-8 pb-6">
               <PageHeader
                 className="mb-0 md:mb-0"
                 title="Chi tiết tra cứu"
-                description="Màn chi tiết: có nút quay lại 40, không có nút ở page header (DS2-24)."
+                description="Màn chi tiết: nút quay lại tròn trắng 40; tiện ích của khung (đổi ngôn ngữ, chuông) ở bên phải."
                 backHref="/dev"
+                utilities={<LanguageToggle />}
               />
               <PageHeader
                 className="mb-0 md:mb-0"
                 title="Cây trồng của tôi"
-                description="Màn danh sách: một Primary L bên phải, căn giữa theo chiều dọc."
+                description="Màn danh sách: một Primary M bên phải, căn giữa theo chiều dọc."
+                utilities={<LanguageToggle />}
                 actions={
-                  <Button size="lg">
+                  <Button>
                     <Plus aria-hidden />
                     Thêm cây
                   </Button>
@@ -604,7 +597,7 @@ export default function DesignCheckPage() {
             </div>
           </Card>
           <p className="m-0 type-body text-fg-subtle">
-            Thanh trên trong khung thật: <a className="text-fg-brand" href="/dev/shells/user">/dev/shells/user</a>,{" "}
+            Khung thật (sidebar trắng nổi, menu tài khoản ở đáy sidebar): <a className="text-fg-brand" href="/dev/shells/user">/dev/shells/user</a>,{" "}
             <a className="text-fg-brand" href="/dev/shells/admin">/dev/shells/admin</a>.
           </p>
         </Section>

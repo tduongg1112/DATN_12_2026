@@ -9,14 +9,30 @@ import { cn } from "@/lib/utils"
 import { IconButton } from "./icon-button"
 import { UI_TEXT, useText } from "@/lib/i18n"
 
+/**
+ * Chỗ nối giữa khung trang và page header (v3, DS3-05). Khung trang (`AppFrame`) đưa vào đây các
+ * tiện ích của khung (đổi ngôn ngữ, chuông); mọi `PageHeader` nằm trong khung tự vẽ chúng ở bên
+ * phải, kể cả page header do view tự vẽ. Page header có nội dung thì `register()` để khung biết
+ * không cần vẽ hàng tiện ích dự phòng (trang không có tiêu đề, vd trang chủ).
+ */
+export interface PageHeaderSlot {
+  utilities: React.ReactNode
+  /** Báo có một page header đang hiện; trả về hàm huỷ. */
+  register: () => () => void
+}
+
+export const PageHeaderSlotContext = React.createContext<PageHeaderSlot | null>(
+  null
+)
+
 function HistoryBackButton({ fallback }: { fallback: string }) {
   const ui = useText(UI_TEXT)
   const goBack = useBackNavigation(fallback)
   return (
     <IconButton
       label={ui.BACK}
-      variant="tertiary-gray"
-      size="icon-lg"
+      variant="secondary-gray"
+      className="text-icon"
       onClick={goBack}
     >
       <ArrowLeft aria-hidden />
@@ -25,13 +41,17 @@ function HistoryBackButton({ fallback }: { fallback: string }) {
 }
 
 /**
- * Page header (DS 6.5 bản 2.1): cách thanh trên 32 (padding của khung), cách khối đầu tiên 24.
- * - Trái: nút quay lại 40 × 40 (Tertiary Gray, chỉ ở màn chi tiết), tiêu đề L1
- *   `type-page-title`, mô tả `type-body text-fg-subtle` (tuỳ chọn). Breadcrumb nằm ở thanh
- *   trên (prop `breadcrumb` của shell), không ở đây.
- * - Phải: nhóm hành động cách nhau 8, căn giữa theo chiều dọc với khối tiêu đề; tối đa 1
- *   Primary, ngoài cùng bên phải; nút cỡ L để cao bằng nút quay lại. **Màn chi tiết không đặt
- *   nút ở đây** (DS2-24). Mobile: nhóm hành động xuống dòng dưới tiêu đề.
+ * Page header (DS 6.5 bản v3, DS3-05): hàng đầu của vùng nội dung, nằm thẳng trên nền trang,
+ * cách khối đầu tiên 24.
+ * - Trái: nút quay lại tròn trắng 40 (chỉ ở màn chi tiết), tiêu đề L1 `type-page-title`, mô tả
+ *   `type-body text-fg-subtle` (tuỳ chọn).
+ * - Phải: nhóm hành động cách nhau 8, tối đa 1 Primary; rồi tới tiện ích của khung (đổi ngôn
+ *   ngữ, chuông; chỉ hiện từ 768, lấy từ `PageHeaderSlotContext` vì v3 bỏ thanh trên 64; prop
+ *   `utilities` chỉ để trang dev vẽ mẫu). Dưới 768 nhóm hành động xuống dòng dưới tiêu đề, tiện
+ *   ích nằm trên thanh trên của mobile.
+ * - Vùng bên phải và nút quay lại có `data-on="canvas"`: nút Secondary Gray và ô nhập trong đó
+ *   dùng nền trắng để tách khỏi nền trang.
+ * Màn chi tiết: nút nào được đặt ở đây theo DS3-07 (`design_system/screens/<feature>.md`).
  * App đóng gói không có nút Back của trình duyệt nên luôn có nút quay lại ở màn chi tiết.
  */
 export function PageHeader({
@@ -40,6 +60,7 @@ export function PageHeader({
   backHref,
   backBehavior = "link",
   actions,
+  utilities: utilitiesProp,
   className,
 }: {
   title?: React.ReactNode
@@ -52,10 +73,21 @@ export function PageHeader({
    */
   backBehavior?: "link" | "history"
   actions?: React.ReactNode
+  /** Ghi đè tiện ích của khung (mặc định lấy từ `PageHeaderSlotContext`), chỉ hiện từ 768. */
+  utilities?: React.ReactNode
   className?: string
 }) {
   const ui = useText(UI_TEXT)
-  if (!title && !backHref && !actions) return null
+  const slot = React.useContext(PageHeaderSlotContext)
+  const utilities = utilitiesProp ?? slot?.utilities
+  const hasContent = Boolean(title || backHref || actions)
+  const register = slot?.register
+  // Chạy trước khi vẽ để hàng tiện ích dự phòng của khung không kịp hiện rồi biến mất.
+  React.useLayoutEffect(() => {
+    if (!hasContent || !register) return
+    return register()
+  }, [hasContent, register])
+  if (!hasContent) return null
 
   let back: React.ReactNode = null
   if (backHref && backBehavior === "history") {
@@ -64,8 +96,8 @@ export function PageHeader({
     back = (
       <IconButton
         label={ui.BACK}
-        variant="tertiary-gray"
-        size="icon-lg"
+        variant="secondary-gray"
+        className="text-icon"
         href={backHref}
       >
         <ArrowLeft aria-hidden />
@@ -77,15 +109,19 @@ export function PageHeader({
     <header
       data-slot="page-header"
       className={cn(
-        "mb-4 flex flex-col gap-4 md:mb-6 md:flex-row md:items-center md:justify-between",
+        "mb-4 flex flex-col gap-4 md:mb-6 md:min-h-10 md:flex-row md:items-center md:justify-between",
         className
       )}
     >
-      <div className="flex min-w-0 items-start gap-4">
-        {back && <div className="shrink-0">{back}</div>}
+      <div className="flex min-w-0 items-start gap-3 md:items-center">
+        {back && (
+          <div data-on="canvas" className="shrink-0">
+            {back}
+          </div>
+        )}
         <div className="grid min-w-0 gap-1">
           {title && (
-            <h1 className="m-0 min-w-0 type-page-title break-words text-fg">
+            <h1 className="m-0 min-w-0 type-page-title break-words text-fg-strong">
               {title}
             </h1>
           )}
@@ -96,9 +132,18 @@ export function PageHeader({
           )}
         </div>
       </div>
-      {actions && (
-        <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end">
+      {(actions || utilities) && (
+        <div
+          data-on="canvas"
+          className={cn(
+            "flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end",
+            !actions && "max-md:hidden"
+          )}
+        >
           {actions}
+          {utilities && (
+            <div className="hidden items-center gap-2 md:flex">{utilities}</div>
+          )}
         </div>
       )}
     </header>

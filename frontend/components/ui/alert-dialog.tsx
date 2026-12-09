@@ -7,8 +7,8 @@ import { cn } from "cn"
 import { OVERLAY_CLASS, popupClass, SheetHandle } from "./dialog"
 
 /**
- * Alert dialog xác nhận (DS 7.11): rộng 440, bo 16, padding 24 (mobile: sheet đáy).
- * Tiêu đề `type-title text-fg-strong`, mô tả `type-body text-fg-subtle`. Footer: Secondary
+ * Alert dialog xác nhận (DS 7.11 bản v3): rộng 440, bo 28, padding 28 (dưới 768: sheet đáy).
+ * Tiêu đề `type-section text-fg-strong`, mô tả `type-body text-fg-subtle`. Footer: Secondary
  * Gray "Huỷ" + Primary hoặc Primary Negative. Không đóng khi bấm nền mờ.
  */
 function AlertDialog(props: AlertDialogPrimitive.Root.Props) {
@@ -75,7 +75,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn("m-0 type-title text-fg-strong", className)}
+      className={cn("m-0 type-section text-fg-strong", className)}
       {...props}
     />
   )

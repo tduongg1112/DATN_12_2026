@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation"
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
 import { LogoMark } from "@/components/ds/logo"
-import { Tag } from "@/components/ds/status-tag"
 import {
   Tooltip,
   TooltipContent,
@@ -22,7 +21,8 @@ import {
 } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 
-import { SidebarLink } from "./nav-link"
+import { SidebarLink, sidebarRowClass } from "./nav-link"
+import { UserMenu } from "./user-menu"
 import { UI_TEXT, useText, type Localized } from "@/lib/i18n"
 
 export type AppArea = "user" | "admin"
@@ -33,27 +33,28 @@ export const NAV_GROUPS: Localized<Record<AppArea, NavGroup[]>> = {
   en: { user: [{ items: USER_NAV.en }], admin: ADMIN_NAV.en },
 }
 
-/** Đầu sidebar: ô logo + tên sản phẩm; khu quản trị thêm tag "Quản trị". */
+/** Đầu sidebar: ô logo tròn + tên sản phẩm; khu quản trị thêm dòng "Quản trị" dưới tên. */
 function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
   const ui = useText(UI_TEXT)
   return (
     <div
       className={cn(
-        // Cao 64, thẳng hàng với thanh trên vùng nội dung (`--size-topbar`, v2.1).
-        "flex h-(--size-topbar) shrink-0 items-center gap-2",
-        collapsed ? "justify-center px-0" : "px-4"
+        "flex h-18 shrink-0 items-center gap-2.5",
+        collapsed ? "justify-center px-0" : "px-5"
       )}
     >
       <LogoMark />
       {!collapsed && (
-        <>
-          <span className="min-w-0 truncate type-title text-fg-inverse">
+        <span className="grid min-w-0">
+          <span className="truncate type-subsection text-fg-strong">
             {PRODUCT_NAME}
           </span>
           {area === "admin" && (
-            <Tag variant="highlight">{ui.SIDEBAR.ADMIN_TAG}</Tag>
+            <span className="truncate type-footnote font-semibold text-fg-brand">
+              {ui.SIDEBAR.ADMIN_TAG}
+            </span>
           )}
-        </>
+        </span>
       )}
       {collapsed && <span className="sr-only">{PRODUCT_NAME}</span>}
     </div>
@@ -76,25 +77,25 @@ export function NavGroups({
       aria-label={
         area === "user" ? ui.SIDEBAR.USER_NAV_LABEL : ui.SIDEBAR.ADMIN_NAV_LABEL
       }
-      className="grid content-start gap-0.5"
+      className="grid content-start justify-items-stretch gap-1"
     >
       {navGroups[area].map((group, index) => (
         <div
           key={group.label ?? index}
           role={group.label ? "group" : undefined}
           aria-label={group.label}
-          className="grid gap-0.5"
+          className="grid gap-1"
         >
           {group.label &&
             (collapsed ? (
               <div
                 aria-hidden
-                className="mx-2.5 my-3 h-px bg-surface-inverse-hover"
+                className="mx-2 my-2 h-px bg-line-subtlest"
               />
             ) : (
               <p
                 aria-hidden
-                className="m-0 px-2.5 pt-4 pb-1 type-footnote font-medium text-fg-inverse-subtle"
+                className="m-0 px-3.5 pt-4 pb-1 type-footnote font-semibold text-fg-subtlest"
               >
                 {group.label}
               </p>
@@ -115,10 +116,7 @@ export function NavGroups({
   )
 }
 
-/**
- * Lối chuyển khu ở cuối sidebar, chỉ ADMIN (OQ-22). Thông báo và menu tài khoản nằm ở góc trên
- * phải vùng nội dung (Dương chốt 26/11), không nằm trong sidebar.
- */
+/** Lối chuyển khu ở cuối sidebar, chỉ ADMIN (OQ-22). */
 export function AreaSwitchLink({
   area,
   collapsed,
@@ -143,9 +141,11 @@ export function AreaSwitchLink({
 }
 
 /**
- * Sidebar trái (DS2-02, quy cách ở docs/ui_v2_migration.md 1.3): nền `surface-inverse`, dính,
- * cao hết màn. Rộng 240 khi mở, 64 khi thu. Gồm logo, điều hướng, lối chuyển khu (ADMIN) và nút
- * thu/mở. Chỉ hiện từ 768; dưới 768 dùng thanh trên + dock.
+ * Sidebar trái của v3 (DS 6.4, DS3-05; thay sidebar nền tối của DS2-02): tấm trắng **nổi** trên
+ * nền trang, cách mép 16, bo như card (28; khu quản trị 20), dính và cao hết màn. Rộng 248 khi
+ * mở, 72 khi thu (DS3-06 giữ nút thu/mở). Từ trên xuống: logo, điều hướng, lối chuyển khu
+ * (ADMIN), nút thu/mở, rồi **menu tài khoản ở đáy** (thay cho thanh trên 64 của bản 2.1). Chỉ
+ * hiện từ 768; dưới 768 dùng thanh trên + dock.
  */
 export function AppSidebar({
   area,
@@ -159,48 +159,46 @@ export function AppSidebar({
   const ui = useText(UI_TEXT)
   const toggleLabel = collapsed ? ui.SIDEBAR.EXPAND : ui.SIDEBAR.COLLAPSE
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
-  // Cột sidebar kéo hết chiều cao trang (nền tối liền cả khi chụp cả trang); phần trong mới
-  // dính `sticky top-0 h-dvh` (DS 6.5 bản 2.1, review v2.1 mục 3.8).
+  // Cột giữ chỗ kéo hết chiều cao trang; tấm trắng bên trong mới dính (`sticky top-0 h-dvh`).
   return (
     <aside
       data-collapsed={collapsed || undefined}
       className={cn(
-        "relative z-[var(--z-topnav)] hidden shrink-0 self-stretch bg-surface-inverse md:block",
+        "relative z-[var(--z-topnav)] hidden shrink-0 self-stretch md:block",
         "transition-[width] duration-[var(--dur-base)] ease-standard",
-        collapsed ? "w-(--size-sidemenu-collapsed)" : "w-(--size-sidemenu)"
+        collapsed
+          ? "w-[calc(var(--size-sidemenu-collapsed)+var(--size-shell-gap))]"
+          : "w-[calc(var(--size-sidemenu)+var(--size-shell-gap))]"
       )}
     >
-      <div className="sticky top-0 flex h-dvh flex-col">
-        <Brand area={area} collapsed={collapsed} />
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-2">
-          <NavGroups area={area} collapsed={collapsed} />
-        </div>
-        <div className="grid gap-0.5 px-3 pt-2 pb-3">
-          <div
-            aria-hidden
-            className="mx-2.5 mb-2 h-px bg-surface-inverse-hover"
-          />
-          <AreaSwitchLink area={area} collapsed={collapsed} />
-          <Tooltip disabled={!collapsed}>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label={toggleLabel}
-                  aria-expanded={!collapsed}
-                  onClick={onToggle}
-                  className={cn(
-                    "flex h-10 min-w-0 cursor-pointer items-center gap-3 rounded-md px-2.5 type-body font-medium text-fg-inverse-subtle outline-none",
-                    "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse"
-                  )}
-                />
-              }
-            >
-              <ToggleIcon aria-hidden className="size-5 shrink-0" />
-              {!collapsed && <span className="truncate">{toggleLabel}</span>}
-            </TooltipTrigger>
-            <TooltipContent side="right">{toggleLabel}</TooltipContent>
-          </Tooltip>
+      <div className="sticky top-0 h-dvh py-(--size-shell-gap) pl-(--size-shell-gap)">
+        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-line-card bg-surface">
+          <Brand area={area} collapsed={collapsed} />
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3.5 py-2">
+            <NavGroups area={area} collapsed={collapsed} />
+          </div>
+          <div className="grid gap-1 px-3.5 pt-2 pb-3.5">
+            <AreaSwitchLink area={area} collapsed={collapsed} />
+            <Tooltip disabled={!collapsed}>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label={toggleLabel}
+                    aria-expanded={!collapsed}
+                    onClick={onToggle}
+                    className={sidebarRowClass(collapsed)}
+                  />
+                }
+              >
+                <ToggleIcon aria-hidden className="size-5 shrink-0" />
+                {!collapsed && <span className="truncate">{toggleLabel}</span>}
+              </TooltipTrigger>
+              <TooltipContent side="right">{toggleLabel}</TooltipContent>
+            </Tooltip>
+            <div aria-hidden className="mx-2 my-1 h-px bg-line-subtlest" />
+            <UserMenu placement="sidebar" collapsed={collapsed} />
+          </div>
         </div>
       </div>
     </aside>

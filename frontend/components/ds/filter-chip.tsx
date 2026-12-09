@@ -8,19 +8,19 @@ import { SelectContent, SelectItem } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 /**
- * Cỡ chip (DS 7.7 bản 2.1): `filter` 32 cho hàng công cụ; `choice` 40 cho chọn bắt buộc trong form.
- * Dưới 768 cả hai cao 46, padding 20 (bộ mobile `05` mục Chip, DS2-33).
+ * Cỡ chip (DS 7.7 bản v3): `filter` 36 cho hàng công cụ; `choice` 40 cho chọn bắt buộc trong form.
+ * Dưới 768 cả hai cao 40, padding 16.
  */
 export type ChipSize = "filter" | "choice"
 
 const CHIP_SIZE_CLASS: Record<ChipSize, string> = {
-  filter: "h-8 px-3 max-md:h-(--size-m-chip) max-md:px-5",
-  choice: "h-10 px-4 max-md:h-(--size-m-chip) max-md:px-5",
+  filter: "h-9 px-3.5 max-md:h-(--size-m-chip) max-md:px-4",
+  choice: "h-10 px-4",
 }
 
 /** Khung chip (DS 7.7), dùng chung cho `FilterChip` và chip sổ của `FilterChipSelect`. */
 const CHIP_CLASS = cn(
-  "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface type-body font-medium whitespace-nowrap text-fg-control outline-none",
+  "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line-subtle bg-surface type-body font-semibold whitespace-nowrap text-fg-control outline-none",
   "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-brand enabled:hover:border-line-strong enabled:hover:bg-item-hover",
   "disabled:cursor-not-allowed disabled:border-line-disabled disabled:text-fg-disabled",
   // Vùng chạm 44 trên mobile
@@ -28,15 +28,12 @@ const CHIP_CLASS = cn(
 )
 
 /**
- * Trạng thái đang chọn (DS 7.7 bản 2.1, DS2-25): nền `bg-chip-selected` (olive-400, màu logo),
- * viền `border-line-chip-selected` (olive-600), chữ `text-fg-strong` weight 600; hover
- * `bg-chip-selected-hover`. Vô hiệu vẫn hiện là đang chọn (chỉ chữ nhạt đi). Dưới 768 theo bộ
- * mobile: nền `surface-inverse`, chữ `text-fg-inverse`.
+ * Trạng thái đang chọn (DS 7.7, DS2-25; bản v3): nền `bg-chip-selected` (olive-400, màu logo),
+ * viền cùng màu nền, chữ `text-fg-on-accent` weight 600; hover `bg-chip-selected-hover`. Vô hiệu
+ * vẫn hiện là đang chọn (chỉ chữ nhạt đi). Cùng một kiểu ở mọi bề rộng.
  */
 const CHIP_SELECTED_CLASS = cn(
-  "border-line-chip-selected bg-chip-selected font-bold text-fg-strong enabled:hover:border-line-chip-selected enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected",
-  // Bộ mobile (DS2-33): chip đang chọn nền đen than, chữ trắng; vẫn giữ dấu tích.
-  "max-md:border-surface-inverse max-md:bg-surface-inverse max-md:text-fg-inverse max-md:enabled:hover:border-surface-inverse-hover max-md:enabled:hover:bg-surface-inverse-hover max-md:disabled:border-surface-inverse"
+  "border-line-chip-selected bg-chip-selected text-fg-on-accent enabled:hover:border-chip-selected-hover enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected"
 )
 
 /**

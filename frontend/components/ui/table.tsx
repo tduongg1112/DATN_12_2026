@@ -2,13 +2,13 @@ import * as React from "react"
 import { cn } from "cn"
 
 /**
- * Bảng (DS 7.10 bản 2.1): khung viền `border-line-card`, bo 12; header cao 48 nền
- * `surface-sunken`, chữ 14 weight 600 `text-fg-control`; dòng cao 52 (chỉ chữ) hoặc 72
- * (`media`, ảnh 48), viền trên 1px `border-line-subtlest`; hover `bg-item-hover`, đang chọn
+ * Bảng (DS 7.10 bản v3): khung như card (bo 28, không viền; khu quản trị bo 20, viền mảnh);
+ * header cao 44 nền `surface-sunken`, chữ 13 weight 600 `text-fg-subtle`; dòng cao 56 (khu quản
+ * trị 48) hoặc 72 (`media`, ảnh 48), viền trên 1px `border-line-subtlest`; hover `bg-item-hover`, đang chọn
  * (`data-state="selected"`) `bg-item-selected`. Bảng rộng hơn khung thì cuộn ngang trong khung.
  * **Căn cột (DS2-27):** mỗi cột khai báo `align` một lần, dùng chung cho `TableHead` và
  * `TableCell` (`defineTableColumns`). Chữ dài, ngày giờ: trái; tag, %, số đếm: giữa; thao tác:
- * phải. Số thêm `tabular-nums`.
+ * phải. Số dùng `type-num` (Geist Mono, số cùng bề rộng).
  */
 function Table({
   className,
@@ -16,7 +16,7 @@ function Table({
   ...props
 }: React.ComponentProps<"table"> & {
   /**
-   * Có khung viền bo 12 (mặc định). `false`: bảng nằm sát mép card chứa nó (toolbar và bảng
+   * Có khung bo như card (mặc định). `false`: bảng nằm sát mép card chứa nó (toolbar và bảng
    * cùng một card, DS 6.6 khuôn Danh sách), không lồng hai lớp viền.
    */
   framed?: boolean
@@ -72,16 +72,16 @@ function TableRow({
 }: React.ComponentProps<"tr"> & {
   /** Dòng bấm được: con trỏ `pointer` (DS 5.4). */
   clickable?: boolean
-  /** Dòng có ảnh 48 (DS 7.10 bản 2.1): cao 72 thay cho 52. */
+  /** Dòng có ảnh 48 (DS 7.10): cao 72 thay cho 56. */
   media?: boolean
 }) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
-        media ? "h-[72px]" : "h-[52px]",
-        // Hàng tiêu đề cao 48 theo `TableHead`.
-        "[thead_&]:h-12",
+        media ? "h-[72px]" : "h-14 in-data-[area=admin]:h-12",
+        // Hàng tiêu đề cao 44 theo `TableHead`.
+        "[thead_&]:h-11",
         "border-t border-line-subtlest transition-colors duration-[var(--dur-fast)] ease-standard [thead_&]:border-t-0",
         "[tbody_&]:hover:bg-item-hover data-[state=selected]:bg-item-selected",
         clickable && "cursor-pointer",
@@ -109,7 +109,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-12 px-4 align-middle type-body font-bold whitespace-nowrap text-fg-control",
+        "h-11 px-4 align-middle type-footnote font-semibold whitespace-nowrap text-fg-subtle",
         ALIGN_CLASS[align],
         className
       )}

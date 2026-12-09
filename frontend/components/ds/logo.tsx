@@ -25,48 +25,48 @@ export function LogoGlyph({ className }: { className?: string }) {
   )
 }
 
-/** Ô logo (DS 6.2): ô 28 bo 8 nền `bg-highlight`, hình 16 màu chữ mặc định. */
+/** Ô logo (DS 6.2 bản v3): hình tròn 34 nền `bg-highlight`, hình 18 màu `text-fg-on-accent`. */
 export function LogoMark({
-  size = 28,
+  size = 34,
   className,
 }: {
-  /** 28 trên sidebar và thanh trên; 40 trên khung xác thực. */
-  size?: 28 | 40
+  /** 34 trên sidebar và thanh trên mobile; 40 trên khung xác thực. */
+  size?: 34 | 40
   className?: string
 }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-md bg-highlight text-fg",
-        size === 28 ? "size-7" : "size-10",
+        "grid shrink-0 place-items-center rounded-full bg-highlight text-fg-on-accent",
+        size === 34 ? "size-8.5" : "size-10",
         className
       )}
     >
-      <LogoGlyph className={size === 28 ? "size-4" : "size-6"} />
+      <LogoGlyph className={size === 34 ? "size-4.5" : "size-6"} />
     </span>
   )
 }
 
-/** Logo đầy đủ: ô logo + tên sản phẩm (`type-title` ở cỡ 28; `type-section` ở cỡ 40, R3 thay `type-h4`). */
+/** Logo đầy đủ: ô logo + tên sản phẩm (`type-subsection` ở cỡ 34; `type-section` ở cỡ 40). */
 export function Logo({
-  size = 28,
+  size = 34,
   inverse = false,
   className,
 }: {
-  size?: 28 | 40
-  /** Đặt trên nền tối (sidebar, thanh trên mobile). */
+  size?: 34 | 40
+  /** Đặt trên nền tối. */
   inverse?: boolean
   className?: string
 }) {
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-2", className)}>
+    <span className={cn("inline-flex min-w-0 items-center gap-2.5", className)}>
       <LogoMark size={size} />
       <span
         className={cn(
           "truncate",
-          size === 28 ? "type-title" : "type-section",
-          inverse ? "text-fg-inverse" : "text-fg"
+          size === 34 ? "type-subsection" : "type-section",
+          inverse ? "text-fg-inverse" : "text-fg-strong"
         )}
       >
         {PRODUCT_NAME}

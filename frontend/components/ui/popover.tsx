@@ -5,7 +5,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "cn"
 
 /**
- * Popover: lớp nổi `surface-overlay`, viền `border-line-subtlest`, bo 8, padding 16,
+ * Popover: lớp nổi `surface-overlay`, viền `border-line-subtlest`, bo 16, padding 16,
  * `shadow-overlay` (DS 2.3, 4.4). Nội dung dài hoặc biểu mẫu dùng modal (DS 7.11).
  */
 function Popover(props: PopoverPrimitive.Root.Props) {
@@ -51,7 +51,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={cn("m-0 type-body font-medium text-fg", className)}
+      className={cn("m-0 type-body font-semibold text-fg", className)}
       {...props}
     />
   )

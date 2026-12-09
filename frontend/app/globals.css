@@ -1,11 +1,12 @@
-/* Design system Web v2.1 — globals.css (DS 10.2), Tailwind v4 + shadcn.
-   U3 (28/11): đã xoá legacy.css, components.css của bản homai; bảng màu mặc định của
-   Tailwind đã tắt, chỉ còn màu qua token. */
+/* Design system Web v3 "Mầm" — globals.css (DS 10.2), Tailwind v4 + shadcn.
+   Bảng màu mặc định của Tailwind đã tắt (U3, 28/11), chỉ còn màu qua token.
+   v3 (V1, 10/12): Plus Jakarta Sans + Geist Mono, thang chữ đậm hơn (600/700/800), bo góc và
+   bóng theo tokens.css; quyết định ở docs/ui_v3_migration.md. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/tokens.css";
-/* Bộ mobile dưới 768 (DS2-33): nạp sau tokens.css để ghi đè được token ngữ nghĩa. */
+/* Phần dưới 768 của v3 (DS3-10): nạp sau tokens.css để ghi đè được token. */
 @import "../styles/mobile.css";
 
 @custom-variant dark (&:is(.dark *));   /* chỉ để class dark: của shadcn biên dịch được; v2 chỉ có light */
@@ -21,13 +22,14 @@
 @theme inline {
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
-  --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-bold: 600;
+  --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700; --font-weight-extrabold: 800;
 
   /* Chữ → text-fg-* */
   --color-fg: var(--text-default); --color-fg-strong: var(--text-strong); --color-fg-control: var(--text-control);
   --color-fg-subtle: var(--text-subtle); --color-fg-subtlest: var(--text-subtlest); --color-fg-placeholder: var(--text-placeholder);
   --color-fg-disabled: var(--text-disabled); --color-fg-inverse: var(--text-inverse); --color-fg-inverse-subtle: var(--text-inverse-subtle);
   --color-fg-brand: var(--text-brand); --color-fg-brand-hover: var(--text-brand-hover); --color-fg-selected: var(--text-selected);
+  --color-fg-on-accent: var(--text-on-accent);
   --color-fg-danger: var(--text-danger); --color-fg-success: var(--text-success); --color-fg-warning: var(--text-warning); --color-fg-info: var(--text-info);
   /* Icon → text-icon-* */
   --color-icon: var(--icon-default); --color-icon-subtle: var(--icon-subtle); --color-icon-disabled: var(--icon-disabled);
@@ -43,6 +45,8 @@
   --color-brand-subtle: var(--bg-brand-subtle); --color-brand-subtle-hover: var(--bg-brand-subtle-hover);
   --color-brand-subtle-pressed: var(--bg-brand-subtle-pressed); --color-brand-subtlest: var(--bg-brand-subtlest);
   --color-highlight: var(--bg-highlight);
+  /* v3: nền accent cho nút trên nền tối và mục dock đang chọn (`bg-accent` đã là biến của shadcn) */
+  --color-accent-bold: var(--bg-accent-bold); --color-accent-bold-hover: var(--bg-accent-bold-hover); --color-accent-bold-pressed: var(--bg-accent-bold-pressed);
   --color-chip-selected: var(--bg-chip-selected); --color-chip-selected-hover: var(--bg-chip-selected-hover); /* v2.1 */
   --color-neutral: var(--bg-neutral); --color-neutral-hover: var(--bg-neutral-hover); --color-neutral-pressed: var(--bg-neutral-pressed);
   --color-neutral-subtle-hover: var(--bg-neutral-subtle-hover); --color-neutral-subtle-pressed: var(--bg-neutral-subtle-pressed);
@@ -83,13 +87,14 @@
   --color-sidebar-accent: var(--sidebar-accent); --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border); --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Bo góc: rounded-xs/sm/md/xl/2xl. lg, 3xl, 4xl chỉ để component shadcn biên dịch được */
+  /* Bo góc v3: rounded-xs 6 / sm 10 / md 16 / lg 20 (khối lồng trong card) / xl 28 (card) /
+     2xl 28 (modal, sheet). 3xl, 4xl chỉ để component shadcn biên dịch được */
   --radius-xs: var(--radius-xs-v); --radius-sm: var(--radius-sm-v); --radius-md: var(--radius-md-v);
-  --radius-lg: var(--radius-md-v); --radius-xl: var(--radius-xl-v); --radius-2xl: var(--radius-xxl-v);
+  --radius-lg: var(--radius-inner-v); --radius-xl: var(--radius-xl-v); --radius-2xl: var(--radius-xxl-v);
   --radius-3xl: var(--radius-xxl-v); --radius-4xl: var(--radius-xxl-v);
 
   /* Bóng: shadow-card, shadow-raised, shadow-overlay; xs/sm/md/lg của shadcn trỏ về đây */
-  --shadow-card: var(--elevation-card); --shadow-card-highlight: var(--elevation-card-highlight); /* v2.1 */
+  --shadow-card: var(--elevation-card); --shadow-card-highlight: var(--elevation-card-highlight);
   --shadow-raised: var(--elevation-raised); --shadow-overlay: var(--elevation-overlay);
   --shadow-btn-primary: var(--elevation-button-primary); --shadow-btn: var(--elevation-button-default);
   --shadow-xs: var(--elevation-button-default); --shadow-sm: var(--elevation-raised);
@@ -125,7 +130,7 @@
   --accent: var(--bg-item-hover); --accent-foreground: var(--text-default);
   --destructive: var(--bg-danger-bold);
   --border: var(--border-subtlest); --input: var(--border-default); --ring: var(--border-focus);
-  --radius: 8px;   /* --chart-1…6 đã có trong tokens.css */
+  --radius: 16px;   /* --chart-1…6 đã có trong tokens.css */
   --sidebar: var(--surface-default); --sidebar-foreground: var(--text-control);
   --sidebar-primary: var(--bg-brand-bold); --sidebar-primary-foreground: var(--text-inverse);
   --sidebar-accent: var(--bg-item-selected); --sidebar-accent-foreground: var(--text-selected);
@@ -143,23 +148,24 @@
   :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 }
 
-/* Thang chữ */
-@utility type-h1 { font-size: 38px; line-height: 46px; font-weight: 500; text-wrap: balance; }
-@utility type-h2 { font-size: 30px; line-height: 40px; font-weight: 400; }
-@utility type-h3 { font-size: 24px; line-height: 32px; font-weight: 500; text-wrap: balance; }
-@utility type-title { font-size: 16px; line-height: 24px; font-weight: 500; }
+/* Thang chữ v3 (DS 3.3, DS3-02): giữ tên lớp, đổi cỡ và độ đậm. Tiêu đề 700 – 800, nhãn 600,
+   chữ thường 400 – 500. `type-title` giữ 16 px vì ô nhập dưới 768 dùng nó để iOS không tự phóng to. */
+@utility type-h1 { font-size: 36px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+@utility type-h2 { font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; }
+@utility type-h3 { font-size: 22px; line-height: 30px; font-weight: 600; text-wrap: balance; }
+@utility type-title { font-size: 16px; line-height: 24px; font-weight: 600; }
 @utility type-body { font-size: 14px; line-height: 22px; font-weight: 400; }
-@utility type-footnote { font-size: 12px; line-height: 18px; font-weight: 400; }
+@utility type-footnote { font-size: 13px; line-height: 18px; font-weight: 400; }
 @utility type-code { font-family: var(--font-family-mono); font-size: 14px; line-height: 22px; }
-@utility type-badge { font-size: 10px; line-height: 14px; font-weight: 500; }
-/* v2.1 (DS 3.3, DS2-22): 4 cấp tiêu đề và đoạn đọc. R3 (1/12) xoá type-h0, type-h4; type-h3 chỉ
-   còn cho số độ tin cậy (DS 7.16), type-h1 cho câu chính trang chủ dưới 768. */
-/* Câu chính hero trang chủ hướng A (DS2-21 đổi 1/12): mỗi trang tối đa 1. */
-@utility type-display { font-size: 46px; line-height: 56px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-@utility type-page-title { font-size: 30px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
-@utility type-section { font-size: 20px; line-height: 28px; font-weight: 600; text-wrap: balance; }
-@utility type-subsection { font-size: 16px; line-height: 24px; font-weight: 600; }
+@utility type-badge { font-size: 11px; line-height: 14px; font-weight: 600; }
+/* 4 cấp tiêu đề và đoạn đọc. `type-display`: câu chính trang chủ, mỗi trang tối đa 1. */
+@utility type-display { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance; }
+@utility type-page-title { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+@utility type-section { font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+@utility type-subsection { font-size: 16px; line-height: 24px; font-weight: 700; }
 @utility type-body-lg { font-size: 16px; line-height: 26px; font-weight: 400; }
+/* v3: chữ số (KPI, %, số đếm trong bảng) dùng Geist Mono, số cùng bề rộng (DS3-01). */
+@utility type-num { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
 
 /* Vòng focus và hoạ tiết */
 @utility ring-focus-brand { box-shadow: var(--focus-brand); }
