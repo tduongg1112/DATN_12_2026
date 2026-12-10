@@ -19,7 +19,7 @@
 | Web app responsive dùng trên máy tính và điện thoại | Lịch chăm sóc theo giai đoạn sinh trưởng |
 | Chẩn đoán bệnh từ ảnh lá, lịch sử tra cứu, cây trồng của tôi, thư viện bệnh | Bản đồ dịch hại, cảnh báo theo vùng |
 | Quản trị danh mục cây, bệnh, nhãn mô hình; dashboard | Vai trò cán bộ khuyến nông, hỗ trợ chuyên gia |
-| Đặt lịch nhắc theo loại, ngày giờ, ghi chú (OQ-83); lịch nhắc kiểm tra lại mặc định theo bệnh (OQ-84); gợi ý nhắc tưới, bón (người dùng xác nhận); thông báo trong ứng dụng (OQ-09, OQ-15, OQ-16) | Chatbot LLM/RAG, tra cứu bệnh theo triệu chứng |
+| Đặt lịch nhắc theo loại, ngày giờ, ghi chú (OQ-83); sửa, xoá lịch nhắc và ghi chú chăm sóc (OQ-117, từ 10/12); lịch nhắc kiểm tra lại mặc định theo bệnh, số ngày theo mức độ nguy hại (OQ-84, OQ-116); gợi ý nhắc tưới, bón (người dùng xác nhận); thông báo trong ứng dụng, xem ở cửa sổ bật ra từ chuông (OQ-09, OQ-15, OQ-16, OQ-118) | Chatbot LLM/RAG, tra cứu bệnh theo triệu chứng |
 | | Nhận dạng sâu hại hoặc côn trùng, ảnh vệ tinh hoặc drone, IoT |
 
 *Nguồn: Chương 4 mục 4.1; Function List v0.2, sheet "Đã loại khỏi phạm vi"; Đề cương mục 6.*
@@ -62,7 +62,7 @@ Ranh giới với nhóm AI: nhóm AI cung cấp endpoint suy luận, danh sách 
           │             │     → (tuỳ chọn) Xem chi tiết bệnh
           │             ├─► Lịch sử tra cứu (lượt đã hoàn tất): xem, tìm, lọc, gắn vào cây, chẩn đoán lại, xoá (hoàn tác 5 giây)
           │             ├─► Cây trồng của tôi: thêm/sửa/xoá cây, dòng thời gian, cập nhật điều trị, ghi chú, chẩn đoán lại,
-          │             │     đặt lịch nhắc (loại, ngày giờ, ghi chú), gợi ý tưới/bón, "Bị bệnh lại", xem thông báo trong ứng dụng
+          │             │     đặt, sửa, xoá lịch nhắc (loại, ngày giờ, ghi chú), gợi ý tưới/bón, "Bị bệnh lại", xem thông báo trong ứng dụng
           │             ├─► Hồ sơ: sửa họ tên, ảnh đại diện, đổi mật khẩu (AUTH-04)
           │             └─► Thư viện bệnh: lọc theo cây, tìm, xem chi tiết, chẩn đoán từ trang bệnh
           │
@@ -151,7 +151,7 @@ Yêu cầu phi chức năng: Chương 4 mục 4.3 mới là khung. Function List
 ## 10. Điểm còn mở
 
 Danh sách đầy đủ, có ID và mức ảnh hưởng, ở `docs/_shared/open_questions.md`. Các điểm chặn chính đã được chốt ngày 20/11 (build-first). Còn lại:
-- **OQ-06 (giá trị)**: ngưỡng độ tin cậy **0.9** chung cho mọi cây theo model card (OQ-68, chốt 26/11 cho bản build; trước đó tạm 0.6). Ngưỡng an toàn cuối cùng nhóm họp chốt sau.
+- **OQ-06 (giá trị)**: ngưỡng độ tin cậy **0.7** chung cho mọi cây (Dương đổi 10/12, ưu tiên hiện tên bệnh; 26/11 → 10/12 là 0.9 theo model card, trước đó tạm 0.6; OQ-68). Ngưỡng an toàn cuối cùng nhóm họp chốt sau.
 - **OQ-05** (đổi 22/11): chọn loại cây khi chẩn đoán là **bắt buộc**. Nhóm AI báo mô hình cho kết quả tốt hơn nhiều khi biết loại cây. Luôn gửi `crop_code`; `diagnoses.crop_id` NOT NULL.
 - **OQ-18** (chốt 22/11): mô hình chạy trên server. Người dùng máy tính và điện thoại đều gửi ảnh lên backend để chẩn đoán. Chạy ngay trên điện thoại (DIAG-09) ngoài phạm vi bản build.
 - **OQ-39** (chốt 22/11): bản build này tập trung giao diện máy tính; tối ưu cho điện thoại và đóng gói app làm sau, khi luồng trên máy tính đã ổn.

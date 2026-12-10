@@ -22,7 +22,7 @@
    - Frontend `http://localhost:3000` (`next dev`), backend `http://localhost:4000/api/v1` (`nest start --watch`), Dương tự chạy. Không chạy `nest build` hay script có build backend (`web_test_plan.md` 6.2).
    - Nhánh `tduong-dev`, commit `b5b4156` lúc viết (W1); ghi commit thật vào test report khi chạy W3.
    - CSDL: Docker `postgres_db` (PostgreSQL 18, CSDL `da_2026`, locale `en_US.utf8`) và `redis_cache`. Dữ liệu thật đã nạp (`npm run seed:real -- --publish`, OQ-72), đọc ngày 04/12: 7 loại cây `ACTIVE`; 26 bệnh `PUBLISHED`, 25 bệnh có 1 ảnh, 1 bệnh không có ảnh; không bệnh nào nổi bật (OQ-74 c); không bệnh nào thiếu `causes`, `prevention`, `pathogen`.
-   - Cấu hình backend khi chạy app thật: `LIBRARY_TRENDING_LIMIT=3`, `LIBRARY_TRENDING_DAYS=30`, `AI_CONFIDENCE_THRESHOLD=0.9`. Test e2e đặt giá trị riêng trong test (ngưỡng 0.6, N = 1000 như file hiện có; TC-LIB-005 N = 3).
+   - Cấu hình backend khi chạy app thật: `LIBRARY_TRENDING_LIMIT=3`, `LIBRARY_TRENDING_DAYS=30`, `AI_CONFIDENCE_THRESHOLD=0.7` (0.9 trước 10/12, OQ-68). Test e2e đặt giá trị riêng trong test (ngưỡng 0.6, N = 1000 như file hiện có; TC-LIB-005 N = 3).
    - AI service: không cần (feature không gọi AI); lượt chẩn đoán cho "Đang phổ biến" do e2e chèn thẳng vào CSDL.
    - Playwright 1.65.2 trên Google Chrome đã cài (`channel: "chrome"`), 1 worker; project `desktop` 1440 × 900 và `mobile` 390 × 844; TC-LIB-060 đặt thêm khổ 360. Ngôn ngữ `vi` đặt bằng `page.addInitScript` (`localStorage["locale"]`). Evidence `docs/disease_library/evidence/<TC_ID>_<ten_ngan>.png`, hậu tố `_390` cho khổ mobile.
 4. **Dữ liệu test**

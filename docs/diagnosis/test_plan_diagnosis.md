@@ -66,7 +66,7 @@
        | GRAPE | `pxm-19aade779f45` |
 
      - Lớp lọc `clip-vit-b-32-ac4f8c4b88af`, ngưỡng 0.5, cần `model/gate/open_clip_model.safetensors`.
-     - Backend chạy `AI_MODE=http`, ngưỡng 0.9 (OQ-68).
+     - Backend chạy `AI_MODE=http`, ngưỡng 0.7 (OQ-68; 0.9 trước 10/12).
      - Không đọc `.env`: hỏi Dương cấu hình đang chạy.
    - Playwright (`frontend/playwright.config.ts`):
      - Hai project: `desktop` 1440 × 900 và `mobile` 390 × 844 (`isMobile`). Chạy trên Google Chrome đã cài (`channel: "chrome"`), 1 worker, timeout 60 giây.
@@ -118,7 +118,7 @@
      - e2e hoặc Playwright để lại dữ liệu có tiền tố trên CSDL dev: dọn xong mới chạy tiếp.
 6. **Rủi ro**
    - TD-39 (chờ nhóm AI): chưa có golden test, nên chưa chứng minh được xác suất của bản chạy trong `ai_service` khớp số của nhóm AI.
-   - OQ-68: ngưỡng 0.9 là giá trị tạm. Với ngưỡng này, mô hình lúa chỉ kết luận 10,5% ảnh test, nên ca 072 với `Rice_0.jpg` nhiều khả năng ra "Chưa xác định".
+   - OQ-68: ngưỡng là giá trị tạm. Với 0.9 (tới 10/12), mô hình lúa chỉ kết luận 10,5% ảnh test, nên ca 072 với `Rice_0.jpg` nhiều khả năng ra "Chưa xác định". Từ 10/12 ngưỡng là 0.7: tỉ lệ kết luận ở ngưỡng mới chưa đo, cần chạy lại ca 072.
    - OQ-29, OQ-30 còn "Chờ Dương duyệt": câu [KHÔNG THẤY] và [MẠNG] có thể đổi.
    - TD-17 (nén ảnh ở trình duyệt) còn "Chờ Dương duyệt": "ảnh gốc" lưu lên máy chủ là ảnh đã nén. Ca 051 kiểm theo cách hiện tại.
    - LỆCH-1 → LỆCH-7 chưa chốt (bảng cuối `test_case_diagnosis.md`). Kết quả của 005, 017, 022, 029, 046, 058, 068, 074 phụ thuộc quyết định của Dương.

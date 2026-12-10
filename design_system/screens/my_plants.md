@@ -5,6 +5,7 @@
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/my_plants.md`. Nguồn nghiệp vụ: `docs/my_plants/specs_my_plants.md` v0.2, phần hoãn của `specs_diagnosis.md` (BR-22 → BR-27) và `specs_history.md` (BR-06). API: `docs/my_plants/api_my_plants.md`.
 > **CR 01/12 (Dương yêu cầu; OQ-83 → OQ-85, DS2-32):** S3 card "Bệnh đang mắc": tag mức độ nguy hại cùng dòng với tên bệnh; nút "Nhắc tôi kiểm tra lại" đổi thành "Đặt lịch nhắc" và H4 thành form loại, ngày, giờ, ghi chú; card "Lịch nhắc" có icon loại mới và dòng ghi chú; H2 có thêm "Bị bệnh lại"; H5 chỉ còn tưới, bón. Xem "Ghi chú khi code CR 01/12".
 > **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma U5, U5b, U6, O1 → O6, U9, M5, M5b, M6, MS3, M11):** bố cục đổi theo mục "Cập nhật v3" trước "Luồng màn hình"; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu, luồng và hành vi không đổi. **Chữ theo DS3-13 (10/12):** Google Sans Flex, độ đậm 400 / 500 / 600; tên lớp trong file đã đổi theo bảng quy đổi ở `docs/ui_v3_migration.md` mục 7.7, trừ các ghi chú lịch sử "(v2…)", "(bản 2.1…)".
+> **CR 10/12 (Dương yêu cầu; OQ-117, OQ-118, DS3-14):** S3 mỗi lịch nhắc và mỗi ghi chú chăm sóc có nút "⋯" (Sửa / Xoá), H4 và H3 dùng lại ở chế độ sửa (H4a, H3a), thêm hộp thoại xác nhận H7, H8; S6 không còn là trang: bấm chuông mở **cửa sổ thông báo** dạng thẻ; ô icon 40 và nút Secondary Gray trên card đổi sang nền olive-400 (màu logo). Xem mục "Cập nhật CR 10/12" (thắng các mô tả ở trên).
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 > Chữ đánh dấu ✎ là câu Claude soạn, Dương đã duyệt ngày 23/11 (OQ-51). Chữ không đánh dấu lấy từ C4 (UC02, UC03, UC04, Bảng 4.8) hoặc specs. **Đợt** theo TD-30.
 
@@ -17,7 +18,7 @@
 | S3 | Chi tiết cây | `/plants/detail?id=` | Chi tiết | 1 (+ phần nhắc ở 2) | US-03 → 06, 08, 09, 12 · BR-05 → 09, 11, 14, 20 |
 | S4 | Sửa cây | `/plants/edit?id=` | như S2 | 1 | US-07 · BR-10 |
 | S5 | Lưu vào cây trồng của tôi | modal trên `/diagnose/result` và `/history/detail` | Modal nhập liệu 520 / sheet mobile (DS 7.11) | 1 | diagnosis US-06, BR-22, 23 · history BR-06 |
-| S6 | Thông báo | `/notifications` + chuông trên thanh trên vùng nội dung | Danh sách | 2 | US-10 · BR-17, 19 |
+| S6 | Thông báo | Cửa sổ bật ra từ chuông (từ 10/12; trước đó trang `/notifications`) | Popover / sheet đáy | 2 | US-10 · BR-17, 19 |
 | H1 → H6 | Hộp thoại, sheet của S3 | trên S3 | Modal 520 hoặc alert dialog 440 / sheet mobile (DS 7.11) | 1, 2 | xem S3 |
 
 - Route theo id dùng query string để build được bản tĩnh (fe-coding-rules mục 3).
@@ -225,8 +226,43 @@ S3 ── "Chẩn đoán lại" ──► /diagnose?plantId= ──► kết qu�
 S3 ── H1 xoá ──► S1 · H2, H3, H4 ở lại S3
 Kết quả chẩn đoán / chi tiết lịch sử ── "Lưu vào cây trồng của tôi" ──► S5 ── chọn cây ──► (H6, H5)
                                                                           └─ "Tạo cây mới" ──► S2 ?diagnosisId= ──► S3
-Chuông ──► S6 ── bấm thông báo có cây ──► S3
+Chuông ──► S6 (cửa sổ) ── bấm thẻ có cây ──► S3
+S3 ── "⋯" lịch nhắc ──► H4a sửa · H7 xoá ── ở lại S3
+S3 ── "⋯" ghi chú ──► H3a sửa · H8 xoá ── ở lại S3
 ```
+
+## Cập nhật CR 10/12 (thắng các mô tả ở trên)
+
+Dương yêu cầu 10/12; nghiệp vụ ở specs BR-09a, BR-14a, BR-19 (OQ-117, OQ-118); API R3, R4, P8, P9, N1. Chưa có khung Figma; chỗ lệch ghi ở `docs/ui_v3_migration.md` mục 7.2.
+
+### S3: sửa, xoá lịch nhắc và ghi chú
+
+- **Nút "⋯"** (`ItemActions`, `components/plants/item-actions.tsx`): icon button Text cỡ S (32; dưới 768 vùng chạm 44) icon `Ellipsis`, tooltip và `aria-label` ✎ "Tuỳ chọn cho {tên mục}". Đặt ở cuối mỗi hàng của card "Lịch nhắc" (sau tag "mỗi {n} ngày") và cuối mỗi mục "Ghi chú chăm sóc" của "Dòng thời gian". Lượt chẩn đoán và dòng "Cập nhật tình trạng" không có nút.
+- **Menu** (dropdown DS 7.4, căn phải nút): ✎ "Sửa" (icon `Pencil`), ✎ "Xoá" (icon `Trash2`, kiểu nguy hiểm).
+- **Ô icon 40** (`IconTile`: lịch nhắc, ghi chú, cập nhật tình trạng, thẻ thông báo) nền `bg-accent-bold` (olive-400 `#CBD77E`), icon `text-fg-on-accent` (DS3-14; trước đó `bg-neutral-subtlest` gần trùng nền trang).
+
+| Mã | Mở từ | Nội dung |
+|---|---|---|
+| H4a Sửa lịch nhắc (BR-14a) | "⋯" → "Sửa" ở card "Lịch nhắc" | Form H4, tiêu đề ✎ "Sửa lịch nhắc", điền sẵn loại, ngày, giờ (theo giờ máy), ghi chú của lịch nhắc. Lưu (R3) → toast ✎ "Đã cập nhật lịch nhắc", tải lại cây |
+| H7 Xoá lịch nhắc (BR-14a) | "⋯" → "Xoá" ở card "Lịch nhắc" | Hộp thoại xác nhận (DS 7.11): ✎ "Xoá lịch nhắc "{tiêu đề}"?", ✎ "Lịch nhắc sẽ không còn gửi thông báo. Các thông báo đã nhận vẫn được giữ.", "Huỷ" / Primary Negative ✎ "Xoá". Đồng ý (R4) → toast ✎ "Đã xoá lịch nhắc" |
+| H3a Sửa ghi chú (BR-09a) | "⋯" → "Sửa" ở mục ghi chú | Form H3, tiêu đề ✎ "Sửa ghi chú", điền sẵn nội dung, ngày; `ImagePicker` hiện ảnh đang có, chọn ảnh mới thì thay; nút Text ✎ "Xoá ảnh" dưới ô ảnh để bỏ ảnh đang có. Lưu (P8) → toast ✎ "Đã cập nhật ghi chú" |
+| H8 Xoá ghi chú (BR-09a) | "⋯" → "Xoá" ở mục ghi chú | Hộp thoại xác nhận: ✎ "Xoá ghi chú chăm sóc?", ✎ "Ghi chú và ảnh kèm theo sẽ bị xoá khỏi dòng thời gian.", "Huỷ" / Primary Negative ✎ "Xoá". Đồng ý (P9) → toast ✎ "Đã xoá ghi chú" |
+
+Lỗi khi sửa: như H3, H4 (lỗi theo trường dưới ô, lỗi khác ở cuối form). Lỗi khi xoá: toast nguy hiểm với `message` của API, đóng hộp thoại.
+
+### S6: cửa sổ thông báo (thay trang `/notifications`)
+
+- **Mở:** bấm chuông (hàng tiêu đề trang từ 768; thanh trên dưới 768). Từ 768: panel thả xuống căn mép phải chuông, rộng 400 (tối đa bề rộng màn trừ 32), cao tối đa min(640, 80% màn), cuộn bên trong; nền `surface-overlay`, viền `border-subtlest`, bo 16, `shadow-overlay`. Dưới 768: sheet đáy, cao tối đa 90% màn. Mỗi lần mở tải lại trang 1.
+- **Hàng đầu:** tiêu đề ✎ "Thông báo"; bên phải link "Đánh dấu tất cả đã đọc" khi còn chưa đọc (N4).
+- **Thẻ thông báo** (mỗi thông báo một thẻ, cách nhau 8): khối `bg-surface-sunken` bo 20 padding 16, cả thẻ là nút (hover `bg-neutral`, focus vòng brand). Bên trái `IconTile` theo loại lịch nhắc (`RECHECK` `Stethoscope`, `WATERING` `Droplets`, `FERTILIZING` `Sprout`, `TREATMENT` `SprayCan`, `OTHER` và thông báo không gắn lịch nhắc `Bell`; `components/plants/reminder-icons.ts`). Bên phải: tiêu đề `type-title` (chưa đọc `text-fg`, đã đọc weight thường `text-fg-subtle`) kèm chấm 8 `bg-indicator-info` và chữ ẩn ✎ "Chưa đọc"; **toàn bộ nội dung** `type-body text-fg-subtle` (không cắt, giữ xuống dòng); dòng meta `type-body text-fg-subtlest` "{tên cây} · {HH:mm, dd/MM/yyyy}" (không gắn cây thì chỉ thời gian).
+- **Bấm thẻ:** đánh dấu đã đọc (N3); có `plantId` thì đóng cửa sổ và sang S3 của cây.
+- **Cuối danh sách:** còn trang sau thì "Xem thêm" căn giữa, có trạng thái đang xử lý.
+- **Trạng thái:** đang tải 3 thẻ khung chờ đúng hình; rỗng `EmptyState` cỡ nhỏ, minh hoạ `notifications-empty`, ✎ "Chưa có thông báo nào."; lỗi `ErrorState` trong khối chìm.
+- Code: `components/layout/notification-bell.tsx` (`NotificationButton`, `placement` `header` / `bar`), `components/notifications/notifications-panel.tsx`. Đã xoá `app/(user)/notifications/page.tsx`, `components/notifications/notifications-view.tsx`, `ROUTES.notifications`.
+
+### Chữ Claude soạn CR 10/12 (✎, chờ duyệt)
+
+"Tuỳ chọn cho {tên}" · "Sửa" · "Xoá" · "Sửa lịch nhắc" · "Đã cập nhật lịch nhắc" · "Xoá lịch nhắc "{tiêu đề}"?" · "Lịch nhắc sẽ không còn gửi thông báo. Các thông báo đã nhận vẫn được giữ." · "Đã xoá lịch nhắc" · "Sửa ghi chú" · "Đã cập nhật ghi chú" · "Xoá ghi chú chăm sóc?" · "Ghi chú và ảnh kèm theo sẽ bị xoá khỏi dòng thời gian." · "Đã xoá ghi chú" · "Xoá ảnh" · "Chưa đọc" (chỉ trình đọc màn hình). Bản tiếng Anh ở `frontend/lib/plants/text.ts`, `lib/notifications/`.
 
 ## Ghi chú khi code đợt 1 (23/11, build-first; vị trí nút và class cũ đã thay ở U2 26/11)
 

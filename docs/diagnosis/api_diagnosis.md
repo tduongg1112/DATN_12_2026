@@ -32,7 +32,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `diagnosis` (`backend/src/module
 2. Nhãn hạng 1 là `HEALTHY` → `HEALTHY`
 3. Còn lại → `DISEASE`
 
-So sánh đúng ở biên: xác suất bằng ngưỡng thì **không** phải `UNCERTAIN`. Ngưỡng 0.9 theo model card của nhóm AI (OQ-68, Dương chốt 26/11 cho bản build; trước đó tạm 0.6). Cấu hình để trống thì lấy mặc định 0.9 (TD-26).
+So sánh đúng ở biên: xác suất bằng ngưỡng thì **không** phải `UNCERTAIN`. Ngưỡng 0.7 (OQ-68, Dương đổi 10/12; 26/11 → 10/12 là 0.9 theo model card của nhóm AI, trước đó tạm 0.6). Cấu hình để trống thì lấy mặc định 0.7 (TD-26).
 
 Xác suất được làm tròn 4 chữ số thập phân (đúng cột `DECIMAL(5,4)`) **trước** khi so ngưỡng, để giá trị lưu và dạng kết quả luôn khớp nhau. Ví dụ AI trả 0.59996 thì lưu 0.6000 và là `DISEASE`/`HEALTHY`.
 
@@ -153,7 +153,7 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 
 | Khoá | Giá trị | Ghi chú |
 |---|---|---|
-| `AI_CONFIDENCE_THRESHOLD` | 0.9 | OQ-06, OQ-68. Để trống thì lấy mặc định 0.9 (TD-26) |
+| `AI_CONFIDENCE_THRESHOLD` | 0.7 | OQ-06, OQ-68 (0.9 trước 10/12). Để trống thì lấy mặc định 0.7 (TD-26) |
 | `AI_TIMEOUT_MS`, `AI_TOP_K`, `AI_MODE`, `AI_MOCK_SCENARIO` | Đã có | Không đổi |
 | `STORAGE_MAX_BYTES` | 10485760 | Giới hạn mỗi ảnh (BR-04) |
 
@@ -198,3 +198,4 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 | 23/11/2026 | 0.3 | Code xong (build-first): làm tròn xác suất trước khi so ngưỡng, `class_code` trùng là sai hợp đồng, mục "Ghi chú cài đặt", nợ kỹ thuật N4, N5 | Claude |
 | 30/11/2026 | 0.6 | Khớp code sau `cea1a47`: bảng request D1 thêm `plantId`; số dự đoán theo OQ-69 (bỏ ví dụ dữ liệu mẫu cũ); TD-26 ghi mặc định 0.9 | Claude |
 | 02/12/2026 | 0.7 | `AI_IMAGE_REJECTED` gồm cả ảnh bị lớp lọc của AI service chặn (BR-28, OQ-87). Backend và frontend không đổi | Claude theo quyết định của Dương |
+| 10/12/2026 | 0.8 | Ngưỡng mặc định 0.9 → 0.7 (OQ-68, CR 10/12): mục "Quy ước chung" và "Cấu hình" | Claude theo yêu cầu của Dương |

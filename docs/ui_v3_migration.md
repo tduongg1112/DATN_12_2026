@@ -43,6 +43,7 @@
 | DS3-10 | Dưới 768 | Thanh trên **sáng**; dock đáy tối, mục đang chọn có nhãn chữ; bottom sheet bo 28. Bỏ seam, notch, nền sage của bộ homai | DS2-33 (lớp da homai), `styles/mobile.css`, `theme_color #282828` |
 | DS3-11 | Minh hoạ trạng thái rỗng | **Giữ 14 minh hoạ đang có** trong `public/empty-states/`. Figma vẽ icon tròn chỉ vì thiếu ảnh | Không |
 | DS3-13 | Font chữ giao diện (thêm 10/12, sau V3) | **Google Sans Flex** cho chữ (trục `opsz`), Geist Mono giữ cho chữ số. Độ đậm chỉ 400 / 500 / 600: tiêu đề 600, nhãn, nút, tag, tên trong dòng 500, chữ thường 400; bỏ giãn chữ âm. Dương chọn phương án C trong 4 phương án vẽ thử trên Figma (mục 7.7) | DS3-01 (phần chữ), DS3-02 (độ đậm) |
+| DS3-14 | Nút, icon trùng màu nền (thêm 10/12, CR của Dương) | Figma vẽ Secondary Gray và ô icon 40 nền stone, gần trùng nền trang `#E9EBDD`. **Đổi sang olive-400 `#CBD77E`** (màu logo): nút Secondary Gray trên card, sheet; ô icon 40 | Màu Secondary Gray (DS 7.1); L22, L43 ("Huỷ" nền xám) |
 | DS3-12 | Hình mẫu trong repo | ~~Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/` như `review_v2.1/mockups/`~~ **Bỏ (Dương, 10/12)**: repo công khai, file Figma là file công ty | Không |
 
 Mọi dòng trong bảng đã được Dương đồng ý ngày 09/12; DS3-06 là mặc định của Claude, Dương duyệt ở điểm dừng V1 (10/12). DS3-12 Dương bỏ ngày 10/12. DS3-13 Dương chốt ngày 10/12.
@@ -370,3 +371,24 @@ Build báo một cảnh báo "Failed to find font override values for font `Goog
 **Ảnh:** chụp lại cả 114 ảnh trong `docs/ui_v3/` (trừ `v1/`, hồ sơ V1) bằng font mới, cùng tên file, cùng trạng thái: khu người dùng bằng tài khoản thử trên máy (không gửi chẩn đoán, hộp thoại xoá chỉ mở rồi đóng); khu quản trị bằng dữ liệu mẫu qua trang dev tạm (đã xoá). Ảnh cho quyển (V3e) chụp sau UAT như kế hoạch.
 
 **Kiểm chứng:** `npm run lint`, `npm run typecheck`, `npm run check:i18n` (0 chữ viết thẳng), `npm run build` (mọi route build tĩnh) sạch; `npx playwright test` 4/4 đạt. Quét 17 route × 6 bề rộng (1440 → 360) × 2 ngôn ngữ trên tài khoản thử: 204 lượt đo, 0 tràn ngang, 0 nút vượt mép card, 0 lỗi trong trang. Khu quản trị (dữ liệu mẫu, 1440 / 1024 / 390 / 360): không tràn; sau khi sửa ô tải ảnh, 0 nút vượt mép ở 390 và 360, cả hai ngôn ngữ.
+
+### 7.8 CR 10/12: sửa, xoá lịch nhắc và ghi chú; cửa sổ thông báo; màu olive (DS3-14)
+
+Dương yêu cầu 10/12 sau khi v3 lên `main`. Nghiệp vụ: `docs/my_plants/specs_my_plants.md` v0.7 (OQ-116 → OQ-118); mô tả màn: `design_system/screens/my_plants.md` mục "Cập nhật CR 10/12".
+
+| Việc | Code (`frontend/`) |
+|---|---|
+| Nút "⋯" Sửa / Xoá trên lịch nhắc và ghi chú chăm sóc | `components/plants/item-actions.tsx` (mới); `plant-detail-view.tsx` (card "Lịch nhắc", hộp thoại xoá, sheet sửa); `plant-timeline.tsx` (mục ghi chú); `reminder-sheets.tsx`, `plant-sheets.tsx` (chế độ sửa); `lib/api/plants.ts` (R3, R4, P8, P9); chữ ở `lib/plants/text.ts` |
+| Cửa sổ thông báo thay trang `/notifications` | `components/layout/notification-bell.tsx`, `components/notifications/notifications-panel.tsx` (mới), `components/plants/reminder-icons.ts` (mới); xoá `app/(user)/notifications/page.tsx`, `components/notifications/notifications-view.tsx`, `ROUTES.notifications` |
+| DS3-14 olive-400 | `components/ui/button.tsx` (`SECONDARY_GRAY`), `plant-timeline.tsx` (`IconTile`), `diagnosis/pick-photo.tsx` (ô icon hướng dẫn chụp), `library/disease-card.tsx` (ô mũi tên), `app/dev/design-check/page.dev.tsx` |
+
+**Chỗ lệch bản vẽ mới:**
+
+| # | Màn | Đang làm | Figma | Lý do |
+|---|---|---|---|---|
+| L51 | Chi tiết cây (U6, M6) | Nút "⋯" cuối mỗi lịch nhắc và mỗi ghi chú chăm sóc | Không có | CR 10/12 (OQ-117); chưa vẽ khung |
+| L52 | Thông báo (U9, M11) | Cửa sổ bật ra từ chuông (≥ 768 panel 400, < 768 sheet đáy), mỗi thông báo một thẻ có icon theo loại và tên cây | Trang riêng, danh sách phẳng | CR 10/12 (OQ-118); thay L30 |
+| L53 | Mọi màn có Secondary Gray trên card, sheet; ô icon 40 | Nền olive-400 | Nền stone | DS3-14; thay phần màu của L22, L43 |
+
+**Ảnh:** `docs/ui_v3/my_plants/cr1012-*.png` (1440, 390; tiếng Anh 1440). Ảnh cũ `notifications-*.png` (trang riêng) là hồ sơ trước CR, không chụp lại.
+

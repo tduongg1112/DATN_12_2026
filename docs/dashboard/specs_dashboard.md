@@ -76,7 +76,7 @@
 | OQ-25 | Hoãn: chưa làm chỉ số "Tổng số người dùng" | Bảng 4.12 |
 | OQ-26 | Đã chốt: báo ADMIN bằng thông báo trong ứng dụng, không hiện trên dashboard | — |
 | OQ-05 | Đã chốt 22/11: chọn loại cây bắt buộc, loại cây lấy thẳng từ `diagnoses.crop_id` | BR-09 |
-| OQ-06 [AI] | Đã chốt: một ngưỡng chung, giá trị 0.9 theo model card cho bản build (OQ-68, 26/11) | Tỷ lệ "Chưa xác định" |
+| OQ-06 [AI] | Đã chốt: một ngưỡng chung, giá trị 0.7 từ 10/12 (OQ-68; trước đó 0.9 theo model card) | Tỷ lệ "Chưa xác định" |
 | TD-08 | Đã chốt: mô-đun `dashboard` riêng, SQL chỉ đọc | Mục 6 |
 | OQ-61 → OQ-65, TD-34, TD-35 | Đã chốt (27/11, 30/11): khoảng thời gian, tài khoản được đếm, cách tính chỉ số, chi tiết chỉ số, câu chữ, biểu đồ SVG tự vẽ, hai API. Chi tiết ở `api_dashboard.md` | BR-01 → BR-06 |
 
