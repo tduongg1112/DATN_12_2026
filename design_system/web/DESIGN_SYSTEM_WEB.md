@@ -1,6 +1,6 @@
 # Design system Web v3 "Mầm" — Hệ thống quản lý sức khoẻ cây trồng
 
-> **Phiên bản: 3.0 "Mầm" · đang áp dụng · 10/12/2026** (Dương chốt hướng B và DS3-01 → DS3-12 ngày 09/12; kế hoạch và tiến độ ở `docs/ui_v3_migration.md`). **Mục 0.1 và các quyết định DS3-xx ở mục 13 thắng nội dung các mục 1 → 12** cho tới khi từng mục được viết lại; khối 10.1 và bảng 10.3 đã là bản v3. Nguồn thiết kế: Figma (file Planning, trang "Tùng Dương Playground", Section `2991:80887`, khung "T0 · Token để code"). Dòng phiên bản bên dưới là lịch sử của bản 2.1.
+> **Phiên bản: 3.0 "Mầm" · đang áp dụng · 10/12/2026** (Dương chốt hướng B và DS3-01 → DS3-12 ngày 09/12, font Google Sans Flex DS3-13 ngày 10/12; kế hoạch và tiến độ ở `docs/ui_v3_migration.md`). **Mục 0.1 và các quyết định DS3-xx ở mục 13 thắng nội dung các mục 1 → 12** cho tới khi từng mục được viết lại; khối 10.1 và bảng 10.3 đã là bản v3. Nguồn thiết kế: Figma (file Planning, trang "Tùng Dương Playground", Section `2991:80887`, khung "T0 · Token để code"). Dòng phiên bản bên dưới là lịch sử của bản 2.1.
 
 > **Phiên bản:** 2.1 · đã áp dụng · 1/12/2026 (soạn 30/11, áp dụng xong R1 → R3 ngày 1/12). Bản 2.0 (26/11) đã áp dụng xong 28/11 (U1 → U3). Bản 2.1 gộp các quyết định DS2-20 → DS2-29 (mục 13, Dương chốt 30/11); đề xuất gốc và 6 hình mẫu 1440 px ở `review_v2.1/`. Code đã theo 2.1; quyết định và ghi chú từng phiên ở `docs/ui_v2_migration.md` mục "Đợt v2.1".
 > **Phạm vi:** giao diện web trong `code/frontend`. Đây là **nguồn sự thật** cho giao diện từ 768 px trở lên và cho phần dưới 768 mà bộ mobile không ghi đè. Từ 02/12 (DS2-33, thay DS2-29), dưới 768 px áp thêm "lớp da" của bộ mobile ở `../mobile/` cho bản app PWA: token và kiểu component dùng chung, xem `frontend/styles/mobile.css` và `docs/mobile_app_plan.md`. Mục 12 "Không làm" (card bo 32, nút viên thuốc 52, seam, notch, nền sage) chỉ còn áp từ 768. Bộ nào dùng khi nào: `../README.md`.
@@ -33,9 +33,9 @@ Bản v3 **giữ tên token và tên class**, đổi giá trị; giữ nguyên n
 
 | Nhóm | Bản v3 | Thay cho |
 |---|---|---|
-| Font (DS3-01) | **Plus Jakarta Sans** cho chữ; **Geist Mono** cho chữ số (`type-num`: KPI, %, số đếm) | Be Vietnam Pro (3.1) |
-| Độ đậm (DS3-02) | 400 thường · 500 `font-medium` · 600 `font-semibold` (nhãn, nút, tag) · 700 `font-bold` (tiêu đề) · 800 `font-extrabold` (câu chính) | 300 / 400 / 500 / 600; "không dùng `font-semibold`" (3.2) |
-| Thang chữ (DS3-02) | `type-display` 44/52 · 800; `type-page-title` 28/36 · 700; `type-section` 18/26 · 700; `type-subsection` 16/24 · 700; `type-title` 16/24 · 600; `type-body-lg` 16/26; `type-body` 14/22; `type-footnote` **13**/18; `type-badge` 11/14 · 600; `type-h1` 36/44 · 800; `type-h2` 28/36; `type-h3` 22/30 · 600. Vẫn tối đa 4 cấp tiêu đề mỗi màn; meta vẫn là `type-body text-fg-subtlest` | Bảng 3.3 |
+| Font (DS3-13, thay phần chữ của DS3-01) | **Google Sans Flex** cho chữ (font biến thiên, nạp thêm trục `opsz` để nét tự chỉnh theo cỡ); **Geist Mono** cho chữ số (`type-num`: KPI, %, số đếm) | Plus Jakarta Sans (DS3-01, 10/12); Be Vietnam Pro (3.1) |
+| Độ đậm (DS3-13) | Chỉ 3 mức: 400 chữ thường · 500 `font-medium` (nhãn, nút, tag, chip, mục menu, tên trong dòng) · 600 `font-semibold` (tiêu đề, câu chính, tên kết quả; chữ số Geist Mono cần nhấn). **Không dùng `font-bold`, `font-extrabold`**. Không giãn chữ âm (`letter-spacing` âm, `tracking-*` âm) | 400 / 500 / 600 / 700 / 800 của DS3-02; 300 / 400 / 500 / 600 (3.2) |
+| Thang chữ (DS3-02, độ đậm theo DS3-13) | `type-display` 44/52 · 600; `type-page-title` 28/36 · 600; `type-section` 18/26 · 600; `type-subsection` 16/24 · 600; `type-title` 16/24 · 500; `type-body-lg` 16/26; `type-body` 14/22; `type-footnote` **13**/18; `type-badge` 11/14 · 500; `type-h1` 36/44 · 600; `type-h2` 28/36 · 600; `type-h3` 22/30 · 600; mọi cỡ `letter-spacing` 0. Vẫn tối đa 4 cấp tiêu đề mỗi màn; meta vẫn là `type-body text-fg-subtlest` | Bảng 3.3 |
 | Màu trung tính (DS3-04) | Dải `stone` ngả olive: nền trang `#E9EBDD`, card `#FFFFFF`, nền chìm và ô nhập `#F3F4EC`, viền `#E4E6D9` / `#D2D5C4`, chữ `#1C1C1A` / `#2A2A28` / `#5B5E55` / `#666A5E`, nút chính `#262626`. Olive, hazel, crimson, sky giữ nguyên | Dải `gray` (2.2, 2.3) |
 | Màu nhấn (DS3-08) | `bg-accent-bold` (olive-400) + `text-fg-on-accent` (olive-950): nút trên nền tối, mục dock đang chọn, tag nổi bật, ô bước đã xong | — |
 | Chip đang chọn (V2 10/12, Figma U5b, U7) | `bg-chip-selected` = stone-850 (cùng nút Primary) + `text-fg-inverse` + icon `Check`; chip chưa chọn trắng có viền. Viền card nổi bật tách sang `border-line-highlight` (olive-400) | Bảng 7.7 "Đang chọn" (olive) |
@@ -265,6 +265,8 @@ Thứ tự chuỗi: `chart-1` gray-800 · `chart-2` olive-400 · `chart-3` hazel
 ---
 
 ## 3. Chữ
+
+> **v3:** font, độ đậm và thang chữ theo mục 0.1 (DS3-02, DS3-13): Google Sans Flex + Geist Mono, độ đậm 400 / 500 / 600. Mục 3.1 → 3.3 dưới đây là bản 2.1, chỉ còn giá trị tham khảo cho tới khi viết lại (V3g).
 
 ### 3.1 Font
 
@@ -761,7 +763,7 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 
 - Cao tối thiểu 44. Nhãn bên trái `type-body text-fg-subtlest` rộng 150 (mobile, hoặc cột hẹp có prop `stacked`: nhãn nằm trên giá trị). Giá trị bên phải `type-body font-medium text-fg`.
 - Các dòng chia nhau bằng đường `border-subtlest` (v2: không kẻ).
-- Số liệu dạng info row (vd "Chất lượng mô hình" ở dashboard): nhãn trái, số phải `font-bold tabular-nums`.
+- Số liệu dạng info row (vd "Chất lượng mô hình" ở dashboard): nhãn trái, số phải `font-semibold tabular-nums`.
 
 ### 7.10 Bảng và danh sách [REF→, v2.1]
 
@@ -870,8 +872,8 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 - Cao 8, bo full, rãnh gray-200.
 - Phần đầy dùng `--stripe-brand` (sọc chéo olive-400/olive-300). Đây là chỗ duy nhất còn dùng sọc của bản homai.
 - Số làm tròn **xuống** đến số nguyên ở mọi chỗ (thanh, danh sách, bảng), để lượt dưới ngưỡng (vd 0,895 với ngưỡng 0,9) không hiện "90%" (sửa ở R2a: thanh trước đó làm tròn thường).
-- **Card kết quả** [v2.1]: hộp độ tin cậy là khối phụ trong card (7.8: `surface-subtle`, viền `border-subtlest`, bo 8, padding 16): nhãn "Độ tin cậy" `type-body font-medium` bên trái, số `type-h3 font-bold` (24/32 · 600) kèm `%` bên phải, thanh ở dưới.
-- **Bảng lịch sử:** số `type-title font-bold tabular-nums`, căn giữa (7.10). **Danh sách thẻ:** số `type-body font-medium` như v2.
+- **Card kết quả** [v2.1]: hộp độ tin cậy là khối phụ trong card (7.8: `surface-subtle`, viền `border-subtlest`, bo 8, padding 16): nhãn "Độ tin cậy" `type-body font-medium` bên trái, số `type-h3 font-semibold` (24/32 · 600) kèm `%` bên phải, thanh ở dưới.
+- **Bảng lịch sử:** số `type-title font-semibold tabular-nums`, căn giữa (7.10). **Danh sách thẻ:** số `type-body font-medium` như v2.
 - Luôn có số đi kèm. Đặt `role="meter"` cùng `aria-valuenow`.
 - Thanh mảnh của "Các khả năng khác": cao 6, phần đầy `bg-indicator-neutral` (gray-400), không sọc [v2.1].
 
@@ -893,7 +895,7 @@ Hiển thị cặp nhãn – giá trị trong màn chi tiết.
 - **Breadcrumb** [v2.1]: đặt ở thanh trên (6.5), `type-body`. Mục trước là link `text-fg-subtlest`, hover `text-fg`. Mục hiện tại `text-fg font-medium`. Ngăn cách bằng `ChevronRight` 16 `icon-subtle`. (v2: `type-footnote`, trong page header.)
 - **KPI trong card** [v2.1]: 4 card cùng cấu trúc, căn đỉnh để số nằm cùng một hàng.
   - Nhãn `type-body font-medium text-fg-subtle`.
-  - Số `type-h2 font-bold` kèm đơn vị `type-body text-fg-subtlest` cách 4, căn đáy.
+  - Số `type-h2 font-semibold` kèm đơn vị `type-body text-fg-subtlest` cách 4, căn đáy.
   - So sánh kỳ trước (chỉ chỉ số có kỳ trước, vd "Người dùng mới"): tag tone tăng hoặc giảm; kỳ trước bằng 0 thì thay bằng `type-footnote text-fg-subtlest` "Kỳ trước: {n}" (OQ-61).
   - v2.1 không có số hero (`type-h0 font-light` và prop `hero` của `Kpi` đã xoá ở R3).
 
@@ -941,13 +943,13 @@ Phần này đổi **cách trình bày**. Danh sách màn, nội dung, câu ch�
 | Kết quả (`/diagnose/result`) và chi tiết tra cứu (`/history/detail`) · hình `04-chi-tiet-tra-cuu.png` | Chi tiết | Dùng chung `ResultCards`. Thanh trên có breadcrumb. Page header: quay lại + L1 + mô tả "Tra cứu lúc {HH:mm, dd/MM/yyyy}", **không có nút** (DS2-24). Lưới 7 + 5. **Trái 7:** card ảnh padding 16, ảnh **vuông** bo 8 (P1); chi tiết tra cứu thêm `Segmented` "Ảnh đã chỉnh" · "Ảnh gốc" dưới ảnh; **không** có tag trên ảnh và **không** có gợi ý phóng to (P2). Dưới ảnh là các card đọc dài, tiêu đề L2, nội dung `type-body-lg`. **Phải 5, dính khi cuộn:** card kết quả **nổi bật kiểu A** (dải đầu theo tone dạng kết quả, P3), card "Các khả năng khác" (L3), card "Thông tin lượt tra cứu" (L3, info row 7.9), lưu ý. Nút ở cuối card kết quả theo dạng kết quả (P4). Chi tiết ở `screens/diagnosis.md` S5 |
 | Lịch sử tra cứu (`/history`) · `history` S1 · hình `05-lich-su-tra-cuu.png` | Danh sách | Page header: L1 + mô tả "{total} lượt tra cứu" (P9). Nút "Chọn" chuyển xuống hàng công cụ. Một card: hàng công cụ padding 20 24 (hàng 1: ô tìm 320, chip "Tất cả", chip sổ "Chọn loại cây", nút Tertiary Gray M "Chọn" đẩy sang phải; hàng 2: segmented dạng kết quả bên trái, hai `DateField` bên phải), rồi bảng 7.10: "Kết quả" (trái) · "Dạng kết quả" (giữa) · "Mức độ nguy hại" (giữa, cột mới) · "Độ tin cậy" (giữa) · "Thời gian tra cứu" (trái) · thao tác (phải). Hàng nhóm theo 7.10. Dưới 1024: danh sách thẻ (tên 16, meta 14) |
 | Bệnh cây hay gặp (`/library`) · `disease_library` S2 | Danh sách | Page header L1. Hàng công cụ giữ nguyên; chip đang chọn theo 7.7. Lưới thẻ `tile` (7.8) 4 cột (≥ 1280), 3 cột (1024–1279), 2 cột (tablet), 1 cột (mobile), cách 24 |
-| Thông tin bệnh (`/library/detail`) · `disease_library` S3 | Chi tiết | Thanh trên: breadcrumb "Bệnh cây hay gặp › Thông tin bệnh". Page header: quay lại + L1 "Thông tin bệnh". 8 + 4. Trái: ảnh, card tên (tên `type-h2 font-bold`, tác nhân `type-body text-fg-subtle`, mô tả `type-body-lg`), card nội dung (4 mục BR-06, tiêu đề L2 cách nhau 32, đoạn `type-body-lg`). Phải: card thông tin (info row 7.9) có nút Primary L rộng hết "Chẩn đoán cây của bạn" cuối card; card "Các bệnh liên quan" (L2, mục `row` có tên L3) |
+| Thông tin bệnh (`/library/detail`) · `disease_library` S3 | Chi tiết | Thanh trên: breadcrumb "Bệnh cây hay gặp › Thông tin bệnh". Page header: quay lại + L1 "Thông tin bệnh". 8 + 4. Trái: ảnh, card tên (tên `type-h2 font-semibold`, tác nhân `type-body text-fg-subtle`, mô tả `type-body-lg`), card nội dung (4 mục BR-06, tiêu đề L2 cách nhau 32, đoạn `type-body-lg`). Phải: card thông tin (info row 7.9) có nút Primary L rộng hết "Chẩn đoán cây của bạn" cuối card; card "Các bệnh liên quan" (L2, mục `row` có tên L3) |
 | Cây trồng của tôi (`/plants`) · `my_plants` S1 | Danh sách | Page header L1 + Primary L "Thêm cây". Lưới thẻ cây (7.8) 3 cột, cách 24. **Không** thêm dòng nhắc việc trên thẻ (P7: P1 không có dữ liệu nhắc việc) |
 | Chi tiết cây (`/plants/detail`) · `my_plants` S3 | Chi tiết | Thanh trên: breadcrumb "Cây trồng của tôi › {tên cây}". Page header chỉ còn quay lại + tên cây L1 + tag tình trạng cạnh tên (DS2-24). 8 + 4 (DS2-16). Trái: "Bệnh đang mắc", "Lịch nhắc", "Dòng thời gian" (L2; mục trong khối L3 + `type-body`; "Thêm ghi chú" giữ ở header card "Dòng thời gian"). Phải: card ảnh; card thông tin (info row), dưới là Primary L rộng hết "Chẩn đoán lại", hàng 2 nút chia đôi "Cập nhật tình trạng" và nút nhắc kiểm tra lại đang có, đường chia, rồi "Chỉnh sửa" (Tertiary Gray) và "Xoá cây" (Tertiary Negative). Mobile giữ "Chẩn đoán lại" dính đáy |
 | Thêm/sửa cây, hồ sơ | Biểu mẫu | Card 720, các trường dọc cách nhau 20. Chip loại cây cỡ 40 (7.7). Ô ngày dùng `DateField` (7.2). Footer: Secondary Gray "Huỷ" + Primary "Lưu" |
 | Thông báo (`/notifications`) | Danh sách | Như v2 (card danh sách, chấm chưa đọc `bg-indicator-info`, "Đánh dấu tất cả đã đọc" là nút Text ở header card). Áp thang chữ mới |
 | Đăng nhập, đăng ký | Xác thực | Card 440: logo, tiêu đề **L1 `type-page-title`** (DS2-22; v2 dùng `type-h3` theo DS2-17), nút Google trước rồi form (DS2-17), ô nhập L, Primary L rộng hết |
-| Quản trị: danh mục bệnh, loại cây, nhãn mô hình (`/admin/catalog/*`) · `catalog` S1, S4, S6 | Danh sách (khung quản trị) | Page header: L1 + mô tả số lượng ("{total} bệnh", "{n} loại cây", "{n} mã lớp") + Primary L bên phải ("Thêm bệnh", "Thêm loại cây"). Card bảng: hàng công cụ padding 20 24, bảng 7.10 (căn cột theo loại dữ liệu; thao tác có tooltip), phân trang 7.10. Nhãn mô hình: card số liệu bên phải gồm hai số `type-h2 font-bold` + nhãn `type-body text-fg-subtle`. Form bệnh giữ 8 + 4 (DS2-11) |
+| Quản trị: danh mục bệnh, loại cây, nhãn mô hình (`/admin/catalog/*`) · `catalog` S1, S4, S6 | Danh sách (khung quản trị) | Page header: L1 + mô tả số lượng ("{total} bệnh", "{n} loại cây", "{n} mã lớp") + Primary L bên phải ("Thêm bệnh", "Thêm loại cây"). Card bảng: hàng công cụ padding 20 24, bảng 7.10 (căn cột theo loại dữ liệu; thao tác có tooltip), phân trang 7.10. Nhãn mô hình: card số liệu bên phải gồm hai số `type-h2 font-semibold` + nhãn `type-body text-fg-subtle`. Form bệnh giữ 8 + 4 (DS2-11) |
 | Quản trị: dashboard (`/admin`, `/admin/diagnoses`) · hình `06-dashboard.png` | Tổng quan (khung quản trị) | Page header: L1 "Dashboard" + mô tả "Từ dd/MM/yyyy đến dd/MM/yyyy" (câu đã duyệt, P8); `Segmented` khoảng thời gian bên phải page header. Chọn "Tuỳ chọn" thì hiện hàng hai `DateField` ngay dưới page header, căn phải, lỗi dưới hai ô (P8). **4 nhóm có tiêu đề L2, cách nhau 32:** "Tổng quan" (4 KPI 7.18) · "Hoạt động chẩn đoán" (8 + 4: "Số lượt chẩn đoán" giữ tên C4 (P8) + link "Xem chi tiết"; "Tỷ lệ dạng kết quả") · "Loại cây và mô hình" (8 + 4: "Phân bố theo loại cây" + link; "Chất lượng mô hình" dạng info row, phiên bản là tag mono) · "Bệnh và danh mục" (8 + 4, **`items-start`**: "Bệnh phát hiện nhiều nhất", bảng 7.10, cột hạng giữ tiêu đề ẩn "Hạng" (P8); "Số bệnh đang công khai", dòng "Tổng" nền `surface-subtle` weight 600). Card con L3. Trục biểu đồ đường giữ theo `screens/dashboard.md` (P8). `/admin/diagnoses`: cùng kiểu page header, bảng 7.10 |
 
 ---
@@ -1006,7 +1008,7 @@ Bản v3 (10/12/2026), chép nguyên từ `frontend/styles/tokens.css`.
 ```css
 /* Design system Web v3 "Mầm" — tokens.css. Primitives chỉ để alias; component dùng Semantic.
    Nguồn: design_system/web/DESIGN_SYSTEM_WEB.md mục 10.1. Đổi token thì sửa DS cùng lúc.
-   v3 (V1, 10/12; quyết định DS3-01 → DS3-12 ở docs/ui_v3_migration.md): giữ tên token, đổi giá
+   v3 (V1, 10/12; quyết định DS3-01 → DS3-13 ở docs/ui_v3_migration.md): giữ tên token, đổi giá
    trị. Dải trung tính `stone` (ngả olive) thay `gray`; nền trang stone-150, card trắng không
    viền không bóng, control viên thuốc, card bo 28; thêm token accent (nút trên nền tối) và
    bo `inner`. Khu quản trị ghi đè vài token ở cuối file (`[data-area="admin"]`, DS3-09). */
@@ -1050,7 +1052,7 @@ Bản v3 (10/12/2026), chép nguyên từ `frontend/styles/tokens.css`.
   --bg-brand-subtle:var(--olive-100); --bg-brand-subtle-hover:var(--olive-200); --bg-brand-subtle-pressed:var(--olive-300);
   --bg-brand-subtlest:var(--olive-50); --bg-highlight:var(--olive-400);
   --bg-accent-bold:var(--olive-400); --bg-accent-bold-hover:var(--olive-300); --bg-accent-bold-pressed:var(--olive-500); /* v3 */
-  --bg-chip-selected:var(--olive-400); --bg-chip-selected-hover:var(--olive-300);
+  --bg-chip-selected:var(--stone-850); --bg-chip-selected-hover:var(--stone-700);
   --bg-neutral:var(--stone-100); --bg-neutral-hover:var(--stone-200); --bg-neutral-pressed:var(--stone-250);
   --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:var(--stone-100); --bg-neutral-subtle-pressed:var(--stone-200);
   --bg-danger-bold:var(--crimson-600); --bg-danger-bold-hover:var(--crimson-500); --bg-danger-bold-pressed:var(--crimson-700);
@@ -1070,7 +1072,7 @@ Bản v3 (10/12/2026), chép nguyên từ `frontend/styles/tokens.css`.
   --border-brand:var(--olive-700); --border-brand-hover:var(--olive-800); --border-focus:var(--olive-600);
   --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--stone-200);
   --border-card:transparent; /* v3: card không viền (DS3-04); khu quản trị ghi đè bên dưới */
-  --border-chip-selected:var(--olive-400);
+  --border-chip-selected:var(--stone-850); --border-highlight:var(--olive-400);
 
   --overlay-backdrop:rgb(28 28 26 / 0.5);
   --focus-brand:0 0 0 4px var(--olive-200); --focus-danger:0 0 0 4px var(--crimson-100);
@@ -1082,7 +1084,7 @@ Bản v3 (10/12/2026), chép nguyên từ `frontend/styles/tokens.css`.
   --stripe-brand:repeating-linear-gradient(135deg, var(--olive-400) 0 6px, var(--olive-300) 6px 12px);
 
   /* ── 3. DIMENSION ── */
-  --font-family-sans:var(--font-jakarta, "Plus Jakarta Sans"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-family-sans:var(--font-google-sans-flex, "Google Sans Flex"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-family-mono:var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --space-025:2px; --space-050:4px; --space-075:6px; --space-100:8px; --space-125:10px; --space-150:12px; --space-200:16px;
@@ -1446,8 +1448,8 @@ Bản v3. Giá trị thang chữ và bo góc ở mục 0.1.
 
 | # | Câu hỏi | Quyết định | Trạng thái |
 |---|---|---|---|
-| DS3-01 | Font | Plus Jakarta Sans cho chữ, Geist Mono cho chữ số; qua `next/font/google`, không thêm dependency. **Thay DS2-01** | Đã chốt (09/12), cài 10/12 |
-| DS3-02 | Thang chữ | Giữ tên `type-*`, đổi giá trị theo mục 0.1; dùng độ đậm 600 / 700 / 800 và cỡ 13. **Thay DS2-22** (giá trị) | Đã chốt (09/12), cài 10/12 |
+| DS3-01 | Font | ~~Plus Jakarta Sans cho chữ~~ (DS3-13 thay), Geist Mono cho chữ số; qua `next/font/google`, không thêm dependency. **Thay DS2-01** | Đã chốt (09/12), cài 10/12; phần chữ thay bằng DS3-13 |
+| DS3-02 | Thang chữ | Giữ tên `type-*`, đổi giá trị theo mục 0.1; dùng ~~độ đậm 600 / 700 / 800~~ (DS3-13 thay) và cỡ 13. **Thay DS2-22** (giá trị) | Đã chốt (09/12), cài 10/12; độ đậm thay bằng DS3-13 |
 | DS3-03 | Hình khối | Card bo 28; nút, ô nhập, chip, tag là viên thuốc; tag trạng thái có chấm màu; control 32 / 40 / 48 | Đã chốt (09/12), cài 10/12 |
 | DS3-04 | Nền và card | Nền trang `#E9EBDD`; card trắng không viền, không bóng; nền chìm `#F3F4EC`. **Thay DS2-23** | Đã chốt (09/12), cài 10/12 |
 | DS3-05 | Khung từ 768 | Sidebar trắng nổi bo 28 rộng 248; menu tài khoản ở đáy sidebar; bỏ thanh trên 64, nút đổi ngôn ngữ và chuông cùng hàng tiêu đề trang. **Thay DS2-02 (màu, kích thước), DS2-12 (màu), DS2-24 (thanh trên)** | Đã chốt (09/12), cài 10/12 |
@@ -1457,6 +1459,7 @@ Bản v3. Giá trị thang chữ và bo góc ở mục 0.1.
 | DS3-09 | Khu quản trị | Kiểu D1: card bo 20 viền mảnh, số liệu mono, tiêu đề bảng nền chìm, dòng 48 | Đã chốt (09/12), cài 10/12 |
 | DS3-10 | Dưới 768 | Thanh trên sáng; dock tối có nhãn ngắn ở mục đang chọn; sheet bo 28; bỏ seam, notch, nền sage. **Thay DS2-33** | Đã chốt (09/12), cài 10/12 (gỡ lớp cũ trong từng màn ở V2) |
 | DS3-11 | Minh hoạ trạng thái rỗng | Giữ 14 minh hoạ đang có | Đã chốt (09/12) |
+| DS3-13 | Font chữ giao diện. Dương so 4 phương án trên Figma (khung F1, F2, đã xoá sau khi chốt): 0 giữ Plus Jakarta Sans; A Google Sans Flex giữ độ đậm v3; B Google Sans Flex tiêu đề 500; C Google Sans Flex tiêu đề 600, nhãn 500 | **Phương án C**: Google Sans Flex (`next/font/google`, bộ `latin` + `vietnamese`, trục `opsz`) cho chữ, Geist Mono giữ cho chữ số. Độ đậm chỉ 400 / 500 / 600: `font-semibold` → `font-medium`, `font-bold` và `font-extrabold` → `font-semibold` (chữ số Geist Mono: `font-bold` → `font-semibold`, `font-semibold` giữ). Bỏ `letter-spacing` âm. **Thay phần chữ của DS3-01 và độ đậm của DS3-02** | Đã chốt (Dương, 10/12), cài 10/12 |
 | DS3-12 | Hình mẫu trong repo | ~~Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/`~~ **Bỏ**: repo công khai, file Figma là của công ty. Cần hình mẫu thì xuất vào `design_system/ref/` (không vào git) | **Bỏ (Dương, 10/12)** |
 
 **Câu phụ chốt cùng DS2-21, DS2-24 (Dương chốt 30/11, theo đề xuất):**

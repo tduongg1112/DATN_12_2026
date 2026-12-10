@@ -15,7 +15,7 @@ const TONE_CLASS: Record<Tone, { box: string; dot: string }> = {
 
 /**
  * Status tag (DS 7.6 bản v3): viên thuốc cao 26, padding 0 10, chấm 6 + chữ `type-footnote
- * font-semibold`, nền bậc 100 theo tone. Luôn có chữ, không chỉ dùng màu.
+ * font-medium`, nền bậc 100 theo tone. Luôn có chữ, không chỉ dùng màu.
  */
 export function StatusTag({
   tone,
@@ -31,7 +31,7 @@ export function StatusTag({
     <span
       data-slot="status-tag"
       className={cn(
-        "inline-flex h-6.5 max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 type-footnote font-semibold whitespace-nowrap",
+        "inline-flex h-6.5 max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 type-footnote font-medium whitespace-nowrap",
         box,
         className
       )}
@@ -43,7 +43,7 @@ export function StatusTag({
 }
 
 /**
- * Tag (DS 7.6 bản v3): viên thuốc cao 26, padding 0 10, chữ `type-footnote font-semibold`.
+ * Tag (DS 7.6 bản v3): viên thuốc cao 26, padding 0 10, chữ `type-footnote font-medium`.
  * - `neutral`: nền `bg-neutral`, chữ `text-fg-subtle` (loại cây, nhãn phụ).
  * - `highlight`: nền `bg-highlight`, chữ `text-fg-on-accent` ("Đang phổ biến"). Tối đa 1 loại tag
  *   nổi bật trên mỗi màn. Không viết hoa toàn bộ.
@@ -61,7 +61,7 @@ export function Tag({
     <span
       data-slot="tag"
       className={cn(
-        "inline-flex h-6.5 max-w-full shrink-0 items-center rounded-full px-2.5 type-footnote font-semibold whitespace-nowrap",
+        "inline-flex h-6.5 max-w-full shrink-0 items-center rounded-full px-2.5 type-footnote font-medium whitespace-nowrap",
         variant === "neutral" ? "bg-neutral text-fg-subtle" : "bg-highlight text-fg-on-accent",
         className
       )}

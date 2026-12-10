@@ -87,7 +87,7 @@ function CardBand({
       {...props}
     >
       {icon}
-      <span className="min-w-0 flex-1 truncate type-body font-bold">
+      <span className="min-w-0 flex-1 truncate type-body font-semibold">
         {children}
       </span>
       {aside && (

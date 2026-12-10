@@ -38,7 +38,7 @@ export function StepLayout({
         <span
           aria-hidden
           className={cn(
-            "grid size-9 place-items-center rounded-full type-body font-bold tabular-nums",
+            "grid size-9 place-items-center rounded-full type-body font-semibold tabular-nums",
             done
               ? "bg-highlight text-fg-on-accent"
               : "bg-surface-inverse text-fg-inverse"

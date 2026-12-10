@@ -28,7 +28,7 @@ import { UI_TEXT, useText } from "@/lib/i18n"
  * S3 Menu ảnh đại diện (design_system/screens/auth.md; BR-12, US-05): "Hồ sơ", "Đăng xuất".
  * Đăng xuất: thu hồi phiên rồi về màn đăng nhập (RequireAuth chuyển trang).
  * - `sidebar`: hàng cuối của sidebar (≥ 768; v3, DS3-05 thay vị trí góc trên phải của bản 2.1):
- *   avatar 36 + tên `type-body font-semibold` + email `type-footnote` + `ChevronsUpDown` 16; menu
+ *   avatar 36 + tên `type-body font-medium` + email `type-footnote` + `ChevronsUpDown` 16; menu
  *   mở lên trên. Sidebar thu gọn thì chỉ còn avatar, menu mở sang phải.
  * - `bar`: avatar 36 trên thanh trên của mobile. Menu có thêm mục đổi ngôn ngữ, sau "Hồ sơ",
  *   trước "Đăng xuất" (DS 7.20, design_system/screens/i18n.md T2); từ 768 nút đổi ngôn ngữ nằm
@@ -69,7 +69,7 @@ export function UserMenu({
           {expanded && (
             <>
               <span className="grid min-w-0 flex-1">
-                <span className="truncate type-body font-semibold text-fg">
+                <span className="truncate type-body font-medium text-fg">
                   {profile?.fullName}
                 </span>
                 {profile?.email && (
@@ -96,7 +96,7 @@ export function UserMenu({
       >
         {profile && !expanded && (
           <div className="px-2.5 pt-1.5 pb-2">
-            <p className="m-0 truncate type-body font-semibold text-fg">
+            <p className="m-0 truncate type-body font-medium text-fg">
               {profile.fullName}
             </p>
             <p className="m-0 truncate type-footnote text-fg-subtlest">

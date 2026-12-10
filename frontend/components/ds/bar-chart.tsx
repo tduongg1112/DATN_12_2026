@@ -63,7 +63,7 @@ export function BarChart({
                 <span
                   className={cn(
                     "w-20 shrink-0 truncate type-footnote",
-                    isSelected ? "font-semibold text-fg" : "text-fg-subtle"
+                    isSelected ? "font-medium text-fg" : "text-fg-subtle"
                   )}
                 >
                   {b.label}
@@ -80,7 +80,7 @@ export function BarChart({
                 <span
                   className={cn(
                     "min-w-8 shrink-0 text-right type-num type-footnote",
-                    isSelected ? "font-bold text-fg" : "text-fg-subtle"
+                    isSelected ? "font-semibold text-fg" : "text-fg-subtle"
                   )}
                 >
                   {formatNumber(b.value)}

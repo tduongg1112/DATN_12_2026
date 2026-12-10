@@ -309,7 +309,7 @@ function DetailContent({
                       variant="link"
                       nativeButton={false}
                       render={<Link href={diseaseDetailHref(disease.id)} />}
-                      className="max-md:h-8 max-md:type-footnote max-md:font-semibold"
+                      className="max-md:h-8 max-md:type-footnote max-md:font-medium"
                     >
                       {T.VIEW_DISEASE}
                       <ArrowRight className="size-4 max-md:hidden" aria-hidden />
@@ -318,9 +318,9 @@ function DetailContent({
                 )}
               </CardHeader>
               {/* Tag mức độ nguy hại cùng dòng với tên bệnh (Dương yêu cầu 01/12); tên dài thì tag
-               * xuống dòng dưới tên. v3 (U6): tên bệnh là tên kết quả `type-h2 font-bold` từ 768. */}
+               * xuống dòng dưới tên. v3 (U6): tên bệnh là tên kết quả `type-h2 font-semibold` từ 768. */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h3 className="m-0 min-w-0 type-section font-bold [overflow-wrap:anywhere] text-fg md:type-h2 md:font-bold">
+                <h3 className="m-0 min-w-0 type-section font-semibold [overflow-wrap:anywhere] text-fg md:type-h2 md:font-semibold">
                   {disease.name}
                 </h3>
                 <SeverityPill severity={disease.severity} />
@@ -328,7 +328,7 @@ function DetailContent({
               {treatment.length > 0 && (
                 // Dưới 768 có đường chia trên "Hướng xử lý" (M6); từ 768 các bước là khối chìm (U6).
                 <section className="grid gap-3 max-md:border-t max-md:border-line-subtlest max-md:pt-4">
-                  <h4 className="m-0 type-body font-semibold text-fg-subtle">
+                  <h4 className="m-0 type-body font-medium text-fg-subtle">
                     {T.TREATMENT}
                   </h4>
                   <NumberedList items={treatment} boxed />

@@ -11,7 +11,7 @@ import { UI_TEXT, useText } from "@/lib/i18n"
  * Dock nổi ở đáy, **chỉ trên mobile** (< 768) (DS 6.2 bản v3, DS3-10): viên thuốc nền
  * `surface-inverse`, padding 8, cách đáy 12 + safe-area, không bóng. Mục nghỉ là nút tròn 44,
  * icon 20 `text-fg-inverse-subtle`. Mục đang chọn là viên thuốc nền accent (`bg-accent-bold`),
- * icon + **nhãn ngắn** `type-footnote font-semibold` màu `text-fg-on-accent`. Nội dung trang
+ * icon + **nhãn ngắn** `type-footnote font-medium` màu `text-fg-on-accent`. Nội dung trang
  * chừa 88px ở đáy (khung trang lo phần này). Ở 360 px với nhãn dài nhất ("Chẩn đoán") dock rộng
  * khoảng 334, còn cách mép mỗi bên 13.
  */
@@ -47,7 +47,7 @@ export function MobileDock({
           >
             <Icon aria-hidden className="size-5 shrink-0" />
             {active && (
-              <span className="type-footnote font-semibold whitespace-nowrap">
+              <span className="type-footnote font-medium whitespace-nowrap">
                 {item.shortLabel ?? item.label}
               </span>
             )}

@@ -97,7 +97,7 @@ export function Pagination({
               className={cn(
                 "min-w-10 type-num md:min-w-8",
                 p === page &&
-                  "bg-chip-selected font-semibold text-fg-inverse hover:bg-chip-selected-hover hover:text-fg-inverse"
+                  "bg-chip-selected font-medium text-fg-inverse hover:bg-chip-selected-hover hover:text-fg-inverse"
               )}
               onClick={() => onChange(p)}
             >

@@ -204,12 +204,12 @@ const TEXT_TOKENS: [string, string][] = [
 
 /** Thang chữ v3 (DS 0.1, DS3-02; `app/globals.css`): 4 cấp tiêu đề, đoạn đọc, meta 14, số mono. */
 const TYPE_SCALE: [string, string][] = [
-  ["type-page-title", "L1 · type-page-title 28/36 · 700 · tiêu đề trang"],
-  ["type-section", "L2 · type-section 18/26 · 700 · tiêu đề khối, card đứng riêng"],
-  ["type-subsection", "L3 · type-subsection 16/24 · 700 · card trong nhóm"],
-  ["type-h2 font-bold", "Tên kết quả · type-h2 font-bold 28/36 · 700"],
-  ["type-display", "Câu chính hero trang chủ · type-display 44/52 · 800"],
-  ["type-title", "Tên trong dòng · type-title 16/24 · 600"],
+  ["type-page-title", "L1 · type-page-title 28/36 · 600 · tiêu đề trang"],
+  ["type-section", "L2 · type-section 18/26 · 600 · tiêu đề khối, card đứng riêng"],
+  ["type-subsection", "L3 · type-subsection 16/24 · 600 · card trong nhóm"],
+  ["type-h2 font-semibold", "Tên kết quả · type-h2 font-semibold 28/36 · 600"],
+  ["type-display", "Câu chính hero trang chủ · type-display 44/52 · 600"],
+  ["type-title", "Tên trong dòng · type-title 16/24 · 500"],
   ["type-body-lg", "Đoạn đọc · type-body-lg 16/26 · 400"],
   ["type-body", "Nội dung · type-body 14/22 · 400 · mặc định"],
   ["type-body text-fg-subtlest", "Meta · type-body text-fg-subtlest 14/22"],
@@ -220,7 +220,7 @@ const TYPE_SCALE: [string, string][] = [
 
 /** Class còn giữ cho một chỗ dùng riêng, không dùng cho chỗ mới. */
 const LEGACY_TYPE: [string, string][] = [
-  ["type-h3 font-bold", "H3 22/30 · 700 (chỉ cho số độ tin cậy, DS 7.16)"],
+  ["type-h3 font-semibold", "H3 22/30 · 600 (số độ tin cậy DS 7.16, tên bệnh ở card nổi bật trang chủ)"],
 ]
 
 const DEMO_COLUMNS = defineTableColumns([
@@ -968,7 +968,7 @@ export default function DesignCheckPage() {
                 Phát hiện bệnh
               </CardBand>
               <p className="m-0 type-body text-fg-subtle">Có khả năng là</p>
-              <p className="m-0 type-h2 font-bold text-fg">Cháy lá lớn trên ngô</p>
+              <p className="m-0 type-h2 font-semibold text-fg">Cháy lá lớn trên ngô</p>
               <p className="m-0 type-body-lg text-fg">Card nổi bật kiểu A: dải đầu theo tone (DS 7.8).</p>
             </Card>
             <Card highlight="ring" className="min-w-0">
@@ -986,7 +986,7 @@ export default function DesignCheckPage() {
               <CardBand tone="success" icon={<CircleCheck aria-hidden />} aside="Kết quả chẩn đoán">
                 Cây khoẻ mạnh
               </CardBand>
-              <p className="m-0 type-h2 font-bold text-fg">Cây khoẻ mạnh</p>
+              <p className="m-0 type-h2 font-semibold text-fg">Cây khoẻ mạnh</p>
             </Card>
             <Card>
               <CardBand tone="warning" icon={<CircleHelp aria-hidden />} aside="Kết quả chẩn đoán">
@@ -1044,7 +1044,7 @@ export default function DesignCheckPage() {
                   </TableCell>
                   <TableCell
                     align={DEMO_COLUMNS.byKey.confidence.align}
-                    className="type-title font-bold tabular-nums"
+                    className="type-title font-semibold tabular-nums"
                   >
                     {row.pct}%
                   </TableCell>

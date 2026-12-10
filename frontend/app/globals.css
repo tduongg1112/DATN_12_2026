@@ -1,7 +1,8 @@
 /* Design system Web v3 "Mầm" — globals.css (DS 10.2), Tailwind v4 + shadcn.
    Bảng màu mặc định của Tailwind đã tắt (U3, 28/11), chỉ còn màu qua token.
-   v3 (V1, 10/12): Plus Jakarta Sans + Geist Mono, thang chữ đậm hơn (600/700/800), bo góc và
-   bóng theo tokens.css; quyết định ở docs/ui_v3_migration.md. */
+   v3 (V1, 10/12): Geist Mono cho chữ số, bo góc và bóng theo tokens.css. Chữ giao diện là Google
+   Sans Flex, độ đậm 400/500/600 (DS3-13, 10/12, thay Plus Jakarta Sans); quyết định ở
+   docs/ui_v3_migration.md. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -22,7 +23,8 @@
 @theme inline {
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
-  --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700; --font-weight-extrabold: 800;
+  /* DS3-13: chỉ 3 độ đậm. Không dùng `font-bold`, `font-extrabold` (Tailwind vẫn sinh CSS cho hai lớp này). */
+  --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600;
 
   /* Chữ → text-fg-* */
   --color-fg: var(--text-default); --color-fg-strong: var(--text-strong); --color-fg-control: var(--text-control);
@@ -140,21 +142,22 @@
   :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 }
 
-/* Thang chữ v3 (DS 3.3, DS3-02): giữ tên lớp, đổi cỡ và độ đậm. Tiêu đề 700 – 800, nhãn 600,
-   chữ thường 400 – 500. `type-title` giữ 16 px vì ô nhập dưới 768 dùng nó để iOS không tự phóng to. */
-@utility type-h1 { font-size: 36px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
-@utility type-h2 { font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; }
+/* Thang chữ v3 (DS 3.3, DS3-02; độ đậm theo DS3-13): tiêu đề 600, nhãn và tên trong dòng 500, chữ
+   thường 400; không giãn chữ âm. `type-title` giữ 16 px vì ô nhập dưới 768 dùng nó để iOS không
+   tự phóng to. */
+@utility type-h1 { font-size: 36px; line-height: 44px; font-weight: 600; text-wrap: balance; }
+@utility type-h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 @utility type-h3 { font-size: 22px; line-height: 30px; font-weight: 600; text-wrap: balance; }
-@utility type-title { font-size: 16px; line-height: 24px; font-weight: 600; }
+@utility type-title { font-size: 16px; line-height: 24px; font-weight: 500; }
 @utility type-body { font-size: 14px; line-height: 22px; font-weight: 400; }
 @utility type-footnote { font-size: 13px; line-height: 18px; font-weight: 400; }
 @utility type-code { font-family: var(--font-family-mono); font-size: 14px; line-height: 22px; }
-@utility type-badge { font-size: 11px; line-height: 14px; font-weight: 600; }
+@utility type-badge { font-size: 11px; line-height: 14px; font-weight: 500; }
 /* 4 cấp tiêu đề và đoạn đọc. `type-display`: câu chính trang chủ, mỗi trang tối đa 1. */
-@utility type-display { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance; }
-@utility type-page-title { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
-@utility type-section { font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
-@utility type-subsection { font-size: 16px; line-height: 24px; font-weight: 700; }
+@utility type-display { font-size: 44px; line-height: 52px; font-weight: 600; text-wrap: balance; }
+@utility type-page-title { font-size: 28px; line-height: 36px; font-weight: 600; text-wrap: balance; }
+@utility type-section { font-size: 18px; line-height: 26px; font-weight: 600; text-wrap: balance; }
+@utility type-subsection { font-size: 16px; line-height: 24px; font-weight: 600; }
 @utility type-body-lg { font-size: 16px; line-height: 26px; font-weight: 400; }
 /* v3: chữ số (KPI, %, số đếm trong bảng) dùng Geist Mono, số cùng bề rộng (DS3-01). */
 @utility type-num { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }

@@ -251,7 +251,7 @@ function ResultSummaryCard({
       <>
         <div className="grid gap-1">
           <p className="m-0 type-body text-fg-inverse-subtle">{T.LIKELY}</p>
-          <h2 className="m-0 type-h2 font-bold text-fg-inverse">
+          <h2 className="m-0 type-h2 font-semibold text-fg-inverse">
             {disease.name}
           </h2>
         </div>
@@ -270,7 +270,7 @@ function ResultSummaryCard({
   } else if (result.resultType === "HEALTHY" && top) {
     body = (
       <>
-        <h2 className="m-0 type-h2 font-bold text-fg-inverse">
+        <h2 className="m-0 type-h2 font-semibold text-fg-inverse">
           {T.HEALTHY_TITLE}
         </h2>
         <ConfidenceMeter
@@ -283,7 +283,7 @@ function ResultSummaryCard({
   } else {
     body = (
       <>
-        <h2 className="m-0 type-h2 font-bold text-fg-inverse">
+        <h2 className="m-0 type-h2 font-semibold text-fg-inverse">
           {T.UNCERTAIN_TITLE}
         </h2>
         <BulletList items={retakeTips} inverse />
@@ -475,7 +475,7 @@ function PredictionList({ items }: { items: DiagnosisPrediction[] }) {
               <span className="min-w-0 type-body text-fg">
                 {p.disease?.name ?? T.HEALTHY_TITLE}
               </span>
-              <span className="shrink-0 type-body font-bold text-fg tabular-nums">
+              <span className="shrink-0 type-body font-semibold text-fg tabular-nums">
                 {percent}
               </span>
             </div>
@@ -544,7 +544,7 @@ export function NumberedList({
             boxed && "md:rounded-lg md:bg-surface-sunken md:px-4 md:py-3"
           )}
         >
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-bold type-footnote font-bold text-fg-on-accent tabular-nums">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-bold type-footnote font-semibold text-fg-on-accent tabular-nums">
             {i + 1}
           </span>
           <span className="min-w-0 type-body-lg text-fg">{line}</span>

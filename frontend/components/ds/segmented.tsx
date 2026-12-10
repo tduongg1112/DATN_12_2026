@@ -11,7 +11,7 @@ export interface SegmentOption<T> {
 
 /**
  * Segmented (DS 7.7 bản v3): 2–4 lựa chọn loại trừ nhau. Rãnh viên thuốc `bg-neutral`, padding
- * 4; mục viên thuốc cao 32, chữ `text-fg-subtle font-semibold`; mục đang chọn nền trắng, chữ
+ * 4; mục viên thuốc cao 32, chữ `text-fg-subtle font-medium`; mục đang chọn nền trắng, chữ
  * `text-fg-strong`. `role="radiogroup"`, phím mũi tên chuyển lựa chọn.
  * `disabled`: khoá cả nhóm (vd dashboard đang tải lại khi đổi khoảng thời gian), lựa chọn
  * đang chọn vẫn hiện là đang chọn. Dùng `aria-disabled` và bỏ qua thao tác thay cho thuộc
@@ -83,7 +83,7 @@ export function Segmented<T extends string | number>({
               if (!disabled) onChange(option.value)
             }}
             className={cn(
-              "inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 type-body font-semibold whitespace-nowrap text-fg-subtle outline-none max-md:h-(--size-m-control-sm) max-md:px-4",
+              "inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 type-body font-medium whitespace-nowrap text-fg-subtle outline-none max-md:h-(--size-m-control-sm) max-md:px-4",
               "transition-[background-color,color,box-shadow] duration-[var(--dur-fast)] ease-standard hover:text-fg focus-visible:ring-focus-neutral",
               "aria-checked:bg-surface aria-checked:text-fg-strong",
               disabled &&

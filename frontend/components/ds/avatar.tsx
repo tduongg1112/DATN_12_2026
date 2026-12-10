@@ -34,7 +34,7 @@ function initialOf(name: string): string {
 
 /**
  * Ảnh đại diện tròn (DS 7.18). Chưa có ảnh: chữ cái đầu của tên (tên gọi tiếng Việt nằm cuối)
- * `font-semibold`, chữ trắng trên nền tối. Dùng thẻ `img` vì ảnh đến từ URL do API trả, không
+ * `font-medium`, chữ trắng trên nền tối. Dùng thẻ `img` vì ảnh đến từ URL do API trả, không
  * qua bộ tối ưu ảnh của Next (fe-coding-rules mục 3, TD-02).
  * Nền `surface-inverse-hover` (stone-700).
  */
@@ -54,7 +54,7 @@ export function Avatar({ src, name, size = 40, className }: AvatarProps) {
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-surface-inverse-hover font-semibold text-fg-inverse select-none",
+        "grid shrink-0 place-items-center rounded-full bg-surface-inverse-hover font-medium text-fg-inverse select-none",
         box,
         text,
         className

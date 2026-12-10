@@ -350,8 +350,8 @@ const ROW_FOCUS =
 
 /**
  * Một lượt ở bảng (từ 768; DS 7.10 bản 2.1, v3 Figma D8): dòng có ảnh cao 72, ảnh 48; tiêu đề
- * `type-body font-semibold` + loại cây meta 14; dạng kết quả; thời gian và độ tin cậy Geist
- * Mono (độ tin cậy `font-bold`).
+ * `type-body font-medium` + loại cây meta 14; dạng kết quả; thời gian và độ tin cậy Geist
+ * Mono (độ tin cậy `font-semibold`).
  */
 function DiagnosisRow({ item, onOpen }: RowProps) {
   const COL = useText(COLUMNS).byKey
@@ -368,7 +368,7 @@ function DiagnosisRow({ item, onOpen }: RowProps) {
             <Title
               item={item}
               onOpen={onOpen}
-              className="truncate type-body font-semibold text-fg"
+              className="truncate type-body font-medium text-fg"
             />
             <span className="truncate type-body text-fg-subtlest">
               {item.crop.name}
@@ -385,7 +385,7 @@ function DiagnosisRow({ item, onOpen }: RowProps) {
       </TableCell>
       <TableCell
         align={COL.confidence.align}
-        className="type-num font-bold whitespace-nowrap"
+        className="type-num font-semibold whitespace-nowrap"
       >
         {formatPercent(item.probability)}
       </TableCell>
@@ -409,9 +409,9 @@ function DiagnosisListItem({ item, onOpen }: RowProps) {
           <Title
             item={item}
             onOpen={onOpen}
-            className="min-w-0 flex-1 truncate type-body font-semibold text-fg"
+            className="min-w-0 flex-1 truncate type-body font-medium text-fg"
           />
-          <span className="shrink-0 type-body type-num font-bold text-fg">
+          <span className="shrink-0 type-body type-num font-semibold text-fg">
             {formatPercent(item.probability)}
           </span>
         </div>
@@ -474,7 +474,7 @@ function ImageDialog({
                 </div>
               </InfoRow>
               <InfoRow label={T.COL_CONFIDENCE} spread>
-                <span className="type-num font-bold">
+                <span className="type-num font-semibold">
                   {formatPercent(current.probability)}
                 </span>
               </InfoRow>

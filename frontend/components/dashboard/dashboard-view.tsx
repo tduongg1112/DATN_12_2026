@@ -473,7 +473,7 @@ function CropCard({
 
 /**
  * Card "Chất lượng mô hình" [AI]: tỷ lệ "Chưa xác định", thời gian phản hồi, phiên bản. Số liệu
- * dạng info row (DS 7.9 bản 2.1): nhãn trái, số phải `font-bold` (Geist Mono, v3); phiên bản là
+ * dạng info row (DS 7.9 bản 2.1): nhãn trái, số phải `font-semibold` (Geist Mono, v3); phiên bản là
  * tag chữ mono.
  */
 function ModelCard({
@@ -645,7 +645,7 @@ function TopDiseasesCard({
                       {row.crop.name}
                     </span>
                   </span>
-                  <span className="shrink-0 type-body font-semibold text-fg">
+                  <span className="shrink-0 type-body font-medium text-fg">
                     <span className="type-num">
                       {formatCount(row.count, locale)}
                     </span>{" "}
@@ -681,14 +681,14 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
             <dt className="type-body [overflow-wrap:anywhere] text-fg-subtle">
               {row.crop.name}
             </dt>
-            <dd className="m-0 type-num type-title font-bold text-fg">
+            <dd className="m-0 type-num type-title font-semibold text-fg">
               {formatCount(row.count, locale)}
             </dd>
           </div>
         ))}
         <div className={cn(cell, "border border-line-subtle")}>
-          <dt className="type-body font-semibold text-fg">{T.TOTAL}</dt>
-          <dd className="m-0 type-num type-title font-bold text-fg">
+          <dt className="type-body font-medium text-fg">{T.TOTAL}</dt>
+          <dd className="m-0 type-num type-title font-semibold text-fg">
             {formatCount(data.content.publishedTotal, locale)}
           </dd>
         </div>

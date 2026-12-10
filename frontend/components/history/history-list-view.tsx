@@ -502,14 +502,14 @@ export function HistoryListView() {
 }
 
 /**
- * Nhãn nhóm thời gian (v3, Figma U4, M4): chữ 14 weight 600 `text-fg-subtle` nằm thẳng trên nền
+ * Nhãn nhóm thời gian (v3, Figma U4, M4): chữ 14 weight 500 `text-fg-subtle` nằm thẳng trên nền
  * trang, thẳng mép chữ với nội dung dòng (lề 16).
  */
 const GROUP_LABEL_CLASS =
-  "m-0 px-4 pt-2 type-body font-semibold text-fg-subtle"
+  "m-0 px-4 pt-2 type-body font-medium text-fg-subtle"
 /** Cùng kiểu cho ô `th` của bảng (giữ `display: table-cell`, không dùng `flex`). */
 const GROUP_CELL_CLASS =
-  "h-8 px-4 text-left align-bottom type-body font-semibold text-fg-subtle"
+  "h-8 px-4 text-left align-bottom type-body font-medium text-fg-subtle"
 
 /**
  * Bảng S1 (từ 1024; DS 7.10, v3 Figma U4): nằm thẳng trên nền trang, mỗi dòng là một khối trắng

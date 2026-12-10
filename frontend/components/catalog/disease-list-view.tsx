@@ -413,7 +413,7 @@ function ClassCode({
 
 /**
  * Một bệnh trong bảng (từ 1024; v3 D3): cả dòng bấm được sang S2. Ô chính là tên `type-body
- * font-semibold` + loại cây meta 14 (như cột "Kết quả" của `history`); mã lớp cắt một dòng ở
+ * font-medium` + loại cây meta 14 (như cột "Kết quả" của `history`); mã lớp cắt một dòng ở
  * 192 (1024–1279), 240 (1280–1439) hoặc 320 (từ 1440, đủ mã thật dài 39 ký tự) để bảng vừa
  * card khi sidebar mở; mã đầy đủ ở `title`, ở S2 và S6.
  * Ngày cập nhật là chữ số `type-num`.
@@ -427,7 +427,7 @@ function DiseaseRow(props: DiseaseItemProps) {
           <Link
             href={diseaseEditHref(item.id)}
             className={cn(
-              "truncate type-body font-semibold text-fg",
+              "truncate type-body font-medium text-fg",
               STRETCHED_LINK
             )}
           >

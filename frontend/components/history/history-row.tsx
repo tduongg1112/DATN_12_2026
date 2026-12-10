@@ -287,7 +287,7 @@ export function HistoryTableRow({
       </TableCell>
       <TableCell
         align={COL.confidence.align}
-        className="type-title font-bold whitespace-nowrap type-num"
+        className="type-title font-semibold whitespace-nowrap type-num"
       >
         {formatPercent(item.probability)}
       </TableCell>
@@ -357,7 +357,7 @@ export function HistoryListItem({
             selecting={selecting}
             className="min-w-0 flex-1 truncate type-title text-fg after:rounded-lg"
           />
-          <span className="shrink-0 type-title font-bold text-fg type-num">
+          <span className="shrink-0 type-title font-semibold text-fg type-num">
             {formatPercent(item.probability)}
           </span>
         </div>

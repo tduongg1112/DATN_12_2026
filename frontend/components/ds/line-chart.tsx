@@ -227,7 +227,7 @@ export function LineChart({
             <span className="type-footnote text-fg-subtle">
               {formatKey(point.key)}
             </span>
-            <span className="type-body font-semibold text-fg tabular-nums">
+            <span className="type-body font-medium text-fg tabular-nums">
               {formatValue(point.value)}
             </span>
           </div>

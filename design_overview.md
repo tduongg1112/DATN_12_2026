@@ -9,7 +9,7 @@
 |---|---|---|
 | Design goal | Mục 0.1, mục 1 "Nguyên tắc thị giác" | Hiện đại, mềm, thoáng: nền trang ngả olive, card trắng bo lớn không viền, control viên thuốc. Mỗi màn tối đa 1 nút Primary. Màu có nghĩa: đen than là hành động chính và mục đang ở, olive là đang chọn, tích cực và nhấn trên nền tối. Thiết kế desktop trước (OQ-39), không vỡ ở 390 và 360 |
 | Brand guideline (màu, hình ảnh, tone) | Mục 0.1, mục 2 "Màu", mục 5 "Icon, minh hoạ, ảnh", mục 9.1 "Nội dung" | Dải trung tính `stone` ngả olive cùng olive, hazel, crimson, sky, dựng thành 3 lớp Primitive → Semantic → Tailwind; component chỉ dùng Semantic. Không có màu xanh lá thứ hai. Tên tạm **Mambotanic**, logo tạm (DS2-06) |
-| Typography | Mục 0.1 (thay mục 3) | Plus Jakarta Sans cho chữ, Geist Mono cho chữ số (DS3-01). Thang `type-*`: tiêu đề trang 28/36 · 700, khối 18/26 · 700, body 14/22, footnote 13/18. Độ đậm 400 / 500 / 600 / 700 / 800 |
+| Typography | Mục 0.1 (thay mục 3) | Google Sans Flex cho chữ (DS3-13), Geist Mono cho chữ số (DS3-01). Thang `type-*`: tiêu đề trang 28/36 · 600, khối 18/26 · 600, body 14/22, footnote 13/18. Độ đậm chỉ 400 / 500 / 600, không giãn chữ âm |
 | Layout system | Mục 0.1 (thay 4.2, 4.3, 6.2, 6.3, 6.5), mục 4.1, 6.1, 6.4, 6.6 | Thang khoảng cách 2–64; bo 6 / 10 / 16 / 20 / 28 và viên thuốc; control S/M/L = 32/40/48. Điểm ngắt 768, 1024, 1280; kiểm tra ở 1440, 1280, 1024, 768, 390, 360. Điều hướng: **sidebar trắng nổi** 248 (thu gọn 72), không có thanh trên; dưới 768 là thanh trên sáng + dock đáy có nhãn (DS3-05, DS3-10) |
 | Component system | Mục 7, đọc cùng mục 0.1 | Button 10 kiểu + `accent`, `inverse` cho nền tối; ô nhập viên thuốc nền chìm; chip, segmented, tabs; card trắng không viền không bóng (khu quản trị viền mảnh, DS3-09); bảng, modal và bottom sheet bo 28, toast, trạng thái rỗng có minh hoạ, thanh độ tin cậy, vùng tải ảnh |
 | UX rules (loading, rỗng, lỗi, giọng văn) | Mục 7.12–7.15, mục 9 | Mỗi màn có loading (ưu tiên skeleton), rỗng, lỗi, mất mạng. Câu chữ chép đúng specs; câu Claude soạn đánh dấu ✎. Bản tiếng Anh theo 9.1; định dạng ngày, số theo ngôn ngữ ở 9.2 (DS2-30); nút đổi ngôn ngữ ở 7.20; chuyển động ở 9.3 |
@@ -37,9 +37,9 @@ Lấy từ DS 6.6, công thức từng màn ở DS mục 8. Mô tả màn hình 
 
 | Việc | Trạng thái |
 |---|---|
-| DS web | **v3 "Mầm" đang áp dụng** (DS3-01 → DS3-11 chốt 09/12, DS3-12 bỏ 10/12; code xong 10/12: V1 nền móng, V2 cả 7 feature, V3 dọn dẹp; tiến độ ở `docs/ui_v3_migration.md`). v2.0 áp dụng 28/11, v2.1 áp dụng 01/12. Các câu hỏi đã chốt ghi ở DS mục 13 |
+| DS web | **v3 "Mầm" đang áp dụng** (DS3-01 → DS3-11 chốt 09/12, DS3-12 bỏ 10/12, DS3-13 font Google Sans Flex chốt 10/12; code xong 10/12: V1 nền móng, V2 cả 7 feature, V3 dọn dẹp; tiến độ ở `docs/ui_v3_migration.md`). v2.0 áp dụng 28/11, v2.1 áp dụng 01/12. Các câu hỏi đã chốt ghi ở DS mục 13 |
 | Bộ mobile | Bộ homai v1 ở `design_system/mobile/`: hồ sơ, không áp vào `frontend/` từ v3 (DS3-10 thay DS2-33) |
-| Font | Plus Jakarta Sans + Geist Mono (DS3-01, 09/12; thay Be Vietnam Pro của DS2-01) |
+| Font | Google Sans Flex + Geist Mono (DS3-13, 10/12, thay Plus Jakarta Sans của DS3-01; DS3-01 đã thay Be Vietnam Pro của DS2-01) |
 | Điều hướng | Sidebar trắng nổi, thu gọn được; menu tài khoản ở đáy sidebar; không có thanh trên, nút đổi ngôn ngữ và chuông ở hàng tiêu đề trang; không vẽ breadcrumb (DS3-05, DS3-06). Dưới 768: thanh trên sáng + dock đáy (DS3-10) |
 | Light mode | Đã chốt, chỉ có light |
 | Tên sản phẩm, logo | Tạm "Mambotanic" và logo tạm (DS2-06). Tên chính thức chốt sau |

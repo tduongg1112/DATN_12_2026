@@ -50,7 +50,7 @@ function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
             {PRODUCT_NAME}
           </span>
           {area === "admin" && (
-            <span className="truncate type-footnote font-semibold text-fg-brand">
+            <span className="truncate type-footnote font-medium text-fg-brand">
               {ui.SIDEBAR.ADMIN_TAG}
             </span>
           )}
@@ -95,7 +95,7 @@ export function NavGroups({
             ) : (
               <p
                 aria-hidden
-                className="m-0 px-3.5 pt-4 pb-1 type-footnote font-semibold text-fg-subtlest"
+                className="m-0 px-3.5 pt-4 pb-1 type-footnote font-medium text-fg-subtlest"
               >
                 {group.label}
               </p>

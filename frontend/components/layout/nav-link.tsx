@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils"
 
 /**
  * Lớp chung cho một hàng trong sidebar trắng của v3 (DS3-05): viên thuốc cao 44, icon 20 + chữ
- * `type-body font-semibold text-fg-subtle`; hover nền `bg-item-hover`, chữ `text-fg`; focus
+ * `type-body font-medium text-fg-subtle`; hover nền `bg-item-hover`, chữ `text-fg`; focus
  * `ring-focus-brand`. Thu gọn: ô tròn 44, chỉ icon.
  */
 export function sidebarRowClass(collapsed: boolean) {
   return cn(
-    "group/nav relative flex h-11 min-w-0 cursor-pointer items-center gap-3 rounded-full type-body font-semibold text-fg-subtle outline-none",
+    "group/nav relative flex h-11 min-w-0 cursor-pointer items-center gap-3 rounded-full type-body font-medium text-fg-subtle outline-none",
     "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover hover:text-fg focus-visible:ring-focus-brand",
     collapsed ? "w-11 justify-center px-0" : "px-3.5"
   )

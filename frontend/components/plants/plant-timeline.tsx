@@ -64,7 +64,7 @@ export function PlantTimeline({ plant }: { plant: PlantDetail }) {
     <div className="grid gap-6">
       {days.map((day) => (
         <section key={day} className="grid gap-1">
-          <h3 className="m-0 type-body font-bold text-fg-subtle">
+          <h3 className="m-0 type-body font-semibold text-fg-subtle">
             {formatDate(day)}
           </h3>
           <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">

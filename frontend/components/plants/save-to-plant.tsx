@@ -306,7 +306,7 @@ function PickPlantSheet({
                     className="size-10 shrink-0 rounded-md"
                   />
                   <span className="grid min-w-0 flex-1">
-                    <span className="truncate type-body font-semibold text-fg">
+                    <span className="truncate type-body font-medium text-fg">
                       {plant.name}
                     </span>
                     <span className="type-body text-fg-subtlest">

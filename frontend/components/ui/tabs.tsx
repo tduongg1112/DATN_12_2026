@@ -5,7 +5,7 @@ import { cn } from "cn"
 
 /**
  * Tabs gạch chân (DS 7.7): chuyển nội dung trong cùng trang. Tab cao 44, chữ
- * `type-body font-semibold text-fg-subtle`, cách nhau 24; tab đang chọn chữ `text-fg-strong`, gạch
+ * `type-body font-medium text-fg-subtle`, cách nhau 24; tab đang chọn chữ `text-fg-strong`, gạch
  * dưới 2px `bg-brand-bold`. Hàng tab có viền dưới `border-line-subtlest`.
  */
 function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
@@ -36,7 +36,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 type-body font-semibold whitespace-nowrap text-fg-subtle outline-none",
+        "relative inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 type-body font-medium whitespace-nowrap text-fg-subtle outline-none",
         "transition-colors duration-[var(--dur-base)] ease-standard hover:text-fg focus-visible:ring-focus-neutral",
         "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-brand-bold after:opacity-0 after:transition-opacity after:duration-[var(--dur-base)]",
         "data-active:text-fg-strong data-active:after:opacity-100",

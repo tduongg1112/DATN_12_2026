@@ -107,7 +107,7 @@ function SelectLabel({
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
       className={cn(
-        "px-2.5 pt-2 pb-1 type-footnote font-semibold text-fg-subtlest",
+        "px-2.5 pt-2 pb-1 type-footnote font-medium text-fg-subtlest",
         className
       )}
       {...props}

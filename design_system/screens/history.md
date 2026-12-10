@@ -4,7 +4,7 @@
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/history.md`. Nguồn nghiệp vụ: `docs/history/specs_history.md` v0.3. API: `docs/history/api_history.md`.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 > **v2.1 (30/11, DS2-24, DS2-27, DS2-28, P1 → P5, P9):** S1 đổi cột bảng, chuyển nút "Chọn", dùng `DateField`; S2 bố trí lại theo `diagnosis` S5 bản 2.1. Hành vi và API không đổi. Làm ở R2a (S2) và R2b (S1). Các mục ghi "v2.1" thay mô tả v2 tương ứng.
-> **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma U4, U4b, O7, M4):** bố cục đổi theo mục "Cập nhật v3" ở cuối file; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu, luồng và hành vi không đổi; S2 có "Chẩn đoán lại" ở hàng tiêu đề theo DS3-07.
+> **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma U4, U4b, O7, M4):** bố cục đổi theo mục "Cập nhật v3" ở cuối file; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu, luồng và hành vi không đổi; S2 có "Chẩn đoán lại" ở hàng tiêu đề theo DS3-07. **Chữ theo DS3-13 (10/12):** Google Sans Flex, độ đậm 400 / 500 / 600; tên lớp trong file đã đổi theo bảng quy đổi ở `docs/ui_v3_migration.md` mục 7.7, trừ các ghi chú lịch sử "(v2…)", "(bản 2.1…)".
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 23/11 (OQ-44). Chữ không đánh dấu lấy từ C4 UC03 hoặc specs. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 26/11.
 
 ## Danh sách màn hình
@@ -58,13 +58,13 @@
        | ✎ "Kết quả" | còn lại | trái | Ảnh đã chỉnh 48 bo 8 + tiêu đề `type-title` theo dạng kết quả (OQ-43 ✎: `DISEASE` tên bệnh, `HEALTHY` "Cây khoẻ mạnh", `UNCERTAIN` "Chưa đủ chắc chắn để kết luận"), dưới là meta `type-body text-fg-subtlest`: loại cây · tên cây (nếu đã gắn). Tiêu đề quá dài thì cắt một dòng |
        | ✎ "Dạng kết quả" (đổi từ "Trạng thái") | 170 | giữa | `ResultStatus` |
        | ✎ "Mức độ nguy hại" (cột mới, DS2-27) | 190 | giữa | `SeverityPill`, **chỉ với lượt `DISEASE`**; `HEALTHY`, `UNCERTAIN` hiện "—" `text-fg-subtlest` (lượt `UNCERTAIN` vẫn có `disease` trong H1 nhưng không dùng, OQ-43) |
-       | "Độ tin cậy" | 120 | giữa | `type-title font-bold tabular-nums` kèm `%`. Xác suất hạng 1 × 100, làm tròn **xuống** (như `diagnosis` S5) |
+       | "Độ tin cậy" | 120 | giữa | `type-title font-semibold tabular-nums` kèm `%`. Xác suất hạng 1 × 100, làm tròn **xuống** (như `diagnosis` S5) |
        | "Thời gian tra cứu" | 190 | trái | `HH:mm, dd/MM/yyyy` (DS 9.2) |
        | (thao tác) | 64 | phải | `IconButton` Text M `Trash2`, `aria-label` và tooltip ✎ "Xoá lần tra cứu: {tiêu đề}". Ẩn khi đang chọn; tiêu đề cột `sr-only` "Thao tác" |
 
-       - Header cao 48 nền `surface-sunken`, chữ 14 weight 600 `text-fg-control`. Dòng cao 72 (có ảnh 48), hover `bg-item-hover`, cả dòng bấm được (con trỏ `pointer`) sang S2; liên kết nằm ở tiêu đề và phủ cả dòng, nút xoá nằm trên lớp liên kết.
+       - Header cao 48 nền `surface-sunken`, chữ 14 weight 500 `text-fg-control`. Dòng cao 72 (có ảnh 48), hover `bg-item-hover`, cả dòng bấm được (con trỏ `pointer`) sang S2; liên kết nằm ở tiêu đề và phủ cả dòng, nút xoá nằm trên lớp liên kết.
        - **Bề rộng cột** (Dương chốt 30/11, R2b): bề rộng cố định trong bảng trên chỉ áp **từ 1280**; ở 1024–1279 các cột co theo nội dung, cột "Kết quả" lấy phần còn lại và cắt tên một dòng (ở 1024 vùng nội dung chỉ khoảng 896).
-       - **Nhóm thời gian** "Hôm nay", "7 ngày qua", "Trước đó" (C4 bước 2) là hàng nhóm trong bảng: cao 40, nền `surface-subtle`, chữ 14 weight 600 `text-fg-subtle` (DS 7.10). Nhóm không có mục thì ẩn.
+       - **Nhóm thời gian** "Hôm nay", "7 ngày qua", "Trước đó" (C4 bước 2) là hàng nhóm trong bảng: cao 40, nền `surface-subtle`, chữ 14 weight 500 `text-fg-subtle` (DS 7.10). Nhóm không có mục thì ẩn.
      - **"Xem thêm"** ✎: còn trang sau thì nút Secondary Gray căn giữa dưới bảng, cách 16, cuối card có padding 24 (OQ-37, DS 7.10).
   - *(v2, thay bởi đoạn trên: nút "Chọn" ở page header; cột "Trạng thái" gộp `ResultStatus` và `SeverityPill`; độ tin cậy căn phải; header 46; dòng 52; ô ngày `input type="date"`.)*
 - **Bố cục dưới 1024** (tablet và mobile): bảng chuyển thành **danh sách thẻ** (DS 7.10 "Danh sách"; bảng 5 cột không đủ chỗ dưới 1024):
@@ -200,8 +200,8 @@ Khung Figma: S1 U4 / M4, S2 U4b (như kết quả chẩn đoán, `screens/diagno
 
 - **Bố cục:** card trắng chỉ chứa **hàng công cụ** (padding 20 24; dưới 768 là 16), cách 16 là phần danh sách **nằm thẳng trên nền trang** (bản 2.1: toolbar và bảng chung một card). Thanh chọn nhiều từ 768 là một khối `bg-item-selected` bo 28 giữa toolbar và danh sách, dính ở `top-6` khi cuộn (v3 không còn thanh trên); dưới 768 vẫn dính đáy trên dock.
 - **Hàng công cụ:** giữ hai hàng như bản 2.1 (hàng 1: ô tìm 320, chip "Tất cả" + chip sổ "Chọn loại cây", nút "Chọn" đẩy sang phải; hàng 2: segmented dạng kết quả, hai ô ngày có nhãn). Nhãn "Từ ngày", "Đến ngày" thẳng giữa ô cao 40. Dưới 1024: ô tìm rộng hết một hàng; chip lọc và "Chọn" cùng hàng, không đủ chỗ (điện thoại, nút cỡ L) thì "Chọn" xuống dòng và vẫn căn phải. Dưới 380 hai ô ngày xếp dọc (chia đôi thì ô cỡ L không đủ chỗ cho "dd/mm/yyyy").
-- **Bảng (từ 1024):** `Table rows="cards"` (`ui/table.tsx`, kiểu mới của v3): header trong suốt chữ 13 weight 600; **mỗi dòng là khối trắng cao 72 bo 16, cách nhau 8**; nhãn nhóm thời gian ("Hôm nay"…) là hàng chữ 14 weight 600 `text-fg-subtle` trên nền trang, không có nền. Hover: ô đổi sang `surface-subtle`; đang chọn `bg-item-selected`; focus bàn phím là vòng focus ôm khối của dòng. Cột, căn và bề rộng giữ như bản 2.1 (DS2-27); độ tin cậy dùng `type-num`.
-- **Danh sách thẻ (dưới 1024, M4):** mỗi lượt là **khối trắng bo 20** (padding 12; từ 768 là 16) cách nhau 8, nhãn nhóm thời gian trên nền trang. Trong thẻ: ảnh 56 bo 16; dòng 1 tiêu đề `type-title` (cắt một dòng) và độ tin cậy `type-title font-bold type-num`; dòng 2 loại cây (· tên cây) `type-body text-fg-subtlest` bên trái, thời gian bên phải; dòng 3 hàng tag và nút xoá ở cuối. Hover `surface-subtle`, đang chọn `bg-item-selected`.
+- **Bảng (từ 1024):** `Table rows="cards"` (`ui/table.tsx`, kiểu mới của v3): header trong suốt chữ 13 weight 500; **mỗi dòng là khối trắng cao 72 bo 16, cách nhau 8**; nhãn nhóm thời gian ("Hôm nay"…) là hàng chữ 14 weight 500 `text-fg-subtle` trên nền trang, không có nền. Hover: ô đổi sang `surface-subtle`; đang chọn `bg-item-selected`; focus bàn phím là vòng focus ôm khối của dòng. Cột, căn và bề rộng giữ như bản 2.1 (DS2-27); độ tin cậy dùng `type-num`.
+- **Danh sách thẻ (dưới 1024, M4):** mỗi lượt là **khối trắng bo 20** (padding 12; từ 768 là 16) cách nhau 8, nhãn nhóm thời gian trên nền trang. Trong thẻ: ảnh 56 bo 16; dòng 1 tiêu đề `type-title` (cắt một dòng) và độ tin cậy `type-title font-semibold type-num`; dòng 2 loại cây (· tên cây) `type-body text-fg-subtlest` bên trái, thời gian bên phải; dòng 3 hàng tag và nút xoá ở cuối. Hover `surface-subtle`, đang chọn `bg-item-selected`.
 - **"Xem thêm":** nút Secondary Gray căn giữa dưới danh sách, cách 24, nằm trong vùng `data-on="canvas"` (nền trắng).
 - **Trạng thái:** rỗng, không có kết quả và lỗi nằm trong một card dưới hàng công cụ; khung chờ là các khối trắng đúng hình dòng bảng (từ 1024) hoặc thẻ (dưới 1024).
 

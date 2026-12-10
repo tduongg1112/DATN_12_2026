@@ -115,7 +115,7 @@ function AuthPhoto({
           "m-0 text-fg-inverse",
           variant === "banner"
             ? "type-section"
-            : "max-w-[18ch] type-page-title font-extrabold"
+            : "max-w-[18ch] type-page-title font-semibold"
         )}
       >
         {T.HERO_TITLE}
@@ -140,7 +140,7 @@ export function LabeledDivider({ children }: { children: React.ReactNode }) {
 
 /**
  * Dòng chuyển màn cuối card ("Chưa có tài khoản? Tạo tài khoản"): câu `type-body
- * text-fg-subtle`, liên kết `text-fg-brand font-semibold` có gạch chân để không phân biệt chỉ
+ * text-fg-subtle`, liên kết `text-fg-brand font-medium` có gạch chân để không phân biệt chỉ
  * bằng màu (DS 9.4).
  */
 export function AuthSwitchLine({
@@ -159,7 +159,7 @@ export function AuthSwitchLine({
       {prompt}{" "}
       <Link
         href={href}
-        className="rounded-xs font-semibold text-fg-brand underline underline-offset-4 outline-none transition-colors duration-[var(--dur-fast)] ease-standard hover:text-fg-brand-hover focus-visible:ring-focus-brand"
+        className="rounded-xs font-medium text-fg-brand underline underline-offset-4 outline-none transition-colors duration-[var(--dur-fast)] ease-standard hover:text-fg-brand-hover focus-visible:ring-focus-brand"
       >
         {linkLabel}
       </Link>

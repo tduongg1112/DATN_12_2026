@@ -75,8 +75,8 @@ const buttonVariants = cva(
         inverse: INVERSE,
       },
       size: {
-        sm: "h-8 px-3.5 type-footnote font-semibold [&_svg:not([class*='size-'])]:size-4",
-        md: "h-(--size-m-control) px-6 type-title md:h-10 md:px-5 md:type-body md:font-semibold [&_svg:not([class*='size-'])]:size-4.5",
+        sm: "h-8 px-3.5 type-footnote font-medium [&_svg:not([class*='size-'])]:size-4",
+        md: "h-(--size-m-control) px-6 type-title md:h-10 md:px-5 md:type-body md:font-medium [&_svg:not([class*='size-'])]:size-4.5",
         lg: "h-12 px-6 type-title [&_svg:not([class*='size-'])]:size-5",
         "icon-sm": "size-8 [&_svg:not([class*='size-'])]:size-4",
         icon: "size-(--size-m-control-sm) md:size-10 [&_svg:not([class*='size-'])]:size-5",

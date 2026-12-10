@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Upload, X } from "lucide-react"
 import { CoverImage } from "@/components/ds/cover-image"
 import { IconButton } from "@/components/ds/icon-button"
 import { Tag } from "@/components/ds/status-tag"
-import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { CATALOG_TEXT, LIMITS, MAX_DISEASE_IMAGES } from "@/lib/catalog/text"
 import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
@@ -155,11 +155,14 @@ export function ImageGallery({
             {/*
              * Vùng tải DS 7.17 bản gọn (v3 D4): cả ô bấm được, nút là phần tử nhận focus. Ô bo 16
              * như ảnh; `data-on="canvas"` cho nút Secondary Gray nền trắng trên nền chìm của ô.
+             * Nút giữ cỡ S ở mọi bề rộng, không nâng lên L dưới 768: cả ô đã là vùng chạm, và ô
+             * rộng khoảng 131 – 146 ở 360 – 390 không chứa nổi nút L; lề ngang dưới 768 còn 6 để
+             * "Upload photo" vừa ở 360 (tràn khỏi ô từ khi đổi font, DS3-13).
              */}
             <div
               data-on="canvas"
               className={cn(
-                "grid aspect-4/3 cursor-pointer content-center justify-items-center gap-2 rounded-md border-[1.5px] border-dashed bg-surface-subtle p-4 text-center",
+                "grid aspect-4/3 cursor-pointer content-center justify-items-center gap-2 rounded-md border-[1.5px] border-dashed bg-surface-subtle px-1.5 py-4 text-center md:px-4",
                 message ? "border-line-danger" : "border-line",
                 (disabled || busy) && "pointer-events-none"
               )}
@@ -172,7 +175,6 @@ export function ImageGallery({
                 type="button"
                 variant="secondary-gray"
                 size="sm"
-                className={BUTTON_TOUCH_CLASS}
                 loading={busy}
                 disabled={disabled}
                 aria-describedby={message ? errorId : undefined}

@@ -194,7 +194,7 @@ function HowItWorks() {
             <span
               aria-hidden
               className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-full type-footnote font-bold type-num md:size-13 md:type-section",
+                "grid size-7 shrink-0 place-items-center rounded-full type-footnote font-semibold type-num md:size-13 md:type-section",
                 i === 0
                   ? "bg-highlight text-fg-on-accent"
                   : "bg-surface-sunken text-fg-strong"

@@ -3,7 +3,7 @@ import { cn } from "cn"
 
 /**
  * Bảng (DS 7.10 bản v3): khung như card (bo 28, không viền; khu quản trị bo 20, viền mảnh);
- * header cao 44 nền `surface-sunken`, chữ 13 weight 600 `text-fg-subtle`; dòng cao 56 (khu quản
+ * header cao 44 nền `surface-sunken`, chữ 13 weight 500 `text-fg-subtle`; dòng cao 56 (khu quản
  * trị 48) hoặc 72 (`media`, ảnh 48), viền trên 1px `border-line-subtlest`; hover `bg-item-hover`, đang chọn
  * (`data-state="selected"`) `bg-item-selected`. Bảng rộng hơn khung thì cuộn ngang trong khung.
  * **Căn cột (DS2-27):** mỗi cột khai báo `align` một lần, dùng chung cho `TableHead` và
@@ -143,7 +143,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-4 align-middle type-footnote font-semibold whitespace-nowrap text-fg-subtle",
+        "h-11 px-4 align-middle type-footnote font-medium whitespace-nowrap text-fg-subtle",
         ADMIN_EDGE_CLASS,
         ALIGN_CLASS[align],
         className

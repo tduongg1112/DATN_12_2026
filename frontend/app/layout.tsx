@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google"
+import { Geist_Mono, Google_Sans_Flex } from "next/font/google"
 
 import "./globals.css"
 import { Providers } from "@/components/providers"
@@ -8,11 +8,16 @@ import { cn } from "@/lib/utils"
 // Metadata chỉ chạy ở server nên dùng bản tiếng Việt; client đổi tiêu đề bằng `useDocumentTitle`.
 import { I18N_TEXT } from "@/lib/i18n/common-text"
 
-// DS 3.1 bản v3 (DS3-01): Plus Jakarta Sans cho chữ, Geist Mono cho chữ số; cả hai là font biến
-// thiên, có bộ vietnamese. next/font tự host, không cần gói thêm.
-const jakarta = Plus_Jakarta_Sans({
+// DS 3.1 bản v3 (DS3-13 thay phần chữ của DS3-01): Google Sans Flex cho chữ, Geist Mono cho chữ
+// số; cả hai là font biến thiên. Google Sans Flex có bộ vietnamese; thêm trục `opsz` để nét chữ tự
+// chỉnh theo cỡ (chữ nhỏ thưa và rõ hơn, tiêu đề gọn hơn). next/font tự host, không cần gói thêm.
+// Build báo "Failed to find font override values for font `Google Sans Flex`": next/font chưa có
+// số đo của font này nên không dựng font dự phòng chỉnh cỡ; vô hại, lúc font chưa tải xong thì
+// dùng chuỗi dự phòng của `--font-family-sans` trong `styles/tokens.css`.
+const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-jakarta",
+  axes: ["opsz"],
+  variable: "--font-google-sans-flex",
   display: "swap",
 })
 const geistMono = Geist_Mono({
@@ -59,7 +64,7 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={cn("antialiased", jakarta.variable, geistMono.variable)}
+      className={cn("antialiased", googleSansFlex.variable, geistMono.variable)}
     >
       <body>
         <Providers>{children}</Providers>

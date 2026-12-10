@@ -73,7 +73,7 @@ export function DiseaseDetailView() {
  *
  * Bố cục (v3, Figma U8, M8; design_system/screens/disease_library.md S3): lưới 8 + 4, các card
  * cách nhau 16. Trái: card ảnh (padding 12, ảnh bo 20, dải ảnh nhỏ), card tên (tên `type-h2
- * font-extrabold`, tác nhân, mô tả `type-body-lg`), card nội dung (4 mục BR-06, tiêu đề L2, đoạn
+ * font-semibold`, tác nhân, mô tả `type-body-lg`), card nội dung (4 mục BR-06, tiêu đề L2, đoạn
  * `type-body-lg`), lưu ý "chỉ mang tính tham khảo". Phải: card thông tin có nút chính, card "Các
  * bệnh liên quan"; cột phải chỉ dính khi vừa khung nhìn (DS 6.5). Dưới 1024: ảnh, tag mức nguy
  * hại, tên, mô tả và hàng thông tin gộp **một card**; các mục nội dung cách nhau bằng đường liền;
@@ -123,7 +123,7 @@ export function DiseaseDetailContent({
                 severity={disease.severity}
                 className="self-start justify-self-start lg:hidden"
               />
-              <h2 className="m-0 type-h2 font-extrabold text-fg-strong">
+              <h2 className="m-0 type-h2 font-semibold text-fg-strong">
                 {disease.name}
               </h2>
               {disease.pathogen && (

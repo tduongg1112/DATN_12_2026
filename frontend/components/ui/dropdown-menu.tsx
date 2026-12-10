@@ -63,7 +63,7 @@ function DropdownMenuGroup(props: MenuPrimitive.Group.Props) {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
-/** Nhãn nhóm `type-footnote font-semibold text-fg-subtlest`, padding 8 10 4. */
+/** Nhãn nhóm `type-footnote font-medium text-fg-subtlest`, padding 8 10 4. */
 function DropdownMenuLabel({
   className,
   ...props
@@ -72,7 +72,7 @@ function DropdownMenuLabel({
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
       className={cn(
-        "px-2.5 pt-2 pb-1 type-footnote font-semibold text-fg-subtlest",
+        "px-2.5 pt-2 pb-1 type-footnote font-medium text-fg-subtlest",
         className
       )}
       {...props}

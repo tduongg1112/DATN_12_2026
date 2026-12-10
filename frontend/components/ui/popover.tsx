@@ -51,7 +51,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={cn("m-0 type-body font-semibold text-fg", className)}
+      className={cn("m-0 type-body font-medium text-fg", className)}
       {...props}
     />
   )

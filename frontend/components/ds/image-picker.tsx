@@ -78,7 +78,7 @@ export function ImagePicker({
     <div className={cn("grid min-w-0 gap-1.5", className)}>
       <span
         id={labelId}
-        className="type-footnote font-semibold text-fg-control"
+        className="type-footnote font-medium text-fg-control"
       >
         {label}
       </span>

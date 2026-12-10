@@ -96,7 +96,7 @@ export function CropPicker({
   const selectedLine = selected && (
     <>
       {T.SELECTED_PREFIX}{" "}
-      <span className="font-bold text-fg">{selected.name}</span>
+      <span className="font-semibold text-fg">{selected.name}</span>
     </>
   )
   return (

@@ -88,7 +88,7 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
 
   if (variant === "feature") {
     // Thẻ lớn (Figma U1): ảnh bo 20 tỉ lệ ~2.1 : 1 có tag "Đang phổ biến"; dưới ảnh là tag mức
-    // nguy hại, tên `type-h3 font-bold`, loại cây (BR-02), mô tả 2 dòng.
+    // nguy hại, tên `type-h3 font-semibold`, loại cây (BR-02), mô tả 2 dòng.
     return (
       <Card
         interactive
@@ -107,7 +107,7 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
         </CoverImage>
         <div className="grid content-start gap-2 px-3 pb-3">
           <SeverityPill severity={disease.severity} className="self-start justify-self-start" />
-          <h3 className="m-0 line-clamp-2 type-h3 font-bold text-fg-strong">
+          <h3 className="m-0 line-clamp-2 type-h3 font-semibold text-fg-strong">
             <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
               {disease.name}
             </Link>

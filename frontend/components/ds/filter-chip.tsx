@@ -20,7 +20,7 @@ const CHIP_SIZE_CLASS: Record<ChipSize, string> = {
 
 /** Khung chip (DS 7.7), dùng chung cho `FilterChip` và chip sổ của `FilterChipSelect`. */
 const CHIP_CLASS = cn(
-  "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line-subtle bg-surface type-body font-semibold whitespace-nowrap text-fg-control outline-none",
+  "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line-subtle bg-surface type-body font-medium whitespace-nowrap text-fg-control outline-none",
   "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-brand enabled:hover:border-line-strong enabled:hover:bg-item-hover",
   "disabled:cursor-not-allowed disabled:border-line-disabled disabled:text-fg-disabled",
   // Vùng chạm 44 trên mobile
@@ -29,7 +29,7 @@ const CHIP_CLASS = cn(
 
 /**
  * Trạng thái đang chọn (DS 7.7, DS2-25; bản v3, Figma U5b, U7): nền tối `bg-chip-selected` (cùng
- * màu nút Primary), viền cùng màu nền, chữ `text-fg-inverse` weight 600; hover
+ * màu nút Primary), viền cùng màu nền, chữ `text-fg-inverse` weight 500; hover
  * `bg-chip-selected-hover`. Vô hiệu vẫn hiện là đang chọn (chỉ chữ nhạt đi). Cùng một kiểu ở mọi
  * bề rộng.
  */

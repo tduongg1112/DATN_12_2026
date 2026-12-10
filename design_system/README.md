@@ -1,6 +1,6 @@
 # Design system — bộ nào dùng khi nào
 
-> Tách hai bộ ngày 30/11/2026 (DS2-20, Dương chốt). **Từ 10/12/2026 `frontend/` theo bản web v3 "Mầm" ở mọi bề rộng** (DS3-01 → DS3-12, Dương chốt 09/12); lớp da homai dưới 768 (DS2-33) đã bỏ (DS3-10). Người đọc chính là Claude Code và nhóm dev.
+> Tách hai bộ ngày 30/11/2026 (DS2-20, Dương chốt). **Từ 10/12/2026 `frontend/` theo bản web v3 "Mầm" ở mọi bề rộng** (DS3-01 → DS3-12, Dương chốt 09/12; font Google Sans Flex DS3-13, chốt 10/12); lớp da homai dưới 768 (DS2-33) đã bỏ (DS3-10). Người đọc chính là Claude Code và nhóm dev.
 
 | Thư mục | Bộ | Dùng khi | Trạng thái |
 |---|---|---|---|

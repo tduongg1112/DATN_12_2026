@@ -261,7 +261,7 @@ function HealthyCode({
 
 /**
  * Một loại cây trong bảng (từ 1024; v3 D5): dòng cao 64, ảnh 40 bo 10 và tên `type-body
- * font-semibold` trong cột "Tên"; mã, mã lớp khoẻ mạnh `type-code`; số bệnh `type-num`.
+ * font-medium` trong cột "Tên"; mã, mã lớp khoẻ mạnh `type-code`; số bệnh `type-num`.
  */
 function CropRow(props: CropItemProps) {
   const locale = useLocale()
@@ -274,7 +274,7 @@ function CropRow(props: CropItemProps) {
           <Link
             href={cropEditHref(crop.id)}
             className={cn(
-              "truncate type-body font-semibold text-fg",
+              "truncate type-body font-medium text-fg",
               STRETCHED_LINK
             )}
           >

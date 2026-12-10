@@ -43,8 +43,8 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
      - Nút "Tiếp tục với Google" (BR-02)
      - Đường chia có chữ "hoặc" ✎ ở giữa: hai vạch liền 1px `border-line-subtlest` (DS 12: không dùng nét đứt), chữ `type-footnote text-fg-subtlest`
      - Form: ô Email, ô Mật khẩu (có nút mắt), vùng lỗi chung, nút "Đăng nhập"
-  4. Dòng "Chưa có tài khoản?" ✎ `type-body text-fg-subtle` + liên kết "Tạo tài khoản" (BR-02) `text-fg-brand font-semibold` gạch chân, hover `text-fg-brand-hover`, tới `/register` (giữ `?next=`)
-  - **Ô ảnh** bo 28: ảnh ruộng lúa của trang chủ, lớp tối dần từ đáy; góc dưới trái là tag nổi bật và câu chính của hero trang chủ (`HOME_TEXT.HERO_TAG`, `HERO_TITLE`; dùng lại câu đã duyệt, không thêm câu mới), chữ trắng `type-page-title font-extrabold`. Câu này là đoạn văn, không phải tiêu đề.
+  4. Dòng "Chưa có tài khoản?" ✎ `type-body text-fg-subtle` + liên kết "Tạo tài khoản" (BR-02) `text-fg-brand font-medium` gạch chân, hover `text-fg-brand-hover`, tới `/register` (giữ `?next=`)
+  - **Ô ảnh** bo 28: ảnh ruộng lúa của trang chủ, lớp tối dần từ đáy; góc dưới trái là tag nổi bật và câu chính của hero trang chủ (`HOME_TEXT.HERO_TAG`, `HERO_TITLE`; dùng lại câu đã duyệt, không thêm câu mới), chữ trắng `type-page-title font-semibold`. Câu này là đoạn văn, không phải tiêu đề.
 - **Bố cục dưới 1024 (Figma M9):** một cột rộng tối đa 460 giữa màn. Hàng trên: `Logo` bên trái, nút đổi ngôn ngữ bên phải. Dưới đó là dải ảnh cao 168 (cùng ảnh, tag, câu chính cỡ `type-section`), cách card form 12. Card form padding 20 (từ 768: 32), không có logo, bắt đầu bằng tiêu đề. Ô nhập dùng chữ 16px (DS 3.3).
 - **Thành phần:**
   - Ô nhập cỡ L (cao 40, `size="lg"`), nhãn trên ô (DS 7.2).
@@ -115,7 +115,7 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
   - Từ 768: **đáy sidebar**, dưới nút thu/mở và đường chia, trên mọi trang khu người dùng và quản trị. Không còn thanh trên vùng nội dung.
   - Dưới 768: cuối thanh trên (nền sáng).
 - **Nút mở menu** (`aria-label` ✎ "Tài khoản"):
-  - Từ 768, sidebar mở: `Avatar` 36 + họ tên `type-body font-semibold` + email `type-footnote text-fg-subtlest` + `ChevronsUpDown` 16; menu mở lên trên, rộng bằng nút. Sidebar thu gọn: chỉ `Avatar`, menu mở sang phải.
+  - Từ 768, sidebar mở: `Avatar` 36 + họ tên `type-body font-medium` + email `type-footnote text-fg-subtlest` + `ChevronsUpDown` 16; menu mở lên trên, rộng bằng nút. Sidebar thu gọn: chỉ `Avatar`, menu mở sang phải.
   - Dưới 768: `Avatar` 36, menu mở xuống, căn phải.
 - **Panel:** dropdown menu DS 7.4 (bản v3: bo 20, padding 6, mục cao 36 bo 10), `shadow-overlay`; icon 16.
 - **Mục trong menu:**
@@ -212,6 +212,8 @@ Trang có khung app ── menu tài khoản ──► S3 ── "Hồ sơ" ─�
 6. **`specs_auth.md` mục 5** còn tả khuôn "Biểu mẫu (nền trắng, một cột)" theo design/06 cũ. Bố cục theo DS (DS2-09); specs giữ nguyên vì đợt này không đổi specs.
 
 ## Thay đổi khi chuyển sang DS v3 (10/12, V2 `auth`)
+
+> **Chữ theo DS3-13 (10/12):** Google Sans Flex, độ đậm 400 / 500 / 600; tên lớp trong file đã đổi theo bảng quy đổi ở `docs/ui_v3_migration.md` mục 7.7, trừ các ghi chú lịch sử "(v2…)", "(bản 2.1…)".
 
 1. **S1, S2 hai card** (Figma A1, A2): card form + ô ảnh từ 1024; dưới 1024 một cột, S1 có dải ảnh trên card (M9). Ô ảnh dùng lại ảnh và hai câu của hero trang chủ, không có câu mới. Đây là một điểm Claude tự thêm khi vẽ (`docs/ui_v3_migration.md` mục 2.2); bỏ thì xoá `AuthPhoto` trong `components/auth/auth-card.tsx`.
 2. **Logo** là ô vuông bo 10 (Figma), không phải hình tròn như bản V1.

@@ -1,9 +1,9 @@
 # Chuyển giao diện sang bản v3 (hướng B "Mầm")
 
-> **Trạng thái: ĐÃ DUYỆT (Dương, 09/12/2026: "Đồng ý với các đề xuất của bạn, bắt đầu quá trình xây dựng UI mới ngay, các file rule cần sửa thì update lại luôn").** Chốt phương án A (mục 2.1) và DS3-01 → DS3-12 (mục 2.2). V1 làm xong 10/12 trên nhánh `ui-v3`, **Dương duyệt 10/12** cùng các chỗ lệch L1 → L7 và mặc định DS3-06 ("Đồng ý các chỗ lệch, commit và làm tiếp bước tiếp theo"). V2 code xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng các chỗ lệch L8 → L48 ("Đồng ý các chỗ lệch, commit v2 và lên plan bước tiếp"). V3a, V3b, V3d xong 10/12. **Dương chốt 10/12** ("1 push, 2 bỏ, 3 duyệt, 4 mặc định. Ko cần làm v3c và v3f đâu, … sau đó push lên server và tôi sẽ trực tiếp UAT trên server luôn"): push `tduong-dev`; bỏ DS3-12; duyệt dòng rule "Mốc bề rộng tự đặt"; ảnh cho quyển theo danh sách mặc định; bỏ V3c, V3f, thay bằng UAT của Dương trên production; rà code lần cuối (mục 7.6) rồi đưa lên `main`.
+> **Trạng thái: ĐÃ DUYỆT (Dương, 09/12/2026: "Đồng ý với các đề xuất của bạn, bắt đầu quá trình xây dựng UI mới ngay, các file rule cần sửa thì update lại luôn").** Chốt phương án A (mục 2.1) và DS3-01 → DS3-12 (mục 2.2). V1 làm xong 10/12 trên nhánh `ui-v3`, **Dương duyệt 10/12** cùng các chỗ lệch L1 → L7 và mặc định DS3-06 ("Đồng ý các chỗ lệch, commit và làm tiếp bước tiếp theo"). V2 code xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng các chỗ lệch L8 → L48 ("Đồng ý các chỗ lệch, commit v2 và lên plan bước tiếp"). V3a, V3b, V3d xong 10/12. **Dương chốt 10/12** ("1 push, 2 bỏ, 3 duyệt, 4 mặc định. Ko cần làm v3c và v3f đâu, … sau đó push lên server và tôi sẽ trực tiếp UAT trên server luôn"): push `tduong-dev`; bỏ DS3-12; duyệt dòng rule "Mốc bề rộng tự đặt"; ảnh cho quyển theo danh sách mặc định; bỏ V3c, V3f, thay bằng UAT của Dương trên production; rà code lần cuối (mục 7.6) rồi đưa lên `main`. **Dương chốt font 10/12** (DS3-13, mục 7.7): "Sử dụng Phương án C, update hết lại vào Figma … Triển khai lên code, sửa đổi, check lỗi, remove các phần thừa … và deploy lên server. Update lại rule, trong tất cả cả file và design liên quan": Google Sans Flex thay Plus Jakarta Sans, độ đậm chỉ 400 / 500 / 600.
 > **Mở đầu mọi phiên V0 → V3 bằng file này**, giống cách dùng `docs/ui_v2_migration.md` ở hai đợt trước.
 > Đợt này **chỉ đổi giao diện**: không đổi nghiệp vụ, API, route, luồng, phân quyền hay câu chữ trong specs.
-> Nguồn thiết kế: Figma file Planning, trang "Tùng Dương Playground", Section `2991:80887` (64 khung + khung "T0 · Token để code"). Bản đồ khung ở mục 4.
+> Nguồn thiết kế: Figma file Planning, trang "Tùng Dương Playground", Section `2991:80887` (62 khung màn hình, khung ảnh mẫu "Assets" và khung "T0 · Token để code"; 10/12 đã xoá D2 và 8 khung thử font). Bản đồ khung ở mục 4.
 > Người duyệt: Nguyễn Tùng Dương.
 
 ## 1. Bối cảnh và ràng buộc
@@ -42,9 +42,10 @@
 | DS3-09 | Khu quản trị | Kiểu "D1": card bo 20 có viền mảnh, số liệu mono, tiêu đề bảng nền chìm | Card và bảng dùng chung một kiểu |
 | DS3-10 | Dưới 768 | Thanh trên **sáng**; dock đáy tối, mục đang chọn có nhãn chữ; bottom sheet bo 28. Bỏ seam, notch, nền sage của bộ homai | DS2-33 (lớp da homai), `styles/mobile.css`, `theme_color #282828` |
 | DS3-11 | Minh hoạ trạng thái rỗng | **Giữ 14 minh hoạ đang có** trong `public/empty-states/`. Figma vẽ icon tròn chỉ vì thiếu ảnh | Không |
+| DS3-13 | Font chữ giao diện (thêm 10/12, sau V3) | **Google Sans Flex** cho chữ (trục `opsz`), Geist Mono giữ cho chữ số. Độ đậm chỉ 400 / 500 / 600: tiêu đề 600, nhãn, nút, tag, tên trong dòng 500, chữ thường 400; bỏ giãn chữ âm. Dương chọn phương án C trong 4 phương án vẽ thử trên Figma (mục 7.7) | DS3-01 (phần chữ), DS3-02 (độ đậm) |
 | DS3-12 | Hình mẫu trong repo | ~~Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/` như `review_v2.1/mockups/`~~ **Bỏ (Dương, 10/12)**: repo công khai, file Figma là file công ty | Không |
 
-Mọi dòng trong bảng đã được Dương đồng ý ngày 09/12; DS3-06 là mặc định của Claude, Dương duyệt ở điểm dừng V1 (10/12). DS3-12 Dương bỏ ngày 10/12.
+Mọi dòng trong bảng đã được Dương đồng ý ngày 09/12; DS3-06 là mặc định của Claude, Dương duyệt ở điểm dừng V1 (10/12). DS3-12 Dương bỏ ngày 10/12. DS3-13 Dương chốt ngày 10/12.
 
 Các điểm Claude đã tự quyết khi vẽ (ô chọn loại cây bằng ảnh, đăng nhập có ô ảnh, vùng tải ảnh trên mobile bỏ dòng "Kéo ảnh vào đây hoặc", lịch sử mobile dạng thẻ) được rà lại từng mục ở phiên V2 của feature tương ứng.
 
@@ -330,3 +331,42 @@ Dương: "bắt đầu check xem code các tính năng theo UI mới đã xong c
 **Rule:** thêm dòng "Mốc bề rộng tự đặt" vào `ui-design-rules.md` mục 2 (Dương duyệt 10/12); câu trạng thái đợt v3 ở đầu file đó, `frontend/CLAUDE.md` và `design_overview.md` đổi sang "xong phần code 10/12". DS mục 13: DS3-12 ghi "Bỏ".
 
 **Kiểm chứng** (`tduong-dev` cộng các sửa trên): `npm run lint`, `npm run typecheck`, `npm run check:i18n` (0 chữ viết thẳng), `npm run build` (mọi route build tĩnh) đều sạch; `npx playwright test` 4/4 đạt (dùng dev server đang chạy). Không đổi API, route, luồng, phân quyền hay câu chữ. Backend và `ai_service` không đổi so với `main`; frontend thêm `@playwright/test` vào `devDependencies` (server sẽ `npm ci` lại, gói này không tự tải trình duyệt), không có biến môi trường mới.
+
+### 7.7 Đổi font sang Google Sans Flex (DS3-13, 10/12)
+
+**Quyết định.** Dương gửi ảnh Botcake dùng Google Sans Flex, nhờ thử trên Trang chủ. Claude vẽ 4 phương án cạnh nhau trên Figma (khung F1 web, F2 mobile): 0 giữ Plus Jakarta Sans; A Google Sans Flex giữ độ đậm v3 (700 / 800); B tiêu đề và nhãn 500 như Botcake; C tiêu đề 600, nhãn 500. Dương chọn **C** ("độ thanh và đậm là vừa đủ, font dễ nhìn và … phần dấu câu chỉn chu, ko bị lem").
+
+**Quy đổi độ đậm** (một bảng cho cả Figma lẫn code):
+
+| Plus Jakarta Sans (cũ) | Google Sans Flex | Lớp Tailwind |
+|---|---|---|
+| Regular 400 | Regular 400 | `font-normal` (mặc định) |
+| Medium 500 | Medium 500 | `font-medium` |
+| SemiBold 600 (nhãn, nút, tag, tên trong dòng) | Medium 500 | `font-semibold` → `font-medium` |
+| Bold 700 (tiêu đề) | SemiBold 600 | `font-bold` → `font-semibold` |
+| ExtraBold 800 (câu chính) | SemiBold 600 | `font-extrabold` → `font-semibold` |
+
+Chữ số Geist Mono (`type-num`, `type-code`) không đổi font; trên Figma Geist Mono chỉ dùng tới SemiBold nên trong code `font-bold` của chữ số cũng về `font-semibold`, `font-semibold` giữ nguyên. Mọi `letter-spacing` âm về 0.
+
+**Figma** (Section `2991:80887`): đổi 2.753 đoạn chữ ở 63 khung (mọi khung trừ Assets) theo bảng trên, 34 chỗ giãn chữ âm về 0; khung T0 ghi "Google Sans Flex" và độ đậm mới. Xoá 8 khung thử font (F1, F2) và D2 "Dashboard · thuần B (không chọn)"; D1 bỏ chữ "(đã chọn …)"; T0 dời vào chỗ của D2; Section thu về 18 800 × 12 109. Không tạo Variables, Styles hay component.
+
+**Code** (`frontend/`):
+
+| File | Đổi |
+|---|---|
+| `app/layout.tsx` | `Google_Sans_Flex` (bộ `latin`, `vietnamese`, trục `opsz`, biến `--font-google-sans-flex`) thay `Plus_Jakarta_Sans`. Đã kiểm kiểu trong `node_modules/next/dist/compiled/@next/font/dist/google/index.d.ts` và `font-data.json`; không thêm dependency |
+| `styles/tokens.css` | `--font-family-sans` trỏ `--font-google-sans-flex` |
+| `app/globals.css` | Thang chữ: `type-display`, `type-page-title`, `type-section`, `type-subsection`, `type-h1`, `type-h2`, `type-h3` 600; `type-title`, `type-badge` 500; bỏ `letter-spacing` âm ở `type-display`, `type-page-title`, `type-section`, `type-h1`, `type-h2`. Theme chỉ khai báo 400 / 500 / 600 |
+| 41 file trong `app/`, `components/` | Đổi lớp độ đậm theo bảng trên (91 dòng, kể cả chú thích nhắc tên lớp). Sau khi đổi không còn `font-bold`, `font-extrabold` |
+| `components/catalog/image-gallery.tsx` | Ô "Tải ảnh lên" của form bệnh (D4): font mới rộng hơn nên nút cỡ L tràn khỏi ô ở 390 (ô rộng 146, nút 131). Nút giữ cỡ S ở mọi bề rộng (cả ô đã là vùng chạm), lề ngang của ô dưới 768 còn 6 để "Upload photo" vừa ở 360 |
+| `app/dev/design-check/page.dev.tsx` | Nhãn thang chữ ghi độ đậm mới |
+
+Build báo một cảnh báo "Failed to find font override values for font `Google Sans Flex`": `next/font` chưa có số đo của font này nên không dựng font dự phòng chỉnh cỡ (tắt `adjustFontFallback` cũng không hết, Turbopack tra số đo trước); vô hại, đã ghi trong `layout.tsx`. Font tự host: bộ `latin` 136 KB, `vietnamese` 26 KB (tải trước), các bộ khác chỉ tải khi trang có ký tự của bộ đó.
+
+**L49, L50 (mục 7.6) xong theo C.** L50: tên ở chi tiết bệnh và tên kết quả cùng `type-h2 font-semibold`, hết lệch; `screens/disease_library.md` sửa theo. L49: thẻ bệnh lớn ở trang chủ giữ `type-h3 font-semibold` (22 / 30) như khung U1 Dương vừa duyệt ở phương án C; luật thêm ngoại lệ này.
+
+**Rule và tài liệu:** `ui-design-rules.md` (dòng chữ: font, chỉ 3 độ đậm, cấm `font-bold`, `font-extrabold`; tên lớp tiêu đề; ngoại lệ `type-h3`), DS mục 0.1, ghi chú đầu mục 3, khối 10.1 (biến font; kèm 2 dòng token chip đang chọn lệch `tokens.css` từ V2, nay chép lại cho khớp), mục 7 – 8 (tên lớp), mục 13 (DS3-13; DS3-01, DS3-02 ghi phần bị thay), `design_system/screens/*.md` (tên lớp), `frontend/CLAUDE.md`, `design_overview.md`, `design_system/README.md`.
+
+**Ảnh:** chụp lại cả 114 ảnh trong `docs/ui_v3/` (trừ `v1/`, hồ sơ V1) bằng font mới, cùng tên file, cùng trạng thái: khu người dùng bằng tài khoản thử trên máy (không gửi chẩn đoán, hộp thoại xoá chỉ mở rồi đóng); khu quản trị bằng dữ liệu mẫu qua trang dev tạm (đã xoá). Ảnh cho quyển (V3e) chụp sau UAT như kế hoạch.
+
+**Kiểm chứng:** `npm run lint`, `npm run typecheck`, `npm run check:i18n` (0 chữ viết thẳng), `npm run build` (mọi route build tĩnh) sạch; `npx playwright test` 4/4 đạt. Quét 17 route × 6 bề rộng (1440 → 360) × 2 ngôn ngữ trên tài khoản thử: 204 lượt đo, 0 tràn ngang, 0 nút vượt mép card, 0 lỗi trong trang. Khu quản trị (dữ liệu mẫu, 1440 / 1024 / 390 / 360): không tràn; sau khi sửa ô tải ảnh, 0 nút vượt mép ở 390 và 360, cả hai ngôn ngữ.
