@@ -15,7 +15,11 @@ const DAY = 24 * 60 * 60 * 1000;
 function setup(o: {
   plant?: Partial<Plant> | null;
   latest?: boolean;
+  /** Bệnh hạng 1 của lượt: `recheck_days` (null: chưa đặt) và mức độ nguy hại. */
   recheckDays?: number | null;
+  severity?: 'LOW' | 'MEDIUM' | 'HIGH';
+  /** Lượt không có bệnh hạng 1 (`recheckOf` trả null). */
+  noDisease?: boolean;
   /** Lịch nhắc mặc định (`RECHECK`, `SYSTEM`) đang bật của cây. */
   defaultReminderId?: number;
   /** Các lượt của cây cho "Bị bệnh lại" (mới nhất trước). */
@@ -23,6 +27,7 @@ function setup(o: {
     result_type: string;
     disease_id: number | null;
     disease_recheck_days: number | null;
+    disease_severity?: 'LOW' | 'MEDIUM' | 'HIGH' | null;
   }[];
 }) {
   const plant =
@@ -54,7 +59,14 @@ function setup(o: {
   };
   const reads = {
     isLatestForPlant: vi.fn().mockResolvedValue(o.latest ?? true),
-    recheckDaysOf: vi.fn().mockResolvedValue(o.recheckDays ?? null),
+    recheckOf: vi.fn().mockResolvedValue(
+      o.noDisease
+        ? null
+        : {
+            recheckDays: o.recheckDays ?? null,
+            severity: o.severity ?? 'MEDIUM',
+          },
+    ),
     diagnosesOf: vi.fn().mockResolvedValue(o.diagnosisRows ?? []),
   };
   const service = new PlantsService(
@@ -147,7 +159,7 @@ describe('PlantsService.applyDiagnosis (diagnosis BR-25, Bảng 4.8, OQ-48)', ()
       diagnosis('DISEASE'),
     );
     expect(link?.suggestions).toEqual([]);
-    expect(s.reads.recheckDaysOf).toHaveBeenCalledWith(s.manager, 15);
+    expect(s.reads.recheckOf).toHaveBeenCalledWith(s.manager, 15);
     expect(s.reminderRepo.findOne).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
@@ -178,8 +190,28 @@ describe('PlantsService.applyDiagnosis (diagnosis BR-25, Bảng 4.8, OQ-48)', ()
     expect(daysFromNow(created.nextRemindAt)).toBe(5);
   });
 
-  it('bệnh chưa có recheck_days: lịch nhắc mặc định sau 7 ngày', async () => {
-    const s = setup({ recheckDays: null });
+  it.each([
+    ['HIGH', 2],
+    ['MEDIUM', 3],
+    ['LOW', 5],
+  ] as const)(
+    'bệnh chưa có recheck_days, mức %s: lịch nhắc mặc định sau %i ngày (OQ-116)',
+    async (severity, days) => {
+      const s = setup({ recheckDays: null, severity });
+      await s.service.applyDiagnosis(
+        s.manager as unknown as EntityManager,
+        4,
+        diagnosis('DISEASE'),
+      );
+      const [created] = s.reminderRepo.insert.mock.calls[0] as [
+        { nextRemindAt: Date },
+      ];
+      expect(daysFromNow(created.nextRemindAt)).toBe(days);
+    },
+  );
+
+  it('có recheck_days thì dùng số của bệnh, không theo mức độ', async () => {
+    const s = setup({ recheckDays: 1, severity: 'LOW' });
     await s.service.applyDiagnosis(
       s.manager as unknown as EntityManager,
       4,
@@ -188,7 +220,7 @@ describe('PlantsService.applyDiagnosis (diagnosis BR-25, Bảng 4.8, OQ-48)', ()
     const [created] = s.reminderRepo.insert.mock.calls[0] as [
       { nextRemindAt: Date },
     ];
-    expect(daysFromNow(created.nextRemindAt)).toBe(7);
+    expect(daysFromNow(created.nextRemindAt)).toBe(1);
   });
 
   it('đã có lịch nhắc mặc định đang bật: dời mốc theo lần mới, không tạo trùng', async () => {
@@ -278,7 +310,12 @@ describe('PlantsService.changeStatus (BR-08, BR-16, OQ-47, OQ-85)', () => {
           disease_id: null,
           disease_recheck_days: null,
         },
-        { result_type: 'DISEASE', disease_id: 3, disease_recheck_days: 5 },
+        {
+          result_type: 'DISEASE',
+          disease_id: 3,
+          disease_recheck_days: 5,
+          disease_severity: 'HIGH',
+        },
       ],
     });
     vi.spyOn(s.service, 'getDetail').mockResolvedValue({} as PlantDetail);
@@ -301,5 +338,195 @@ describe('PlantsService.changeStatus (BR-08, BR-16, OQ-47, OQ-85)', () => {
       source: 'SYSTEM',
     });
     expect(daysFromNow(created.nextRemindAt)).toBe(5);
+  });
+});
+
+/** Sửa, xoá lịch nhắc và ghi chú chăm sóc (R3, R4, P8, P9; OQ-117). */
+function setupEdit(o: {
+  reminder?: Partial<Reminder> | null;
+  log?: Partial<PlantLog> | null;
+  deleted?: number;
+}) {
+  const plantsRepo = {
+    findOneBy: vi
+      .fn()
+      .mockImplementation(async (w: { id: number; userId: number }) =>
+        w.id === 4 && w.userId === 7 ? { id: 4, userId: 7 } : null,
+      ),
+  };
+  const reminder =
+    o.reminder === null
+      ? null
+      : { id: 30, plantId: 4, isActive: true, ...o.reminder };
+  const remindersRepo = {
+    findOneBy: vi.fn().mockResolvedValue(reminder),
+    findOneByOrFail: vi.fn().mockResolvedValue({
+      ...reminder,
+      reminderType: 'WATERING',
+      title: 'Tưới nước',
+      note: null,
+      nextRemindAt: new Date(),
+      repeatDays: null,
+      source: 'USER',
+    }),
+    update: vi.fn().mockResolvedValue({}),
+    delete: vi.fn().mockResolvedValue({ affected: o.deleted ?? 1 }),
+  };
+  const log =
+    o.log === null
+      ? null
+      : {
+          id: 50,
+          plantId: 4,
+          logType: 'CARE_NOTE',
+          content: 'cũ',
+          imageUrl: 'plant-logs/old.jpg',
+          actionDate: '2026-12-01',
+          ...o.log,
+        };
+  const logsRepo = {
+    findOneBy: vi.fn().mockResolvedValue(log),
+    findOneByOrFail: vi.fn().mockResolvedValue(log),
+    update: vi.fn().mockResolvedValue({}),
+    delete: vi.fn().mockResolvedValue({ affected: 1 }),
+  };
+  const storage = {
+    saveImage: vi.fn().mockResolvedValue({ key: 'plant-logs/new.jpg' }),
+    deleteStored: vi.fn().mockResolvedValue(undefined),
+    resolveUrl: vi.fn(async (k: string | null) => k),
+  };
+  const service = new PlantsService(
+    plantsRepo as unknown as Repository<Plant>,
+    logsRepo as unknown as Repository<PlantLog>,
+    remindersRepo as unknown as Repository<Reminder>,
+    {} as PlantReadsQuery,
+    {} as CropService,
+    storage as unknown as StorageService,
+    { getLocale: async () => 'vi' } as unknown as UsersService,
+  );
+  return { service, remindersRepo, logsRepo, storage };
+}
+
+describe('PlantsService sửa, xoá lịch nhắc (R3, R4; OQ-117)', () => {
+  const dto = {
+    type: 'FERTILIZING' as const,
+    remindAt: '2026-12-20T07:00:00+07:00',
+    note: undefined,
+  };
+
+  it('sửa: đổi loại, tiêu đề theo loại, thời điểm; ghi chú trống thì xoá ghi chú', async () => {
+    const s = setupEdit({ reminder: { note: 'cũ' } });
+    await s.service.updateReminder(7, 4, 30, dto);
+    expect(s.remindersRepo.findOneBy).toHaveBeenCalledWith({
+      id: 30,
+      plantId: 4,
+      isActive: true,
+    });
+    expect(s.remindersRepo.update).toHaveBeenCalledWith(30, {
+      reminderType: 'FERTILIZING',
+      title: 'Bón phân',
+      note: null,
+      nextRemindAt: new Date('2026-12-20T00:00:00Z'),
+    });
+  });
+
+  it('lịch nhắc không có, đã tắt hoặc của cây khác: 404 REMINDER_NOT_FOUND', async () => {
+    const s = setupEdit({ reminder: null });
+    const e = await s.service
+      .updateReminder(7, 4, 30, dto)
+      .catch((err: unknown) => err);
+    expect((e as AppException).code).toBe('REMINDER_NOT_FOUND');
+    expect(s.remindersRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('cây của người khác: 404 PLANT_NOT_FOUND, không đụng lịch nhắc', async () => {
+    const s = setupEdit({});
+    const e = await s.service
+      .removeReminder(8, 4, 30)
+      .catch((err: unknown) => err);
+    expect((e as AppException).code).toBe('PLANT_NOT_FOUND');
+    expect(s.remindersRepo.delete).not.toHaveBeenCalled();
+  });
+
+  it('xoá: xoá đúng lịch nhắc của cây; không có thì 404', async () => {
+    const s = setupEdit({});
+    await s.service.removeReminder(7, 4, 30);
+    expect(s.remindersRepo.delete).toHaveBeenCalledWith({
+      id: 30,
+      plantId: 4,
+    });
+    const none = setupEdit({ deleted: 0 });
+    const e = await none.service
+      .removeReminder(7, 4, 31)
+      .catch((err: unknown) => err);
+    expect((e as AppException).code).toBe('REMINDER_NOT_FOUND');
+  });
+});
+
+describe('PlantsService sửa, xoá ghi chú chăm sóc (P8, P9; OQ-117)', () => {
+  it('chỉ tìm ghi chú loại CARE_NOTE của cây; mốc tình trạng trả 404', async () => {
+    const s = setupEdit({ log: null });
+    const e = await s.service
+      .updateLog(7, 4, 50, { content: 'mới' })
+      .catch((err: unknown) => err);
+    expect(s.logsRepo.findOneBy).toHaveBeenCalledWith({
+      id: 50,
+      plantId: 4,
+      logType: 'CARE_NOTE',
+    });
+    expect((e as AppException).code).toBe('PLANT_LOG_NOT_FOUND');
+  });
+
+  it('sửa nội dung, giữ ngày khi không gửi, giữ ảnh khi không gửi ảnh mới', async () => {
+    const s = setupEdit({});
+    await s.service.updateLog(7, 4, 50, { content: 'mới' });
+    expect(s.logsRepo.update).toHaveBeenCalledWith(50, { content: 'mới' });
+    expect(s.storage.deleteStored).not.toHaveBeenCalled();
+  });
+
+  it('ảnh mới thay ảnh cũ, xoá ảnh cũ sau khi lưu', async () => {
+    const s = setupEdit({});
+    await s.service.updateLog(
+      7,
+      4,
+      50,
+      { content: 'mới', actionDate: '2026-12-05' },
+      Buffer.from('x'),
+    );
+    expect(s.logsRepo.update).toHaveBeenCalledWith(50, {
+      content: 'mới',
+      actionDate: '2026-12-05',
+      imageUrl: 'plant-logs/new.jpg',
+    });
+    expect(s.storage.deleteStored).toHaveBeenCalledWith('plant-logs/old.jpg');
+  });
+
+  it('removeImage: bỏ ảnh và xoá ảnh khỏi kho', async () => {
+    const s = setupEdit({});
+    await s.service.updateLog(7, 4, 50, { content: 'mới', removeImage: true });
+    expect(s.logsRepo.update).toHaveBeenCalledWith(50, {
+      content: 'mới',
+      imageUrl: null,
+    });
+    expect(s.storage.deleteStored).toHaveBeenCalledWith('plant-logs/old.jpg');
+  });
+
+  it('lưu lỗi thì xoá ảnh mới vừa lưu, giữ ảnh cũ', async () => {
+    const s = setupEdit({});
+    s.logsRepo.update.mockRejectedValueOnce(new Error('db'));
+    await expect(
+      s.service.updateLog(7, 4, 50, { content: 'mới' }, Buffer.from('x')),
+    ).rejects.toThrow('db');
+    expect(s.storage.deleteStored).toHaveBeenCalledWith('plant-logs/new.jpg');
+    expect(s.storage.deleteStored).not.toHaveBeenCalledWith(
+      'plant-logs/old.jpg',
+    );
+  });
+
+  it('xoá ghi chú và ảnh kèm theo', async () => {
+    const s = setupEdit({});
+    await s.service.removeLog(7, 4, 50);
+    expect(s.logsRepo.delete).toHaveBeenCalledWith({ id: 50 });
+    expect(s.storage.deleteStored).toHaveBeenCalledWith('plant-logs/old.jpg');
   });
 });

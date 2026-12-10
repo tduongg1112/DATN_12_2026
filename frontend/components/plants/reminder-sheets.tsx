@@ -27,6 +27,7 @@ import type {
   PlantLink,
   ReminderSuggestion,
   ReminderType,
+  ReminderView,
 } from "@/lib/types/plants"
 
 import { RecoveredDialog } from "./plant-sheets"
@@ -47,6 +48,15 @@ function nextWholeHour(now: Date = new Date()): { date: string; time: string } {
   return { date: todayInput(next), time: `${pad(next.getHours())}:00` }
 }
 
+/** Ngày và giờ (theo giờ máy) của một lịch nhắc đang có, để điền sẵn form sửa. */
+function localParts(iso: string): { date: string; time: string } {
+  const at = new Date(iso)
+  return {
+    date: todayInput(at),
+    time: `${pad(at.getHours())}:${pad(at.getMinutes())}`,
+  }
+}
+
 /** OQ-83: đặt lịch trong vòng 365 ngày tới (backend kiểm lại). */
 function maxDateInput(now: Date = new Date()): string {
   const d = new Date(now)
@@ -60,25 +70,33 @@ type ReminderField = "type" | "date" | "time" | "note"
  * H4 "Đặt lịch nhắc" (BR-14, OQ-83): loại lịch nhắc, ngày và giờ cụ thể, ghi chú tuỳ chọn.
  * Thời điểm ghép theo giờ máy rồi gửi ISO 8601 (UTC); backend kiểm sau hiện tại và trong 365
  * ngày. Lỗi `remindAt` của backend hiện dưới ô giờ.
+ * Có `reminder` thì là H4a "Sửa lịch nhắc" (BR-14a, OQ-117): điền sẵn giá trị đang có, lưu bằng
+ * R3. Nơi dùng đặt `key` theo lịch nhắc để form dựng lại mỗi lần mở.
  */
 export function ReminderSheet({
   plantId,
+  reminder,
   open,
   onOpenChange,
   onSaved,
 }: {
   plantId: number
+  reminder?: ReminderView | null
   open: boolean
   onOpenChange: (open: boolean) => void
   onSaved: () => void
 }) {
   const T = useText(PLANTS_TEXT)
   const typeLabel = useText(REMINDER_TYPE_LABEL)
-  const [initial] = React.useState(() => nextWholeHour())
-  const [type, setType] = React.useState<ReminderType>("WATERING")
+  const [initial] = React.useState(() =>
+    reminder ? localParts(reminder.nextRemindAt) : nextWholeHour()
+  )
+  const [type, setType] = React.useState<ReminderType>(
+    reminder?.type ?? "WATERING"
+  )
   const [date, setDate] = React.useState(initial.date)
   const [time, setTime] = React.useState(initial.time)
-  const [note, setNote] = React.useState("")
+  const [note, setNote] = React.useState(reminder?.note ?? "")
   const [errors, setErrors] = React.useState<
     Partial<Record<ReminderField, string>>
   >({})
@@ -109,13 +127,15 @@ export function ReminderSheet({
 
     setSaving(true)
     try {
-      await plantsApi.createReminder(plantId, {
-        type,
-        remindAt: at.toISOString(),
-        note,
-      })
-      notify(T.REMINDER_SET, { tone: "success" })
-      reset()
+      const body = { type, remindAt: at.toISOString(), note }
+      if (reminder) {
+        await plantsApi.updateReminder(plantId, reminder.id, body)
+        notify(T.REMINDER_UPDATED, { tone: "success" })
+      } else {
+        await plantsApi.createReminder(plantId, body)
+        notify(T.REMINDER_SET, { tone: "success" })
+        reset()
+      }
       onSaved()
       onOpenChange(false)
     } catch (e) {
@@ -135,7 +155,7 @@ export function ReminderSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={T.REMIND_ME}
+      title={reminder ? T.EDIT_REMINDER : T.REMIND_ME}
       busy={saving}
       footer={
         <>

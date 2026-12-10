@@ -3,18 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import {
-  ArrowRight,
-  Bell,
-  Camera,
-  Droplets,
-  Pencil,
-  Plus,
-  SprayCan,
-  Sprout,
-  Stethoscope,
-  Trash2,
-} from "lucide-react"
+import { ArrowRight, Camera, Pencil, Plus, Sprout, Trash2 } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { CoverImage } from "@/components/ds/cover-image"
@@ -55,12 +44,23 @@ import {
 } from "@/lib/navigation"
 import { clearSuggestions, pendingSuggestions } from "@/lib/plants/follow-ups"
 import { formatDate, PLANTS_TEXT } from "@/lib/plants/text"
-import type { PlantDetail, ReminderView } from "@/lib/types/plants"
+import type {
+  PlantDetail,
+  PlantLogView,
+  ReminderView,
+} from "@/lib/types/plants"
 import { cn } from "@/lib/utils"
 
+import { ItemActions } from "./item-actions"
 import { CareNoteSheet, StatusSheet } from "./plant-sheets"
 import { PlantFollowUps, ReminderSheet } from "./reminder-sheets"
 import { IconTile, PlantTimeline } from "./plant-timeline"
+import { REMINDER_ICONS } from "./reminder-icons"
+
+/** Mục đang sửa hoặc sắp xoá: một lịch nhắc hoặc một ghi chú chăm sóc (OQ-117). */
+type ItemTarget =
+  | { kind: "reminder"; item: ReminderView }
+  | { kind: "note"; item: PlantLogView }
 
 /**
  * S3 Chi tiết cây `/plants/detail?id=` (US-03 → 08; BR-05 → 09, 11). Đọc `useSearchParams`
@@ -141,8 +141,17 @@ function DetailContent({
   const clientErrors = useText(CLIENT_ERRORS)
   const router = useRouter()
   const [sheet, setSheet] = React.useState<
-    "status" | "note" | "reminder" | "delete" | null
+    | "status"
+    | "note"
+    | "reminder"
+    | "delete"
+    | "edit-item"
+    | "delete-item"
+    | null
   >(null)
+  /** Lịch nhắc hoặc ghi chú đang sửa / sắp xoá; giữ lại khi đóng để sheet đóng êm. */
+  const [target, setTarget] = React.useState<ItemTarget | null>(null)
+  const [removingItem, setRemovingItem] = React.useState(false)
   /** Mỗi lần mở "Đặt lịch nhắc" dựng lại form, để giờ mặc định tính theo lúc mở. */
   const [reminderForm, setReminderForm] = React.useState(0)
   const [deleting, setDeleting] = React.useState(false)
@@ -162,6 +171,35 @@ function DetailContent({
       })
       setDeleting(false)
       setSheet(null)
+    }
+  }
+
+  function openItem(next: ItemTarget, action: "edit-item" | "delete-item") {
+    setTarget(next)
+    setSheet(action)
+  }
+
+  /** R4 hoặc P9: xoá hẳn lịch nhắc hoặc ghi chú, rồi tải lại cây. */
+  async function removeItem() {
+    if (!target) return
+    setRemovingItem(true)
+    try {
+      if (target.kind === "reminder") {
+        await plantsApi.removeReminder(plant.id, target.item.id)
+        notify(T.REMINDER_DELETED, { tone: "success" })
+      } else {
+        await plantsApi.removeLog(plant.id, target.item.id)
+        notify(T.NOTE_DELETED, { tone: "success" })
+      }
+      setSheet(null)
+      onReload()
+    } catch (e) {
+      notify(isApiError(e) ? e.message : clientErrors.INTERNAL_ERROR, {
+        tone: "danger",
+      })
+      setSheet(null)
+    } finally {
+      setRemovingItem(false)
     }
   }
 
@@ -337,7 +375,15 @@ function DetailContent({
             </Card>
           )}
           {plant.reminders.length > 0 && (
-            <RemindersCard reminders={plant.reminders} />
+            <RemindersCard
+              reminders={plant.reminders}
+              onEdit={(item) =>
+                openItem({ kind: "reminder", item }, "edit-item")
+              }
+              onDelete={(item) =>
+                openItem({ kind: "reminder", item }, "delete-item")
+              }
+            />
           )}
           <Card>
             <CardHeader className="max-sm:flex-wrap">
@@ -356,7 +402,15 @@ function DetailContent({
                 </Button>
               </CardAction>
             </CardHeader>
-            <PlantTimeline plant={plant} />
+            <PlantTimeline
+              plant={plant}
+              onEditNote={(item) =>
+                openItem({ kind: "note", item }, "edit-item")
+              }
+              onDeleteNote={(item) =>
+                openItem({ kind: "note", item }, "delete-item")
+              }
+            />
           </Card>
         </div>
       </div>
@@ -393,6 +447,47 @@ function DetailContent({
         onOpenChange={(open) => setSheet(open ? "reminder" : null)}
         onSaved={onReload}
       />
+      {/* Sửa lịch nhắc hoặc ghi chú (OQ-117): dùng lại hai sheet trên ở chế độ sửa. */}
+      {target?.kind === "reminder" && (
+        <ReminderSheet
+          key={`reminder-${target.item.id}`}
+          plantId={plant.id}
+          reminder={target.item}
+          open={sheet === "edit-item"}
+          onOpenChange={(open) => setSheet(open ? "edit-item" : null)}
+          onSaved={onReload}
+        />
+      )}
+      {target?.kind === "note" && (
+        <CareNoteSheet
+          key={`note-${target.item.id}`}
+          plantId={plant.id}
+          log={target.item}
+          open={sheet === "edit-item"}
+          onOpenChange={(open) => setSheet(open ? "edit-item" : null)}
+          onSaved={onReload}
+        />
+      )}
+      <ConfirmDialog
+        open={sheet === "delete-item"}
+        onOpenChange={(open) => setSheet(open ? "delete-item" : null)}
+        title={
+          target?.kind === "reminder"
+            ? T.DELETE_REMINDER_TITLE(target.item.title)
+            : T.DELETE_NOTE_TITLE
+        }
+        description={
+          <p className="m-0">
+            {target?.kind === "reminder"
+              ? T.DELETE_REMINDER_BODY
+              : T.DELETE_NOTE_BODY}
+          </p>
+        }
+        confirmLabel={T.DELETE_ITEM}
+        cancelLabel={T.CANCEL}
+        onConfirm={removeItem}
+        busy={removingItem}
+      />
       {suggestions.length > 0 && (
         <PlantFollowUps
           link={{ plant, suggestRecovered: false, suggestions }}
@@ -412,14 +507,6 @@ function DetailContent({
     </>
   )
 }
-
-const REMINDER_ICONS = {
-  RECHECK: Stethoscope,
-  WATERING: Droplets,
-  FERTILIZING: Sprout,
-  TREATMENT: SprayCan,
-  OTHER: Bell,
-} as const
 
 /**
  * Page header của S3: nút quay lại (về trang trước trong app; mở thẳng thì về `/plants`),
@@ -447,11 +534,20 @@ export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
 }
 
 /**
- * Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem, gồm cả lịch nhắc mặc định "Kiểm tra lại"
- * (BR-20). Mỗi hàng là icon trong ô tròn 40, tiêu đề L3, dòng meta "Lần tới" và ghi chú người
- * dùng nhập (OQ-83) nếu có; nhắc lặp có tag "mỗi {n} ngày" ở cuối hàng (v3, U6, M6).
+ * Card "Lịch nhắc" (OQ-49): nhắc đang bật, gồm cả lịch nhắc mặc định "Kiểm tra lại" (BR-20).
+ * Mỗi hàng là icon trong ô tròn 40, tiêu đề L3, dòng meta "Lần tới" và ghi chú người dùng nhập
+ * (OQ-83) nếu có; nhắc lặp có tag "mỗi {n} ngày" (v3, U6, M6). Cuối hàng là nút "⋯" Sửa / Xoá
+ * (BR-14a, OQ-117; trước 10/12 card chỉ xem).
  */
-function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
+function RemindersCard({
+  reminders,
+  onEdit,
+  onDelete,
+}: {
+  reminders: ReminderView[]
+  onEdit: (reminder: ReminderView) => void
+  onDelete: (reminder: ReminderView) => void
+}) {
   const T = useText(PLANTS_TEXT)
   return (
     <Card>
@@ -477,6 +573,11 @@ function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
             {r.repeatDays ? (
               <Tag className="shrink-0 self-start">{T.EVERY(r.repeatDays)}</Tag>
             ) : null}
+            <ItemActions
+              label={r.title}
+              onEdit={() => onEdit(r)}
+              onDelete={() => onDelete(r)}
+            />
           </li>
         ))}
       </ul>

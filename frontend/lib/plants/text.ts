@@ -166,6 +166,37 @@ const vi = {
   /** ✎ */
   REMINDERS_CREATED: "Đã tạo lịch nhắc",
 
+  /* Sửa, xoá lịch nhắc và ghi chú chăm sóc (US-13, US-14; OQ-117, Dương yêu cầu 10/12). */
+  /** ✎ nhãn nút "⋯" (trình đọc màn hình và tooltip) */
+  ITEM_ACTIONS: (name: string) => `Tuỳ chọn cho ${name}`,
+  /** ✎ mục menu */
+  EDIT_ITEM: "Sửa",
+  /** ✎ mục menu */
+  DELETE_ITEM: "Xoá",
+  /** ✎ tiêu đề sheet sửa lịch nhắc */
+  EDIT_REMINDER: "Sửa lịch nhắc",
+  /** ✎ */
+  REMINDER_UPDATED: "Đã cập nhật lịch nhắc",
+  /** ✎ */
+  DELETE_REMINDER_TITLE: (title: string) => `Xoá lịch nhắc "${title}"?`,
+  /** ✎ */
+  DELETE_REMINDER_BODY:
+    "Lịch nhắc sẽ không còn gửi thông báo. Các thông báo đã nhận vẫn được giữ.",
+  /** ✎ */
+  REMINDER_DELETED: "Đã xoá lịch nhắc",
+  /** ✎ tiêu đề sheet sửa ghi chú */
+  EDIT_NOTE: "Sửa ghi chú",
+  /** ✎ */
+  NOTE_UPDATED: "Đã cập nhật ghi chú",
+  /** ✎ */
+  DELETE_NOTE_TITLE: "Xoá ghi chú chăm sóc?",
+  /** ✎ */
+  DELETE_NOTE_BODY: "Ghi chú và ảnh kèm theo sẽ bị xoá khỏi dòng thời gian.",
+  /** ✎ */
+  NOTE_DELETED: "Đã xoá ghi chú",
+  /** ✎ nút bỏ ảnh đang có của ghi chú */
+  REMOVE_CURRENT_IMAGE: "Xoá ảnh",
+
   /** ✎ chỉ cho trình đọc màn hình */
   REMOVE_IMAGE: "Bỏ ảnh",
   /** ✎ chỉ cho trình đọc màn hình */
@@ -261,6 +292,22 @@ const en: typeof vi = {
   CREATE_REMINDERS: "Create reminders",
   SKIP: "Skip",
   REMINDERS_CREATED: "Reminders created",
+
+  ITEM_ACTIONS: (name) => `Options for ${name}`,
+  EDIT_ITEM: "Edit",
+  DELETE_ITEM: "Delete",
+  EDIT_REMINDER: "Edit reminder",
+  REMINDER_UPDATED: "Reminder updated",
+  DELETE_REMINDER_TITLE: (title) => `Delete reminder "${title}"?`,
+  DELETE_REMINDER_BODY:
+    "This reminder will stop sending notifications. Notifications you already received are kept.",
+  REMINDER_DELETED: "Reminder deleted",
+  EDIT_NOTE: "Edit note",
+  NOTE_UPDATED: "Note updated",
+  DELETE_NOTE_TITLE: "Delete care note?",
+  DELETE_NOTE_BODY: "The note and its photo will be removed from the timeline.",
+  NOTE_DELETED: "Note deleted",
+  REMOVE_CURRENT_IMAGE: "Remove photo",
 
   REMOVE_IMAGE: "Remove photo",
   PLANT_PHOTO: (name) => `Photo of ${name}`,

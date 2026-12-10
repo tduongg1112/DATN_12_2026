@@ -26,6 +26,8 @@ import type {
   ReminderSuggestion,
   ReminderView,
   UpdatePlantDto,
+  UpdatePlantLogDto,
+  UpdateReminderDto,
 } from './dto/plant.dto.js';
 import { PlantLog } from './entities/plant-log.entity.js';
 import { Plant, type HealthStatus } from './entities/plant.entity.js';
@@ -40,7 +42,9 @@ import {
 } from './health-rules.js';
 import {
   plantCropNotFound,
+  plantLogNotFound,
   plantNotFound,
+  reminderNotFound,
   statusNotAllowed,
 } from './plant-messages.js';
 import { UsersService } from '../accounts/users.service.js';
@@ -48,7 +52,7 @@ import { PlantReadsQuery } from './plant-reads.query.js';
 import {
   addDays,
   buildSuggestions,
-  DEFAULT_RECHECK_DAYS,
+  recheckDaysFor,
   reminderTitle,
 } from './reminder-rules.js';
 
@@ -310,7 +314,14 @@ export class PlantsService {
         await this.upsertDefaultRecheck(
           manager,
           plant.id,
-          latestDisease?.disease_recheck_days ?? null,
+          recheckDaysFor(
+            latestDisease?.disease_severity
+              ? {
+                  recheckDays: latestDisease.disease_recheck_days,
+                  severity: latestDisease.disease_severity,
+                }
+              : null,
+          ),
           ownerLocale,
         );
       }
@@ -342,6 +353,59 @@ export class PlantsService {
       await this.deleteQuietly(saved?.key);
       throw error;
     }
+  }
+
+  /**
+   * P8 (BR-09a, OQ-117): sửa ghi chú chăm sóc của cây mình. Mốc cập nhật tình trạng
+   * (`STATUS_CHANGE`) không sửa được: trả 404 như không có. Ảnh mới thay ảnh cũ, hoặc
+   * `removeImage` bỏ ảnh; ảnh cũ xoá khỏi kho sau khi lưu.
+   */
+  async updateLog(
+    userId: number,
+    plantId: number,
+    logId: number,
+    dto: UpdatePlantLogDto,
+    image?: Buffer,
+  ): Promise<PlantLogView> {
+    const plant = await this.requireOwn(userId, plantId);
+    const log = await this.logs.findOneBy({
+      id: logId,
+      plantId: plant.id,
+      logType: 'CARE_NOTE',
+    });
+    if (!log) throw plantLogNotFound();
+    const saved = await this.saveOptional(image, 'plant-logs');
+    const changes: Partial<PlantLog> = { content: dto.content };
+    if (dto.actionDate) changes.actionDate = dto.actionDate;
+    if (saved) changes.imageUrl = saved.key;
+    else if (dto.removeImage) changes.imageUrl = null;
+    try {
+      await this.logs.update(log.id, changes);
+    } catch (error) {
+      await this.deleteQuietly(saved?.key);
+      throw error;
+    }
+    if (changes.imageUrl !== undefined && log.imageUrl) {
+      await this.deleteQuietly(log.imageUrl);
+    }
+    return this.toLogView(await this.logs.findOneByOrFail({ id: log.id }));
+  }
+
+  /** P9 (BR-09a, OQ-117): xoá hẳn ghi chú chăm sóc và ảnh kèm theo. */
+  async removeLog(
+    userId: number,
+    plantId: number,
+    logId: number,
+  ): Promise<void> {
+    const plant = await this.requireOwn(userId, plantId);
+    const log = await this.logs.findOneBy({
+      id: logId,
+      plantId: plant.id,
+      logType: 'CARE_NOTE',
+    });
+    if (!log) throw plantLogNotFound();
+    await this.logs.delete({ id: log.id });
+    await this.deleteQuietly(log.imageUrl);
   }
 
   // --- Dùng bởi mô-đun `diagnosis` (A1, A2, D1) ---------------------------------------
@@ -442,9 +506,9 @@ export class PlantsService {
   }
 
   /**
-   * BR-20 (OQ-84): lịch nhắc mặc định "Kiểm tra lại" sau `recheck_days` của bệnh hạng 1 của
-   * lượt `diagnosisId`, trong giao dịch của bên gọi (A1, A2, D1). Dùng khi lượt bệnh được áp
-   * vào cây.
+   * BR-20 (OQ-84, OQ-116): lịch nhắc mặc định "Kiểm tra lại" sau `recheck_days` của bệnh hạng 1
+   * của lượt `diagnosisId` (chưa có thì theo mức độ nguy hại), trong giao dịch của bên gọi (A1,
+   * A2, D1). Dùng khi lượt bệnh được áp vào cây.
    */
   async applyDefaultRecheck(
     manager: EntityManager,
@@ -454,7 +518,7 @@ export class PlantsService {
     await this.upsertDefaultRecheck(
       manager,
       plant.id,
-      await this.reads.recheckDaysOf(manager, diagnosisId),
+      recheckDaysFor(await this.reads.recheckOf(manager, diagnosisId)),
       await this.users.getLocale(plant.userId),
     );
   }
@@ -502,6 +566,53 @@ export class PlantsService {
       }),
     );
     return this.toReminderView(saved);
+  }
+
+  /**
+   * R3 (BR-14a, OQ-117): sửa loại, thời điểm, ghi chú của một lịch nhắc đang bật trên dòng thời
+   * gian của cây mình, kể cả lịch nhắc do hệ thống tạo. Nhắc lặp giữ chu kỳ; nguồn giữ nguyên
+   * (lịch nhắc mặc định vẫn được dời mốc khi có lượt bệnh mới, BR-20). Tiêu đề viết lại theo loại.
+   */
+  async updateReminder(
+    userId: number,
+    plantId: number,
+    reminderId: number,
+    dto: UpdateReminderDto,
+  ): Promise<ReminderView> {
+    const plant = await this.requireOwn(userId, plantId);
+    const reminder = await this.reminders.findOneBy({
+      id: reminderId,
+      plantId: plant.id,
+      isActive: true,
+    });
+    if (!reminder) throw reminderNotFound();
+    const locale = await this.users.getLocale(userId);
+    await this.reminders.update(reminder.id, {
+      reminderType: dto.type,
+      title: reminderTitle(dto.type, locale),
+      note: dto.note ?? null,
+      nextRemindAt: new Date(dto.remindAt),
+    });
+    return this.toReminderView(
+      await this.reminders.findOneByOrFail({ id: reminder.id }),
+    );
+  }
+
+  /**
+   * R4 (BR-14a, OQ-117): xoá hẳn một lịch nhắc của cây mình. Thông báo đã gửi vẫn còn
+   * (`notifications.reminder_id` về NULL theo khoá ngoại, BR-17).
+   */
+  async removeReminder(
+    userId: number,
+    plantId: number,
+    reminderId: number,
+  ): Promise<void> {
+    const plant = await this.requireOwn(userId, plantId);
+    const result = await this.reminders.delete({
+      id: reminderId,
+      plantId: plant.id,
+    });
+    if (!result.affected) throw reminderNotFound();
   }
 
   /**
@@ -568,20 +679,17 @@ export class PlantsService {
 
   /**
    * BR-20 (OQ-84): cây đã có lịch nhắc mặc định (`RECHECK`, `SYSTEM`) đang bật thì dời mốc theo
-   * lần mới, không thì tạo. Bệnh chưa có `recheck_days` thì dùng `DEFAULT_RECHECK_DAYS`.
-   * Nhắc kiểm tra lại người dùng tự đặt (`USER`) giữ nguyên.
+   * lần mới, không thì tạo, sau `days` ngày (`recheckDaysFor`). Nhắc kiểm tra lại người dùng tự
+   * đặt (`USER`) giữ nguyên.
    */
   private async upsertDefaultRecheck(
     manager: EntityManager,
     plantId: number,
-    recheckDays: number | null,
+    days: number,
     locale: Locale,
   ): Promise<void> {
     const repo = manager.getRepository(Reminder);
-    const nextRemindAt = addDays(
-      new Date(),
-      recheckDays ?? DEFAULT_RECHECK_DAYS,
-    );
+    const nextRemindAt = addDays(new Date(), days);
     const title = reminderTitle('RECHECK', locale);
     const existing = await repo.findOne({
       select: { id: true },

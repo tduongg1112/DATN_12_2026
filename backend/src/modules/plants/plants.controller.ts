@@ -23,9 +23,13 @@ import {
   CreateReminderDto,
   ListPlantsQuery,
   PlantIdParam,
+  PlantLogParam,
+  PlantReminderParam,
   SuggestedRemindersDto,
   UpdatePlantDto,
+  UpdatePlantLogDto,
   UpdatePlantStatusDto,
+  UpdateReminderDto,
   type PlantDetail,
   type PlantLogView,
   type PlantsPage,
@@ -40,8 +44,8 @@ import type { UploadedImageFile } from '../../common/storage/image-upload.interc
 import { PlantsService } from './plants.service.js';
 
 /**
- * Cây trồng của tôi (docs/my_plants/api_my_plants.md P1 → P7). USER và ADMIN (OQ-22); mỗi
- * người chỉ thao tác trên cây của mình (BR-13).
+ * Cây trồng của tôi (docs/my_plants/api_my_plants.md P1 → P9, R1 → R4). USER và ADMIN (OQ-22);
+ * mỗi người chỉ thao tác trên cây của mình (BR-13).
  */
 @Controller('plants')
 @Roles('USER')
@@ -125,6 +129,31 @@ export class PlantsController {
     return this.plants.createReminder(user.id, params.id, dto);
   }
 
+  /** R3 (US-13, OQ-117): sửa lịch nhắc đang bật. */
+  @Patch(':id/reminders/:reminderId')
+  updateReminder(
+    @CurrentUser() user: AuthUser,
+    @Param() params: PlantReminderParam,
+    @Body() dto: UpdateReminderDto,
+  ): Promise<ReminderView> {
+    return this.plants.updateReminder(
+      user.id,
+      params.id,
+      params.reminderId,
+      dto,
+    );
+  }
+
+  /** R4 (US-13, OQ-117): xoá lịch nhắc. */
+  @Delete(':id/reminders/:reminderId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeReminder(
+    @CurrentUser() user: AuthUser,
+    @Param() params: PlantReminderParam,
+  ): Promise<void> {
+    return this.plants.removeReminder(user.id, params.id, params.reminderId);
+  }
+
   /** R2 (US-11): tạo các nhắc gợi ý đã xác nhận. */
   @Post(':id/reminders/suggested')
   createSuggested(
@@ -145,5 +174,33 @@ export class PlantsController {
     @UploadedFile() image?: UploadedImageFile,
   ): Promise<PlantLogView> {
     return this.plants.addLog(user.id, params.id, dto, image?.buffer);
+  }
+
+  /** P8 (US-14, OQ-117): sửa ghi chú chăm sóc. */
+  @Patch(':id/logs/:logId')
+  @UseInterceptors(PlantLogImageInterceptor)
+  updateLog(
+    @CurrentUser() user: AuthUser,
+    @Param() params: PlantLogParam,
+    @Body() dto: UpdatePlantLogDto,
+    @UploadedFile() image?: UploadedImageFile,
+  ): Promise<PlantLogView> {
+    return this.plants.updateLog(
+      user.id,
+      params.id,
+      params.logId,
+      dto,
+      image?.buffer,
+    );
+  }
+
+  /** P9 (US-14, OQ-117): xoá ghi chú chăm sóc. */
+  @Delete(':id/logs/:logId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeLog(
+    @CurrentUser() user: AuthUser,
+    @Param() params: PlantLogParam,
+  ): Promise<void> {
+    return this.plants.removeLog(user.id, params.id, params.logId);
   }
 }

@@ -14,10 +14,11 @@ import {
   PLANTS_TEXT,
   todayInput,
 } from "@/lib/plants/text"
-import type { PlantDetail } from "@/lib/types/plants"
+import type { PlantDetail, PlantLogView } from "@/lib/types/plants"
 import { cn } from "@/lib/utils"
 
 import { historyTitle } from "../history/history-row"
+import { ItemActions } from "./item-actions"
 
 type Entry =
   | {
@@ -32,8 +33,18 @@ type Entry =
  * Dòng thời gian của cây (BR-05; design_system/screens/my_plants.md S3): gộp lượt chẩn đoán và
  * nhật ký, nhóm theo ngày, mới nhất trên. Ngày của ghi chú là "ngày thực hiện"; của lượt
  * chẩn đoán, cập nhật tình trạng là ngày tạo theo giờ máy.
+ * Ghi chú chăm sóc có nút "⋯" Sửa / Xoá (BR-09a, OQ-117); dòng cập nhật tình trạng và lượt chẩn
+ * đoán thì không.
  */
-export function PlantTimeline({ plant }: { plant: PlantDetail }) {
+export function PlantTimeline({
+  plant,
+  onEditNote,
+  onDeleteNote,
+}: {
+  plant: PlantDetail
+  onEditNote: (log: PlantLogView) => void
+  onDeleteNote: (log: PlantLogView) => void
+}) {
   const T = useText(PLANTS_TEXT)
   const entries: Entry[] = [
     ...plant.diagnoses.map((item) => ({
@@ -75,7 +86,11 @@ export function PlantTimeline({ plant }: { plant: PlantDetail }) {
                   {entry.kind === "diagnosis" ? (
                     <DiagnosisEntry item={entry.item} />
                   ) : (
-                    <LogEntry item={entry.item} />
+                    <LogEntry
+                      item={entry.item}
+                      onEdit={() => onEditNote(entry.item)}
+                      onDelete={() => onDeleteNote(entry.item)}
+                    />
                   )}
                 </li>
               ))}
@@ -86,12 +101,15 @@ export function PlantTimeline({ plant }: { plant: PlantDetail }) {
   )
 }
 
-/** Icon 20 trong ô tròn 40 nền `bg-neutral-subtlest` (mục nhật ký, lịch nhắc). */
+/**
+ * Icon 20 trong ô tròn 40 nền accent olive-400 (mục nhật ký, lịch nhắc, thẻ thông báo). Nền
+ * `bg-neutral-subtlest` cũ gần trùng nền trang nên đổi sang màu logo (DS3-14, Dương yêu cầu 10/12).
+ */
 export function IconTile({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span
       aria-hidden
-      className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-subtlest text-icon-subtle"
+      className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-bold text-fg-on-accent"
     >
       <Icon className="size-5" />
     </span>
@@ -131,7 +149,15 @@ function DiagnosisEntry({ item }: { item: PlantDetail["diagnoses"][number] }) {
 }
 
 /** Ghi chú chăm sóc hoặc cập nhật tình trạng. */
-function LogEntry({ item }: { item: PlantDetail["logs"][number] }) {
+function LogEntry({
+  item,
+  onEdit,
+  onDelete,
+}: {
+  item: PlantLogView
+  onEdit: () => void
+  onDelete: () => void
+}) {
   const T = useText(PLANTS_TEXT)
   const statusLabel = useText(MANUAL_STATUS_LABEL)
   if (item.logType === "STATUS_CHANGE" && item.statusAfter) {
@@ -167,6 +193,7 @@ function LogEntry({ item }: { item: PlantDetail["logs"][number] }) {
           </a>
         )}
       </div>
+      <ItemActions label={T.CARE_NOTE} onEdit={onEdit} onDelete={onDelete} />
     </div>
   )
 }

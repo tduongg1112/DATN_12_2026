@@ -612,6 +612,109 @@ describe('My plants (e2e)', () => {
     });
   });
 
+  // --- P8, P9 (CR 10/12) -----------------------------------------------------
+
+  describe('P8 sửa, P9 xoá ghi chú chăm sóc (BR-09a; OQ-117)', () => {
+    /** P7 có ảnh, trả id ghi chú và khoá ảnh trong kho. */
+    async function addNote(plantId: number) {
+      const res = await auth(request(http).post(api(`/plants/${plantId}/logs`)))
+        .field('content', 'Ghi chú gốc')
+        .field('actionDate', '2026-11-20')
+        .attach('image', JPG, { filename: 'a.jpg', contentType: 'image/jpeg' })
+        .expect(201);
+      const id = res.body.id as number;
+      return { id, key: await logImage(id) };
+    }
+    async function logImage(id: number) {
+      const [row] = await db.query<{ image_url: string | null }[]>(
+        `SELECT image_url FROM plant_logs WHERE id = $1`,
+        [id],
+      );
+      return row?.image_url ?? null;
+    }
+    async function insertStatusLog(plantId: number) {
+      const [row] = await db.query<{ id: number }[]>(
+        `INSERT INTO plant_logs (plant_id, log_type, status_after)
+         VALUES ($1, 'STATUS_CHANGE', 'TREATING') RETURNING id`,
+        [plantId],
+      );
+      return Number(row.id);
+    }
+    const patchLog = (plantId: number, logId: number, token = user.token) =>
+      auth(request(http).patch(api(`/plants/${plantId}/logs/${logId}`)), token);
+    const deleteLog = (plantId: number, logId: number, token = user.token) =>
+      auth(
+        request(http).delete(api(`/plants/${plantId}/logs/${logId}`)),
+        token,
+      );
+
+    it('P8: đổi nội dung, ngày; ảnh mới thay ảnh cũ; removeImage bỏ ảnh', async () => {
+      const plantId = await insertPlant('sửa ghi chú');
+      const note = await addNote(plantId);
+      expect(stored(note.key)).toBe(true);
+
+      const res = await patchLog(plantId, note.id)
+        .field('content', ' Đã sửa ')
+        .field('actionDate', '2026-11-25')
+        .attach('image', PNG, { filename: 'b.png', contentType: 'image/png' })
+        .expect(200);
+      expect(res.body).toMatchObject({
+        id: note.id,
+        logType: 'CARE_NOTE',
+        content: 'Đã sửa',
+        actionDate: '2026-11-25',
+        imageUrl: expect.stringMatching(/\.png$/),
+      });
+      const newKey = await logImage(note.id);
+      expect(stored(note.key)).toBe(false);
+      expect(stored(newKey)).toBe(true);
+
+      const cleared = await patchLog(plantId, note.id)
+        .field('content', 'Đã sửa')
+        .field('actionDate', '2026-11-25')
+        .field('removeImage', 'true')
+        .expect(200);
+      expect(cleared.body.imageUrl).toBeNull();
+      expect(stored(newKey)).toBe(false);
+    });
+
+    it('P8: thiếu nội dung 400; dòng cập nhật tình trạng 404; cây của người khác 404', async () => {
+      const plantId = await insertPlant('sửa ghi chú sai');
+      const note = await addNote(plantId);
+      const empty = await patchLog(plantId, note.id)
+        .field('content', '  ')
+        .expect(400);
+      expect(empty.body.errors).toEqual([
+        { field: 'content', message: MSG.CONTENT },
+      ]);
+      const status = await insertStatusLog(plantId);
+      const res = await patchLog(plantId, status)
+        .field('content', 'Không được')
+        .expect(404);
+      expect(res.body.code).toBe('PLANT_LOG_NOT_FOUND');
+      await patchLog(plantId, note.id, other.token)
+        .field('content', 'Không được')
+        .expect(404);
+      expect(stored(note.key)).toBe(true);
+    });
+
+    it('P9: xoá ghi chú và ảnh; dòng cập nhật tình trạng 404; xoá lại 404', async () => {
+      const plantId = await insertPlant('xoá ghi chú');
+      const note = await addNote(plantId);
+      const status = await insertStatusLog(plantId);
+      await deleteLog(plantId, note.id, other.token).expect(404);
+      await deleteLog(plantId, note.id).expect(204);
+      expect(stored(note.key)).toBe(false);
+      const detail = await get(`/plants/${plantId}`).expect(200);
+      expect((detail.body.logs as { id: number }[]).map((l) => l.id)).toEqual([
+        status,
+      ]);
+      const res = await deleteLog(plantId, status).expect(404);
+      expect(res.body.code).toBe('PLANT_LOG_NOT_FOUND');
+      await deleteLog(plantId, note.id).expect(404);
+    });
+  });
+
   // --- A1, A2, D1 -------------------------------------------------------------
 
   describe('A1 gắn lượt vào cây (diagnosis BR-22 → 25; OQ-48)', () => {

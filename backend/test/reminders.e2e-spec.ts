@@ -13,7 +13,7 @@ import {
 import { ReminderJob } from '../src/modules/plants/reminder.job.js';
 
 /**
- * E2E feature my_plants đợt 2 và CR 01/12 (docs/my_plants/api_my_plants.md R1, R2, N1 → N4,
+ * E2E feature my_plants đợt 2, CR 01/12 và CR 10/12 (docs/my_plants/api_my_plants.md R1 → R4, N1 → N4,
  * J1; gợi ý tưới, bón trong P2, A2; lịch nhắc mặc định trong A1, A2, D1, P6). Chạy trên
  * PostgreSQL thật (đã chạy migration).
  *
@@ -307,7 +307,7 @@ describe('Reminders & notifications (e2e)', () => {
       expect(daysAhead(reminders[0].nextRemindAt)).toBe(7);
     });
 
-    it('A1: bệnh chưa có recheck_days thì nhắc sau 7 ngày', async () => {
+    it('A1: bệnh chưa có recheck_days thì nhắc theo mức độ nguy hại (cao: 2 ngày; OQ-116)', async () => {
       const plantId = await insertPlant('bệnh không hẹn');
       const d = await insertDiagnosis(label.noRecheck, 'DISEASE');
       await post(`/diagnoses/${d}/plant`, { plantId }).expect(200);
@@ -315,7 +315,7 @@ describe('Reminders & notifications (e2e)', () => {
       expect(reminders.map((r) => [r.type, r.source])).toEqual([
         ['RECHECK', 'SYSTEM'],
       ]);
-      expect(daysAhead(reminders[0].nextRemindAt)).toBe(7);
+      expect(daysAhead(reminders[0].nextRemindAt)).toBe(2);
     });
 
     it('lần bệnh mới: dời lịch mặc định đang bật, không tạo trùng; nhắc người dùng tự đặt giữ nguyên', async () => {
@@ -570,6 +570,130 @@ describe('Reminders & notifications (e2e)', () => {
     });
   });
 
+  // --- R3, R4 (CR 10/12) -------------------------------------------------------------
+
+  describe('R3 sửa, R4 xoá lịch nhắc (BR-14a; OQ-117)', () => {
+    const inHours = (h: number) =>
+      new Date(Date.now() + h * 60 * 60 * 1000).toISOString();
+    const patch = (p: string, body: object, token = user.token) =>
+      auth(request(http).patch(api(p)), token).send(body);
+    const del = (p: string, token = user.token) =>
+      auth(request(http).delete(api(p)), token);
+
+    it('R3: đổi loại, ngày giờ, ghi chú; tiêu đề theo loại mới; giữ chu kỳ và nguồn', async () => {
+      const plantId = await insertPlant('sửa nhắc');
+      const id = await insertReminder(plantId, {
+        type: 'WATERING',
+        nextAt: new Date(Date.now() + DAY),
+        repeatDays: 3,
+      });
+      const remindAt = inHours(5);
+      const res = await patch(`/plants/${plantId}/reminders/${id}`, {
+        type: 'TREATMENT',
+        remindAt,
+        note: '  Phun lại  ',
+      }).expect(200);
+      expect(res.body).toEqual({
+        id,
+        type: 'TREATMENT',
+        title: 'Phun, bôi thuốc',
+        note: 'Phun lại',
+        nextRemindAt: new Date(remindAt).toISOString(),
+        repeatDays: 3,
+        source: 'USER',
+      });
+      // Gửi lại không có ghi chú thì xoá ghi chú.
+      const cleared = await patch(`/plants/${plantId}/reminders/${id}`, {
+        type: 'TREATMENT',
+        remindAt,
+        note: '',
+      }).expect(200);
+      expect(cleared.body.note).toBeNull();
+      expect(await remindersOf(plantId)).toEqual([cleared.body]);
+    });
+
+    it('R3: sửa được lịch nhắc mặc định "Kiểm tra lại" (SYSTEM), nguồn giữ SYSTEM', async () => {
+      const plantId = await insertPlant('sửa nhắc mặc định');
+      const d = await insertDiagnosis(label.mold, 'DISEASE');
+      await post(`/diagnoses/${d}/plant`, { plantId }).expect(200);
+      const [system] = await remindersOf(plantId);
+      const remindAt = inHours(30);
+      const res = await patch(`/plants/${plantId}/reminders/${system.id}`, {
+        type: 'RECHECK',
+        remindAt,
+      }).expect(200);
+      expect(res.body).toMatchObject({
+        id: system.id,
+        type: 'RECHECK',
+        nextRemindAt: new Date(remindAt).toISOString(),
+        source: 'SYSTEM',
+      });
+    });
+
+    it('R3: lỗi theo trường như R1; nhắc đã tắt, của cây khác hoặc cây người khác thì 404', async () => {
+      const plantId = await insertPlant('sửa nhắc sai');
+      const id = await insertReminder(plantId, {
+        type: 'OTHER',
+        nextAt: new Date(Date.now() + DAY),
+      });
+      const res = await patch(`/plants/${plantId}/reminders/${id}`, {
+        type: 'WATERING',
+        remindAt: inHours(-1),
+      }).expect(400);
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_ERROR',
+        errors: [
+          {
+            field: 'remindAt',
+            message: 'Thời gian nhắc phải sau thời điểm hiện tại',
+          },
+        ],
+      });
+      const body = { type: 'WATERING', remindAt: inHours(3) };
+      const off = await insertReminder(plantId, {
+        type: 'OTHER',
+        nextAt: new Date(Date.now() + DAY),
+        active: false,
+      });
+      const missing = await patch(
+        `/plants/${plantId}/reminders/${off}`,
+        body,
+      ).expect(404);
+      expect(missing.body.code).toBe('REMINDER_NOT_FOUND');
+      const another = await insertPlant('cây khác');
+      await patch(`/plants/${another}/reminders/${id}`, body).expect(404);
+      await patch(
+        `/plants/${plantId}/reminders/${id}`,
+        body,
+        other.token,
+      ).expect(404);
+    });
+
+    it('R4: xoá hẳn; thông báo đã gửi vẫn còn (reminder_id NULL); xoá lại thì 404', async () => {
+      const plantId = await insertPlant('xoá nhắc');
+      const id = await insertReminder(plantId, {
+        type: 'WATERING',
+        nextAt: new Date(Date.now() + DAY),
+        repeatDays: 2,
+      });
+      const [notice] = await db.query<{ id: number }[]>(
+        `INSERT INTO notifications (user_id, reminder_id, title, content)
+         VALUES ($1, $2, 'Tưới', 'Đã đến lúc tưới') RETURNING id`,
+        [user.id, id],
+      );
+      await del(`/plants/${plantId}/reminders/${id}`, other.token).expect(404);
+      await del(`/plants/${plantId}/reminders/${id}`).expect(204);
+      expect(await remindersOf(plantId)).toEqual([]);
+      const [kept] = await db.query<{ reminder_id: number | null }[]>(
+        `SELECT reminder_id FROM notifications WHERE id = $1`,
+        [notice.id],
+      );
+      expect(kept).toEqual({ reminder_id: null });
+      const again = await del(`/plants/${plantId}/reminders/${id}`).expect(404);
+      expect(again.body.code).toBe('REMINDER_NOT_FOUND');
+    });
+  });
+
   // --- J1 --------------------------------------------------------------------------
 
   describe('J1 job gửi nhắc (BR-15, TD-28)', () => {
@@ -668,12 +792,22 @@ describe('Reminders & notifications (e2e)', () => {
       await request(http).get(api('/notifications/unread-count')).expect(401);
     });
 
-    it('N1: chỉ thông báo của mình, mới nhất trước, có plantId và số chưa đọc', async () => {
+    it('N1: chỉ thông báo của mình, mới nhất trước, có plantId, loại việc, tên cây và số chưa đọc', async () => {
       const res = await get('/notifications?pageSize=50').expect(200);
-      const mine = (res.body.items as { plantId: number | null }[]).filter(
-        (n) => n.plantId === plantId,
-      );
+      const mine = (
+        res.body.items as {
+          plantId: number | null;
+          reminderType: string | null;
+          plantName: string | null;
+        }[]
+      ).filter((n) => n.plantId === plantId);
       expect(mine).toHaveLength(2);
+      for (const n of mine) {
+        expect(n).toMatchObject({
+          reminderType: 'RECHECK',
+          plantName: `${P} thông báo`,
+        });
+      }
       expect(res.body.unreadCount).toBeGreaterThanOrEqual(2);
       expect(res.body.items[0]).toEqual({
         id: expect.any(Number),
@@ -682,6 +816,8 @@ describe('Reminders & notifications (e2e)', () => {
         isRead: false,
         createdAt: expect.any(String),
         plantId: expect.anything(),
+        reminderType: expect.any(String),
+        plantName: expect.any(String),
       });
       const theirs = await get('/notifications', other.token).expect(200);
       expect(

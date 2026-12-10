@@ -4,6 +4,7 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
@@ -207,6 +208,19 @@ export class CreatePlantLogDto {
   actionDate?: string;
 }
 
+/**
+ * P8 (BR-09a, OQ-117): sửa ghi chú chăm sóc. Gửi lại cả form: nội dung bắt buộc; không gửi ngày
+ * thì giữ ngày cũ; ảnh mới `image` qua interceptor thay ảnh cũ; `removeImage=true` thì bỏ ảnh.
+ */
+export class UpdatePlantLogDto extends CreatePlantLogDto {
+  @IsOptional()
+  @IsBoolean(INVALID)
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  removeImage?: boolean;
+}
+
 /** Loại lịch nhắc người dùng chọn được ở "Đặt lịch nhắc" (OQ-83), theo thứ tự hiện trong ô chọn. */
 export const USER_REMINDER_TYPES = [
   'WATERING',
@@ -266,6 +280,12 @@ export class CreateReminderDto {
   note?: string;
 }
 
+/**
+ * R3 (BR-14a, OQ-117): sửa lịch nhắc đang bật. Gửi lại cả form như R1; ghi chú để trống thì xoá
+ * ghi chú. Nhắc lặp giữ chu kỳ, nguồn (`USER`/`SYSTEM`) giữ nguyên.
+ */
+export class UpdateReminderDto extends CreateReminderDto {}
+
 /** R2: các loại nhắc gợi ý (tưới, bón) người dùng đã chọn. */
 export class SuggestedRemindersDto {
   @IsIn(['WATERING', 'FERTILIZING'], { ...INVALID, each: true })
@@ -292,6 +312,24 @@ export class PlantIdParam {
   @IsInt(INVALID)
   @Type(() => Number)
   id: number;
+}
+
+/** R3, R4 param. */
+export class PlantReminderParam extends PlantIdParam {
+  @Max(Number.MAX_SAFE_INTEGER, INVALID)
+  @Min(1, INVALID)
+  @IsInt(INVALID)
+  @Type(() => Number)
+  reminderId: number;
+}
+
+/** P8, P9 param. */
+export class PlantLogParam extends PlantIdParam {
+  @Max(Number.MAX_SAFE_INTEGER, INVALID)
+  @Min(1, INVALID)
+  @IsInt(INVALID)
+  @Type(() => Number)
+  logId: number;
 }
 
 // --- Response ---------------------------------------------------------------------

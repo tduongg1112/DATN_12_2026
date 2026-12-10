@@ -1,5 +1,6 @@
 import type { ReminderSuggestion } from './dto/plant.dto.js';
 import type { Locale } from '../../common/i18n/locale.js';
+import type { Severity } from '../catalog/entities/disease.entity.js';
 import type { ReminderType } from './entities/reminder.entity.js';
 
 /*
@@ -10,10 +11,32 @@ import type { ReminderType } from './entities/reminder.entity.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * OQ-84 (01/12): lịch nhắc mặc định "Kiểm tra lại" sau `diseases.recheck_days` ngày; bệnh chưa
- * có số ngày thì dùng 7 ngày ✎.
+ * OQ-84 (01/12), OQ-116 (10/12): lịch nhắc mặc định "Kiểm tra lại" sau `diseases.recheck_days`
+ * ngày. Số ngày đặt theo mức độ nguy hại (Dương chốt 10/12: Cao 1–3, Trung bình 2–4, Thấp 5–7
+ * ngày). Bệnh chưa có số ngày thì lấy mặc định theo mức độ nguy hại ✎ (số giữa của dữ liệu thật).
  */
-export const DEFAULT_RECHECK_DAYS = 7;
+export const DEFAULT_RECHECK_DAYS_BY_SEVERITY: Record<Severity, number> = {
+  HIGH: 2,
+  MEDIUM: 3,
+  LOW: 5,
+};
+
+/** Không xác định được bệnh (vd lượt bệnh đã bị xoá khỏi lịch sử): như mức Trung bình ✎. */
+export const DEFAULT_RECHECK_DAYS = DEFAULT_RECHECK_DAYS_BY_SEVERITY.MEDIUM;
+
+/** Bệnh hạng 1 của lượt dùng để đặt lịch nhắc mặc định. */
+export interface RecheckSource {
+  recheckDays: number | null;
+  severity: Severity;
+}
+
+/** Số ngày tới mốc "Kiểm tra lại" (BR-20): số của bệnh, không có thì theo mức độ nguy hại. */
+export function recheckDaysFor(disease: RecheckSource | null): number {
+  if (!disease) return DEFAULT_RECHECK_DAYS;
+  return (
+    disease.recheckDays ?? DEFAULT_RECHECK_DAYS_BY_SEVERITY[disease.severity]
+  );
+}
 
 /** OQ-83 (01/12): "Ghi chú (tuỳ chọn)" của lịch nhắc, tối đa 500 ký tự ✎. */
 export const REMINDER_NOTE_MAX = 500;
