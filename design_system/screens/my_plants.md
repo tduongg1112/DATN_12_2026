@@ -4,6 +4,7 @@
 > **v2.1 (30/11, DS2-24, DS2-25, DS2-28, P7):** S3 chuyển nút vào card thông tin; chip loại cây cỡ 40; ô ngày dùng `DateField`; thẻ cây theo DS 7.8 bản 2.1, không thêm dòng nhắc việc. Hành vi và API không đổi. **Đã làm ở R2d (1/12)**, xem "Ghi chú khi code bản 2.1".
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/my_plants.md`. Nguồn nghiệp vụ: `docs/my_plants/specs_my_plants.md` v0.2, phần hoãn của `specs_diagnosis.md` (BR-22 → BR-27) và `specs_history.md` (BR-06). API: `docs/my_plants/api_my_plants.md`.
 > **CR 01/12 (Dương yêu cầu; OQ-83 → OQ-85, DS2-32):** S3 card "Bệnh đang mắc": tag mức độ nguy hại cùng dòng với tên bệnh; nút "Nhắc tôi kiểm tra lại" đổi thành "Đặt lịch nhắc" và H4 thành form loại, ngày, giờ, ghi chú; card "Lịch nhắc" có icon loại mới và dòng ghi chú; H2 có thêm "Bị bệnh lại"; H5 chỉ còn tưới, bón. Xem "Ghi chú khi code CR 01/12".
+> **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma U5, U5b, U6, O1 → O6, U9, M5, M5b, M6, MS3, M11):** bố cục đổi theo mục "Cập nhật v3" trước "Luồng màn hình"; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu, luồng và hành vi không đổi.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 > Chữ đánh dấu ✎ là câu Claude soạn, Dương đã duyệt ngày 23/11 (OQ-51). Chữ không đánh dấu lấy từ C4 (UC02, UC03, UC04, Bảng 4.8) hoặc specs. **Đợt** theo TD-30.
 
@@ -175,6 +176,45 @@ Thứ tự khi có nhiều bước sau một lần lưu: H6 trước, rồi H5.
   - Bấm: đánh dấu đã đọc (N3); có `plantId` thì sang S3 của cây đó (BR-19).
   - Còn trang sau thì Secondary Gray "Xem thêm" căn giữa, có trạng thái đang xử lý.
 - **Trạng thái:** rỗng `EmptyState` trong card, minh hoạ `notifications-empty`, ✎ "Chưa có thông báo nào.", không có nút; đang tải: skeleton 4 mục; lỗi `ErrorState`; mất mạng `OfflineBanner`.
+
+## Cập nhật v3 (10/12, thắng các mô tả bố cục ở trên)
+
+Khung Figma: S1 U5 / M5, S2 và S4 U5b / M5b, S3 U6 / M6 (sheet O1 → O4, MS1 → MS4), S5 O5 / MS5, H5 O6, S6 U9 / M11. Ảnh chụp ở `docs/ui_v3/my_plants/`. Chỗ lệch bản vẽ ở `docs/ui_v3_migration.md` 7.2b (L23 → L30).
+
+### S1 Cây trồng của tôi
+
+- **Lưới:** 1 cột cách 12 (dưới 768), 2 cột cách 16 (768–1023), 3 cột cách 16 (từ 1024).
+- **Thẻ cây** (card trắng không viền, bo 28, padding 12; hover `shadow-raised`; cả thẻ là một link, focus bàn phím là vòng focus ôm thẻ): từ 768 ảnh 16:9 bo 16 ở trên, `HealthStatus` nằm góc trên trái của ảnh; dưới đó tên cây `type-section` (cắt một dòng) và hàng meta `type-body text-fg-subtlest` gồm loại cây bên trái, "Chẩn đoán gần nhất" bên phải. Dưới 768 thẻ nằm ngang (M5): ảnh 84 bo 16 bên trái; bên phải là `HealthStatus`, tên cây, rồi loại cây và "Chẩn đoán gần nhất" xếp hai dòng.
+- **"Thêm cây":** Primary có icon `Plus` ở hàng tiêu đề trang (từ 768); dưới 768 là Primary L dính đáy trên dock như bản 2.1. "Xem thêm" là Secondary Gray trên nền trang (`data-on="canvas"`).
+- **Khung chờ:** 3 thẻ đúng hình theo từng bề rộng (ngang dưới 768, dọc từ 768).
+
+### S2 Thêm cây · S4 Sửa cây
+
+- Card form rộng tối đa `--size-form` (720) như bản 2.1. Chip loại cây cỡ 40 **xuống dòng** (không cuộn ngang).
+- "Ảnh đại diện" (`ImagePicker`, dùng chung với sheet ghi chú và form loại cây của `catalog`): nhãn cùng kiểu nhãn trường (13 / 600 `text-fg-control`); bỏ khung nét đứt; ảnh xem trước 96 bo 16 bên trái; nút Tertiary Gray "Tải ảnh lên" có icon `Upload`, dòng gợi ý định dạng dưới nút.
+- Footer: từ 768 "Huỷ" (Secondary Gray) và "Lưu" (Primary) căn phải; dưới 768 hai nút cỡ L chia đôi một hàng.
+
+### S3 Chi tiết cây
+
+- **Lưới 8 + 4** như bản 2.1; card thông tin cột phải dính ở `top-6` khi vừa khung nhìn.
+- **Card thông tin:** ảnh bo 16; `InfoList` thẳng một cột (từ 768). Nút: "Chẩn đoán lại" Primary L có icon `Camera`; "Cập nhật tình trạng", "Đặt lịch nhắc" Secondary Gray; đường chia; "Chỉnh sửa" (icon `Pencil`, Tertiary Gray) và "Xoá cây" (icon `Trash2`, Tertiary Negative) chia đôi.
+- **Dưới 768 (M6):** card thông tin lên đầu; `HealthStatus` chuyển từ hàng tiêu đề trang xuống ngay dưới ảnh; `InfoList` thành lưới 2 cột không kẻ chia; "Chẩn đoán lại" vẫn dính đáy trên dock (L10).
+- **"Bệnh đang mắc":** tên bệnh là tên kết quả (`type-h2 font-bold` từ 768, `type-section font-bold` dưới 768) kèm tag mức độ nguy hại; "Hướng xử lý" là nhãn 14 / 600 `text-fg-subtle`, các bước là `NumberedList boxed` (mỗi bước một khối `surface-sunken` bo 20). Dưới 768 có đường chia trên "Hướng xử lý"; link "Xem chi tiết bệnh" nhỏ (cao 32, chữ 13, không mũi tên) để cùng hàng với tiêu đề card, thiếu chỗ thì xuống dòng.
+- **"Lịch nhắc":** mỗi hàng icon trong ô tròn 40, tiêu đề L3, dòng "Lần tới" meta; nhắc lặp có tag "mỗi {n} ngày" bên phải tiêu đề (bản 2.1 ghép vào dòng meta bằng dấu "·").
+- **"Dòng thời gian":** "Thêm ghi chú" là Tertiary Gray có icon `Plus` ở header card (dưới 768 cỡ L); các mục giữ ô icon 40 như bản 2.1.
+- **Sheet O1 → O4:** tiêu đề `type-section` (`ds/sheet.tsx`, mọi sheet); chip tình trạng cỡ 40 xuống dòng; ô ngày, ô giờ, textarea theo V1; "Huỷ" Secondary Gray (L22); dưới 768 Primary ở trên, "Huỷ" ở dưới (L27).
+
+### S5 Lưu vào cây trồng của tôi · H5 Gợi ý lịch nhắc
+
+- Giữ bố cục bản 2.1 trong khung modal / sheet của V1. Tên cây trong hàng chọn `type-body font-semibold`; hàng đang chọn viền `border-line-selected`, nền `bg-brand-subtlest`.
+- Trên card kết quả nền tối (DS3-08), nút mở S5 và dòng "Đã lưu vào hồ sơ cây {tên}" dùng kiểu `inverse` (`SaveToPlant tone="inverse"`; nút có icon `Sprout`).
+- H5 (O6) giữ cấu trúc bản 2.1 (checkbox, "Bỏ qua" Secondary Gray, "Tạo lịch nhắc" Primary). Chưa chụp được: dữ liệu trên máy chưa có chu kỳ tưới, bón của loại cây (nhập ở `catalog`) nên backend không trả gợi ý.
+
+### S6 Thông báo
+
+- Một card danh sách rộng tối đa `--size-form` (720). Header card: link olive "Đánh dấu tất cả đã đọc" sát mép phải (bản 2.1: nút Text).
+- Mỗi mục: chấm 8 `bg-indicator-info` khi chưa đọc; tiêu đề `type-title` (chưa đọc weight 600 `text-fg`, đã đọc weight thường `text-fg-subtle`); nội dung `type-body text-fg-subtle`; thời gian meta `type-body text-fg-subtlest`. Đường chia `border-line-subtlest` thẳng mép nội dung; nền hover `bg-item-hover` bo 16 rộng hơn chữ 8 mỗi bên.
+- "Xem thêm" là nút Tertiary Gray (trắng có viền) căn giữa cuối card.
 
 ## Luồng màn hình
 

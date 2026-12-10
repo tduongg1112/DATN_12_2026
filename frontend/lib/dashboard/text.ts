@@ -28,12 +28,6 @@ const vi = {
   DATE_TOO_LONG: "Khoảng thời gian tối đa 366 ngày",
   RANGE_SUMMARY: (from: string, to: string) => `Từ ${from} đến ${to}`,
 
-  /** Tiêu đề 4 nhóm của S1 (v2.1, Dương duyệt 30/11 theo review v2.1 mục 7). */
-  GROUP_OVERVIEW: "Tổng quan",
-  GROUP_ACTIVITY: "Hoạt động chẩn đoán",
-  GROUP_CROP_MODEL: "Loại cây và mô hình",
-  GROUP_DISEASES: "Bệnh và danh mục",
-
   /** Đơn vị cạnh số tổng (KPI, tâm biểu đồ tròn); nhận số để bản tiếng Anh chia số ít/nhiều. */
   UNIT: ((): string => "lượt") as (n: number) => string,
   COUNT_UNIT: (n: number) => `${formatCount(n, "vi")} lượt`,
@@ -61,7 +55,6 @@ const vi = {
   COUNT: "Số lượt",
   PUBLISHED: "Số bệnh đang công khai",
   PUBLISHED_NOTE: "Theo danh mục hiện tại",
-  DISEASE_COUNT: "Số bệnh",
   TOTAL: "Tổng",
   EMPTY: "Chưa có dữ liệu trong khoảng thời gian này",
   /**
@@ -107,11 +100,6 @@ const en: typeof vi = {
   DATE_TOO_LONG: "Date range can't exceed 366 days",
   RANGE_SUMMARY: (from, to) => `From ${from} to ${to}`,
 
-  GROUP_OVERVIEW: "Overview",
-  GROUP_ACTIVITY: "Diagnosis activity",
-  GROUP_CROP_MODEL: "Crops and model",
-  GROUP_DISEASES: "Diseases and catalog",
-
   UNIT: (n) => (n === 1 ? "diagnosis" : "diagnoses"),
   COUNT_UNIT: (n) =>
     `${formatCount(n, "en")} ${n === 1 ? "diagnosis" : "diagnoses"}`,
@@ -139,7 +127,6 @@ const en: typeof vi = {
   COUNT: "Diagnoses",
   PUBLISHED: "Published diseases",
   PUBLISHED_NOTE: "Based on the current catalog",
-  DISEASE_COUNT: "Diseases",
   TOTAL: "Total",
   EMPTY: "No data for this date range",
   NO_DISEASE: "No diseases detected in this date range",

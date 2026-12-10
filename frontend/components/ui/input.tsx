@@ -18,8 +18,9 @@ export const FIELD_CONTROL_CLASS = cn(
   "hover:border-line-strong focus-visible:border-line-focus focus-visible:bg-surface focus-visible:ring-focus-brand data-popup-open:border-line-focus data-popup-open:bg-surface",
   "aria-invalid:border-line-danger aria-invalid:focus-visible:ring-focus-danger",
   "disabled:cursor-not-allowed disabled:border-line-disabled disabled:bg-field-disabled disabled:text-fg-disabled",
-  // `:read-only` cũng khớp ô vô hiệu, nên chọn theo thuộc tính `readonly`.
-  "[&[readonly]]:border-line-subtlest [&[readonly]]:bg-surface-subtle [&[readonly]]:hover:border-line-subtlest"
+  // Chỉ đọc (v3, Figma U10 ô Email): nền chìm, không viền, chữ nhạt hơn ô sửa được. `:read-only`
+  // cũng khớp ô vô hiệu, nên chọn theo thuộc tính `readonly`.
+  "[&[readonly]]:border-transparent [&[readonly]]:bg-field [&[readonly]]:text-fg-subtle [&[readonly]]:hover:border-transparent"
 )
 
 /** Cao 40 (M) từ 768 trở lên, 48 (L) cho biểu mẫu đăng nhập; dưới 768 luôn cao 48. */

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Sprout } from "lucide-react"
+import { Plus, Sprout } from "lucide-react"
 
 import { PageHeader } from "@/components/ds/page-header"
 import { EmptyState, ErrorState } from "@/components/ds/states"
@@ -21,9 +21,9 @@ import { cn } from "@/lib/utils"
 
 import { PlantCard } from "./plant-card"
 
-/** Lưới thẻ cây: 1 cột (mobile), 2 (768–1023), 3 (≥ 1024) (DS 8). */
+/** Lưới thẻ cây: 1 cột (mobile, cách 12), 2 (768–1023), 3 (≥ 1024), cách 16 (DS 8; v3 U5, M5). */
 const GRID_CLASS =
-  "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+  "grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3"
 
 /**
  * S1 Cây trồng của tôi (US-01; BR-01, 04, 12; OQ-45): lưới thẻ, 10 cây mỗi lần, "Xem thêm".
@@ -99,7 +99,7 @@ export function PlantsListView() {
   } else {
     content = (
       // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
-      <div className="grid grid-cols-1 gap-4 max-md:pb-16 lg:gap-6">
+      <div className="grid grid-cols-1 gap-6 max-md:pb-16">
         <ul className={cn(GRID_CLASS, "m-0 list-none p-0")}>
           {items.map((plant) => (
             <li key={plant.id} className="min-w-0">
@@ -108,14 +108,16 @@ export function PlantsListView() {
           ))}
         </ul>
         {hasMore && (
-          <Button
-            variant="secondary-gray"
-            className="justify-self-center"
-            loading={loadingMore}
-            onClick={loadMore}
-          >
-            {T.LOAD_MORE}
-          </Button>
+          // Nút Secondary Gray nằm thẳng trên nền trang: nền trắng nhờ `data-on="canvas"`.
+          <div data-on="canvas" className="grid justify-items-center">
+            <Button
+              variant="secondary-gray"
+              loading={loadingMore}
+              onClick={loadMore}
+            >
+              {T.LOAD_MORE}
+            </Button>
+          </div>
         )}
       </div>
     )
@@ -128,11 +130,11 @@ export function PlantsListView() {
         actions={
           empty ? null : (
             <Button
-              size="lg"
               className="max-md:hidden"
               nativeButton={false}
               render={<Link href={plantNewHref()} />}
             >
+              <Plus aria-hidden />
               {T.ADD}
             </Button>
           )
@@ -148,6 +150,7 @@ export function PlantsListView() {
             nativeButton={false}
             render={<Link href={plantNewHref()} />}
           >
+            <Plus aria-hidden />
             {T.ADD}
           </Button>
         </div>
@@ -156,18 +159,25 @@ export function PlantsListView() {
   )
 }
 
-/** Khung chờ đúng hình (DS 7.15): 3 thẻ có ảnh 16:9. */
+/** Khung chờ đúng hình (DS 7.15): 3 thẻ; từ 768 ảnh 16:9 ở trên, dưới 768 ảnh 84 bên trái. */
 export function PlantsListSkeleton() {
   const T = useText(PLANTS_TEXT)
   return (
     <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2].map((i) => (
-        // Đúng hình thẻ cây bản 2.1: padding 12, tên L2 (28), meta 14.
-        <Card key={i} className="gap-3 p-3 md:p-3" aria-hidden>
-          <Skeleton className="aspect-video rounded-md" />
-          <Skeleton className="mx-1 h-7 w-2/3" />
-          <Skeleton className="mx-1 mb-1 h-5 w-1/2" />
+        // Đúng hình thẻ cây v3: padding 12, tên L2, meta 14.
+        <Card
+          key={i}
+          className="flex-row items-center gap-3 p-3 md:flex-col md:items-stretch md:p-3"
+          aria-hidden
+        >
+          <Skeleton className="size-21 shrink-0 rounded-md md:aspect-video md:size-auto" />
+          <div className="grid flex-1 gap-2 md:px-2 md:pb-1">
+            <Skeleton className="h-6 w-24 rounded-full md:hidden" />
+            <Skeleton className="h-6 w-2/3" />
+            <Skeleton className="h-5 w-1/2" />
+          </div>
         </Card>
       ))}
     </div>

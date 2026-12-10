@@ -1,6 +1,6 @@
 # Chuyển giao diện sang bản v3 (hướng B "Mầm")
 
-> **Trạng thái: ĐÃ DUYỆT (Dương, 09/12/2026: "Đồng ý với các đề xuất của bạn, bắt đầu quá trình xây dựng UI mới ngay, các file rule cần sửa thì update lại luôn").** Chốt phương án A (mục 2.1) và DS3-01 → DS3-12 (mục 2.2). V1 làm xong 10/12 trên nhánh `ui-v3`, **Dương duyệt 10/12** cùng các chỗ lệch L1 → L7 và mặc định DS3-06 ("Đồng ý các chỗ lệch, commit và làm tiếp bước tiếp theo"); đang làm V2 (mục 7).
+> **Trạng thái: ĐÃ DUYỆT (Dương, 09/12/2026: "Đồng ý với các đề xuất của bạn, bắt đầu quá trình xây dựng UI mới ngay, các file rule cần sửa thì update lại luôn").** Chốt phương án A (mục 2.1) và DS3-01 → DS3-12 (mục 2.2). V1 làm xong 10/12 trên nhánh `ui-v3`, **Dương duyệt 10/12** cùng các chỗ lệch L1 → L7 và mặc định DS3-06 ("Đồng ý các chỗ lệch, commit và làm tiếp bước tiếp theo"). V2 code xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng các chỗ lệch L8 → L48 ("Đồng ý các chỗ lệch, commit v2 và lên plan bước tiếp"); tiếp theo là V3 (mục 5, mục 7).
 > **Mở đầu mọi phiên V0 → V3 bằng file này**, giống cách dùng `docs/ui_v2_migration.md` ở hai đợt trước.
 > Đợt này **chỉ đổi giao diện**: không đổi nghiệp vụ, API, route, luồng, phân quyền hay câu chữ trong specs.
 > Nguồn thiết kế: Figma file Planning, trang "Tùng Dương Playground", Section `2991:80887` (64 khung + khung "T0 · Token để code"). Bản đồ khung ở mục 4.
@@ -163,7 +163,7 @@ Mỗi lượt:
 |---|---|
 | V0 | Xong 10/12: nhánh `ui-v3`; quyết định DS3-xx ghi vào DS mục 13; rule và file hướng dẫn đã sửa (mục 2.3). **Chưa làm:** viết lại chi tiết DS mục 1 → 7 (hiện mục 13 thắng), xuất hình mẫu DS3-12 |
 | V1 | Xong 10/12, **Dương duyệt 10/12** (qua điểm dừng của phương án A). Chi tiết ở 7.1 |
-| V2 `auth` · `disease_library` · `diagnosis` · `history` · `my_plants` · `dashboard` · `catalog` | Chưa |
+| V2 `auth` · `disease_library` · `diagnosis` · `history` · `my_plants` · `dashboard` · `catalog` | Xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng L8 → L48, đã commit trên `ui-v3`. `dashboard`, `catalog` mới kiểm bằng dữ liệu mẫu (tài khoản thử không phải ADMIN); Dương kiểm lại bằng tài khoản ADMIN thật ở V3. Chi tiết ở 7.4 |
 | V3 | Chưa |
 
 ### 7.1 V1 đã làm gì (10/12)
@@ -191,11 +191,79 @@ Mỗi lượt:
 | L6 | Breadcrumb | không vẽ (DS3-06) | Xem bảng 2.2 |
 | L7 | Số KPI và số trong bảng | Geist Mono ở cả khu người dùng (`Kpi`) | `Kpi` là component chung; nếu chỉ muốn mono ở khu quản trị thì đổi theo `data-area` |
 
+### 7.2b Chỗ lệch mới ở V2 (Dương duyệt 10/12)
+
+| # | Màn | Đang làm | Bản vẽ | Lý do |
+|---|---|---|---|---|
+| L8 | Đăng nhập, tạo tài khoản (A1, A2) | Ô ảnh bên phải dùng ảnh và hai câu của hero trang chủ | Câu riêng do Claude thêm khi vẽ | Không thêm chữ mới trong đợt v3 |
+| L9 | Trang chủ (U1) | Không có tiêu đề trang "Trang chủ"; `h1` là câu hero | Như bản vẽ | Ghi lại để biết: trang chủ là trang duy nhất không có `PageHeader` |
+| L10 | Chi tiết bệnh (M8), chẩn đoán S3 (M2b), kết quả (M3) | Dưới 768 nút Primary dính đáy trên dock | Nút nằm trong card | DS3-07 giữ nút dính đáy; đổi thì sửa DS3-07 |
+| L11 | Chẩn đoán, bước 1 (U2, M2) | Chip lựa chọn 40, xuống dòng | Ô ảnh tròn cho từng loại cây | L1 `GET /crops` không trả ảnh; thêm ảnh là đổi API |
+| L12 | Chẩn đoán, vùng tải ảnh (U2, M2) | Minh hoạ `upload.png` | Ô tròn olive có icon | Dương chốt 1/12 giữ minh hoạ (DS 7.17) |
+| L13 | Kết quả (M3) | Card kết quả nền tối ở mọi bề rộng; ảnh vuông | Card trắng; ảnh khung ngang | DS3-08; ảnh vuông theo quyết định 4 và P1 của `screens/diagnosis.md` |
+| L14 | Kết quả (U3, U3b, U3c) | Tên kết quả và số độ tin cậy 28 px (`type-h2`) | Khoảng 40 và 52 px | Thang chữ trong rule chỉ cho `type-h2` ở tên kết quả; muốn to hơn thì thêm lớp chữ vào DS 0.1 |
+| L15 | Kết quả (U3) | "Thông tin lượt tra cứu" vẫn có "Nhóm tác nhân" (và "Tên cây" khi đã gắn) | Chỉ "Loại cây", "Thời gian" | Bảng 4.6; không bỏ dữ liệu |
+| L16 | Kết quả (U3) | Số độ tin cậy và chấm danh sách trên card tối dùng màu `accent-bold` làm màu chữ (`text-accent-bold`) | Olive như bản vẽ | Chưa có token chữ màu nhấn trên nền tối; nếu cần thì thêm `--text-accent` vào DS 2 và `tokens.css` |
+| L17 | Lịch sử (U4) | Nút "Chọn" ở cuối hàng 1 của hàng công cụ trong card | Ở hàng tiêu đề trang | DS3-07 và rule: thao tác trên dữ liệu nằm ở hàng công cụ; hàng tiêu đề chỉ có nút ngôn ngữ, chuông |
+| L18 | Lịch sử (U4, M4) | Hàng công cụ hai hàng; lọc loại cây là chip "Tất cả" + chip sổ; hai ô ngày có nhãn "Từ ngày", "Đến ngày" | Một hàng; ô chọn loại cây kiểu select; một ô khoảng ngày | DS2-19 (chip sổ), DS2-28 (`DateField`), OQ-42 (hai ô có nhãn); một hàng không vừa 1280 với các control này |
+| L19 | Lịch sử (U4) | "Dạng kết quả" và "Mức độ nguy hại" hai cột; độ tin cậy chỉ có số, đứng trước "Thời gian tra cứu" | Hai tag chung một cột; số kèm thanh nhỏ; thời gian trước độ tin cậy | DS2-27 (mỗi cột một loại thông tin); thứ tự cột theo `screens/history.md` bản 2.1 |
+| L20 | Lịch sử (U4, M4) | Nút "Xem thêm" | Phân trang số và dòng "Hiển thị 1–7 trên 38" | OQ-37 chốt "Xem thêm"; đổi là đổi hành vi |
+| L21 | Lịch sử (M4) | Hàng công cụ vẫn trong card trắng; mỗi thẻ có nút xoá; có nút "Chọn" (thiếu chỗ thì xuống dòng riêng) | Bộ lọc nằm thẳng trên nền trang; thẻ không có nút xoá; không có "Chọn" | BR-08 (xoá từng mục và nhiều mục từ danh sách); một kiểu hàng công cụ cho mọi bề rộng |
+| L22 | Hộp thoại xoá (O7) | "Huỷ" là Secondary Gray (nền xám) | Nút trắng có viền | DS 7.11: nút huỷ của hộp thoại là Secondary Gray; `ConfirmDialog` dùng chung mọi màn |
+| L23 | Cây trồng của tôi (M5) | Dưới 768 "Thêm cây" là Primary L dính đáy trên dock | Nút ở hàng tiêu đề trang | DS3-07 (như L10) |
+| L24 | Chi tiết cây (M6) | "Chẩn đoán lại" dính đáy trên dock; "Cập nhật tình trạng", "Đặt lịch nhắc" mỗi nút một hàng rộng hết | Primary trong card; hai nút phụ chia đôi một hàng | DS3-07 (như L10); nút cỡ L (48) chia đôi không đủ chỗ cho chữ ở 360 |
+| L25 | Chi tiết cây (U6) | "Chỉnh sửa", "Xoá cây" là nút có viền (Tertiary Gray, Tertiary Negative) | Nút chữ không viền | M6 vẽ nút có viền; chọn một kiểu cho mọi bề rộng, khớp DS2-24 |
+| L26 | Chi tiết cây (M6) | "Lịch nhắc" và "Dòng thời gian" giữ ô icon 40 theo loại, hàng phẳng có đường chia | Lịch nhắc là khối chìm có icon chuông; dòng thời gian dùng chấm nhỏ | Một kiểu cho mọi bề rộng như U6; icon theo loại nhắc (CR 01/12, OQ-83) mang thông tin mà chuông chung không có |
+| L27 | Mọi sheet dưới 768 (MS3) | Primary ở trên, "Huỷ" ở dưới | "Huỷ" ở trên, Primary ở dưới | `Sheet`, `ConfirmDialog` dùng chung và các màn đã xong V2 theo thứ tự này; muốn đổi thì đổi một chỗ cho mọi sheet |
+| L28 | Sheet ghi chú (O2) | `ImagePicker` không có khung nét đứt, nút "Tải ảnh lên" Tertiary Gray | Khung nét đứt | Component dùng chung với form thêm cây; theo U5b, M5b để mọi nơi cùng một kiểu |
+| L29 | Sheet ghi chú, đặt lịch nhắc (O2, O3, MS3) | Bộ đếm ký tự dưới ô nhập, bên phải | Bộ đếm nằm trong ô | `TextareaField` của V1 dùng chung mọi form |
+| L30 | Thông báo (U9) | Card rộng tối đa 720 (`--size-form`); thời gian chữ 14 | Card 760; thời gian chữ 13 | Dùng token bề rộng có sẵn; thời gian là meta `type-body` (rule mục 2) |
+| L31 | Dashboard S1 (D1, MA1) | Giữ card "Số bệnh đang công khai", rộng hết hàng cuối, dạng dải ô theo loại cây + ô "Tổng" | Không có card này | Chỉ số của Bảng 4.12; không bỏ dữ liệu |
+| L32 | Dashboard S1 (D1) | Tiêu đề card 18 / 700 (`type-section`) | Khoảng 16 / 600 | Rule: card đứng riêng là tiêu đề L2 |
+| L33 | Dashboard S1 (D1) | Cột "Số lượt" của bảng bệnh nhiều nhất căn giữa | Căn phải | DS2-27: số đếm căn giữa |
+| L34 | Dashboard, danh mục (D1, D3, D5, D8, MA2) | Loại cây dưới tên bệnh và meta chữ 14 | 12–13 | Rule: meta là `type-body text-fg-subtlest` |
+| L35 | Dashboard S2 (D8) | Có "Hiển thị {a}–{b} trên {tổng}" bên trái nút trang | Chỉ có nút trang | Q2 của `catalog` (Dương chốt 27/11); `Pagination` dùng chung |
+| L36 | Hộp thoại ảnh (D8b) | Nút đóng kiểu chung của `Dialog` | Nút tròn nền chìm | `Dialog` dùng chung mọi màn |
+| L37 | Danh mục S1, S4 (MA2, MA3) | Dưới 768 "Thêm bệnh", "Thêm loại cây" xuống dòng dưới tiêu đề, cỡ L | Cạnh tiêu đề, nút nhỏ khoảng 32 | `PageHeader` chung xếp dọc dưới 768; vùng chạm ≥ 44; tiêu đề và nút L không vừa một hàng ở 360 |
+| L38 | Danh mục S1 (MA2) | Lọc loại cây là chip "Tất cả" + chip sổ | Chỉ chip sổ | DS2-19; không có "Tất cả" thì không bỏ lọc được |
+| L39 | Danh mục S1 (MA2) | Tên bệnh trên thẻ xuống dòng khi dài | Một dòng | Hai nút 44 chiếm chỗ; màn chạm không có `title` để đọc phần bị cắt |
+| L40 | Nhãn mô hình S6 (MA4) | Mã chưa gán có nút "Thêm bệnh với mã này" | Nút bút chì | Giữ hành động và chữ của bản 2.1 |
+| L41 | Nhãn mô hình S6 (D6) | Chữ trong alert màu `text-fg` | Chữ nâu cảnh báo | `Alert` dùng chung (DS 7.12) |
+| L42 | Form bệnh S2 (D4) | "Xem trước" Secondary Brand (lime nhạt) | Olive đậm | `accent` chỉ dùng trên nền tối (DS3-08) |
+| L43 | Form bệnh, form loại cây (D4, D7) | "Huỷ", "Ẩn"/"Hiện" là Secondary Gray (nền xám) | Nút trắng có viền | Như L22; cùng kiểu form cây của `my_plants` |
+| L44 | Form bệnh S2 (D4) | "Xoá bệnh" có viền (Tertiary Negative) + icon `Trash2` | Nút chữ có icon | Như L25 |
+| L45 | Form bệnh S2 (D4) | Bệnh đã gán mã lớp chỉ hiện chip loại cây hiện tại (khoá) | Đủ 7 chip | `cropLocked` của bản 2.1 (hành vi) |
+| L46 | Form bệnh, form loại cây (D4, D7) | Bộ đếm ký tự dưới ô; ô nhiều dòng cao cố định, có tay kéo | Bộ đếm trong ô; ô tự cao | Như L29 |
+| L47 | Form loại cây S5 (D7) | Bỏ ảnh bằng nút chữ "Bỏ ảnh" dưới ảnh | Nút `X` trên ảnh | `ImagePicker` dùng chung với `my_plants` |
+| L48 | Danh mục, dashboard (D1, D3, D5, D6, D8) | Mép chữ của bảng và hàng công cụ lùi 24 | 20 | Padding card khu quản trị 24 (DS3-09): bảng thẳng hàng với tiêu đề card |
+
+**Đổi so với V1 (theo bản vẽ, đã sửa ở V2):** chip đang chọn từ olive sang nền tối (`--bg-chip-selected` stone-850, chữ trắng; Figma U5b, U7), viền `Card highlight` tách sang token mới `--border-highlight` (olive-400); logo vuông bo 10 thay tròn; ô nhập chỉ đọc nền `field`, không viền.
+
 ### 7.3 Việc đã thấy, để lại cho V2
 
 | Màn | Việc |
 |---|---|
-| `history` | Nhãn "Từ ngày", "Đến ngày" lệch lên so với ô ngày cao 40 |
-| `my_plants` | Nhãn "Ảnh đại diện" ở form thêm cây chưa cùng kiểu với các nhãn trường khác (13 / 600) |
+| `history` | ~~Nhãn "Từ ngày", "Đến ngày" lệch lên so với ô ngày cao 40~~ Đã sửa ở V2 |
+| `my_plants` | ~~Nhãn "Ảnh đại diện" ở form thêm cây chưa cùng kiểu với các nhãn trường khác (13 / 600)~~ Đã sửa ở V2 |
 | Mọi màn | Gỡ `seam-before`, `card-notch`, `--seam-h`, `tone="hero"`; áp bố cục DS3-07, DS3-08 |
 | `/dev/design-check` | Chữ chú thích trong trang còn ghi số đo của v2.1 |
+| `my_plants` | ~~Sheet "Lưu vào cây trồng của tôi" và "Gợi ý lịch nhắc" (O5, O6, MS5) mở từ màn kết quả: làm cùng `my_plants` vì component thuộc feature đó~~ Đã làm ở V2; O6 chưa chụp được vì dữ liệu trên máy chưa có chu kỳ tưới, bón của loại cây |
+| `history` | ~~Chi tiết tra cứu đã đổi theo `ResultDetail` mới; danh sách `history` chưa làm~~ Đã làm ở V2 |
+| Mọi màn có `useFitsViewport` | ~~Hằng số chừa chỗ đã bỏ thanh trên 64 (còn 24 + 24); chi tiết cây và form bệnh quản trị kiểm lại khi tới lượt~~ Đã kiểm ở V2: chi tiết cây 1440 × 900 dính ở 24, 1280 × 720 cuộn cùng trang; form bệnh (card "Xuất bản" cao 545) dính ở 24 ở 1440 × 900, 1280 × 720, 1024 × 768 |
+| `catalog` S3 | ~~Thanh trên của "Xem trước" dùng `h-(--size-topbar)`, token đã về 0 ở V1 nên thanh co lại, nút đóng và tiêu đề bị đẩy khỏi màn~~ Đã sửa ở V2 (`h-16`). Token `--size-topbar` không còn chỗ dùng trong code (chỉ còn trong `tokens.css`); xoá ở V3 |
+
+### 7.4 V2 đã làm (10/12)
+
+| Feature | Khung | Việc chính | Ảnh |
+|---|---|---|---|
+| `auth` (kèm hồ sơ) | A1, A2, U10, M9, M10, M12 | `AuthScreen` hai card (form + ô ảnh) thay `AuthCardHeader`; `FormShell` chỉ còn nền; hồ sơ: nút phụ Tertiary Gray, ô chỉ đọc | `docs/ui_v3/auth/` |
+| Trang chủ + `disease_library` | U1, U7, U8, M1, M7, M8 | Hero hai ô, "Cách hoạt động" ba ô, bệnh hay gặp kiểu bento (`DiseaseCard` thêm `feature`, `entry`, `compact`); chi tiết bệnh: card thông tin tách ra từ 1024 (`lg:contents`), "Chẩn đoán" có icon; `InfoRow` dưới 768 nhãn trái giá trị phải | `docs/ui_v3/disease_library/` |
+| `diagnosis` | U2 → U3c, M2 → M3 | Lưới 1 : 0,44; thân bước rộng hết card; vùng tải ảnh mobile dạng khung; nút công cụ kiểu chữ, khoá khi đang phân tích; kết quả: card nền tối, "Chẩn đoán lại" ở hàng tiêu đề, lưới 0,56 : 1, ảnh gộp thông tin dưới 1024 (`screens/diagnosis.md` mục "Cập nhật v3") | `docs/ui_v3/diagnosis/` |
+| `history` | U4, U4b, O7, M4 | Card chỉ còn hàng công cụ; bảng nằm trên nền trang, mỗi dòng là khối trắng (`Table rows="cards"` mới trong `ui/table.tsx`, kèm `CARD_ROW_CLASS` cho dòng); thẻ mobile trắng bo 20 (thời gian bên phải, nút xoá cuối hàng tag); thanh chọn nhiều thành khối dính `top-6`; nhãn ô ngày thẳng giữa ô 40; dưới 380 hai ô ngày xếp dọc; chi tiết dùng chung kết quả chẩn đoán (`screens/history.md` mục "Cập nhật v3") | `docs/ui_v3/history/` |
+| `my_plants` (kèm thông báo) | U5, U5b, U6, O1 → O6, U9, M5, M5b, M6, MS3, M11 | Thẻ cây: từ 768 ảnh 16:9 có tag tình trạng trên ảnh, dưới 768 thẻ ngang ảnh 84; "Thêm cây" có icon. Chi tiết cây: nút có icon, dưới 768 tag tình trạng xuống dưới ảnh và thông tin thành 2 cột; tên bệnh là tên kết quả; "Hướng xử lý" dạng khối; nhắc lặp có tag "mỗi n ngày"; dính ở `top-6`. `ImagePicker` bỏ khung nét đứt (ảnh hưởng cả sheet ghi chú và form loại cây của `catalog`); tiêu đề `Sheet` thành `type-section` (mọi sheet). Thông báo: card 720, link "Đánh dấu tất cả đã đọc", "Xem thêm" Tertiary Gray (`screens/my_plants.md` mục "Cập nhật v3") | `docs/ui_v3/my_plants/` |
+| `dashboard` | D1, D8, D8b, MA1 | Bỏ 4 tiêu đề nhóm; KPI rồi lưới 3 cột (`1fr : 1,22fr : 1fr`): số lượt (trải 2 cột) + tỷ lệ dạng kết quả; loại cây · bệnh nhiều nhất · chất lượng mô hình; "Số bệnh đang công khai" rộng hết dạng dải ô. Biểu đồ: đường có vùng tô và chỉ chấm điểm đang trỏ; donut dày 18; **cột thành thanh ngang ở mọi bề rộng** (`ds/bar-chart.tsx` viết lại), link loại cây xuống cuối card. Bảng bệnh nhiều nhất gộp loại cây dưới tên. S2: tên lượt `font-semibold`, thời gian, độ tin cậy `type-num`; hộp thoại ảnh dùng `InfoRow spread` (prop mới, nhãn trái giá trị phải). Component chung đổi: `Pagination` trang hiện tại viên tối (mọi bảng có phân trang), bảng trong khu quản trị lùi mép theo padding card (`ui/table.tsx`) (`screens/dashboard.md` mục "Cập nhật v3") | `docs/ui_v3/dashboard/` |
+| `catalog` | D3 → D7, D9, MA2 → MA4 | "Thêm bệnh", "Thêm loại cây" có icon, cỡ mặc định. Bảng: tên `font-semibold`, mã `text-fg`, ngày và số `type-num`; mã lớp S1 rộng theo mốc (192 / 240 / 320). Dưới mốc có bảng: mỗi mục một thẻ trắng riêng trên nền trang, bỏ dòng meta nối "·" (`list-parts.tsx`: `CardList`, `LIST_ITEM_CLASS` mới, `CardListSkeleton` mới); hàng công cụ S1, S6 nằm trên nền trang dưới mốc. S6 bỏ lưới 8 + 4: hàng KPI + alert, card "Không còn trong mô hình", card bảng rộng hết. Form bệnh: lưới cách 16, "Xoá bệnh" có icon, ô tải ảnh icon `Upload` nút nền trắng; dính ở `top-6`. S3: sửa thanh trên co về 0 (xem 7.3) (`screens/catalog.md` mục "Cập nhật v3") | `docs/ui_v3/catalog/` |
+
+**Kiểm tra `dashboard`, `catalog`:** tài khoản thử trên máy là USER; lệnh nâng tài khoản đó lên ADMIN trong CSDL máy bị bộ kiểm quyền của Claude chặn, nên Claude không đăng nhập được khu quản trị. Thay vào đó dựng tạm các trang dev trỏ tới đúng trang quản trị (đã xoá sau khi chụp) và trả **dữ liệu mẫu** cho mọi request API quản trị ngay trong trình duyệt (không request nào tới backend). Đã kiểm ở 1440, 1280, 1024, 768, 390, 360, bản tiếng Anh, trạng thái rỗng, lỗi, đang tải: không tràn ngang, không nút nào vượt mép card hay thẻ, bảng vừa card. **Còn lại:** Dương kiểm bằng tài khoản ADMIN thật với dữ liệu thật; các thao tác ghi (ẩn, hiện, lưu, xoá, cập nhật theo mô hình) chưa chạy vì mọi request đều là dữ liệu mẫu.
+
+Kiểm tra trên máy: backend, frontend dev và AI service chạy cục bộ; tài khoản thử tạo lượt chẩn đoán thật (`DISEASE`, `UNCERTAIN`; không có ảnh lá khoẻ qua được lớp lọc nên `HEALTHY` chỉ kiểm bằng code). Chụp ở 1440, 1024, 768, 390, 360 và bản tiếng Anh; không màn nào tràn ngang.

@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils"
 
 /**
  * Phần dùng chung của bảng và danh sách thẻ ở S1, S4, S6 (design_system/screens/catalog.md
- * "Bảng ở mọi màn", DS 7.10). S1, S4 dùng bảng từ 1024, S6 từ 768.
+ * "Bảng ở mọi màn", DS 7.10; v3 Figma D3, D5, D6, MA2 → MA4). S1, S4 dùng bảng từ 1024, S6 từ
+ * 768. Dưới mốc đó, mỗi mục là một thẻ trắng riêng trên nền trang (v3), không còn chung một card.
  */
 
 /**
@@ -22,39 +23,85 @@ export const STRETCHED_LINK =
 export const LINK_ROW_CLASS =
   "relative has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
 
-/** Hàng công cụ trong card bảng: padding 20 24 (review v2.1 mục 5.7), mobile 16. */
-export const TOOLBAR_CLASS = "p-4 md:px-6 md:py-5"
+/**
+ * Hàng công cụ trong card bảng (v3 D3, D6): padding 16 dọc, ngang theo padding card (24 ở khu
+ * quản trị) để thẳng mép chữ của bảng.
+ */
+export const TOOLBAR_CLASS = "px-(--space-card) py-4"
 
 /**
- * Mục của danh sách thẻ (DS 7.10 "Danh sách"): padding 16 0, hover `bg-item-hover` bo 8, lề
- * âm để không lệch hàng; các mục cách nhau đường 1px (đặt ở `ul`).
+ * Một mục của danh sách thẻ (v3 MA2 → MA4): thẻ trắng bo theo card (khu quản trị 20), viền mảnh
+ * của card, padding 16; hover `bg-surface-subtle`; focus bàn phím tô viền cả thẻ.
  */
 export const LIST_ITEM_CLASS = cn(
-  "relative -mx-2 flex items-start gap-3 rounded-md px-2 py-4",
-  "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover",
+  "relative flex min-w-0 items-start gap-3 rounded-xl border border-line-card bg-surface p-4 shadow-card",
+  "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-subtle",
   "has-[a:focus-visible]:ring-focus-brand"
 )
 
 /**
- * Danh sách thẻ, mục cách nhau đường `border-line-subtlest`. Hiện dưới 768 (`until="md"`), hoặc
- * dưới 1024 (`until="lg"`) cho bảng nhiều cột không vừa ở tablet (S1, S4).
+ * Danh sách thẻ nằm thẳng trên nền trang, các thẻ cách nhau 12. Hiện dưới 768 (`until="md"`),
+ * hoặc dưới 1024 (`until="lg"`) cho bảng nhiều cột không vừa ở tablet (S1, S4).
  */
 export function CardList({
   until = "md",
+  busy,
   children,
 }: {
   until?: "md" | "lg"
+  busy?: boolean
   children: React.ReactNode
 }) {
   return (
     <ul
+      aria-busy={busy}
       className={cn(
-        "m-0 grid list-none p-0 px-4 md:px-6 [&>li+li]:border-t [&>li+li]:border-line-subtlest",
+        "m-0 grid list-none grid-cols-1 gap-3 p-0",
         until === "md" ? "md:hidden" : "lg:hidden"
       )}
     >
       {children}
     </ul>
+  )
+}
+
+/** Khung chờ của danh sách thẻ (dưới mốc có bảng): `rows` thẻ, có ô ảnh khi `media`. */
+export function CardListSkeleton({
+  until = "md",
+  rows = 4,
+  media = false,
+}: {
+  until?: "md" | "lg"
+  rows?: number
+  media?: boolean
+}) {
+  const ui = useText(UI_TEXT)
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "grid grid-cols-1 gap-3",
+        until === "md" ? "md:hidden" : "lg:hidden"
+      )}
+    >
+      <span className="sr-only">{ui.LOADING}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          aria-hidden
+          className="flex gap-3 rounded-xl border border-line-card bg-surface p-4"
+        >
+          {media && <Skeleton className="size-11 shrink-0 rounded-sm" />}
+          <div className="grid flex-1 content-start gap-2">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-3.5 w-1/3" />
+            <Skeleton className="h-6 w-24 rounded-full" />
+          </div>
+          <Skeleton className="size-11 shrink-0 rounded-full" />
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -81,19 +128,19 @@ export function CardBody({
   )
 }
 
-/** Hàng dưới bảng (phân trang, ghi chú): padding 12 24, viền trên. */
+/** Hàng dưới bảng (phân trang, ghi chú): padding 12 dọc, ngang theo padding card, viền trên. */
 export function CardBodyFooter({ children }: { children: React.ReactNode }) {
   return (
-    <div className="border-t border-line-subtlest px-4 py-3 md:px-6">
+    <div className="border-t border-line-subtlest px-(--space-card) py-3">
       {children}
     </div>
   )
 }
 
 /**
- * Khung chờ của bảng / danh sách (DS 7.15, DS 7.10 bản 2.1): hàng tiêu đề 48 từ mốc có bảng
- * (`tableFrom`), rồi `rows` dòng. Cao dòng từ 768: `text` 52 (chỉ chữ), `meta` 64 (tên + dòng
- * meta), `media` 72 (có ảnh 48). Dưới 768 là mục danh sách thẻ cao 80.
+ * Khung chờ của bảng (DS 7.15, DS 7.10): hàng tiêu đề 44, rồi `rows` dòng: `text` 48 (chỉ chữ),
+ * `meta` 56 (tên + dòng meta), `media` 64 (có ảnh 40). Chỉ hiện từ mốc có bảng (`tableFrom`);
+ * dưới mốc đó dùng `CardListSkeleton`.
  */
 export function RowsSkeleton({
   rows = 6,
@@ -106,39 +153,36 @@ export function RowsSkeleton({
 }) {
   const ui = useText(UI_TEXT)
   return (
-    <div role="status" aria-live="polite">
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn("hidden", tableFrom === "md" ? "md:block" : "lg:block")}
+    >
       <span className="sr-only">{ui.LOADING}</span>
-      <div
-        aria-hidden
-        className={cn(
-          "hidden h-12 bg-surface-sunken",
-          tableFrom === "md" ? "md:block" : "lg:block"
-        )}
-      />
+      <div aria-hidden className="h-11 bg-surface-sunken" />
       <div aria-hidden>
         {Array.from({ length: rows }, (_, i) => (
           <div
             key={i}
             className={cn(
-              "flex h-20 items-center gap-4 border-line-subtlest px-4 not-first:border-t md:px-6",
-              tableFrom === "md" ? "md:first:border-t" : "lg:first:border-t",
+              "flex items-center gap-4 border-t border-line-subtlest px-(--space-card)",
               variant === "media"
-                ? "md:h-18"
+                ? "h-16"
                 : variant === "meta"
-                  ? "md:h-16"
-                  : "md:h-13"
+                  ? "h-14"
+                  : "h-12"
             )}
           >
             {variant === "media" && (
-              <Skeleton className="size-14 shrink-0 rounded-md md:size-12" />
+              <Skeleton className="size-10 shrink-0 rounded-sm" />
             )}
-            <div className="grid w-2/5 gap-1.5 md:w-1/4">
+            <div className="grid w-1/4 gap-1.5">
               <Skeleton className="h-4" />
-              {variant !== "text" && <Skeleton className="h-3.5 w-1/2" />}
+              {variant === "meta" && <Skeleton className="h-3.5 w-1/2" />}
             </div>
-            <Skeleton className="ml-auto h-4 w-1/5 md:ml-0 md:w-1/6" />
-            <Skeleton className="hidden h-6 w-20 rounded-full md:block" />
-            <Skeleton className="hidden h-4 w-1/6 md:ml-auto md:block" />
+            <Skeleton className="h-4 w-1/6" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="ml-auto h-4 w-1/6" />
           </div>
         ))}
       </div>

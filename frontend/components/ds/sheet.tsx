@@ -25,8 +25,9 @@ interface SheetProps {
 
 /**
  * Khung hộp thoại dùng chung, vẽ theo DS 7.11: từ 768 là modal giữa màn (nhập liệu 520,
- * xác nhận 440), dưới 768 là sheet đáy có thanh nắm. Tiêu đề `type-title` (xác nhận:
- * `text-fg-strong`), mô tả `type-body text-fg-subtle`, các khối cách 24, footer căn phải.
+ * xác nhận 440), dưới 768 là sheet đáy có thanh nắm. Tiêu đề `type-section` như `DialogTitle`
+ * (v3, Figma O1 → O7; xác nhận: `text-fg-strong`), mô tả `type-body text-fg-subtle`, các khối
+ * cách 24, footer căn phải.
  * Giữ tiêu điểm bên trong; `Esc` hoặc bấm nền mờ thì đóng. Giữ API cũ; code mới có thể dùng
  * thẳng `@/components/ui/dialog` hoặc `@/components/ui/alert-dialog`.
  */
@@ -60,7 +61,10 @@ export function Sheet({
           <SheetHandle />
           <div className="grid gap-2">
             <Dialog.Title
-              className={cn("m-0 type-title", alert ? "text-fg-strong" : "text-fg")}
+              className={cn(
+                "m-0 type-section",
+                alert ? "text-fg-strong" : "text-fg"
+              )}
             >
               {title}
             </Dialog.Title>

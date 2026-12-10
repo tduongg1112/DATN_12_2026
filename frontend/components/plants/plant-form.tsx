@@ -186,6 +186,8 @@ export function PlantForm({ mode }: { mode: Mode }) {
                   onChange={(id) => set("cropId", id)}
                   invalid={Boolean(errors.cropId)}
                   size="choice"
+                  // v3 (M5b): chip xuống dòng ở mọi bề rộng, như bước "Loại cây" của chẩn đoán.
+                  className="flex-wrap overflow-visible py-0"
                 />
               </div>
             ) : (
@@ -226,7 +228,8 @@ export function PlantForm({ mode }: { mode: Mode }) {
           />
         </FieldGroup>
         <FormError message={formError} />
-        <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end md:gap-2">
+        {/* v3 (M5b): dưới 768 hai nút chia đôi cùng hàng, "Huỷ" bên trái; từ 768 căn phải. */}
+        <div className="grid grid-cols-2 gap-3 md:flex md:justify-end md:gap-2">
           <Button
             type="button"
             variant="secondary-gray"

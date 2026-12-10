@@ -138,7 +138,7 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
             />
             <Button
               type="button"
-              variant="secondary-gray"
+              variant="tertiary-gray"
               onClick={() => fileInput.current?.click()}
             >
               {T.CHANGE_AVATAR}
@@ -273,11 +273,11 @@ function ChangePasswordCard() {
           {...bind("confirmNewPassword")}
         />
         <FormError message={formError} />
-        {/* Một màn chỉ một Primary (DS mục 1): nút của card thứ hai là Secondary Gray. */}
+        {/* Một màn chỉ một Primary (DS mục 1): nút của card thứ hai là Tertiary Gray (nút viền, Figma U10). */}
         <CardFooter className="mt-1">
           <Button
             type="submit"
-            variant="secondary-gray"
+            variant="tertiary-gray"
             className="w-full md:w-auto"
             loading={submitting}
           >

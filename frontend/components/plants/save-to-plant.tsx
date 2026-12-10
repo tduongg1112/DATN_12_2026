@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Check } from "lucide-react"
+import { Check, Sprout } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { Alert } from "@/components/ds/alert"
@@ -36,6 +36,7 @@ export function SaveToPlant({
   plantLink = null,
   label,
   size,
+  tone = "default",
   className,
 }: {
   result: DiagnosisResult
@@ -47,6 +48,11 @@ export function SaveToPlant({
   label?: string
   /** Cỡ nút (DS 4.3); hàng nút của card kết quả dùng `lg`. */
   size?: "md" | "lg"
+  /**
+   * `inverse`: trong card kết quả nền tối (v3, DS3-08, Figma U3): nút `inverse` (trắng) có icon
+   * `Sprout`; đã gắn cây thì vẫn là nút `inverse` dẫn sang hồ sơ cây, icon tích màu success.
+   */
+  tone?: "default" | "inverse"
   /** Lớp cho nút hoặc dòng "Đã lưu…" (vd `w-full` trong hàng nút của card kết quả). */
   className?: string
 }) {
@@ -87,11 +93,15 @@ export function SaveToPlant({
       {linked ? (
         // Lượt đã gắn cây: nút Link sang hồ sơ cây, icon tích màu success.
         <Button
-          variant="link"
+          variant={tone === "inverse" ? "inverse" : "link"}
           nativeButton={false}
           render={<Link href={plantDetailHref(linked.id)} />}
           size={size}
-          className={cn("min-w-0 justify-start", className)}
+          className={cn(
+            "min-w-0",
+            tone === "inverse" ? "max-w-full" : "justify-start",
+            className
+          )}
         >
           <Check aria-hidden className="text-icon-success" />
           <span className="truncate">
@@ -100,11 +110,12 @@ export function SaveToPlant({
         </Button>
       ) : (
         <Button
-          variant="secondary-brand"
+          variant={tone === "inverse" ? "inverse" : "secondary-brand"}
           size={size}
           onClick={() => setOpen(true)}
           className={className}
         >
+          {tone === "inverse" && <Sprout aria-hidden />}
           {label ?? T.SAVE_TO_PLANT}
         </Button>
       )}
@@ -295,7 +306,7 @@ function PickPlantSheet({
                     className="size-10 shrink-0 rounded-md"
                   />
                   <span className="grid min-w-0 flex-1">
-                    <span className="truncate type-body font-medium text-fg">
+                    <span className="truncate type-body font-semibold text-fg">
                       {plant.name}
                     </span>
                     <span className="type-body text-fg-subtlest">

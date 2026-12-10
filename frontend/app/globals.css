@@ -68,7 +68,7 @@
   --color-line-focus: var(--border-focus); --color-line-selected: var(--border-selected); --color-line-danger: var(--border-danger);
   --color-line-danger-hover: var(--border-danger-hover); --color-line-disabled: var(--border-disabled);
   /* v2.1: viền card là line-card vì --color-card đã là nền card của shadcn */
-  --color-line-card: var(--border-card); --color-line-chip-selected: var(--border-chip-selected);
+  --color-line-card: var(--border-card); --color-line-chip-selected: var(--border-chip-selected); --color-line-highlight: var(--border-highlight);
   /* Biểu đồ */
   --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5); --color-chart-6: var(--chart-6);

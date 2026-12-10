@@ -181,10 +181,7 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
             aria-invalid={invalid("name")}
             onChange={(e) => set("name", e.target.value)}
           />
-          <div
-            id="crop-image"
-            className="grid scroll-mt-[calc(var(--size-topbar)+24px)] gap-2"
-          >
+          <div id="crop-image" className="grid scroll-mt-6 gap-2">
             <ImagePicker
               label={T.CROP_IMAGE}
               value={values.image}

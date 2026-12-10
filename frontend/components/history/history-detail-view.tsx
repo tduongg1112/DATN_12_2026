@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ds/page-header"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import {
+  ResultAgainAction,
   ResultDetail,
   ResultPhotoCard,
   ResultSkeleton,
@@ -51,7 +52,14 @@ export function HistoryDetailShell({
  * lọc; mở thẳng thì về `/history`), tiêu đề "Chi tiết tra cứu", mô tả "Tra cứu lúc {thời gian}"
  * khi đã có dữ liệu. Không có nút: hàng nút nằm cuối card kết quả.
  */
-export function HistoryDetailHeader({ description }: { description?: string }) {
+export function HistoryDetailHeader({
+  description,
+  actions,
+}: {
+  description?: string
+  /** "Chẩn đoán lại" (DS3-07, `ResultAgainAction`) khi đã có dữ liệu. */
+  actions?: React.ReactNode
+}) {
   const T = useText(HISTORY_TEXT)
   return (
     <PageHeader
@@ -59,6 +67,7 @@ export function HistoryDetailHeader({ description }: { description?: string }) {
       description={description}
       backHref={ROUTES.history}
       backBehavior="history"
+      actions={actions}
     />
   )
 }
@@ -129,6 +138,9 @@ function DetailContent({ result }: { result: DiagnosisResult }) {
     <>
       <HistoryDetailHeader
         description={D.LOOKUP_AT(formatDiagnosisTime(result.createdAt))}
+        actions={
+          <ResultAgainAction result={result} uncertainLabel={D.DIAGNOSE_AGAIN} />
+        }
       />
       <ResultDetail
         result={result}
@@ -161,7 +173,7 @@ function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
         src={photo.url}
         alt={photo.label}
         iconSize={56}
-        className="aspect-square rounded-md max-md:rounded-(--radius-m-thumb)"
+        className="aspect-square rounded-lg"
       />
       <Segmented<PhotoKind>
         options={[

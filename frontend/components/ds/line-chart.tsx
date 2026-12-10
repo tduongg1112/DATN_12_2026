@@ -14,15 +14,14 @@ export interface LinePoint {
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 36 }
 /** Số đường lưới ngang (gồm đường 0). */
 const GRID_LINES = 4
-/** Hiện chấm ở mọi điểm khi ít điểm; nhiều điểm thì chỉ chấm ở điểm đang chọn. */
-const MAX_DOTS = 31
 
 /**
  * Biểu đồ đường (DS 7.19, TD-34; design_system/screens/dashboard.md): SVG tự vẽ, lưới ngang
- * nét đứt, nhãn trục ngang ở điểm đầu, giữa, cuối; trục dọc ghi 0 và giá trị lớn nhất. Đường
- * dày 2 màu `chart-1`, điểm tròn 6. Rê chuột hoặc chạm chọn điểm gần nhất; bàn phím: vùng
- * biểu đồ nhận focus, mũi tên trái phải đổi điểm. Điểm đang chọn hiện tooltip sáng (DS 7.5).
- * Vùng SVG `aria-hidden`; số liệu đọc qua bảng `sr-only`.
+ * nét đứt, nhãn trục ngang ở điểm đầu, giữa, cuối; trục dọc ghi 0 và giá trị lớn nhất (nhãn trục
+ * Geist Mono). Đường dày 2 màu `chart-1`, vùng dưới đường tô `surface-sunken` và chỉ chấm điểm
+ * đang chọn (v3, Figma D1, MA1; bản 2.1 chấm mọi điểm khi từ 31 điểm trở xuống). Rê chuột hoặc
+ * chạm chọn điểm gần nhất; bàn phím: vùng biểu đồ nhận focus, mũi tên trái phải đổi điểm. Điểm
+ * đang chọn hiện tooltip sáng (DS 7.5). Vùng SVG `aria-hidden`; số liệu đọc qua bảng `sr-only`.
  */
 export function LineChart({
   points,
@@ -89,6 +88,8 @@ export function LineChart({
   const path = points
     .map((p, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(p.value)}`)
     .join(" ")
+  const baseY = MARGIN.top + plotH
+  const area = `${path} L${x(n - 1)},${baseY} L${x(0)},${baseY} Z`
   const ticks = n === 0 ? [] : [...new Set([0, Math.floor((n - 1) / 2), n - 1])]
   const point = active === null ? null : points[active]
 
@@ -149,7 +150,7 @@ export function LineChart({
               y={y(max)}
               dy="0.35em"
               textAnchor="end"
-              className="fill-fg-subtlest type-footnote"
+              className="fill-fg-subtlest type-num type-footnote"
             >
               {formatAxis(max)}
             </text>
@@ -158,7 +159,7 @@ export function LineChart({
               y={y(0)}
               dy="0.35em"
               textAnchor="end"
-              className="fill-fg-subtlest type-footnote"
+              className="fill-fg-subtlest type-num type-footnote"
             >
               {formatAxis(0)}
             </text>
@@ -174,7 +175,7 @@ export function LineChart({
                       ? "end"
                       : "middle"
                 }
-                className="fill-fg-subtlest type-footnote"
+                className="fill-fg-subtlest type-num type-footnote"
               >
                 {formatShortKey(points[i].key)}
               </text>
@@ -188,6 +189,7 @@ export function LineChart({
                 className="stroke-line-subtle"
               />
             )}
+            {n > 1 && <path d={area} className="fill-surface-sunken" />}
             {n > 1 && (
               <path
                 d={path}
@@ -198,20 +200,14 @@ export function LineChart({
                 className="stroke-chart-1"
               />
             )}
-            {points.map((p, i) =>
-              n <= MAX_DOTS || i === active ? (
-                <circle
-                  key={p.key}
-                  cx={x(i)}
-                  cy={y(p.value)}
-                  r={i === active ? 4 : 3}
-                  className={cn(
-                    "fill-chart-1",
-                    i === active && "stroke-surface"
-                  )}
-                  strokeWidth={i === active ? 2 : 0}
-                />
-              ) : null
+            {point && active !== null && (
+              <circle
+                cx={x(active)}
+                cy={y(point.value)}
+                r={4}
+                strokeWidth={2}
+                className="fill-chart-1 stroke-surface"
+              />
             )}
           </svg>
         )}
@@ -231,7 +227,7 @@ export function LineChart({
             <span className="type-footnote text-fg-subtle">
               {formatKey(point.key)}
             </span>
-            <span className="type-body font-medium text-fg tabular-nums">
+            <span className="type-body font-semibold text-fg tabular-nums">
               {formatValue(point.value)}
             </span>
           </div>

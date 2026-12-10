@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Eye, EyeOff, Pencil } from "lucide-react"
+import { Eye, EyeOff, Pencil, Plus } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { CoverImage } from "@/components/ds/cover-image"
@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils"
 
 import {
   CardList,
+  CardListSkeleton,
   LINK_ROW_CLASS,
   LIST_ITEM_CLASS,
   RowsSkeleton,
@@ -72,9 +73,10 @@ const COLUMNS: Localized<ReturnType<typeof cropColumns>> = {
 const COL = COLUMNS.vi.byKey
 
 /**
- * S4 Danh mục loại cây (US-06; BR-11, 12; C4 2d, 3d1; design_system/screens/catalog.md): page
- * header + card chỉ có bảng (từ 1024) / danh sách thẻ (dưới 1024). Ảnh gộp vào cột "Tên"
- * (Dương chốt 27/11). Ẩn loại cây còn bệnh công khai thì hỏi xác nhận trước.
+ * S4 Danh mục loại cây (US-06; BR-11, 12; C4 2d, 3d1; design_system/screens/catalog.md; v3
+ * Figma D5, MA3): page header + card chỉ có bảng (từ 1024) / các thẻ loại cây trên nền trang
+ * (dưới 1024). Ảnh gộp vào cột "Tên" (Dương chốt 27/11). Ẩn loại cây còn bệnh công khai thì
+ * hỏi xác nhận trước.
  */
 export function CropListView() {
   const T = useText(CATALOG_TEXT)
@@ -115,38 +117,39 @@ export function CropListView() {
     }
   }
 
-  let body: React.ReactNode
+  /** `table`: trong card (từ 1024); `cards`: thẻ trên nền trang (dưới 1024). */
+  let table: React.ReactNode
+  let cards: React.ReactNode
   if (list.error) {
-    body = null
+    table = null
   } else if (!list.data) {
-    body = <RowsSkeleton rows={5} variant="media" />
+    table = <RowsSkeleton rows={5} variant="media" />
+    cards = <CardListSkeleton until="lg" rows={5} media />
   } else {
     const itemProps = (crop: AdminCropItem) => ({
       crop,
       busy: busyId === crop.id,
       onToggle: () => onToggle(crop),
     })
-    body = (
-      <>
-        <div className="hidden lg:block">
-          <Table framed={false}>
-            <TableCaption>{T.CROPS}</TableCaption>
-            <TableHeader>
-              <TableColumnHeads columns={columns.list} />
-            </TableHeader>
-            <TableBody>
-              {list.data.map((crop) => (
-                <CropRow key={crop.id} {...itemProps(crop)} />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        <CardList until="lg">
+    table = (
+      <Table framed={false}>
+        <TableCaption>{T.CROPS}</TableCaption>
+        <TableHeader>
+          <TableColumnHeads columns={columns.list} />
+        </TableHeader>
+        <TableBody>
           {list.data.map((crop) => (
-            <CropListItem key={crop.id} {...itemProps(crop)} />
+            <CropRow key={crop.id} {...itemProps(crop)} />
           ))}
-        </CardList>
-      </>
+        </TableBody>
+      </Table>
+    )
+    cards = (
+      <CardList until="lg">
+        {list.data.map((crop) => (
+          <CropListItem key={crop.id} {...itemProps(crop)} />
+        ))}
+      </CardList>
     )
   }
 
@@ -160,25 +163,23 @@ export function CropListView() {
             : undefined
         }
         actions={
-          <Button
-            size="lg"
-            nativeButton={false}
-            render={<Link href={cropNewHref()} />}
-          >
+          <Button nativeButton={false} render={<Link href={cropNewHref()} />}>
+            <Plus aria-hidden />
             {T.ADD_CROP}
           </Button>
         }
       />
-      <Card className="min-w-0 gap-0 p-0 md:p-0">
-        {list.error ? (
-          // Lỗi tải nằm trong card (screens/catalog.md S4 "Trạng thái").
-          <div className="p-4 md:p-6">
-            <ErrorState message={list.error.message} onRetry={list.reload} />
-          </div>
-        ) : (
-          <div className="min-w-0 overflow-hidden rounded-xl">{body}</div>
-        )}
-      </Card>
+      {list.error ? (
+        // Lỗi tải ở chỗ của bảng (screens/catalog.md S4); `ErrorState` tự là một card.
+        <ErrorState message={list.error.message} onRetry={list.reload} />
+      ) : (
+        <>
+          <Card className="min-w-0 gap-0 overflow-hidden p-0 max-lg:hidden">
+            {table}
+          </Card>
+          {cards}
+        </>
+      )}
 
       {confirm && (
         <ConfirmDialog
@@ -203,20 +204,19 @@ interface CropItemProps {
   onToggle: () => void
 }
 
+/** "Ẩn" / "Hiện" và "Chỉnh sửa": nút Text trong bảng, nút tròn Secondary Gray trên thẻ (MA3). */
 function RowActions({
   crop,
   busy,
   onToggle,
-  large = false,
-}: CropItemProps & {
-  /** Danh sách thẻ dưới 1024: nút cỡ L (screens/catalog.md, DS 4.3). */
-  large?: boolean
-}) {
+  inCard = false,
+}: CropItemProps & { inCard?: boolean }) {
   const T = useText(CATALOG_TEXT)
+  const variant = inCard ? "secondary-gray" : undefined
   return (
-    <div className="relative z-10 flex justify-end gap-1">
+    <div className="relative z-10 flex justify-end gap-2">
       <IconButton
-        size={large ? "icon-lg" : undefined}
+        variant={variant}
         label={
           crop.status === "ACTIVE"
             ? T.HIDE_NAMED(crop.name)
@@ -233,7 +233,7 @@ function RowActions({
         )}
       </IconButton>
       <IconButton
-        size={large ? "icon-lg" : undefined}
+        variant={variant}
         label={T.EDIT_NAMED(crop.name)}
         href={cropEditHref(crop.id)}
       >
@@ -243,39 +243,49 @@ function RowActions({
   )
 }
 
-function HealthyCode({ code }: { code: string | null }) {
+/** Mã lớp khoẻ mạnh `type-code`; chưa gán thì "Chưa gán" `text-fg-subtlest`. */
+function HealthyCode({
+  code,
+  className,
+}: {
+  code: string | null
+  className?: string
+}) {
   const T = useText(CATALOG_TEXT)
   return code ? (
-    <span className="type-code text-fg-subtle">{code}</span>
+    <span className={cn("type-code text-fg", className)}>{code}</span>
   ) : (
-    <span className="text-fg-subtlest">{T.UNASSIGNED}</span>
+    <span className="type-body text-fg-subtlest">{T.UNASSIGNED}</span>
   )
 }
 
 /**
- * Một loại cây trong bảng (từ 1024): dòng có ảnh cao 72, ảnh 48 bo 8 và tên `type-title` trong
- * cột "Tên" (DS 7.10 bản 2.1).
+ * Một loại cây trong bảng (từ 1024; v3 D5): dòng cao 64, ảnh 40 bo 10 và tên `type-body
+ * font-semibold` trong cột "Tên"; mã, mã lớp khoẻ mạnh `type-code`; số bệnh `type-num`.
  */
 function CropRow(props: CropItemProps) {
   const locale = useLocale()
   const { crop } = props
   return (
-    <TableRow clickable media className={LINK_ROW_CLASS}>
+    <TableRow clickable media className={cn(LINK_ROW_CLASS, "h-16")}>
       <TableCell align={COL.name.align} className="w-full max-w-0 min-w-48">
         <div className="flex min-w-0 items-center gap-3">
-          <CropImage crop={crop} className="size-12" />
+          <CropImage crop={crop} className="size-10" />
           <Link
             href={cropEditHref(crop.id)}
-            className={cn("truncate type-title text-fg", STRETCHED_LINK)}
+            className={cn(
+              "truncate type-body font-semibold text-fg",
+              STRETCHED_LINK
+            )}
           >
             {crop.name}
           </Link>
         </div>
       </TableCell>
       <TableCell align={COL.code.align} className="whitespace-nowrap">
-        <span className="type-code text-fg-subtle">{crop.code}</span>
+        <span className="type-code text-fg">{crop.code}</span>
       </TableCell>
-      <TableCell align={COL.diseaseCount.align} className="tabular-nums">
+      <TableCell align={COL.diseaseCount.align} className="type-num">
         {formatCount(crop.diseaseCount, locale)}
       </TableCell>
       <TableCell align={COL.healthy.align} className="whitespace-nowrap">
@@ -284,51 +294,75 @@ function CropRow(props: CropItemProps) {
       <TableCell align={COL.status.align} className="whitespace-nowrap">
         <CropStatusTag status={crop.status} />
       </TableCell>
-      <TableCell align={COL.actions.align} className="w-px py-0 pr-2 pl-0">
+      {/* Nút thao tác cách mép card 12: icon thẳng mép chữ 24 của bảng (D5). */}
+      <TableCell
+        align={COL.actions.align}
+        className="w-px py-0 in-data-[area=admin]:last:pe-3"
+      >
         <RowActions {...props} />
       </TableCell>
     </TableRow>
   )
 }
 
-/** Một loại cây trong danh sách thẻ (dưới 1024). */
+/**
+ * Một loại cây trong danh sách thẻ (dưới 1024; v3 MA3): ảnh 44 bo 10, tên `type-title` và mã
+ * `type-code`; tag trạng thái góc phải trên. Hàng dưới là hai cặp nhãn – giá trị "Số bệnh",
+ * "Mã lớp khoẻ mạnh" (thay dòng meta nối "·") và nút thao tác bên phải.
+ */
 function CropListItem(props: CropItemProps) {
   const T = useText(CATALOG_TEXT)
   const locale = useLocale()
   const { crop } = props
   return (
-    <li className={LIST_ITEM_CLASS}>
-      <CropImage crop={crop} className="size-14" />
-      <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+    <li
+      className={cn(
+        LIST_ITEM_CLASS,
+        "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3"
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <CropImage crop={crop} className="size-11 rounded-sm" />
+        <div className="grid min-w-0 grid-cols-1">
           <Link
             href={cropEditHref(crop.id)}
-            className={cn(
-              "min-w-0 truncate type-title text-fg",
-              STRETCHED_LINK
-            )}
+            className={cn("truncate type-title text-fg", STRETCHED_LINK)}
           >
             {crop.name}
           </Link>
-          <CropStatusTag status={crop.status} />
+          <span className="truncate type-code text-fg-subtle">{crop.code}</span>
         </div>
-        {/* Một dòng meta nối bằng "·" (screens/catalog.md S4 "Dưới 1024"). */}
-        <p className="m-0 type-body [overflow-wrap:anywhere] text-fg-subtlest">
-          {[
-            crop.code,
-            `${T.COL_DISEASE_COUNT} ${formatCount(crop.diseaseCount, locale)}`,
-            `${T.COL_HEALTHY} ${crop.healthyClassCode ?? T.UNASSIGNED}`,
-          ].join(" · ")}
-        </p>
       </div>
-      <div className="-mr-2 shrink-0 self-center">
-        <RowActions {...props} large />
+      <div className="self-start">
+        <CropStatusTag status={crop.status} />
+      </div>
+      <dl className="m-0 flex min-w-0 flex-wrap items-start gap-x-6 gap-y-2 self-end">
+        <div className="grid gap-0.5">
+          <dt className="type-footnote text-fg-subtlest">
+            {T.COL_DISEASE_COUNT}
+          </dt>
+          <dd className="m-0 type-num type-body font-semibold text-fg">
+            {formatCount(crop.diseaseCount, locale)}
+          </dd>
+        </div>
+        <div className="grid min-w-0 gap-0.5">
+          <dt className="type-footnote text-fg-subtlest">{T.COL_HEALTHY}</dt>
+          <dd className="m-0 min-w-0">
+            <HealthyCode
+              code={crop.healthyClassCode}
+              className="[overflow-wrap:anywhere]"
+            />
+          </dd>
+        </div>
+      </dl>
+      <div className="self-end">
+        <RowActions {...props} inCard />
       </div>
     </li>
   )
 }
 
-/** Ảnh loại cây bo 8; không có ảnh thì `CoverImage` hiện icon `Leaf`. */
+/** Ảnh loại cây bo 10; không có ảnh thì `CoverImage` hiện icon `Leaf`. */
 function CropImage({
   crop,
   className,
@@ -341,7 +375,7 @@ function CropImage({
       src={crop.imageUrl}
       alt=""
       iconSize={20}
-      className={cn("shrink-0 rounded-md", className)}
+      className={cn("shrink-0 rounded-sm", className)}
     />
   )
 }

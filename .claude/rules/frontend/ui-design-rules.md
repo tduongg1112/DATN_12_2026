@@ -38,7 +38,7 @@ paths:
 - **Card [v3]** (DS3-04): dùng `<Card>`; card trắng trên nền trang, **không viền, không bóng**, bo 28. Không thêm `border-*` hay `shadow-*` để "tách" card ở khu người dùng. Khối cần tách **bên trong** card dùng `rounded-lg bg-surface-sunken` (card lồng trong card tự thành kiểu này). Card bấm được khi hover: `shadow-raised`. Lớp nổi: `shadow-overlay`. `border-line-subtlest` chỉ cho đường chia bên trong card. Khu quản trị (DS3-09) tự có viền mảnh, bo 20, padding 24 nhờ `data-area="admin"` của `AdminPageShell`: không viết class riêng cho khu này. Sai: `<Card className="border border-line-subtle shadow-card">`. Đúng: `<Card>`.
 - **Phần tử nằm thẳng trên nền trang [v3]:** nút Secondary Gray, ô nhập, ô tìm kiếm đặt ngoài card (hàng tiêu đề trang, hàng công cụ trên nền trang) phải nằm trong khối có `data-on="canvas"` để chuyển sang nền trắng; nếu không chúng gần trùng màu nền trang. `PageHeader` đã gắn sẵn cho vùng `actions`. Sai: `<div className="flex gap-2"><SearchField … /></div>` ngay dưới page header. Đúng: `<div data-on="canvas" className="flex gap-2">…</div>`, hoặc đặt hàng công cụ trong card.
 - **Vị trí nút ở màn chi tiết [v3]** (DS3-07): kết quả chẩn đoán và chi tiết tra cứu có "Chẩn đoán lại" ở hàng tiêu đề trang (`PageHeader actions`); chi tiết cây giữ nút trong card thông tin cột phải; các nút còn lại theo `design_system/screens/<feature>.md` (sửa ở V2 của feature). Dưới 768: Primary dính đáy trên dock như cũ. Màn danh sách giữ một Primary ở page header ("Thêm cây"…); thao tác trên dữ liệu ("Chọn" ở lịch sử) nằm ở hàng công cụ trong card.
-- **Chip đang chọn** (DS 7.7, DS2-25; hình v3): nền `bg-chip-selected`, chữ `text-fg-on-accent` weight 600, icon `Check` 16 đứng đầu; hover `bg-chip-selected-hover`; cùng một kiểu ở mọi bề rộng. Chip lựa chọn bắt buộc trong form cao 40, chip lọc cao 36. `bg-item-selected` chỉ cho dòng bảng, mục menu, mục dropdown; **không dùng cho chip**.
+- **Chip đang chọn** (DS 7.7, DS2-25; hình v3, Figma U5b, U7): nền tối `bg-chip-selected` (cùng màu nút Primary), chữ `text-fg-inverse` weight 600, icon `Check` 16 đứng đầu; hover `bg-chip-selected-hover`; chip chưa chọn là viên thuốc trắng có viền; cùng một kiểu ở mọi bề rộng. Chip lựa chọn bắt buộc trong form cao 40, chip lọc cao 36. `bg-item-selected` chỉ cho dòng bảng, mục menu, mục dropdown; **không dùng cho chip**. Viền nổi bật của card (`Card highlight`) dùng `border-line-highlight` (olive), không dùng màu chip.
 - **Bảng: căn cột** (DS 7.10, DS2-27): mỗi cột khai báo `align` **một lần** và dùng chung cho `TableHead` lẫn `TableCell` (mảng cột `{ key, header, align, width }`). Chữ dài, ngày giờ: trái. Tag, mức độ, %, số đếm ngắn: **giữa**. Hành động: phải, tiêu đề cột `sr-only` "Thao tác". Mỗi cột một loại thông tin, không gộp hai tag khác nghĩa vào một cột. Sai: `<TableHead>Độ tin cậy</TableHead>` … `<TableCell className="text-right">`. Đúng: `{ key: "confidence", header: "Độ tin cậy", align: "center" }` rồi vẽ cả hai từ mảng.
 - **Bảng dữ liệu ẩn của biểu đồ** (DS 7.19): không đặt `sr-only` lên `<table>`, vì `<caption>` nằm ngoài hộp của bảng nên không bị ẩn và đè lên biểu đồ. Sai: `<table className="sr-only"><caption>…</caption>`. Đúng: `<div className="sr-only"><table><caption>…</caption>…</table></div>`. Kiểm bằng grep `className="sr-only"` trên `<table`.
 - **Ô ngày:** dùng `DateField` (DS 7.2, DS2-28), không đặt `input type="date"` hiện trực tiếp (định dạng theo ngôn ngữ trình duyệt, vd `mm/dd/yyyy`). Giá trị ra ngoài vẫn `yyyy-MM-dd`.
@@ -73,7 +73,7 @@ Phải tick hết mới được báo xong:
 - [ ] [v3] Vị trí nút ở màn chi tiết theo DS3-07 và file screens
 - [ ] [v3] Không còn `seam-before`, `card-notch`, `max-md:gap-(--seam-h)`, `--surface-hero`, `tone="hero"` trong màn vừa sửa
 - [ ] Bảng khai báo căn cột một lần cho header và ô; số, %, tag căn giữa
-- [ ] Chip đang chọn dùng `bg-chip-selected` + `text-fg-on-accent` và có dấu tích
+- [ ] Chip đang chọn dùng `bg-chip-selected` + `text-fg-inverse` và có dấu tích
 - [ ] Không có `sr-only` trên `<table>`; không có `input type="date"` hay `input type="time"` hiện trực tiếp
 - [ ] [v3] Khớp khung Figma của màn (`docs/ui_v3_migration.md` mục 4); chỗ lệch ghi vào mục 7.2 của file đó
 - [ ] Trạng thái có cả màu lẫn chữ
@@ -93,7 +93,7 @@ Phải tick hết mới được báo xong:
 - Không thêm viền hay bóng cho card ở khu người dùng. Không dùng bóng đậm.
 - Không dựng lại thanh trên vùng nội dung, sidebar nền tối hay breadcrumb khi chưa có quyết định mới (DS3-05, DS3-06). Không tự vẽ nút đổi ngôn ngữ, chuông trong trang.
 - Không đặt nút ở hàng tiêu đề trang của màn chi tiết ngoài các nút đã chốt ở DS3-07. Không đặt `sr-only` lên `<table>`. Không dùng `type-footnote` cho meta.
-- Không đặt chữ trắng lên nền accent (`bg-accent-bold`, `bg-highlight`, `bg-chip-selected`) hoặc hazel-400: dùng `text-fg-on-accent`.
+- Không đặt chữ trắng lên nền accent (`bg-accent-bold`, `bg-highlight`) hoặc hazel-400: dùng `text-fg-on-accent`.
 - Không đổi nghiệp vụ, API, route, luồng, phân quyền hay câu chữ trong đợt v3: chỉ đổi giao diện.
 - Không thêm màu xanh lá thứ hai. Không dùng 11 dải màu tag của ref cho nội dung nghiệp vụ.
 - Không dùng divider nét đứt giữa các mục.

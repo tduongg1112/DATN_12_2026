@@ -26,7 +26,7 @@ const FRAME_INSET = 0.08
 const KEY_STEP = 0.05
 
 /**
- * Vùng ảnh vuông của S3 (BR-03): nền `surface-inverse`, bo 8; ảnh nằm dưới khung cắt vuông
+ * Vùng ảnh vuông của S3 (BR-03; Figma v3 U2b): nền `surface-inverse`, bo 20; ảnh nằm dưới khung cắt vuông
  * (cách mép 8%), kéo hoặc dùng phím mũi tên để dịch. Ảnh xem trước vẽ
  * bằng canvas, độ sáng và tương phản xem trước bằng bộ lọc CSS; ảnh gửi đi xuất bằng
  * `exportEdited` với cùng công thức.
@@ -90,7 +90,7 @@ export function ImageEditor({
       aria-label={T.IMAGE_AREA}
       tabIndex={disabled ? -1 : 0}
       className={cn(
-        "relative aspect-square w-full touch-none overflow-hidden rounded-md bg-surface-inverse outline-none select-none focus-visible:ring-focus-brand",
+        "relative aspect-square w-full touch-none overflow-hidden rounded-lg bg-surface-inverse outline-none select-none focus-visible:ring-focus-brand",
         !disabled && "cursor-grab active:cursor-grabbing",
         className
       )}
@@ -140,23 +140,30 @@ export function ImageEditor({
   )
 }
 
-/** Nút công cụ: S (24) từ 768, cỡ nút bộ mobile dưới 768 (DS 4.3, DS2-33). */
-const TOOL_BUTTON_MOBILE = `${BUTTON_TOUCH_CLASS} max-md:[&_svg:not([class*='size-'])]:size-5`
+/**
+ * Nút công cụ kiểu chữ (Figma v3 U2b): S (32) từ 768, cao L dưới 768 để dễ chạm (DS 4.3) nhưng giữ
+ * padding 14 để chữ gần thẳng mép ảnh (hàng nút lùi `-mx-3.5`).
+ */
+const TOOL_BUTTON = `${BUTTON_TOUCH_CLASS} max-md:px-3.5 max-md:[&_svg:not([class*='size-'])]:size-5`
 
 /**
- * Công cụ dưới ảnh ở S3 (BR-03; DS 8): hàng nút Tertiary Gray S "Xoay" và "Chụp lại" (mobile
- * cỡ L), rồi 3 thanh trượt "Phóng to", "Độ sáng", "Độ tương phản" (từ 768 chia 3 cột).
+ * Công cụ dưới ảnh ở S3 (BR-03; Figma v3 U2b, M2b): hàng nút kiểu chữ "Xoay" (trái) và "Chụp lại"
+ * (phải) rộng bằng ảnh (`max-w-112`, như `ImageEditor` ở nơi dùng), rồi 3 thanh trượt "Phóng to",
+ * "Độ sáng", "Độ tương phản" rộng hết card (từ 768 chia 3 cột). Đang phân tích hoặc báo lỗi thì
+ * vẫn hiện nhưng khoá (`disabled`, Figma U2c).
  */
 export function EditTools({
   edit,
   onChange,
   image,
   onRetake,
+  disabled = false,
 }: {
   edit: EditState
   onChange: SetEdit
   image: ImageBitmap
   onRetake: () => void
+  disabled?: boolean
 }) {
   const T = useText(DIAGNOSIS_TEXT)
   const locale = useLocale()
@@ -165,21 +172,23 @@ export function EditTools({
       <div
         role="group"
         aria-label={T.EDIT_TITLE}
-        className="flex flex-wrap items-center justify-between gap-2"
+        className="mx-auto flex w-full max-w-112 flex-wrap items-center justify-between gap-2"
       >
         <Button
-          variant="tertiary-gray"
+          variant="text"
           size="sm"
-          className={TOOL_BUTTON_MOBILE}
+          className={cn(TOOL_BUTTON, "-ml-3.5")}
+          disabled={disabled}
           onClick={() => onChange(rotateEdit)}
         >
           <RotateCw aria-hidden />
           {T.ROTATE}
         </Button>
         <Button
-          variant="tertiary-gray"
+          variant="text"
           size="sm"
-          className={TOOL_BUTTON_MOBILE}
+          className={cn(TOOL_BUTTON, "-mr-3.5")}
+          disabled={disabled}
           onClick={onRetake}
         >
           <Camera aria-hidden />
@@ -192,6 +201,7 @@ export function EditTools({
           value={edit.zoom}
           limits={EDIT_LIMITS.zoom}
           format={(v) => `${formatDecimal(v, 1, locale)}×`}
+          disabled={disabled}
           onValue={(zoom) =>
             onChange((prev) => normalizeEdit({ ...prev, zoom }, image))
           }
@@ -201,6 +211,7 @@ export function EditTools({
           value={edit.brightness}
           limits={EDIT_LIMITS.brightness}
           format={(v) => `${v}%`}
+          disabled={disabled}
           onValue={(brightness) =>
             onChange((prev) => ({ ...prev, brightness }))
           }
@@ -210,6 +221,7 @@ export function EditTools({
           value={edit.contrast}
           limits={EDIT_LIMITS.contrast}
           format={(v) => `${v}%`}
+          disabled={disabled}
           onValue={(contrast) => onChange((prev) => ({ ...prev, contrast }))}
         />
       </div>
@@ -219,7 +231,8 @@ export function EditTools({
 
 /**
  * Thanh trượt có nhãn và số; `input type="range"` nên dùng được bằng bàn phím. DS chưa có
- * slider: giữ thanh của trình duyệt, màu `control-on`, cao 44 cho vùng chạm.
+ * slider: giữ thanh của trình duyệt, màu `brand-bold` (thanh tối như Figma v3 U2b), cao 44 cho
+ * vùng chạm.
  */
 function RangeField({
   label,
@@ -227,16 +240,18 @@ function RangeField({
   limits,
   format,
   onValue,
+  disabled = false,
 }: {
   label: string
   value: number
   limits: { min: number; max: number; step: number }
   format: (value: number) => string
   onValue: (value: number) => void
+  disabled?: boolean
 }) {
   const id = React.useId()
   return (
-    <div className="grid min-w-0">
+    <div className={cn("grid min-w-0", disabled && "opacity-60")}>
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="type-body font-medium text-fg">
           {label}
@@ -253,8 +268,9 @@ function RangeField({
         step={limits.step}
         value={value}
         aria-valuetext={format(value)}
+        disabled={disabled}
         onChange={(e) => onValue(Number(e.target.value))}
-        className="h-11 w-full cursor-pointer rounded-md accent-control-on outline-none focus-visible:ring-focus-brand"
+        className="h-11 w-full cursor-pointer rounded-md accent-brand-bold disabled:cursor-not-allowed outline-none focus-visible:ring-focus-brand"
       />
     </div>
   )

@@ -85,7 +85,9 @@ export function StatusSheet({
         }))}
         value={status}
         onChange={setStatus}
-        className="flex-wrap"
+        // Lựa chọn bắt buộc trong form: chip cỡ 40 (DS 7.7; v3 Figma O1, MS1).
+        size="choice"
+        className="flex-wrap overflow-visible py-0"
       />
       <FormError message={error} />
     </Sheet>

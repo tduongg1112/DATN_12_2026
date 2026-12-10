@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ImageUp, X } from "lucide-react"
+import { Upload, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
@@ -25,9 +25,10 @@ interface ImagePickerProps {
 }
 
 /**
- * Chọn một ảnh JPG/PNG ≤ 10 MB (design_system/screens/my_plants.md `ImagePicker`): vùng tải
- * ảnh thu nhỏ theo DS 7.17, ảnh xem trước 96 bo 8. Ảnh được nén trước khi gửi (TD-17).
- * Sai định dạng thì báo câu BR-04.
+ * Chọn một ảnh JPG/PNG ≤ 10 MB (design_system/screens/my_plants.md `ImagePicker`; v3 Figma U5b,
+ * M5b): nhãn cùng kiểu nhãn trường (DS 7.2), ảnh xem trước 96 bo 16 có nút bỏ ảnh ở góc, bên phải
+ * là nút Tertiary Gray "Tải ảnh lên" và dòng quy định tệp (không còn khung nét đứt). Ảnh được nén
+ * trước khi gửi (TD-17). Sai định dạng thì báo câu BR-04.
  */
 export function ImagePicker({
   label,
@@ -74,8 +75,11 @@ export function ImagePicker({
   }
 
   return (
-    <div className={cn("grid gap-1", className)}>
-      <span id={labelId} className="type-body font-medium text-fg-subtle">
+    <div className={cn("grid min-w-0 gap-1.5", className)}>
+      <span
+        id={labelId}
+        className="type-footnote font-semibold text-fg-control"
+      >
         {label}
       </span>
       <div className="flex items-center gap-4">
@@ -97,20 +101,15 @@ export function ImagePicker({
             )}
           </div>
         )}
-        <div
-          className={cn(
-            "grid flex-1 cursor-pointer justify-items-start gap-2 rounded-xl border-[1.5px] border-dashed border-line bg-surface-subtle p-4 text-left",
-            (disabled || busy) && "pointer-events-none opacity-60"
-          )}
-          onClick={() => inputRef.current?.click()}
-        >
+        <div className="grid min-w-0 flex-1 justify-items-start gap-2">
           <Button
             type="button"
-            variant="secondary-gray"
+            variant="tertiary-gray"
             disabled={disabled || busy}
             aria-describedby={error ? `${labelId} ${errorId}` : labelId}
+            onClick={() => inputRef.current?.click()}
           >
-            <ImageUp aria-hidden />
+            <Upload aria-hidden />
             {T.UPLOAD}
           </Button>
           <p className="m-0 type-footnote text-fg-subtlest">{T.FILE_RULES}</p>

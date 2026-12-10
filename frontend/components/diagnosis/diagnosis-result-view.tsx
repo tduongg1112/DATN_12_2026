@@ -19,7 +19,12 @@ import { parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
 import type { PlantLink } from "@/lib/types/plants"
 
-import { ResultDetail, ResultPhotoCard, ResultSkeleton } from "./result-cards"
+import {
+  ResultAgainAction,
+  ResultDetail,
+  ResultPhotoCard,
+  ResultSkeleton,
+} from "./result-cards"
 
 /**
  * Trang S5 Kết quả `/diagnose/result?id=…` (khuôn Chi tiết, DS 6.6): khung trang với breadcrumb
@@ -52,12 +57,18 @@ export function DiagnosisResultPage() {
 }
 
 /**
- * Page header của S5 (DS 6.5 bản 2.1, DS2-24): nút quay lại (về trang trước trong app; mở
- * thẳng thì về `/diagnose`), tiêu đề "Kết quả chẩn đoán", mô tả "Tra cứu lúc {thời gian}" khi
- * đã có dữ liệu. Không có nút: hàng nút nằm cuối card kết quả. Breadcrumb ở thanh trên do
- * trang truyền qua shell.
+ * Page header của S5 (v3, DS3-07, Figma U3): nút quay lại (về trang trước trong app; mở thẳng
+ * thì về `/diagnose`), tiêu đề "Kết quả chẩn đoán", mô tả "Tra cứu lúc {thời gian}" khi đã có
+ * dữ liệu, và `actions` "Chẩn đoán lại" (`ResultAgainAction`) khi dạng kết quả có nút này.
+ * Breadcrumb do trang truyền qua shell nhưng v3 không vẽ (DS3-06).
  */
-export function ResultPageHeader({ description }: { description?: string }) {
+export function ResultPageHeader({
+  description,
+  actions,
+}: {
+  description?: string
+  actions?: React.ReactNode
+}) {
   const T = useText(DIAGNOSIS_TEXT)
   return (
     <PageHeader
@@ -65,6 +76,7 @@ export function ResultPageHeader({ description }: { description?: string }) {
       description={description}
       backHref={ROUTES.diagnose}
       backBehavior="history"
+      actions={actions}
     />
   )
 }
@@ -134,9 +146,10 @@ export function DiagnosisResultView() {
 }
 
 /**
- * S5 bản 2.1 (design_system/screens/diagnosis.md S5; DS2-24, P1 → P5): bố cục dùng chung
- * `ResultDetail` với chi tiết tra cứu. Card ảnh chỉ có ảnh đã chỉnh, vuông; lưu ý gồm câu
- * tham khảo (BR-20) và "Kết quả đã được lưu vào Lịch sử tra cứu." (BR-14).
+ * S5 bản v3 (design_system/screens/diagnosis.md S5; DS3-07, DS3-08; P1, P2, P5): bố cục dùng
+ * chung `ResultDetail` với chi tiết tra cứu. Card ảnh chỉ có ảnh đã chỉnh, vuông; lưu ý gồm câu
+ * tham khảo (BR-20) và "Kết quả đã được lưu vào Lịch sử tra cứu." (BR-14). Lượt `UNCERTAIN` dùng
+ * "Chụp lại" trong card, không có nút ở hàng tiêu đề.
  */
 function ResultContent({
   result,
@@ -151,6 +164,7 @@ function ResultContent({
     <>
       <ResultPageHeader
         description={T.LOOKUP_AT(formatDiagnosisTime(result.createdAt))}
+        actions={<ResultAgainAction result={result} uncertainLabel={T.RETAKE} />}
       />
       <ResultDetail
         result={result}
@@ -163,7 +177,7 @@ function ResultContent({
               src={result.processedImageUrl}
               alt={T.RESULT_IMAGE}
               iconSize={56}
-              className="aspect-square rounded-md max-md:rounded-(--radius-m-thumb)"
+              className="aspect-square rounded-lg"
             />
           </ResultPhotoCard>
         }

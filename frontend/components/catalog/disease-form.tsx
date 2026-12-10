@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { Trash2 } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { FormError, TextareaField, TextField } from "@/components/ds/field"
@@ -108,9 +109,9 @@ function revokeNew(images: GalleryImage[]) {
 
 /**
  * S2 Thêm bệnh · Sửa bệnh (US-02, 03, 05, 07; BR-02 → 06, 09, 10; OQ-53 → 58;
- * design_system/screens/catalog.md, DS2-11): lưới 8 + 4, trái ba card nhóm trường, phải card
- * "Xuất bản" dính khi cuộn. Dưới 768 nút "Lưu" dính đáy. Thiếu trường bắt buộc thì chỉ đánh
- * dấu trường và báo câu C4 6.1 một lần trên nhóm nút.
+ * design_system/screens/catalog.md, DS2-11; v3 Figma D4): lưới 8 + 4 cách 16, trái ba card
+ * nhóm trường, phải card "Xuất bản" dính khi cuộn. Dưới 768 nút "Lưu" dính đáy. Thiếu trường
+ * bắt buộc thì chỉ đánh dấu trường và báo câu C4 6.1 một lần trên nhóm nút.
  */
 export function DiseaseForm({ mode }: { mode: Mode }) {
   const T = useText(CATALOG_TEXT)
@@ -325,9 +326,9 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
     <form
       noValidate
       onSubmit={submit}
-      className="grid grid-cols-1 gap-4 max-md:pb-16 lg:grid-cols-12 lg:items-start lg:gap-6"
+      className="grid grid-cols-1 gap-4 max-md:pb-16 lg:grid-cols-12 lg:items-start"
     >
-      <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6">
+      <div className="grid min-w-0 gap-4 lg:col-span-8">
         <Card className="min-w-0">
           <CardHeader>
             <CardTitle level="section">{T.GROUP_GENERAL}</CardTitle>
@@ -480,7 +481,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
             <CardTitle
               level="section"
               id="disease-images"
-              className="scroll-mt-[calc(var(--size-topbar)+24px)]"
+              className="scroll-mt-6"
             >
               {T.GROUP_IMAGES}
             </CardTitle>
@@ -498,7 +499,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         ref={publishRef}
         className={cn(
           "min-w-0 lg:col-span-4",
-          publishSticky && "lg:sticky lg:top-[calc(var(--size-topbar)+24px)]"
+          publishSticky && "lg:sticky lg:top-6"
         )}
       >
         <Card>
@@ -598,6 +599,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 disabled={busy}
                 onClick={() => setDeleteOpen(true)}
               >
+                <Trash2 aria-hidden />
                 {T.DELETE_DISEASE}
               </Button>
             </div>
@@ -665,11 +667,7 @@ function ChipField({
   const message = error ?? help
   const helpId = message ? `${id}-help` : undefined
   return (
-    <Field
-      id={id}
-      invalid={Boolean(invalid)}
-      className="scroll-mt-[calc(var(--size-topbar)+24px)]"
-    >
+    <Field id={id} invalid={Boolean(invalid)} className="scroll-mt-6">
       <Label id={`${id}-label`} required={required}>
         {label}
       </Label>
@@ -696,10 +694,10 @@ export function DiseaseFormSkeleton() {
     <div
       role="status"
       aria-live="polite"
-      className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
+      className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start"
     >
       <span className="sr-only">{ui.LOADING}</span>
-      <div className="grid min-w-0 gap-4 lg:col-span-8 lg:gap-6" aria-hidden>
+      <div className="grid min-w-0 gap-4 lg:col-span-8" aria-hidden>
         {[4, 3, 1].map((fields, i) => (
           <Card key={i} className="gap-5">
             <Skeleton className="h-5 w-40" />

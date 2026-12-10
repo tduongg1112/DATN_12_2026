@@ -4,12 +4,12 @@ import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /**
- * Khung một bước đánh số ở `/diagnose` (design_system/screens/diagnosis.md S1 bản 2.1, hình
- * `03-chan-doan.png`): lưới hai cột, cột trái là ô số tròn 36, cột phải là tiêu đề L2 (kèm tag
- * và chữ phụ bên phải), mô tả, rồi thân bước. Thân thẳng hàng với tiêu đề từ 768; dưới 768 thân
- * rộng hết để hàng chip và ảnh có chỗ.
+ * Khung một bước đánh số ở `/diagnose` (design_system/screens/diagnosis.md S1; Figma v3 U2, M2):
+ * hàng đầu là ô số tròn 36 cách tiêu đề L2 12 (kèm tag và chữ phụ bên phải), mô tả thẳng hàng
+ * tiêu đề, rồi thân bước **rộng hết card** ở mọi bề rộng (v3; bản 2.1 lùi thân thẳng hàng
+ * tiêu đề từ 768). Chữ phụ bên phải (`aside`) chỉ hiện từ 768; dưới 768 nơi dùng tự đặt dưới thân.
  * - Bước chưa xong: ô số nền `surface-inverse`, chữ `text-fg-inverse` weight 600.
- * - Bước đã xong (`done`): ô số thành dấu tích trên nền `bg-chip-selected`.
+ * - Bước đã xong (`done`): ô số thành dấu tích trên nền `bg-highlight` (Figma U2).
  */
 export function StepLayout({
   step,
@@ -33,36 +33,39 @@ export function StepLayout({
   children?: React.ReactNode
 }) {
   return (
-    <div className="grid min-w-0 grid-cols-[36px_minmax(0,1fr)] gap-x-4 gap-y-4">
-      <span
-        aria-hidden
-        className={cn(
-          "grid size-9 place-items-center rounded-full type-body font-bold tabular-nums",
-          done
-            ? "bg-chip-selected text-fg-strong"
-            : "bg-surface-inverse text-fg-inverse"
-        )}
-      >
-        {done ? <Check className="size-5" /> : step}
-      </span>
-      <div className="grid min-w-0 content-center gap-1">
+    <div className="grid min-w-0 grid-cols-[36px_minmax(0,1fr)] gap-x-3 gap-y-4">
+      <div className="col-span-2 grid grid-cols-subgrid items-center gap-y-1">
+        <span
+          aria-hidden
+          className={cn(
+            "grid size-9 place-items-center rounded-full type-body font-bold tabular-nums",
+            done
+              ? "bg-highlight text-fg-on-accent"
+              : "bg-surface-inverse text-fg-inverse"
+          )}
+        >
+          {done ? <Check className="size-5" /> : step}
+        </span>
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <h2 id={titleId} className="m-0 type-section text-fg">
             {title}
           </h2>
           {tag}
           {aside && (
-            <span className="ml-auto type-body text-fg-subtle">{aside}</span>
+            <span className="ml-auto type-body text-fg-subtle max-md:hidden">
+              {aside}
+            </span>
           )}
         </div>
+        {/* Mô tả thẳng hàng tiêu đề từ 768; dưới 768 rộng hết card (Figma M2). */}
         {description && (
-          <p className="m-0 type-body text-fg-subtle">{description}</p>
+          <p className="col-span-2 m-0 type-body text-fg-subtle md:col-span-1 md:col-start-2">
+            {description}
+          </p>
         )}
       </div>
       {children !== undefined && children !== null && children !== false && (
-        <div className="col-span-2 grid min-w-0 gap-4 md:col-span-1 md:col-start-2">
-          {children}
-        </div>
+        <div className="col-span-2 grid min-w-0 gap-4">{children}</div>
       )}
     </div>
   )

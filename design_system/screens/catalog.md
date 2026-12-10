@@ -2,6 +2,7 @@
 
 > **Trạng thái:** REVIEWED (build-first 25/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), Dương duyệt 27/11.** Danh sách màn, câu chữ và hành vi không đổi.
 > **v2.1 (30/11, DS 8 bản 2.1, DS2-22 → DS2-25, DS2-27; làm ở R2f):** page header S1, S4, S6 thêm mô tả số lượng; nút Primary L cách thanh trên 32 (DS 6.5); bảng theo DS 7.10 bản 2.1 (header 48 weight 600, căn cột khai báo một lần: chữ và ngày trái, tag, số đếm, cờ "Nổi bật" giữa, thao tác phải với tiêu đề `sr-only` "Thao tác"; thao tác có tooltip); hàng công cụ trong card padding 20 24; "Hiển thị {a}–{b} trên {tổng}" `type-body text-fg-subtle`, trang hiện tại vẫn `bg-item-selected`; chip đang chọn và chip loại cây cỡ 40 ở form theo DS 7.7. S6: card số liệu bên phải gồm hai số `type-h2 font-bold` + nhãn `type-body text-fg-subtle`. Hành vi, API và cột bảng không đổi. **Đã làm ở R2f (1/12)**; chốt thêm khi làm (Dương duyệt 1/12): "{total} bệnh" là tổng theo bộ lọc hiện tại (như `history`, P9), chỉ hiện khi đã tải và > 0 ("{n} loại cây", "{n} mã lớp" cũng vậy); bảng S4 dòng có ảnh 72, ảnh 48 bo 8, tên `type-title` (DS 7.10; review ghi 40); thanh trên có breadcrumb ở S2 "Danh mục bệnh › Thêm bệnh / Sửa bệnh" và S5 "Danh mục loại cây › Thêm loại cây / Sửa loại cây" (màn danh sách không có, như dashboard); S2 chip "Nhóm tác nhân", "Mức độ nguy hại" cỡ 40 như "Loại cây" và card "Xuất bản" chỉ dính khi vừa khung nhìn (DS 6.5 bản 2.1); S3 thanh trên cao 64 nền `surface` viền dưới, tiêu đề `type-subsection`. Các mục ghi v2 bên dưới (header 46, dòng 48/52, cột số căn phải, meta `type-footnote`) thay bằng khối này.
+> **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma D3 → D7, D9, MA2 → MA4):** bố cục đổi theo mục "Cập nhật v3" ở cuối file; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu, luồng và hành vi không đổi.
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/catalog.md`. Nguồn nghiệp vụ: `docs/catalog/specs_catalog.md` v0.2, C4 Bảng 4.10. API: `docs/catalog/api_catalog.md`.
 > **Khung quản trị (DS 6.3, DS2-02, DS2-12):** sidebar tối chung với khu người dùng, nhóm "Danh mục" có ba mục "Danh mục bệnh", "Danh mục loại cây", "Nhãn mô hình". Nội dung dùng hết bề rộng (không giới hạn 1216) để bảng có chỗ. Dưới 768: thanh trên có nút "Mở menu" mở sidebar dạng drawer trái, **không có dock**.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
@@ -262,3 +263,44 @@ Chỉ token Semantic; thang chữ DS 3.3 (mã lớp, mã loại cây dùng `type
 | Q2 | Có hiện "Hiển thị {a}–{b} trên {tổng}" bên trái phân trang không | Có |
 | Q3 | S4 tách cột "Ảnh" hay gộp vào cột "Tên" | Gộp, như cột "Kết quả" của `history` |
 | Q4 | S6 lọc "Chưa gán" mà không còn mã nào | `EmptyState` cỡ nhỏ minh hoạ `done`, câu ✎ "Mọi mã lớp đã được gán." |
+
+## Cập nhật v3 (10/12, thắng các mô tả bố cục ở trên)
+
+Khung Figma: S1 D3 / MA2, S2 D4, S4 D5 / MA3, S5 D7, S6 D6 / MA4, hộp thoại ẩn loại cây D9 (`ConfirmDialog` chung, đã đổi ở V1). S3 và form trên mobile chưa có khung: giữ bố cục, chỉ đổi theo component. Ảnh chụp ở `docs/ui_v3/catalog/` (dữ liệu mẫu, xem ghi chú cuối mục). Chỗ lệch bản vẽ ở `docs/ui_v3_migration.md` 7.2b (L34, L37 → L48).
+
+### Chung cho S1, S4, S6
+
+- **Nút "Thêm bệnh", "Thêm loại cây"** ở page header: Primary cỡ mặc định (40 từ 768, 48 dưới 768) có icon `Plus` (bản 2.1: L 48, không icon). Dưới 768 vẫn xuống dòng dưới tiêu đề (`PageHeader` chung).
+- **Bảng (từ 1024 ở S1, S4; từ 768 ở S6):** một card, bảng sát mép; mép chữ cột đầu, cột cuối lùi theo padding card 24 (`ui/table.tsx`); hàng công cụ trong card padding 16 24 (`TOOLBAR_CLASS`); hàng phân trang, chân card padding 12 24. Cột thao tác cách mép card 12 để icon thẳng mép chữ. Tên ở cột đầu `type-body font-semibold` (bản 2.1: `type-title`); mã lớp, mã loại cây `type-code text-fg` (bản 2.1: `text-fg-subtle`); ngày, số đếm `type-num`.
+- **Dưới mốc có bảng: mỗi mục là một thẻ trắng riêng** trên nền trang (bo theo card 20, viền mảnh, padding 16, cách nhau 12; hover `surface-subtle`), thay cho danh sách nhiều dòng trong một card. Không còn dòng meta nối "·": mỗi thông tin một dòng hoặc một cặp nhãn – giá trị. Nút thao tác trên thẻ là nút tròn Secondary Gray (44 dưới 768, 40 từ 768). Khung chờ là các thẻ cùng hình (`CardListSkeleton` mới trong `list-parts.tsx`).
+- `ErrorState` tự là một card: không bọc thêm card (trừ S1 từ 1024, lỗi nằm dưới hàng công cụ trong card bảng).
+
+### S1 Danh mục bệnh
+
+- **Từ 1024 (D3):** card gồm hàng công cụ (ô tìm 320, chip "Tất cả" + chip sổ "Chọn loại cây", segmented trạng thái đẩy sang phải; thiếu chỗ thì segmented xuống hàng 2), bảng, phân trang ("Hiển thị {a}–{b} trên {tổng}" trái, nút trang phải; trang hiện tại viên tối). Cột "Mã lớp" cắt một dòng ở 192 (1024–1279), 240 (1280–1439), 320 (từ 1440, đủ mã dài 39 ký tự), mã đầy đủ ở `title`; đo ở 1024, 1280, 1440: bảng vừa card khi sidebar mở.
+- **Dưới 1024 (MA2):** hàng công cụ nằm thẳng trên nền trang (`data-on="canvas"`): ô tìm rộng hết → segmented trạng thái → chip lọc loại cây. Thẻ bệnh: tên `type-title` (xuống dòng khi dài, không cắt "…") và loại cây meta 14 bên trái, nút "Ẩn"/"Hiện", "Chỉnh sửa" bên phải; dưới là mã lớp `type-code` rộng hết thẻ (ngắt ở bất kỳ đâu; chưa gán thì "Chưa gán"); hàng cuối: tag trạng thái, tag "Nổi bật" và ngày cập nhật `type-num` bên phải. Phân trang trên nền trang dưới các thẻ.
+- Trạng thái rỗng, không khớp, lỗi: trong một card (từ 1024 nằm dưới hàng công cụ trong card bảng).
+
+### S4 Danh mục loại cây
+
+- **Từ 1024 (D5):** dòng cao 64, ảnh 40 bo 10, tên `type-body font-semibold`; "Số bệnh" `type-num` căn giữa.
+- **Dưới 1024 (MA3):** thẻ loại cây: ảnh 44 bo 10, tên `type-title` và mã `type-code` dưới tên; tag trạng thái góc phải trên; hàng dưới là hai cặp nhãn `type-footnote text-fg-subtlest` – giá trị: "Số bệnh" (`type-num font-semibold`), "Mã lớp khoẻ mạnh" (`type-code`, chưa gán thì "Chưa gán"); nút thao tác góc phải dưới. Mã dài (ớt chuông) đẩy cặp thứ hai xuống dòng.
+
+### S6 Nhãn mô hình
+
+- **Bố cục (D6, MA4):** bỏ lưới 8 + 4. Từ trên xuống:
+  1. **Hàng tóm tắt:** hai card KPI "Mã lớp của mô hình", "Chưa gán" (số `type-num`; "Chưa gán" lớn hơn 0 thì số màu `text-fg-warning`), cạnh đó `Alert warning` câu nhắc gán, bo 20, padding ngang 24, chữ căn giữa theo chiều dọc. Từ 1024 ba ô một hàng (`1fr : 1fr : 2,6fr`); dưới 1024 hai KPI một hàng, alert xuống hàng riêng rộng hết. Số KPI bám đáy card để thẳng hàng khi nhãn xuống dòng (bản tiếng Anh ở 360).
+  2. **Card "Không còn trong mô hình"** (chỉ khi có), rộng hết, nút "Cập nhật theo mô hình" ở chân card.
+  3. **Từ 768: card bảng rộng hết** (hàng công cụ có segmented, bảng, chân card "Mã khoẻ mạnh gán trong form loại cây."). Cột "Mã lớp" tối thiểu 176 để mã không gãy giữa chữ ở 768. **Dưới 768:** segmented, các thẻ mã lớp (mã `type-code font-semibold` + tag trạng thái; "Gán cho" `type-body text-fg-subtle`; nút thao tác góc phải dưới) và câu ghi chú nằm thẳng trên nền trang.
+- Nút "Thêm bệnh với mã này": Tertiary Gray S (nút trắng có viền, như D6; bản 2.1: Secondary Gray), dưới 768 cỡ L.
+
+### S2 Thêm bệnh · Sửa bệnh, S3 Xem trước, S5 Thêm loại cây · Sửa loại cây
+
+- S2 (D4): lưới 8 + 4 cách 16 (bản 2.1: 24); card "Xuất bản" dính ở `top-6`. "Xoá bệnh" có icon `Trash2`, giữ kiểu Tertiary Negative có viền (như "Xoá cây" ở `my_plants`, L25). Ô tải ảnh của `ImageGallery`: icon `Upload`, bo 16 như ảnh, nút "Tải ảnh lên" Secondary Gray nền trắng (ô gắn `data-on="canvas"`).
+- S3: thanh trên cao 64 ghi thẳng `h-16` (V1 đặt `--size-topbar` về 0 làm thanh co lại, nút đóng và tiêu đề bị đẩy khỏi màn; sửa ở lượt này).
+- S5 (D7): giữ như bản 2.1 (component đã đổi ở V1).
+
+### Ghi chú kiểm tra (10/12)
+
+Ảnh trong `docs/ui_v3/catalog/` chụp bằng **dữ liệu mẫu** (7 loại cây, 26 bệnh, 31 mã lớp, 1 nhãn không còn trong mô hình) qua trang dev tạm (đã xoá sau khi chụp); mọi request tới API quản trị được trả dữ liệu mẫu ngay trong trình duyệt, không request nào tới backend. Tài khoản thử trên máy là USER, Claude không được nâng lên ADMIN. Dương kiểm lại bằng tài khoản ADMIN thật. Đã kiểm ở 1440, 1280, 1024, 768, 390, 360, bản tiếng Anh, trạng thái rỗng, lỗi, đang tải: không tràn ngang, không nút nào vượt mép card hoặc thẻ, bảng vừa card.
+

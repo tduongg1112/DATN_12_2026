@@ -22,16 +22,16 @@ export interface DonutSegment {
 }
 
 const SIZE = 160
-const THICKNESS = 28
-const GAP = 2
+const THICKNESS = 18
+const GAP = 3
 const RADIUS = (SIZE - THICKNESS) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 /**
- * Biểu đồ tròn (DS 7.19 bản 2.1, TD-34; design_system/screens/dashboard.md): vành dày 28, các
- * phần cách nhau khe 2 (lộ nền `surface` của card). Giữa vành là tổng `type-h2 font-bold` và
- * đơn vị. Chú giải là các hàng bấm được (cao 32, dưới 768 cao 44): chấm tròn 10, nhãn, số,
- * phần trăm.
+ * Biểu đồ tròn (DS 7.19 bản 2.1, TD-34; design_system/screens/dashboard.md): vành dày 18 (v3,
+ * Figma D1; bản 2.1 dày 28), các phần cách nhau khe 3 (lộ nền `surface` của card). Giữa vành là
+ * tổng `type-h2 type-num font-bold` và đơn vị. Chú giải là các hàng bấm được (cao 32, dưới 768
+ * cao 44): chấm tròn 10, nhãn, số và phần trăm (Geist Mono).
  * Không bấm vào từng lát. Vành `aria-hidden`; số liệu đọc qua bảng `sr-only` và chú giải.
  */
 export function DonutChart({
@@ -96,7 +96,7 @@ export function DonutChart({
           aria-hidden
           className="absolute inset-0 grid place-content-center justify-items-center"
         >
-          <span className="type-h2 font-bold text-fg tabular-nums">
+          <span className="type-num type-h2 font-bold text-fg">
             {formatCount(total)}
           </span>
           <span className="type-footnote text-fg-subtlest">{unit}</span>
@@ -118,10 +118,10 @@ export function DonutChart({
               <span className="min-w-0 flex-1 truncate type-body text-fg">
                 {s.label}
               </span>
-              <span className="type-body font-medium text-fg tabular-nums">
+              <span className="type-num type-body font-semibold text-fg">
                 {formatCount(s.value)}
               </span>
-              <span className="w-14 text-right type-body text-fg-subtle tabular-nums">
+              <span className="w-14 text-right type-num type-body text-fg-subtle">
                 {formatShare(share)}
               </span>
             </>

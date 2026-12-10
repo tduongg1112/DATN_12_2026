@@ -11,7 +11,7 @@ import { cn } from "cn"
  * - `interactive`: cả card là link hoặc nút; hover đổi sang `shadow-raised`, viền `border-line-strong`.
  * - `selected`: viền `border-line-selected`, nền `bg-brand-subtlest`.
  * - `highlight="ring"`: card nổi bật kiểu B (bước đang cần làm): viền 1.5 px
- *   `border-line-chip-selected` cộng vòng `shadow-card-highlight`. Kiểu A (dải đầu theo tone)
+ *   `border-line-highlight` (olive-400) cộng vòng `shadow-card-highlight`. Kiểu A (dải đầu theo tone)
  *   dùng `CardBand` làm phần tử đầu tiên của card. Mỗi màn tối đa một card nổi bật.
  */
 function Card({
@@ -39,7 +39,7 @@ function Card({
           "cursor-pointer transition-[box-shadow,border-color] duration-[var(--dur-fast)] ease-standard outline-none hover:border-line-strong hover:shadow-raised focus-visible:ring-focus-brand",
         selected && "border-line-selected bg-brand-subtlest",
         highlight === "ring" &&
-          "border-[1.5px] border-line-chip-selected shadow-card-highlight",
+          "border-[1.5px] border-line-highlight shadow-card-highlight",
         className
       )}
       {...props}

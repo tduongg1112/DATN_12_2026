@@ -9,7 +9,12 @@ import { IconButton } from "@/components/ds/icon-button"
 import { ResultStatus } from "@/components/ds/result-status"
 import { SeverityPill } from "@/components/ds/severity-pill"
 import { Checkbox } from "@/components/ui/checkbox"
-import { defineTableColumns, TableCell, TableRow } from "@/components/ui/table"
+import {
+  CARD_ROW_CLASS,
+  defineTableColumns,
+  TableCell,
+  TableRow,
+} from "@/components/ui/table"
 import {
   DIAGNOSIS_TEXT,
   formatDiagnosisTime,
@@ -113,9 +118,11 @@ export interface HistoryItemProps {
 /**
  * Liên kết nằm ở tiêu đề và phủ cả dòng bằng `::after` (khối cha `relative`): cả dòng bấm
  * được, trình đọc màn hình chỉ đọc tiêu đề. Nút xoá và ô chọn nằm trên lớp này (`z-10`).
+ * Vòng focus vẽ trên `::after` để ôm đúng khối trắng của dòng; nơi dùng truyền bo góc của khối
+ * (`after:rounded-*`).
  */
 const STRETCHED_LINK =
-  "outline-none after:absolute after:inset-0 after:content-['']"
+  "outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-focus-brand"
 
 function Tags({ item }: { item: HistoryItem }) {
   return (
@@ -210,9 +217,9 @@ function DeleteButton({
 }
 
 /**
- * Một lượt ở bảng S1 (≥ 1024; Bảng 4.6 cột DS; DS 7.10 bản 2.1): dòng cao 72, ảnh 48 bo 8, tên
- * `type-title`, meta 14 `text-fg-subtlest`; cột theo `useHistoryColumns`. Bấm dòng: sang S2, hoặc
- * chọn/bỏ chọn khi đang ở chế độ chọn nhiều.
+ * Một lượt ở bảng S1 (≥ 1024; Bảng 4.6 cột DS; DS 7.10, v3 Figma U4): dòng là khối trắng cao 72
+ * bo 16 (`Table rows="cards"`), ảnh 48 bo 16, tên `type-title`, meta 14 `text-fg-subtlest`; cột
+ * theo `useHistoryColumns`. Bấm dòng: sang S2, hoặc chọn/bỏ chọn khi đang ở chế độ chọn nhiều.
  */
 export function HistoryTableRow({
   item,
@@ -232,7 +239,7 @@ export function HistoryTableRow({
       media
       data-state={selected ? "selected" : undefined}
       onClick={selecting ? onToggle : undefined}
-      className="relative has-[a:focus-visible]:bg-item-hover has-[a:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
+      className={cn("relative", CARD_ROW_CLASS)}
     >
       {selecting && (
         // Bấm ô chọn không lan lên dòng (tránh đổi hai lần).
@@ -262,7 +269,7 @@ export function HistoryTableRow({
               item={item}
               id={titleId}
               selecting={selecting}
-              className="truncate type-title text-fg"
+              className="truncate type-title text-fg after:rounded-md"
             />
             {meta && (
               <span className="truncate type-body text-fg-subtlest">
@@ -280,7 +287,7 @@ export function HistoryTableRow({
       </TableCell>
       <TableCell
         align={COL.confidence.align}
-        className="type-title font-bold whitespace-nowrap tabular-nums"
+        className="type-title font-bold whitespace-nowrap type-num"
       >
         {formatPercent(item.probability)}
       </TableCell>
@@ -297,9 +304,10 @@ export function HistoryTableRow({
 }
 
 /**
- * Một lượt ở danh sách thẻ S1 (dưới 1024; DS 7.10 "Danh sách"): ảnh 56, tiêu đề `type-title` và
- * độ tin cậy cùng dòng, hàng tag (mức độ nguy hại chỉ với `DISEASE`), dòng meta 14 (bản 2.1).
- * Cả mục bấm được, hover `bg-item-hover` bo 8.
+ * Một lượt ở danh sách thẻ S1 (dưới 1024; v3 Figma M4): khối trắng bo 20 trên nền trang, ảnh 56;
+ * bên phải ảnh: tiêu đề `type-title` (cắt một dòng) và độ tin cậy cùng dòng; loại cây (· tên cây)
+ * bên trái, thời gian bên phải; hàng tag (mức độ nguy hại chỉ với `DISEASE`) và nút xoá ở cuối.
+ * Cả mục bấm được; hover `bg-surface-subtle`, đang chọn `bg-item-selected`.
  */
 export function HistoryListItem({
   item,
@@ -310,21 +318,14 @@ export function HistoryListItem({
   onDelete,
 }: HistoryItemProps) {
   const titleId = React.useId()
-  const meta = [
-    item.crop.name,
-    item.plant?.name,
-    formatDiagnosisTime(item.createdAt),
-  ]
-    .filter(Boolean)
-    .join(" · ")
+  const meta = [item.crop.name, item.plant?.name].filter(Boolean).join(" · ")
 
   return (
     <li
       onClick={selecting ? onToggle : undefined}
       className={cn(
-        "relative -mx-2 flex items-start gap-3 rounded-md px-2 py-4",
-        "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover",
-        "has-[a:focus-visible]:ring-focus-brand",
+        "relative flex items-start gap-3 rounded-lg bg-surface p-3 md:p-4",
+        "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-subtle",
         selecting && "cursor-pointer",
         selected && "bg-item-selected hover:bg-item-selected-hover"
       )}
@@ -354,22 +355,29 @@ export function HistoryListItem({
             item={item}
             id={titleId}
             selecting={selecting}
-            className="min-w-0 flex-1 truncate type-title text-fg"
+            className="min-w-0 flex-1 truncate type-title text-fg after:rounded-lg"
           />
-          <span className="shrink-0 type-body font-medium text-fg tabular-nums">
+          <span className="shrink-0 type-title font-bold text-fg type-num">
             {formatPercent(item.probability)}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Tags item={item} />
+        <div className="flex min-w-0 items-baseline gap-3 type-body text-fg-subtlest">
+          <span className="min-w-0 flex-1 truncate">{meta}</span>
+          <span className="shrink-0">
+            {formatDiagnosisTime(item.createdAt)}
+          </span>
         </div>
-        <p className="m-0 type-body text-fg-subtlest">{meta}</p>
+        <div className="flex min-w-0 items-center gap-2 pt-1">
+          <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+            <Tags item={item} />
+          </div>
+          {!selecting && (
+            <span className="-my-2 -mr-2 shrink-0">
+              <DeleteButton item={item} onDelete={onDelete} />
+            </span>
+          )}
+        </div>
       </div>
-      {!selecting && (
-        <span className="-mr-2 shrink-0 self-center">
-          <DeleteButton item={item} onDelete={onDelete} />
-        </span>
-      )}
     </li>
   )
 }

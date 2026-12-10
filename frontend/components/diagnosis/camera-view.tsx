@@ -99,7 +99,7 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
       className="fixed inset-0 z-[var(--z-modal)] flex flex-col bg-surface-inverse text-fg-inverse"
     >
       {/* Desktop: khung video tối đa 720 × 720 bo 12 ở giữa; mobile: video phủ kín. */}
-      <div className="absolute inset-0 lg:inset-auto lg:top-1/2 lg:left-1/2 lg:aspect-square lg:w-[min(720px,calc(100dvh-64px))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:overflow-hidden lg:rounded-xl">
+      <div className="absolute inset-0 lg:inset-auto lg:top-1/2 lg:left-1/2 lg:aspect-square lg:w-[min(720px,calc(100dvh-64px))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:overflow-hidden lg:rounded-lg">
         <video
           ref={videoRef}
           className="size-full object-cover"
@@ -160,7 +160,7 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
           <>
             {/* Khung ngắm vuông viền 2px trắng, bo 12 (DS 4.2), cạnh 80% cạnh ngắn. */}
             <div
-              className="aspect-square w-[min(80vw,80dvh)] rounded-xl border-2 border-fg-inverse lg:w-[min(576px,calc(80dvh-64px))]"
+              className="aspect-square w-[min(80vw,80dvh)] rounded-sm border-2 border-fg-inverse lg:w-[min(576px,calc(80dvh-64px))]"
               aria-hidden
             />
             <p className="m-0 type-body" aria-live="polite">

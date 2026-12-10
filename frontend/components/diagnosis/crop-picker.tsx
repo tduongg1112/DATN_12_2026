@@ -15,10 +15,11 @@ import { cn } from "@/lib/utils"
 import { RequiredTag, StepLayout } from "./step-card"
 
 /**
- * Bước 1 "Loại cây" (US-04, OQ-05; design_system/screens/diagnosis.md S1 bản 2.1): chọn một
- * loại cây bằng chip lựa chọn cỡ 40 (DS 7.7), bắt buộc. Header đánh số "1", tag "Bắt buộc",
- * mô tả. Chưa chọn thì là card nổi bật kiểu B (DS 7.8); đã chọn thì ô số thành dấu tích,
- * góc phải "Đã chọn: {tên}". Không khoá bước 2 (DS2-26 b): kiểm tra vẫn ở lúc bấm "Tiếp tục".
+ * Bước 1 "Loại cây" (US-04, OQ-05; design_system/screens/diagnosis.md S1; Figma v3 U2, M2): chọn
+ * một loại cây bằng chip lựa chọn cỡ 40 (DS 7.7), bắt buộc, hàng chip rộng hết card. Header đánh
+ * số "1", tag "Bắt buộc", mô tả. Chưa chọn thì là card nổi bật (viền olive); đã chọn thì ô số
+ * thành dấu tích, "Đã chọn: {tên}" ở góc phải (dưới 768: dưới hàng chip). Bản vẽ v3 dùng ô ảnh
+ * cho từng loại cây, nhưng API L1 không trả ảnh nên giữ chip (docs/ui_v3_migration.md 7.2). Không khoá bước 2 (DS2-26 b): kiểm tra vẫn ở lúc bấm "Tiếp tục".
  * Lỗi hiện ngay dưới hàng chip, viền các chip đổi `border-line-danger` (`invalid`,
  * ui-design-rules mục 2). Nằm cố định đầu cột trái từ S1 tới S4; `disabled` khoá hàng chip
  * khi đang gửi hoặc đang báo lỗi gửi. `ref` trỏ vào card để nơi dùng cuộn tới và focus.
@@ -84,18 +85,26 @@ export function CropPicker({
           disabled={disabled}
           invalid={Boolean(error)}
           size="choice"
+          // 7 loại cây: xuống dòng cả dưới 768 để thấy đủ lựa chọn (Figma M2), không cuộn ngang.
+          className="flex-wrap overflow-visible py-0"
         />
       </div>
     )
   }
 
   const selected = crops?.find((c) => c.id === value) ?? null
+  const selectedLine = selected && (
+    <>
+      {T.SELECTED_PREFIX}{" "}
+      <span className="font-bold text-fg">{selected.name}</span>
+    </>
+  )
   return (
     <Card
       ref={ref}
       highlight={crops && !selected ? "ring" : undefined}
       className={cn(
-        "min-w-0 scroll-mt-[calc(var(--size-topbar)+24px)]",
+        "min-w-0 scroll-mt-[calc(var(--size-topnav)+16px)] md:scroll-mt-6",
         className
       )}
     >
@@ -104,14 +113,7 @@ export function CropPicker({
         done={selected !== null}
         title={T.CROP_TITLE}
         tag={<RequiredTag>{T.REQUIRED}</RequiredTag>}
-        aside={
-          selected && (
-            <>
-              {T.SELECTED_PREFIX}{" "}
-              <span className="font-bold text-fg">{selected.name}</span>
-            </>
-          )
-        }
+        aside={selectedLine}
         description={
           <>
             {T.CROP_HINT}
@@ -128,6 +130,12 @@ export function CropPicker({
             className="m-0 -mt-2 type-footnote text-fg-danger"
           >
             {error}
+          </p>
+        )}
+        {/* Dưới 768 "Đã chọn: {tên}" nằm dưới hàng chip (Figma M2). */}
+        {selectedLine && (
+          <p className="m-0 type-body text-fg-subtle md:hidden">
+            {selectedLine}
           </p>
         )}
       </StepLayout>

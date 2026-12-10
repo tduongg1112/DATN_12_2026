@@ -1,10 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft } from "lucide-react"
 
 import { FormError, PasswordField, TextField } from "@/components/ds/field"
-import { IconButton } from "@/components/ds/icon-button"
 import { PageSkeleton } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
@@ -22,47 +20,37 @@ import {
 } from "@/lib/auth/validation"
 import { ROUTES } from "@/lib/navigation"
 
-import { AuthCardHeader, AuthSwitchLine } from "./auth-card"
+import { AuthScreen, AuthSwitchLine } from "./auth-card"
 import { useAuthRedirect, withNext } from "./use-auth-redirect"
 import { UI_TEXT, useDocumentTitle, useText } from "@/lib/i18n"
 
 type RegisterField = "fullName" | "email" | "password" | "confirmPassword"
 
 /**
- * S2 Tạo tài khoản (design_system/screens/auth.md; US-01; BR-05, 06, 10, 11). Khuôn Xác thực
- * (DS 6.6): nút quay lại, logo, tiêu đề, form, dòng sang đăng nhập.
+ * S2 Tạo tài khoản (design_system/screens/auth.md; US-01; BR-05, 06, 10, 11). Khuôn Xác thực v3
+ * (`AuthScreen`, Figma A2, M10): nút quay lại, tiêu đề, form, dòng sang đăng nhập.
  */
 export function RegisterView() {
   const T = useText(AUTH_TEXT)
   const ui = useText(UI_TEXT)
   useDocumentTitle(T.CREATE_ACCOUNT)
   const { ready, next } = useAuthRedirect()
-  if (!ready) return <PageSkeleton label={ui.CHECKING_SESSION} />
-
   return (
-    <>
-      <AuthCardHeader
-        title={T.CREATE_ACCOUNT}
-        top={
-          // Luôn có nút quay lại: app đóng gói không có nút Back của trình duyệt (DS 6.5).
-          <IconButton
-            label={ui.BACK}
-            variant="tertiary-gray"
+    // Luôn có nút quay lại: app đóng gói không có nút Back của trình duyệt (DS 6.5).
+    <AuthScreen title={T.CREATE_ACCOUNT} backHref={withNext(ROUTES.login, next)}>
+      {ready ? (
+        <div className="grid gap-5">
+          <RegisterForm />
+          <AuthSwitchLine
+            prompt={T.HAVE_ACCOUNT}
+            linkLabel={T.LOGIN}
             href={withNext(ROUTES.login, next)}
-          >
-            <ArrowLeft aria-hidden />
-          </IconButton>
-        }
-      />
-      <div className="grid gap-6">
-        <RegisterForm />
-        <AuthSwitchLine
-          prompt={T.HAVE_ACCOUNT}
-          linkLabel={T.LOGIN}
-          href={withNext(ROUTES.login, next)}
-        />
-      </div>
-    </>
+          />
+        </div>
+      ) : (
+        <PageSkeleton label={ui.CHECKING_SESSION} />
+      )}
+    </AuthScreen>
   )
 }
 

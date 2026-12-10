@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { BookOpen } from "lucide-react"
+import { BookOpen, Camera, Info } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { InfoList, InfoRow } from "@/components/ds/info-row"
@@ -71,11 +71,14 @@ export function DiseaseDetailView() {
  * trước của quản trị (catalog BR-07, OQ-58), nên xem trước đúng như người dùng sẽ thấy.
  * `preview`: nút và liên kết không bấm được, nút chính không dính đáy.
  *
- * Bố cục (DS 8 bản 2.1, design_system/screens/disease_library.md S3): lưới 8 + 4. Trái: ảnh,
- * card tên (tên `type-h2 font-bold`, mô tả `type-body-lg`), card nội dung (4 mục BR-06, tiêu đề
- * L2 cách nhau 32, đoạn `type-body-lg`). Phải: card thông tin có nút chính, card "Các bệnh liên
- * quan"; cột phải chỉ dính khi vừa khung nhìn (DS 6.5). Dưới 1024: một cột, hàng thông tin nằm
- * trong card tên; dưới 768 nút chính dính đáy ngay trên dock.
+ * Bố cục (v3, Figma U8, M8; design_system/screens/disease_library.md S3): lưới 8 + 4, các card
+ * cách nhau 16. Trái: card ảnh (padding 12, ảnh bo 20, dải ảnh nhỏ), card tên (tên `type-h2
+ * font-extrabold`, tác nhân, mô tả `type-body-lg`), card nội dung (4 mục BR-06, tiêu đề L2, đoạn
+ * `type-body-lg`), lưu ý "chỉ mang tính tham khảo". Phải: card thông tin có nút chính, card "Các
+ * bệnh liên quan"; cột phải chỉ dính khi vừa khung nhìn (DS 6.5). Dưới 1024: ảnh, tag mức nguy
+ * hại, tên, mô tả và hàng thông tin gộp **một card**; các mục nội dung cách nhau bằng đường liền;
+ * "Các bệnh liên quan" là tiêu đề trên nền trang và mỗi bệnh một thẻ. Dưới 768 nút chính dính đáy
+ * ngay trên dock (DS3-07).
  */
 export function DiseaseDetailContent({
   disease,
@@ -100,41 +103,58 @@ export function DiseaseDetailContent({
   return (
     <div
       className={cn(
-        "grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
+        "grid gap-4 lg:grid-cols-12 lg:items-start",
         // Mobile: chừa chỗ cho nút "Chẩn đoán cây của bạn" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
         !preview && "pb-16 md:pb-0"
       )}
     >
-      {/* Dưới 768: các card nối nhau bằng seam, card đầu có notch (bộ mobile 03, DS2-33). */}
-      <div className="grid min-w-0 gap-4 max-md:gap-(--seam-h) lg:col-span-8 lg:gap-6">
-        <Gallery disease={disease} />
-        <Card className="card-notch">
-          <div className="grid gap-1">
-            <h2 className="m-0 type-h2 font-bold text-fg">{disease.name}</h2>
-            {disease.pathogen && (
-              <p className="m-0 type-body text-fg-subtle">
-                {S.PATHOGEN}: <i>{disease.pathogen}</i>
-              </p>
-            )}
+      <div className="grid min-w-0 gap-4 lg:col-span-8">
+        {/* Dưới 1024 ảnh và phần tên là một card; từ 1024 card này "tan" (`lg:contents`) để hai
+         * khối bên trong thành hai card riêng (vẽ bằng lớp token vì không lồng `Card`). */}
+        <Card className="gap-4 lg:contents">
+          <div className="lg:rounded-xl lg:bg-surface lg:p-3">
+            <Gallery disease={disease} />
           </div>
-          {disease.summary && (
-            <p className="m-0 type-body-lg text-fg">{disease.summary}</p>
-          )}
-          <div className="grid gap-4 lg:hidden">
-            <DiseaseInfo disease={disease} />
-            <DiagnoseButton
-              disease={disease}
-              preview={preview}
-              className={preview ? undefined : "hidden md:flex"}
-            />
+          <div className="grid gap-4 lg:rounded-xl lg:bg-surface lg:p-(--space-card)">
+            <div className="grid gap-2">
+              <SeverityPill
+                severity={disease.severity}
+                className="self-start justify-self-start lg:hidden"
+              />
+              <h2 className="m-0 type-h2 font-extrabold text-fg-strong">
+                {disease.name}
+              </h2>
+              {disease.pathogen && (
+                <p className="m-0 type-body text-fg-subtle">
+                  {S.PATHOGEN}: <i>{disease.pathogen}</i>
+                </p>
+              )}
+            </div>
+            {disease.summary && (
+              <p className="m-0 type-body-lg text-fg">{disease.summary}</p>
+            )}
+            <div className="grid gap-4 border-t border-line-subtlest pt-2 lg:hidden">
+              <DiseaseInfo disease={disease} />
+              <DiagnoseButton
+                disease={disease}
+                preview={preview}
+                className={preview ? undefined : "hidden md:flex"}
+              />
+            </div>
           </div>
         </Card>
         {visibleSections.length > 0 && (
-          // Các mục BR-06 gộp một card, tách bằng khoảng trắng (DS mục 1; Dương chốt 26/11).
-          <Card className="seam-before gap-8">
+          // Các mục BR-06 gộp một card, tách bằng khoảng trắng (DS mục 1; Dương chốt 26/11);
+          // dưới 1024 thêm đường liền giữa các mục (Figma M8).
+          <Card className="gap-6 max-lg:gap-4">
             {visibleSections.map((section) => (
-              <section key={section.title} className="grid gap-4">
-                <h3 className="m-0 type-section text-fg">{section.title}</h3>
+              <section
+                key={section.title}
+                className="grid gap-2 max-lg:border-t max-lg:border-line-subtlest max-lg:pt-4 max-lg:first:border-t-0 max-lg:first:pt-0"
+              >
+                <h3 className="m-0 type-section text-fg-strong">
+                  {section.title}
+                </h3>
                 <p className="m-0 type-body-lg whitespace-pre-line text-fg">
                   {section.text}
                 </p>
@@ -142,24 +162,27 @@ export function DiseaseDetailContent({
             ))}
           </Card>
         )}
+        <p className="m-0 flex items-start gap-2 px-1 type-footnote text-fg-subtlest">
+          <Info aria-hidden className="mt-px size-4 shrink-0 text-icon-subtle" />
+          {T.DISCLAIMER}
+        </p>
         {hasRelated && (
-          <RelatedCard
+          <RelatedList
             items={disease.related}
             inert={preview}
-            className="seam-before lg:hidden"
+            className="lg:hidden"
           />
         )}
-        <p className="m-0 type-footnote text-fg-subtlest">{T.DISCLAIMER}</p>
       </div>
 
       <aside
         ref={asideRef}
         className={cn(
-          "hidden lg:col-span-4 lg:grid lg:gap-6",
-          sticky && "lg:sticky lg:top-[calc(var(--size-topbar)+24px)]"
+          "hidden lg:col-span-4 lg:grid lg:gap-4",
+          sticky && "lg:sticky lg:top-6"
         )}
       >
-        <Card>
+        <Card className="gap-5">
           <DiseaseInfo disease={disease} stacked />
           <DiagnoseButton disease={disease} preview={preview} />
         </Card>
@@ -195,13 +218,15 @@ function DiagnoseButton({
         nativeButton={false}
         render={<Link href={diagnoseHref(disease.crop.id)} />}
       >
+        <Camera aria-hidden />
         {T.DIAGNOSE_YOUR_PLANT}
       </Button>
     </div>
   )
 }
 
-/** Ảnh 16:9 và dải ảnh nhỏ 64 khi có từ 2 ảnh (BR-06, BR-08). */
+/** Ảnh 16:9 bo 20 và dải ảnh nhỏ 64 bo 16 khi có từ 2 ảnh (BR-06, BR-08). Tag mức nguy hại đặt
+ * trên ảnh từ 1024; dưới 1024 tag nằm trên tên bệnh (Figma M8). */
 function Gallery({ disease }: { disease: DiseaseDetail }) {
   const T = useText(LIBRARY_TEXT)
   const [index, setIndex] = React.useState(0)
@@ -213,12 +238,12 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
         src={current?.url ?? null}
         alt={current?.caption ?? disease.name}
         iconSize={56}
-        className="aspect-video max-md:rounded-(--radius-m-card)"
+        className="aspect-video rounded-lg"
       >
         {/* Đặt trên ảnh chỉ tag có nền riêng (DS 5.3). */}
         <SeverityPill
           severity={disease.severity}
-          className="absolute bottom-3 left-3"
+          className="absolute bottom-3 left-3 max-lg:hidden"
         />
       </CoverImage>
       {disease.images.length > 1 && (
@@ -231,7 +256,7 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
               aria-label={image.caption ?? T.IMAGE_LABEL(disease.name, i + 1)}
               onClick={() => setIndex(i)}
               className={cn(
-                "shrink-0 cursor-pointer rounded-md border-2 border-transparent outline-none",
+                "shrink-0 cursor-pointer rounded-[18px] border-2 border-transparent outline-none",
                 "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-brand",
                 "aria-pressed:border-line-selected"
               )}
@@ -240,7 +265,7 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
                 src={image.url}
                 alt=""
                 iconSize={20}
-                className="size-16 rounded-sm"
+                className="size-16 rounded-md"
               />
             </button>
           ))}
@@ -307,6 +332,36 @@ function RelatedCard({
   )
 }
 
+/**
+ * "Các bệnh liên quan" dưới 1024 (Figma M8): tiêu đề L2 trên nền trang, mỗi bệnh một thẻ có mục
+ * `row` bên trong.
+ */
+function RelatedList({
+  items,
+  inert,
+  className,
+}: {
+  items: DiseaseCardData[]
+  inert?: boolean
+  className?: string
+}) {
+  const S = useText(DETAIL_SECTIONS)
+  return (
+    <section inert={inert} className={cn("grid gap-3", className)}>
+      <h3 className="m-0 px-1 type-section text-fg-strong">{S.RELATED}</h3>
+      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2">
+        {items.map((item) => (
+          <li key={item.id} className="min-w-0">
+            <Card className="h-full p-3 md:p-3">
+              <DiseaseCard disease={item} variant="row" className="mx-0" />
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** Khung chờ đúng hình: ảnh, card tên, card nội dung; cột phải card thông tin (DS 7.15). */
 export function DiseaseDetailSkeleton() {
   const T = useText(LIBRARY_TEXT)
@@ -314,10 +369,10 @@ export function DiseaseDetailSkeleton() {
     <div
       role="status"
       aria-live="polite"
-      className="grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
+      className="grid gap-4 lg:grid-cols-12 lg:items-start"
     >
       <span className="sr-only">{T.LOADING}</span>
-      <div className="grid gap-4 lg:col-span-8 lg:gap-6">
+      <div className="grid gap-4 lg:col-span-8">
         <Skeleton className="aspect-video rounded-xl" />
         <Card className="gap-3">
           <Skeleton className="h-10 w-2/3" />

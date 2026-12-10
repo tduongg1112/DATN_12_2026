@@ -6,10 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation"
 import {
   ArrowRight,
   Bell,
+  Camera,
   Droplets,
+  Pencil,
+  Plus,
   SprayCan,
   Sprout,
   Stethoscope,
+  Trash2,
 } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
@@ -18,6 +22,7 @@ import { HealthStatus } from "@/components/ds/health-status"
 import { InfoList, InfoRow } from "@/components/ds/info-row"
 import { PageHeader } from "@/components/ds/page-header"
 import { SeverityPill } from "@/components/ds/severity-pill"
+import { Tag } from "@/components/ds/status-tag"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { NumberedList } from "@/components/diagnosis/result-cards"
@@ -196,7 +201,7 @@ function DetailContent({
           ref={asideRef}
           className={cn(
             "min-w-0 lg:col-span-4 lg:col-start-9 lg:row-start-1",
-            sticky && "lg:sticky lg:top-[calc(var(--size-topbar)+24px)]"
+            sticky && "lg:sticky lg:top-6"
           )}
         >
           <Card>
@@ -207,9 +212,20 @@ function DetailContent({
                 iconSize={48}
                 className="aspect-[4/3] rounded-md"
               />
-              <InfoList>
+              {/* Dưới 768 tình trạng nằm dưới ảnh (M6) thay vì cạnh tên cây ở page header. */}
+              <HealthStatus
+                status={plant.healthStatus}
+                className="justify-self-start md:hidden"
+              />
+              {/* Dưới 768 thông tin chia hai cột, không kẻ dòng (M6). */}
+              <InfoList className="max-md:-mt-2 max-md:grid-cols-2 max-md:gap-x-4 max-md:divide-y-0">
                 {info.map((row) => (
-                  <InfoRow key={row.term} label={row.term} stacked>
+                  <InfoRow
+                    key={row.term}
+                    label={row.term}
+                    stacked
+                    className="max-md:content-start"
+                  >
                     {row.value}
                   </InfoRow>
                 ))}
@@ -225,6 +241,7 @@ function DetailContent({
                 nativeButton={false}
                 render={<Link href={diagnosePlantHref(plant.id)} />}
               >
+                <Camera aria-hidden />
                 {T.DIAGNOSE_AGAIN}
               </Button>
               <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
@@ -258,6 +275,7 @@ function DetailContent({
                   nativeButton={false}
                   render={<Link href={plantEditHref(plant.id)} />}
                 >
+                  <Pencil aria-hidden />
                   {T.EDIT}
                 </Button>
                 <Button
@@ -266,6 +284,7 @@ function DetailContent({
                   className="w-full"
                   onClick={() => setSheet("delete")}
                 >
+                  <Trash2 aria-hidden />
                   {T.DELETE}
                 </Button>
               </div>
@@ -276,10 +295,12 @@ function DetailContent({
         <div className="grid min-w-0 gap-4 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:gap-6">
           {disease && (
             <Card>
-              {/* Dưới 640: link "Xem chi tiết bệnh" không đủ chỗ thì xuống dòng, không bóp tiêu đề
-               * thành 3 dòng (đợt mobile, docs/mobile_app_plan.md). */}
-              <CardHeader className="max-sm:flex-wrap">
-                <CardHeading>
+              {/* Dưới 768 (M6): link "Xem chi tiết bệnh" nhỏ (cao 32, chữ 13, không mũi tên; vùng
+               * chạm vẫn 44 nhờ lớp `after` của Button) để cùng hàng với tiêu đề. Dưới 640 vẫn
+               * không đủ chỗ (bản tiếng Anh ở 360) thì link xuống dòng, không bóp tiêu đề. */}
+              <CardHeader className="max-md:items-center max-sm:flex-wrap">
+                {/* Tiêu đề không co (không bẻ hai dòng); thiếu chỗ thì link xuống dòng. */}
+                <CardHeading className="max-sm:min-w-fit">
                   <CardTitle level="section">{T.CURRENT_DISEASE}</CardTitle>
                 </CardHeading>
                 {disease.detailAvailable && (
@@ -288,25 +309,29 @@ function DetailContent({
                       variant="link"
                       nativeButton={false}
                       render={<Link href={diseaseDetailHref(disease.id)} />}
+                      className="max-md:h-8 max-md:type-footnote max-md:font-semibold"
                     >
                       {T.VIEW_DISEASE}
-                      <ArrowRight className="size-4" aria-hidden />
+                      <ArrowRight className="size-4 max-md:hidden" aria-hidden />
                     </Button>
                   </CardAction>
                 )}
               </CardHeader>
               {/* Tag mức độ nguy hại cùng dòng với tên bệnh (Dương yêu cầu 01/12); tên dài thì tag
-               * xuống dòng dưới tên. */}
+               * xuống dòng dưới tên. v3 (U6): tên bệnh là tên kết quả `type-h2 font-bold` từ 768. */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h3 className="m-0 min-w-0 type-subsection [overflow-wrap:anywhere] text-fg">
+                <h3 className="m-0 min-w-0 type-section font-bold [overflow-wrap:anywhere] text-fg md:type-h2 md:font-bold">
                   {disease.name}
                 </h3>
                 <SeverityPill severity={disease.severity} />
               </div>
               {treatment.length > 0 && (
-                <section className="grid gap-2">
-                  <h3 className="m-0 type-subsection text-fg">{T.TREATMENT}</h3>
-                  <NumberedList items={treatment} />
+                // Dưới 768 có đường chia trên "Hướng xử lý" (M6); từ 768 các bước là khối chìm (U6).
+                <section className="grid gap-3 max-md:border-t max-md:border-line-subtlest max-md:pt-4">
+                  <h4 className="m-0 type-body font-semibold text-fg-subtle">
+                    {T.TREATMENT}
+                  </h4>
+                  <NumberedList items={treatment} boxed />
                 </section>
               )}
             </Card>
@@ -315,17 +340,18 @@ function DetailContent({
             <RemindersCard reminders={plant.reminders} />
           )}
           <Card>
-            <CardHeader>
-              <CardHeading>
+            <CardHeader className="max-sm:flex-wrap">
+              <CardHeading className="max-sm:min-w-fit">
                 <CardTitle level="section">{T.TIMELINE}</CardTitle>
               </CardHeading>
               <CardAction>
                 <Button
-                  variant="secondary-gray"
+                  variant="tertiary-gray"
                   size="sm"
                   className={BUTTON_TOUCH_CLASS}
                   onClick={() => setSheet("note")}
                 >
+                  <Plus aria-hidden />
                   {T.ADD_NOTE}
                 </Button>
               </CardAction>
@@ -343,6 +369,7 @@ function DetailContent({
           nativeButton={false}
           render={<Link href={diagnosePlantHref(plant.id)} />}
         >
+          <Camera aria-hidden />
           {T.DIAGNOSE_AGAIN}
         </Button>
       </div>
@@ -396,8 +423,8 @@ const REMINDER_ICONS = {
 
 /**
  * Page header của S3: nút quay lại (về trang trước trong app; mở thẳng thì về `/plants`),
- * tiêu đề là tên cây kèm tình trạng (DS 8). Không có nút (DS 6.5 bản 2.1, DS2-24): nút nằm
- * trong card thông tin ở cột phải.
+ * tiêu đề là tên cây kèm tình trạng (DS 8; dưới 768 tình trạng chuyển vào card thông tin, M6).
+ * Không có nút (DS3-07): nút nằm trong card thông tin ở cột phải.
  */
 export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
   return (
@@ -406,7 +433,10 @@ export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
         plant ? (
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             {plant.name}
-            <HealthStatus status={plant.healthStatus} />
+            <HealthStatus
+              status={plant.healthStatus}
+              className="max-md:hidden"
+            />
           </span>
         ) : undefined
       }
@@ -418,8 +448,8 @@ export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
 
 /**
  * Card "Lịch nhắc" (OQ-49): nhắc đang bật, chỉ xem, gồm cả lịch nhắc mặc định "Kiểm tra lại"
- * (BR-20). Mỗi hàng là icon trong ô tròn 40, tiêu đề L3, dòng meta "Lần tới" (nhắc lặp thêm
- * "mỗi {n} ngày") và ghi chú người dùng nhập (OQ-83) nếu có.
+ * (BR-20). Mỗi hàng là icon trong ô tròn 40, tiêu đề L3, dòng meta "Lần tới" và ghi chú người
+ * dùng nhập (OQ-83) nếu có; nhắc lặp có tag "mỗi {n} ngày" ở cuối hàng (v3, U6, M6).
  */
 function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
   const T = useText(PLANTS_TEXT)
@@ -433,15 +463,10 @@ function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
             className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
           >
             <IconTile icon={REMINDER_ICONS[r.type]} />
-            <span className="grid min-w-0 gap-0.5">
+            <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="type-subsection text-fg">{r.title}</span>
               <span className="type-body text-fg-subtlest">
-                {[
-                  T.NEXT_AT(formatDiagnosisTime(r.nextRemindAt)),
-                  r.repeatDays ? T.EVERY(r.repeatDays) : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {T.NEXT_AT(formatDiagnosisTime(r.nextRemindAt))}
               </span>
               {r.note && (
                 <span className="type-body [overflow-wrap:anywhere] whitespace-pre-line text-fg-subtle">
@@ -449,6 +474,9 @@ function RemindersCard({ reminders }: { reminders: ReminderView[] }) {
                 </span>
               )}
             </span>
+            {r.repeatDays ? (
+              <Tag className="shrink-0 self-start">{T.EVERY(r.repeatDays)}</Tag>
+            ) : null}
           </li>
         ))}
       </ul>

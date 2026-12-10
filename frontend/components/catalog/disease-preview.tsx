@@ -88,9 +88,12 @@ export function DiseasePreview({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Popup className="fixed inset-0 z-[var(--z-modal)] overflow-y-auto bg-canvas outline-none">
-          {/* Thanh trên như thanh trên vùng nội dung bản 2.1 (DS 6.5): cao 64, nền `surface`, viền dưới. */}
+          {/*
+           * Thanh trên như thanh trên vùng nội dung bản 2.1 (DS 6.5): cao 64, nền `surface`, viền
+           * dưới. Ghi thẳng `h-16`: token `--size-topbar` đã về 0 ở v3 (DS3-05).
+           */}
           <div className="sticky top-0 z-10 border-b border-line-subtlest bg-surface">
-            <div className="mx-auto flex h-(--size-topbar) w-full max-w-(--size-container) items-center gap-3 px-4 md:px-6 lg:px-8">
+            <div className="mx-auto flex h-16 w-full max-w-(--size-container) items-center gap-3 px-4 md:px-6 lg:px-8">
               <IconButton
                 label={T.CLOSE_PREVIEW}
                 variant="tertiary-gray"

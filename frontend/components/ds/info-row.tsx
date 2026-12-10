@@ -3,9 +3,9 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * Info row (DS 7.9 bản 2.1): cặp nhãn – giá trị trong màn chi tiết. Cao tối thiểu 44, các dòng
- * chia nhau bằng đường `border-line-subtlest`. Nhãn `type-body text-fg-subtlest` rộng 150
- * (mobile hoặc `stacked`: nhãn nằm trên giá trị), giá trị `type-body font-medium text-fg`.
+ * Info row (DS 7.9 bản 2.1, v3): cặp nhãn – giá trị trong màn chi tiết. Cao tối thiểu 44, các dòng
+ * chia nhau bằng đường `border-line-subtlest`. Nhãn `type-body text-fg-subtlest` rộng 150; dưới
+ * 768 nhãn trái, giá trị phải; `stacked`: nhãn nằm trên giá trị. Giá trị `type-body font-medium`.
  * `metric`: số liệu dạng info row (vd "Chất lượng mô hình" ở dashboard): nhãn trái co giãn,
  * số phải `font-bold tabular-nums`, ở mọi bề rộng.
  */
@@ -23,6 +23,7 @@ export function InfoRow({
   children,
   stacked = false,
   metric = false,
+  spread = false,
   className,
 }: {
   label: React.ReactNode
@@ -34,6 +35,11 @@ export function InfoRow({
   stacked?: boolean
   /** Số liệu: nhãn trái, số phải `font-bold` (DS 7.9 bản 2.1). Thêm ở R2e `dashboard`. */
   metric?: boolean
+  /**
+   * Nhãn trái, giá trị phải ở mọi bề rộng (kiểu dưới 768 của bản thường). Dùng trong cột hẹp
+   * của hộp thoại, vd "Ảnh đã gửi chẩn đoán" (v3, Figma D8b). Thêm ở V2 `dashboard`.
+   */
+  spread?: boolean
   className?: string
 }) {
   if (metric) {
@@ -52,17 +58,36 @@ export function InfoRow({
       </div>
     )
   }
+  if (stacked) {
+    return (
+      <div
+        className={cn("grid min-h-11 content-center gap-0.5 py-2.5", className)}
+      >
+        <dt className="type-body text-fg-subtlest">{label}</dt>
+        <dd className="m-0 min-w-0 type-body font-medium break-words text-fg">
+          {children}
+        </dd>
+      </div>
+    )
+  }
+  // Dưới 768 (v3, Figma M6, M8): nhãn trái, giá trị phải (tối đa 60% hàng, căn phải); từ 768 nhãn
+  // rộng 150 rồi tới giá trị. `spread`: giữ kiểu nhãn trái, giá trị phải ở mọi bề rộng.
   return (
     <div
       className={cn(
-        "grid min-h-11 content-center gap-0.5 py-2.5",
-        !stacked &&
-          "md:grid-cols-[150px_minmax(0,1fr)] md:items-baseline md:gap-4",
+        "flex min-h-11 items-center justify-between gap-4 py-2.5",
+        !spread &&
+          "md:grid md:grid-cols-[150px_minmax(0,1fr)] md:items-baseline",
         className
       )}
     >
-      <dt className="type-body text-fg-subtlest">{label}</dt>
-      <dd className="m-0 min-w-0 type-body font-medium break-words text-fg">
+      <dt className="min-w-0 type-body text-fg-subtlest">{label}</dt>
+      <dd
+        className={cn(
+          "m-0 flex max-w-[60%] min-w-0 justify-end text-right type-body font-medium break-words text-fg",
+          !spread && "md:max-w-none md:justify-start md:text-left"
+        )}
+      >
         {children}
       </dd>
     </div>

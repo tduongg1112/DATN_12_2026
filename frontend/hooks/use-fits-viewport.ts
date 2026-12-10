@@ -4,8 +4,8 @@ import * as React from "react"
 
 import { useElementSize } from "./use-element-size"
 
-/** Thanh trên 64 + cách 24 ở trên + chừa 24 ở dưới (DS 6.5 bản 2.1). */
-const DEFAULT_CHROME = 64 + 24 + 24
+/** Cách 24 ở trên (`top-6`) + chừa 24 ở dưới; v3 không còn thanh trên vùng nội dung (DS3-05). */
+const DEFAULT_CHROME = 24 + 24
 
 function subscribeResize(onChange: () => void) {
   window.addEventListener("resize", onChange)

@@ -192,24 +192,15 @@ export function AdminPageShell({
 }
 
 /**
- * Khuôn "Xác thực" (DS 6.6, mục 8; bản v3): nền `canvas`, card trắng 440 giữa màn, bo 28, không
- * viền, không bóng, padding 36 (dưới 768: 24). Logo, tiêu đề và nội dung do từng màn vẽ trong
- * card (design_system/screens/auth.md).
- * Nút đổi ngôn ngữ ở góc trên phải màn, ngoài card, cách mép 16 (< 768) hoặc 24 (≥ 768) cộng
- * safe-area (DS 7.20, design_system/screens/i18n.md T3). Nút nằm trên một hàng riêng để không
- * đè lên card khi màn thấp; card căn giữa phần còn lại.
+ * Nền của khuôn "Xác thực" (DS 6.6, mục 8; bản v3): nền `canvas`, lề 16 (< 768) hoặc 24 (≥ 768)
+ * cộng safe-area. Hàng trên (nút đổi ngôn ngữ, DS 7.20, design_system/screens/i18n.md T3), card
+ * form và ô ảnh do `AuthScreen` (`components/auth/auth-card.tsx`) vẽ, vì nút quay lại và dải ảnh
+ * khác nhau giữa đăng nhập và đăng ký (Figma A1, A2, M9, M10).
  */
 export function FormShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col bg-canvas px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:px-6 md:pt-[calc(24px+env(safe-area-inset-top,0px))]">
-      <div data-on="canvas" className="flex justify-end">
-        <LanguageToggle />
-      </div>
-      <div className="flex flex-1 items-center justify-center pt-4">
-        <div className="w-full max-w-110 rounded-2xl border border-line-card bg-surface p-6 shadow-card md:p-9">
-          {children}
-        </div>
-      </div>
+      {children}
     </main>
   )
 }

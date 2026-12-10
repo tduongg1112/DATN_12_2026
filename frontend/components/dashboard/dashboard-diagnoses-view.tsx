@@ -198,7 +198,7 @@ export function DashboardDiagnosesView() {
   let content: React.ReactNode
   if (list.error) {
     content = (
-      <div className="p-4 md:p-6">
+      <div className="p-(--space-card)">
         <ErrorState message={list.error.message} onRetry={list.reload} />
       </div>
     )
@@ -240,7 +240,7 @@ export function DashboardDiagnosesView() {
           ))}
         </ul>
         {data.total > data.pageSize && (
-          <div className="border-t border-line-subtlest px-4 py-3 md:px-6">
+          <div className="border-t border-line-subtlest px-(--space-card) py-3">
             <Pagination
               page={data.page}
               pageSize={data.pageSize}
@@ -349,8 +349,9 @@ const ROW_FOCUS =
   "has-[button:focus-visible]:bg-item-hover has-[button:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
 
 /**
- * Một lượt ở bảng (từ 768; DS 7.10 bản 2.1): dòng có ảnh cao 72, ảnh 48 bo 8; tiêu đề
- * `type-title` + loại cây meta 14; dạng kết quả, thời gian, độ tin cậy `type-title font-bold`.
+ * Một lượt ở bảng (từ 768; DS 7.10 bản 2.1, v3 Figma D8): dòng có ảnh cao 72, ảnh 48; tiêu đề
+ * `type-body font-semibold` + loại cây meta 14; dạng kết quả; thời gian và độ tin cậy Geist
+ * Mono (độ tin cậy `font-bold`).
  */
 function DiagnosisRow({ item, onOpen }: RowProps) {
   const COL = useText(COLUMNS).byKey
@@ -367,7 +368,7 @@ function DiagnosisRow({ item, onOpen }: RowProps) {
             <Title
               item={item}
               onOpen={onOpen}
-              className="truncate type-title text-fg"
+              className="truncate type-body font-semibold text-fg"
             />
             <span className="truncate type-body text-fg-subtlest">
               {item.crop.name}
@@ -379,12 +380,12 @@ function DiagnosisRow({ item, onOpen }: RowProps) {
       <TableCell align={COL.resultType.align} className="whitespace-nowrap">
         <ResultStatus resultType={item.resultType} />
       </TableCell>
-      <TableCell align={COL.time.align} className="whitespace-nowrap">
+      <TableCell align={COL.time.align} className="type-num whitespace-nowrap">
         {formatDiagnosisTime(item.createdAt)}
       </TableCell>
       <TableCell
         align={COL.confidence.align}
-        className="type-title font-bold whitespace-nowrap tabular-nums"
+        className="type-num font-bold whitespace-nowrap"
       >
         {formatPercent(item.probability)}
       </TableCell>
@@ -397,7 +398,7 @@ function DiagnosisListItem({ item, onOpen }: RowProps) {
   return (
     <li
       className={cn(
-        "relative flex gap-3 px-4 py-3",
+        "relative flex gap-3 px-(--space-card) py-3",
         !item.deleted && "hover:bg-item-hover",
         ROW_FOCUS
       )}
@@ -408,9 +409,9 @@ function DiagnosisListItem({ item, onOpen }: RowProps) {
           <Title
             item={item}
             onOpen={onOpen}
-            className="min-w-0 flex-1 truncate type-title text-fg"
+            className="min-w-0 flex-1 truncate type-body font-semibold text-fg"
           />
-          <span className="shrink-0 type-title font-bold text-fg tabular-nums">
+          <span className="shrink-0 type-body type-num font-bold text-fg">
             {formatPercent(item.probability)}
           </span>
         </div>
@@ -426,7 +427,10 @@ function DiagnosisListItem({ item, onOpen }: RowProps) {
   )
 }
 
-/** Ảnh đã gửi chẩn đoán (modal nội dung 880, DS 7.11; dưới 768 là sheet). */
+/**
+ * Ảnh đã gửi chẩn đoán (modal nội dung 880, DS 7.11; dưới 768 là sheet). v3 (Figma D8b): ảnh
+ * vuông bo 20 bên trái; thông tin bên phải nhãn trái, giá trị phải; độ tin cậy, thời gian mono.
+ */
 function ImageDialog({
   item,
   onClose,
@@ -453,14 +457,14 @@ function ImageDialog({
               src={current.imageUrl}
               alt={itemTitle(current, D)}
               iconSize={48}
-              className="aspect-square w-full rounded-xl"
+              className="aspect-square w-full rounded-lg"
             />
-            <InfoList>
-              <InfoRow label={T.COL_RESULT} stacked>
-                <span className="font-medium">{itemTitle(current, D)}</span>
+            <InfoList className="content-start">
+              <InfoRow label={T.COL_RESULT} spread>
+                {itemTitle(current, D)}
               </InfoRow>
-              <InfoRow label={T.COL_RESULT_TYPE} stacked>
-                <div className="grid justify-items-start gap-1">
+              <InfoRow label={T.COL_RESULT_TYPE} spread>
+                <div className="grid justify-items-end gap-1">
                   <ResultStatus resultType={current.resultType} />
                   {predicted(current, T, D) && (
                     <span className="type-body text-fg-subtle">
@@ -469,16 +473,18 @@ function ImageDialog({
                   )}
                 </div>
               </InfoRow>
-              <InfoRow label={T.COL_CONFIDENCE} stacked>
-                <span className="font-medium tabular-nums">
+              <InfoRow label={T.COL_CONFIDENCE} spread>
+                <span className="type-num font-bold">
                   {formatPercent(current.probability)}
                 </span>
               </InfoRow>
-              <InfoRow label={T.CROP} stacked>
+              <InfoRow label={T.CROP} spread>
                 {current.crop.name}
               </InfoRow>
-              <InfoRow label={T.COL_TIME} stacked>
-                {formatDiagnosisTime(current.createdAt)}
+              <InfoRow label={T.COL_TIME} spread>
+                <span className="type-num font-normal">
+                  {formatDiagnosisTime(current.createdAt)}
+                </span>
               </InfoRow>
             </InfoList>
           </div>
@@ -499,7 +505,7 @@ export function RowsSkeleton() {
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className="flex h-20 items-center gap-3 border-t border-line-subtlest px-4 first:border-t-0 md:h-18 md:first:border-t"
+            className="flex h-20 items-center gap-3 border-t border-line-subtlest px-(--space-card) first:border-t-0 md:h-18 md:first:border-t"
           >
             <Skeleton className="size-14 rounded-md md:size-12" />
             <div className="grid flex-1 gap-1.5">

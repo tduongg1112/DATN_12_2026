@@ -44,7 +44,7 @@
   --bg-brand-subtle:var(--olive-100); --bg-brand-subtle-hover:var(--olive-200); --bg-brand-subtle-pressed:var(--olive-300);
   --bg-brand-subtlest:var(--olive-50); --bg-highlight:var(--olive-400);
   --bg-accent-bold:var(--olive-400); --bg-accent-bold-hover:var(--olive-300); --bg-accent-bold-pressed:var(--olive-500); /* v3 */
-  --bg-chip-selected:var(--olive-400); --bg-chip-selected-hover:var(--olive-300);
+  --bg-chip-selected:var(--stone-850); --bg-chip-selected-hover:var(--stone-700);
   --bg-neutral:var(--stone-100); --bg-neutral-hover:var(--stone-200); --bg-neutral-pressed:var(--stone-250);
   --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:var(--stone-100); --bg-neutral-subtle-pressed:var(--stone-200);
   --bg-danger-bold:var(--crimson-600); --bg-danger-bold-hover:var(--crimson-500); --bg-danger-bold-pressed:var(--crimson-700);
@@ -64,7 +64,7 @@
   --border-brand:var(--olive-700); --border-brand-hover:var(--olive-800); --border-focus:var(--olive-600);
   --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--stone-200);
   --border-card:transparent; /* v3: card không viền (DS3-04); khu quản trị ghi đè bên dưới */
-  --border-chip-selected:var(--olive-400);
+  --border-chip-selected:var(--stone-850); --border-highlight:var(--olive-400);
 
   --overlay-backdrop:rgb(28 28 26 / 0.5);
   --focus-brand:0 0 0 4px var(--olive-200); --focus-danger:0 0 0 4px var(--crimson-100);

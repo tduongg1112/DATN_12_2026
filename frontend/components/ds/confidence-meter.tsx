@@ -10,11 +10,15 @@ import { cn } from "@/lib/utils"
  *   thanh ở dưới.
  * - `sm` (trong danh sách): chỉ có thanh, số `type-body font-medium` bên phải thanh; `label`
  *   chỉ dành cho trình đọc màn hình.
+ * - `tone="inverse"` (card kết quả nền tối v3, DS3-08, Figma U3): không có hộp; số
+ *   `type-h2 font-bold type-num` màu nhấn `accent-bold` bên trái, nhãn `text-fg-inverse-subtle`
+ *   trên thanh bên phải; rãnh `surface-inverse-hover`, phần đầy `accent-bold` (không sọc).
  */
 export function ConfidenceMeter({
   value,
   label,
   size = "lg",
+  tone = "default",
   className,
 }: {
   /** Xác suất 0–1. */
@@ -22,8 +26,11 @@ export function ConfidenceMeter({
   /** Nhãn, vd "Độ tin cậy". */
   label: string
   size?: "lg" | "sm"
+  /** `inverse`: đặt trên nền tối (`bg-surface-inverse`), chỉ cỡ `lg`. */
+  tone?: "default" | "inverse"
   className?: string
 }) {
+  const inverse = tone === "inverse"
   // `1e-6` bù sai số dấu phẩy động (0,29 × 100 = 28,999…), như `formatPercent`.
   const percent = Math.floor(Math.min(1, Math.max(0, value)) * 100 + 1e-6)
   const bar = (
@@ -34,10 +41,16 @@ export function ConfidenceMeter({
       aria-valuemax={100}
       aria-valuenow={percent}
       aria-valuetext={`${percent}%`}
-      className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral"
+      className={cn(
+        "relative h-2 min-w-0 flex-1 overflow-hidden rounded-full",
+        inverse ? "bg-surface-inverse-hover" : "bg-neutral"
+      )}
     >
       <span
-        className="absolute inset-y-0 left-0 rounded-full bg-stripe-brand"
+        className={cn(
+          "absolute inset-y-0 left-0 rounded-full",
+          inverse ? "bg-accent-bold" : "bg-stripe-brand"
+        )}
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -53,6 +66,25 @@ export function ConfidenceMeter({
         >
           {percent}%
         </span>
+      </div>
+    )
+  }
+
+  if (inverse) {
+    return (
+      <div className={cn("flex items-center gap-5", className)}>
+        <span
+          aria-hidden
+          className="shrink-0 type-h2 font-bold text-accent-bold type-num"
+        >
+          {percent}%
+        </span>
+        <div className="grid min-w-0 flex-1 gap-2">
+          <span aria-hidden className="type-body text-fg-inverse-subtle">
+            {label}
+          </span>
+          {bar}
+        </div>
       </div>
     )
   }

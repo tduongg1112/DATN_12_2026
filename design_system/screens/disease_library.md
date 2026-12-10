@@ -2,6 +2,7 @@
 
 > **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), chờ Dương duyệt.** Danh sách màn, câu chữ và hành vi không đổi.
 > **v2.1 (30/11, DS2-21 → DS2-29; trang chủ chốt hướng A ngày 1/12):** S1 đổi thành trang giới thiệu (thêm nội dung, specs US-05, BR-12, BR-13, BR-15); S2, S3 chỉ đổi cách trình bày (khối "Cập nhật v2.1" ở đầu mỗi màn). Bố cục mô tả bên dưới các khối đó vẫn là v2 cho tới khi phiên R2c làm xong.
+> **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma U1, U7, U8, M1, M7, M8):** bố cục đổi theo mục "Cập nhật v3" ở cuối file; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu và hành vi không đổi.
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/disease_library.md`. Nguồn nghiệp vụ: `docs/disease_library/specs_disease_library.md`. API: `docs/disease_library/api_disease_library.md`.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 22/11 (OQ-37, OQ-38). Chữ không đánh dấu lấy từ specs hoặc `data_model.md`.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
@@ -178,3 +179,19 @@ Kết quả chẩn đoán, lịch sử ── "Xem chi tiết bệnh" ──► 
 3. **Mục nội dung S3:** gộp vào một card, tách mục bằng khoảng trắng.
 4. **Thẻ ở S2 trên mobile:** thẻ có ảnh 16:9, lưới 1 cột (DS 8).
 5. **`specs_disease_library.md` mục 5** còn tả khuôn "Trung tâm (nền sage)" theo design/06 cũ. Bố cục theo DS (DS2-09); specs giữ nguyên.
+
+## Cập nhật v3 (10/12, thắng các mô tả bố cục ở trên)
+
+**S1 Trang chủ** (Figma U1, M1; `components/library/home-view.tsx`):
+- Không có tiêu đề trang "Trang chủ" (Figma U1 có): `h1` của trang là câu chính của hero; hàng trên chỉ có nút đổi ngôn ngữ và chuông.
+- **Hero:** từ 1024 là card chữ (padding 40) + ảnh thành **khối riêng** bo 28 cao bằng card (tỉ lệ cột ~1.85 : 1). Dòng số liệu từ 768 là các viên nền chìm cao 36. Dưới 1024 ảnh nằm trong card, dưới số liệu, bo 20.
+- **Cách hoạt động:** từ 768 là 3 card, ô số 52 (bước 1 nền `bg-highlight`, bước 2–3 nền chìm). Dưới 768 là **một card** chứa tiêu đề và danh sách 3 bước, ô số 28. Bỏ seam và notch.
+- **Bệnh cây hay gặp** (vẫn 4 bệnh đầu của L2): từ 1024 là thẻ lớn cho bệnh đầu tiên (ảnh bo 20 có tag "Đang phổ biến", tag mức nguy hại, tên `type-h3 font-bold`, loại cây, mô tả 2 dòng) + một card liệt kê 3 bệnh còn lại (ảnh 88, tên + tag mức nguy hại, loại cây + "Đang phổ biến", mô tả 1 dòng, mũi tên trang trí). Dưới 1024 mỗi bệnh một thẻ ngang (ảnh 76, tên, loại cây, hàng tag), từ 768 hai cột. Loại cây luôn hiện (BR-02) dù Figma U1 không vẽ ở thẻ lớn.
+
+**S2 Bệnh cây hay gặp** (Figma U7, M7): giữ lưới thẻ `tile`. Chip đang chọn nền tối (DS 0.1). Dưới 768 ảnh tỉ lệ 9 : 4, tag "Đang phổ biến" xuống hàng tag cuối thẻ thay vì đặt trên ảnh. Hàng tìm kiếm và chip nằm trên nền trang (`data-on="canvas"`).
+
+**S3 Chi tiết bệnh** (Figma U8, M8):
+- Từ 1024: lưới 8 + 4, các card cách nhau 16. Ảnh nằm trong card trắng (padding 12, ảnh bo 20, ảnh nhỏ 64 bo 16, tag mức nguy hại trên ảnh). Tên `type-h2 font-extrabold`. Các mục nội dung cách nhau 24, tiêu đề cách đoạn 8. Lưu ý "chỉ mang tính tham khảo" có icon `Info`. Nút "Chẩn đoán cây của bạn" có icon `Camera`.
+- Dưới 1024: ảnh, tag mức nguy hại, tên, tác nhân, mô tả và hàng thông tin gộp **một card**; hàng thông tin nhãn trái, giá trị phải (dưới 768). Các mục nội dung cách nhau bằng đường liền. "Các bệnh liên quan" là tiêu đề trên nền trang, mỗi bệnh một thẻ (từ 768 hai cột). Dưới 768 nút chính vẫn dính đáy trên dock (DS3-07; Figma M8 vẽ nút nằm trong trang).
+- Ảnh chụp: `docs/ui_v3/disease_library/`.
+

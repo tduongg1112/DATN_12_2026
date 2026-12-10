@@ -1,6 +1,6 @@
 # Design — Xác thực tài khoản (`auth`)
 
-> **Trạng thái:** REVIEWED (build-first 21/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), chờ Dương duyệt.** Danh sách màn, câu chữ và hành vi không đổi.
+> **Trạng thái:** REVIEWED (build-first 21/11, review lại ở giai đoạn test). **Bố cục cập nhật theo design system web v2 ngày 26/11 (U2), rồi theo v3 "Mầm" ngày 10/12 (V2 của `docs/ui_v3_migration.md`; khung Figma A1, A2, U10, M9, M10, M12).** Danh sách màn, câu chữ và hành vi không đổi.
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/auth.md`. Nguồn nghiệp vụ: `docs/auth/specs_auth.md`; API: `docs/auth/api_auth.md`.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 21/11 (`open_questions.md` OQ-31 → OQ-35).
 
@@ -17,8 +17,9 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 
 | Thành phần | Nơi | Dùng cho |
 |---|---|---|
-| `FormShell` | `layout/page-shells.tsx` | Khuôn Xác thực của S1, S2 |
-| `Logo` | `ds/logo.tsx` | Đầu card S1, S2 (DS 8) |
+| `FormShell` | `layout/page-shells.tsx` | Nền của khuôn Xác thực (S1, S2) |
+| `AuthScreen` | `auth/auth-card.tsx` | Hàng trên, card form và ô ảnh của S1, S2 (v3) |
+| `Logo` | `ds/logo.tsx` | Đầu card S1, S2 từ 1024; hàng trên dưới 1024 (DS 8) |
 | `TextField`, `PasswordField`, `FormError` | `ds/field.tsx` (vẽ bằng `ui/field`, `ui/input`, `ds/alert`) | Mọi ô nhập; nút `Eye`/`EyeOff` có `aria-label` "Hiện mật khẩu" / "Ẩn mật khẩu" ✎ và tooltip |
 | `Button` | `ui/button.tsx` | Kiểu theo DS 7.1, xem từng màn |
 | `IconButton` | `ds/icon-button.tsx` | Nút quay lại S2 (có tooltip) |
@@ -34,15 +35,17 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 ## S1. Đăng nhập
 
 - **Mục đích:** cổng vào bắt buộc. Mọi đường dẫn khi chưa đăng nhập đều chuyển về đây, nhớ trang định vào bằng `?next=` (BR-01).
-- **Bố cục desktop (khuôn Xác thực, DS 6.6 và mục 8):** nền `canvas`; một card trắng rộng 440 giữa màn, viền `border-line-subtlest`, bo 16, padding 32. Trong card, từ trên xuống (khoảng cách 24 giữa các khối, 20 giữa các ô):
-  1. `Logo` (ô 40 + tên sản phẩm)
-  2. Tiêu đề "Đăng nhập" `type-h3` (DS2-17)
-  3. Theo thứ tự (DS2-17: nút Google trước, form sau, như BR-02 và C4 UC01 bước 2):
+- **Bố cục từ 1024 (khuôn Xác thực v3, Figma A1):** nền `canvas`; nút đổi ngôn ngữ ở góc trên phải; giữa màn là **hai card cao bằng nhau, mỗi card rộng 460, cách nhau 16**:
+  - **Card form** trắng, bo 28, không viền, padding 40. Từ trên xuống:
+  1. `Logo` (ô 40 bo 10 + tên sản phẩm), cách tiêu đề 24
+  2. Tiêu đề "Đăng nhập" `type-page-title` (h1), cách khối dưới 20
+  3. Theo thứ tự, các khối cách nhau 20 (DS2-17: nút Google trước, form sau, như BR-02 và C4 UC01 bước 2):
      - Nút "Tiếp tục với Google" (BR-02)
      - Đường chia có chữ "hoặc" ✎ ở giữa: hai vạch liền 1px `border-line-subtlest` (DS 12: không dùng nét đứt), chữ `type-footnote text-fg-subtlest`
      - Form: ô Email, ô Mật khẩu (có nút mắt), vùng lỗi chung, nút "Đăng nhập"
-  4. Dòng "Chưa có tài khoản?" ✎ `type-body text-fg-subtle` + liên kết "Tạo tài khoản" (BR-02) `text-fg-brand font-medium`, hover `text-fg-brand-hover`, tới `/register` (giữ `?next=`)
-- **Bố cục mobile (< 768):** card rộng hết, cách mép 16, padding 24, các khối giữ thứ tự như desktop. Ô nhập dùng chữ 16px (DS 3.3).
+  4. Dòng "Chưa có tài khoản?" ✎ `type-body text-fg-subtle` + liên kết "Tạo tài khoản" (BR-02) `text-fg-brand font-semibold` gạch chân, hover `text-fg-brand-hover`, tới `/register` (giữ `?next=`)
+  - **Ô ảnh** bo 28: ảnh ruộng lúa của trang chủ, lớp tối dần từ đáy; góc dưới trái là tag nổi bật và câu chính của hero trang chủ (`HOME_TEXT.HERO_TAG`, `HERO_TITLE`; dùng lại câu đã duyệt, không thêm câu mới), chữ trắng `type-page-title font-extrabold`. Câu này là đoạn văn, không phải tiêu đề.
+- **Bố cục dưới 1024 (Figma M9):** một cột rộng tối đa 460 giữa màn. Hàng trên: `Logo` bên trái, nút đổi ngôn ngữ bên phải. Dưới đó là dải ảnh cao 168 (cùng ảnh, tag, câu chính cỡ `type-section`), cách card form 12. Card form padding 20 (từ 768: 32), không có logo, bắt đầu bằng tiêu đề. Ô nhập dùng chữ 16px (DS 3.3).
 - **Thành phần:**
   - Ô nhập cỡ L (cao 40, `size="lg"`), nhãn trên ô (DS 7.2).
   - "Đăng nhập": Primary L rộng hết (nút Primary duy nhất của màn).
@@ -76,12 +79,13 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 ## S2. Tạo tài khoản
 
 - **Mục đích:** đăng ký bằng email (BR-05). Không có nút Google trên màn này (C4 4b chỉ có 4 trường).
-- **Bố cục (khuôn Xác thực, như S1):** trong card, từ trên xuống:
-  1. Nút quay lại: icon button M Tertiary Gray `ArrowLeft` (DS 6.5), `aria-label` và tooltip "Quay lại", về `/login` (giữ `?next=`). Luôn có nút quay lại vì app đóng gói không có nút Back của trình duyệt.
-  2. `Logo`
-  3. Tiêu đề "Tạo tài khoản" `type-h3` (DS2-17)
+- **Bố cục (khuôn Xác thực v3 như S1, Figma A2, M10):** từ 1024 vẫn hai card (form + ô ảnh). Trong card form, từ trên xuống:
+  1. Nút quay lại: icon button Secondary Gray `ArrowLeft` (DS 6.5), `aria-label` và tooltip "Quay lại", về `/login` (giữ `?next=`). Luôn có nút quay lại vì app đóng gói không có nút Back của trình duyệt. Dưới 1024 nút này nằm ở hàng trên, trước `Logo` (nền trắng vì đặt trên nền trang).
+  2. `Logo` (dưới 1024: ở hàng trên)
+  3. Tiêu đề "Tạo tài khoản" `type-page-title`
   4. Form (các ô cách nhau 20): Họ tên, Email, Mật khẩu (dòng gợi ý `type-footnote text-fg-subtlest` dưới ô "Ít nhất 8 ký tự, gồm cả chữ và số" theo BR-05), Xác nhận mật khẩu, nút "Đăng ký" (C4 5b)
   5. Dòng "Đã có tài khoản?" ✎ + liên kết "Đăng nhập" tới `/login`, cùng kiểu với S1
+- **Dưới 1024:** không có dải ảnh (Figma M10); card form bắt đầu bằng tiêu đề.
 - **Thành phần:** ô nhập cỡ L; "Đăng ký" là Primary L rộng hết (nút Primary duy nhất).
 - **Trường nhập:**
 
@@ -107,13 +111,13 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 ## S3. Menu tài khoản
 
 - **Mục đích:** đăng xuất (BR-12: "chọn ảnh đại diện, chọn Đăng xuất") và vào trang hồ sơ (US-05).
-- **Vị trí (DS2-02, Dương chốt 26/11):**
-  - Từ 768: góc trên phải của thanh trên vùng nội dung (cao 56, nền `canvas`), bên phải chuông thông báo, trên mọi trang khu người dùng và quản trị (kể cả trang chi tiết).
-  - Dưới 768: cuối thanh trên nền tối.
+- **Vị trí (v3, DS3-05, thay DS2-02):**
+  - Từ 768: **đáy sidebar**, dưới nút thu/mở và đường chia, trên mọi trang khu người dùng và quản trị. Không còn thanh trên vùng nội dung.
+  - Dưới 768: cuối thanh trên (nền sáng).
 - **Nút mở menu** (`aria-label` ✎ "Tài khoản"):
-  - Từ 768: `Avatar` 32 + họ tên `type-body font-medium` (từ 1024) + `ChevronDown` 16; hover `bg-item-hover`.
-  - Dưới 768: `Avatar` 32.
-- **Panel:** dropdown menu DS 7.4: nền `surface-overlay`, viền `border-line-subtlest`, bo 8, padding 4, `shadow-overlay`, rộng 288, căn phải; mục cao 32, icon 16.
+  - Từ 768, sidebar mở: `Avatar` 36 + họ tên `type-body font-semibold` + email `type-footnote text-fg-subtlest` + `ChevronsUpDown` 16; menu mở lên trên, rộng bằng nút. Sidebar thu gọn: chỉ `Avatar`, menu mở sang phải.
+  - Dưới 768: `Avatar` 36, menu mở xuống, căn phải.
+- **Panel:** dropdown menu DS 7.4 (bản v3: bo 20, padding 6, mục cao 36 bo 10), `shadow-overlay`; icon 16.
 - **Mục trong menu:**
   1. Dòng đầu (không bấm được): họ tên `type-body font-medium` + email `type-footnote text-fg-subtlest`, rồi đường chia 1px
   2. "Hồ sơ" ✎ (icon `UserRound`) → `/profile`
@@ -125,16 +129,16 @@ Thành phần dùng (đã có từ U1, `frontend/components/`):
 ## S4. Hồ sơ
 
 - **Mục đích:** sửa họ tên, ảnh đại diện; đổi mật khẩu (BR-16, BR-17).
-- **Bố cục desktop (khuôn Biểu mẫu, DS2-14):** page header có nút quay lại (về `/`; ADMIN cũng về `/`) và tiêu đề "Hồ sơ" ✎ `type-h3`. Dưới đó một cột rộng tối đa 720, căn trái theo nội dung, hai card xếp dọc cách nhau 24:
-  1. **Card "Thông tin cá nhân"** ✎ (tiêu đề card `type-title`):
-     - Khối ảnh: `Avatar` 48 (cỡ lớn nhất của DS 7.18) + nút "Đổi ảnh" ✎ Secondary Gray M, mở chọn tệp `accept="image/jpeg,image/png"`. Lỗi ảnh hiện dưới khối ảnh.
+- **Bố cục desktop (khuôn Biểu mẫu, DS2-14):** page header có nút quay lại (về `/`; ADMIN cũng về `/`) và tiêu đề "Hồ sơ" ✎ `type-page-title`; bên phải là nút đổi ngôn ngữ và chuông của khung trang (v3). Dưới đó một cột rộng tối đa 720, căn trái theo nội dung, hai card xếp dọc cách nhau 24:
+  1. **Card "Thông tin cá nhân"** ✎ (tiêu đề card `type-section`):
+     - Khối ảnh: `Avatar` 48 (cỡ lớn nhất của DS 7.18) + nút "Đổi ảnh" ✎ Tertiary Gray M (nút viền, Figma U10), mở chọn tệp `accept="image/jpeg,image/png"`. Lỗi ảnh hiện dưới khối ảnh.
      - Ô Họ tên.
-     - Email: ô chỉ đọc (DS 7.2: viền `border-line-subtlest`, nền `surface-subtle`), nhãn "Email".
+     - Email: ô chỉ đọc (v3: nền `bg-field`, không viền, chữ `text-fg-subtle`), nhãn "Email".
      - Vùng lỗi chung.
      - Footer căn phải: "Lưu thay đổi" ✎, Primary (nút Primary duy nhất của màn).
-  2. **Card "Đổi mật khẩu"** (chỉ hiện khi `hasPassword = true`, BR-17, OQ-27): ô Mật khẩu hiện tại (`current-password`), Mật khẩu mới (`new-password`, dòng gợi ý như S2), Xác nhận mật khẩu mới (`new-password`); vùng lỗi chung; footer căn phải: "Đổi mật khẩu", Secondary Gray (DS mục 1: một màn chỉ một Primary).
+  2. **Card "Đổi mật khẩu"** (chỉ hiện khi `hasPassword = true`, BR-17, OQ-27): ô Mật khẩu hiện tại (`current-password`), Mật khẩu mới (`new-password`, dòng gợi ý như S2), Xác nhận mật khẩu mới (`new-password`); vùng lỗi chung; footer căn phải: "Đổi mật khẩu", Tertiary Gray (nút viền, Figma U10; DS mục 1: một màn chỉ một Primary).
   - Các ô trong card cách nhau 20 (DS 8 "Thêm/sửa cây, hồ sơ").
-- **Bố cục mobile (< 768):** page header như desktop; hai card rộng hết, padding 16; nút ở footer là L rộng hết. Nội dung chừa chỗ để dock không che nút cuối trang.
+- **Bố cục mobile (< 768, Figma M12):** page header như desktop; hai card rộng hết, padding 20; nút ở footer là L rộng hết. Nội dung chừa chỗ để dock không che nút cuối trang.
 - **Ảnh đại diện:** chọn ảnh → kiểm tra JPG/PNG ≤ 10 MB ở client (`lib/device`), nén như ảnh lá (TD-17), hiện xem trước ngay; chỉ gửi khi bấm "Lưu thay đổi".
 - **Hành động:**
   - "Lưu thay đổi" → U2. Thành công: cập nhật avatar trên thanh trên, toast `success` ✎ "Đã cập nhật hồ sơ".
@@ -196,7 +200,7 @@ Trang có khung app ── menu tài khoản ──► S3 ── "Hồ sơ" ─�
 - Có đủ loading, rỗng, lỗi, mất mạng.
 - Không vỡ ở 1440, 1280, 1024, 768, 390, 360.
 - Dock không che nút cuối trang (S4).
-- Chụp 1440 và 390 vào `docs/auth/evidence/ui-v2/`.
+- Chụp 1440 và 390 vào `docs/ui_v3/auth/` (đợt v3; bản v2 ở `docs/auth/evidence/ui-v2/`).
 
 ## Quyết định khi chuyển sang DS v2 (Dương chốt 26/11)
 
@@ -206,3 +210,10 @@ Trang có khung app ── menu tài khoản ──► S3 ── "Hồ sơ" ─�
 4. **Màn "Không có quyền":** phương án dự phòng của DS 5.2 (icon `ShieldAlert` trong ô tròn 64).
 5. **Logo trên khuôn Xác thực:** nằm trong card, theo DS 8. Logo do từng màn S1, S2 vẽ (S2 có nút quay lại ở trên logo), `FormShell` chỉ còn khung card.
 6. **`specs_auth.md` mục 5** còn tả khuôn "Biểu mẫu (nền trắng, một cột)" theo design/06 cũ. Bố cục theo DS (DS2-09); specs giữ nguyên vì đợt này không đổi specs.
+
+## Thay đổi khi chuyển sang DS v3 (10/12, V2 `auth`)
+
+1. **S1, S2 hai card** (Figma A1, A2): card form + ô ảnh từ 1024; dưới 1024 một cột, S1 có dải ảnh trên card (M9). Ô ảnh dùng lại ảnh và hai câu của hero trang chủ, không có câu mới. Đây là một điểm Claude tự thêm khi vẽ (`docs/ui_v3_migration.md` mục 2.2); bỏ thì xoá `AuthPhoto` trong `components/auth/auth-card.tsx`.
+2. **Logo** là ô vuông bo 10 (Figma), không phải hình tròn như bản V1.
+3. **S4:** "Đổi ảnh", "Đổi mật khẩu" là nút viền (Tertiary Gray); ô Email chỉ đọc nền chìm không viền.
+4. **S3:** menu tài khoản ở đáy sidebar (DS3-05).

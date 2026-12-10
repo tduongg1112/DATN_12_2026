@@ -5,6 +5,7 @@
 > **Khung quản trị (DS 6.3, DS2-02, DS2-12):** sidebar tối, mục "Dashboard" ở đầu menu quản trị. Nội dung dùng hết bề rộng. Dưới 768: thanh trên có nút "Mở menu" (drawer trái), không có dock.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 > **v2.1 (30/11, DS2-24, DS2-27, DS2-28, P8):** S1 xếp thành 4 nhóm có tiêu đề L2, khoảng thời gian lên page header, ô ngày dùng `DateField`; sửa lỗi bảng dữ liệu ẩn của biểu đồ đè lên biểu đồ (R1). Hành vi, API và câu chữ đã duyệt không đổi. **Đã làm ở R2e (1/12)**, xem "Ghi chú khi code bản 2.1".
+> **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma D1, D8, D8b, MA1):** bố cục đổi theo mục "Cập nhật v3" ở cuối file; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu, luồng và hành vi không đổi.
 > Chữ đánh dấu ✎ là câu Claude soạn, Dương duyệt theo đề xuất 30/11 (OQ-65). Chữ không đánh dấu lấy từ C4 (Bảng 4.11, 4.12), specs hoặc đã duyệt ở feature trước. Chữ đánh dấu ✎ **mới** là câu thêm ở U2, Dương duyệt 27/11.
 
 ## Danh sách màn hình
@@ -178,3 +179,37 @@ Chỉ token Semantic (màu biểu đồ qua `chart-*`, `--stripe-brand`); thang 
 | Q2 | DS 8 ghi "bảng xếp hạng 12 cột", còn bảng "Số bệnh đang công khai" chưa có chỗ | Hàng cuối 8 + 4: bảng xếp hạng 8 cột, bảng số bệnh công khai 4 cột |
 | Q3 | Hàng KPI 4 card gồm chỉ số nào | "Số lượt chẩn đoán", "Người dùng mới", "Người dùng hoạt động", "Độ tin cậy trung bình". Ba chỉ số còn lại của nhóm mô hình ở card "Chất lượng mô hình". Duyệt hai câu mới "Hạng", "Số lượt" |
 | Q4 | Trang tạm `/admin` dùng wrapper cũ `ds/card-stack` | Đổi ở U2 (27/11): `ui/card` + `EmptyState` minh hoạ `maintenance`, giữ câu "Trang đang được xây dựng." |
+
+## Cập nhật v3 (10/12, thắng các mô tả bố cục ở trên)
+
+Khung Figma: S1 D1 / MA1, S2 D8, hộp thoại ảnh D8b. Ảnh chụp ở `docs/ui_v3/dashboard/` (dữ liệu mẫu, xem ghi chú cuối mục). Chỗ lệch bản vẽ ở `docs/ui_v3_migration.md` 7.2b (L31 → L36, L48).
+
+### S1 Dashboard
+
+- **Page header:** giữ như bản 2.1 (tiêu đề, mô tả "Từ … đến …", `Segmented` khoảng thời gian bên phải; "Tuỳ chọn" mở hàng hai `DateField` ngay dưới).
+- **Bỏ 4 tiêu đề nhóm** ("Tổng quan", "Hoạt động chẩn đoán", "Loại cây và mô hình", "Bệnh và danh mục"; D1 không có). Các card xếp liền nhau, cách 16:
+  1. **Hàng KPI:** 4 card (dưới 1024 là 2 × 2), nội dung như bản 2.1; số `type-h2 type-num`.
+  2. **Lưới 3 cột từ 1024** (`1fr : 1,22fr : 1fr`; 768–1023 hai cột; dưới 768 một cột):
+     - "Số lượt chẩn đoán" trải 2 cột + "Tỷ lệ dạng kết quả".
+     - "Phân bố theo loại cây" · "Bệnh phát hiện nhiều nhất" · "Chất lượng mô hình".
+     - "Số bệnh đang công khai" trải hết hàng: tiêu đề + mô tả "Theo danh mục hiện tại", dưới là lưới ô chìm `rounded-lg` (khu quản trị 14) (8 ô từ 1024, 4 ô từ 640, 2 ô dưới 640): tên loại cây `type-body text-fg-subtle`, số `type-title type-num font-bold`; ô "Tổng" nền trắng viền mảnh, chữ `font-semibold`. Dữ liệu như bảng bản 2.1 (D1, MA1 không vẽ card này; giữ vì là chỉ số của Bảng 4.12).
+- **Tiêu đề card:** L2 `<CardTitle level="section">` (`type-section` 18) vì card đứng riêng, không còn nằm trong nhóm.
+- **Biểu đồ (DS 7.19 bản v3):**
+  - Đường: vùng dưới đường tô `surface-sunken`, chỉ điểm đang trỏ có chấm (bản 2.1 có chấm mọi ngày khi ít điểm); nhãn trục `type-footnote type-num`.
+  - Donut: vòng dày 18, khe 3; số giữa `type-h2 type-num font-bold`; chú giải: số `type-body type-num font-semibold`, phần trăm `type-body type-num text-fg-subtle`.
+  - Cột: **thanh ngang ở mọi bề rộng** (D1, MA1; bản 2.1 chỉ ngang dưới 768): mỗi hàng tên loại cây 80, thanh bo tròn, số `type-num`; hàng đang chọn tô `bg-highlight`, tên và số đậm; hàng cao 32 từ 768, 44 dưới 768. Link "Xem các lượt của {loại cây}" chuyển xuống **cuối card** (bản 2.1: góc phải tiêu đề).
+- **"Bệnh phát hiện nhiều nhất":** bảng sát mép card 3 cột: hạng `type-num` (tiêu đề ẩn "Hạng"), "Tên bệnh" (tên là link, **loại cây thành dòng phụ** `type-body text-fg-subtlest` dưới tên thay cho cột "Loại cây" riêng), "Số lượt" căn giữa `type-num font-semibold`. Dưới 768 là danh sách: hạng, tên + loại cây, số + đơn vị "lượt".
+- **"Chất lượng mô hình":** info row như bản 2.1; số `type-num` (chỉ phần số, đơn vị "giây" giữ chữ thường).
+- Mép chữ của bảng trùng padding card 24 (ô đầu, ô cuối của bảng trong khu quản trị lùi theo `--space-card`, `ui/table.tsx`).
+- **Trạng thái:** như bản 2.1; khung chờ là hàng KPI + các khối đúng lưới mới.
+
+### S2 Chi tiết chỉ số
+
+- Bảng như bản 2.1; tiêu đề lượt `type-body font-semibold`; thời gian `type-num`; độ tin cậy `type-num font-bold`. Mép chữ bảng, phân trang lùi theo padding card 24.
+- **Phân trang (`ds/pagination.tsx`, dùng chung):** trang hiện tại là viên tối `bg-chip-selected` chữ trắng (D3, D8, MA2; bản 2.1: `bg-item-selected`).
+- **Hộp thoại ảnh (D8b):** ảnh bo 20; `InfoRow` kiểu `spread`: nhãn trái, giá trị phải ở mọi bề rộng (prop mới của `ds/info-row.tsx`); độ tin cậy `type-num font-bold`. Nút đóng giữ kiểu chung của `Dialog`.
+
+### Ghi chú kiểm tra (10/12)
+
+Ảnh trong `docs/ui_v3/dashboard/` chụp bằng **dữ liệu mẫu** qua trang dev tạm (đã xoá sau khi chụp), không phải dữ liệu thật: tài khoản thử trên máy là USER, Claude không được nâng lên ADMIN. Dương kiểm lại bằng tài khoản ADMIN thật.
+

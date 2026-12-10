@@ -88,9 +88,10 @@ export function DiagnosePage() {
  * cây (BR-24): khoá loại cây theo cây, kết quả tự gắn vào cây; cây không mở được thì chẩn
  * đoán như thường. Đọc `useSearchParams` nên trang phải bọc `<Suspense>`.
  *
- * Bố cục (khuôn Tác vụ, DS 8; design_system/screens/diagnosis.md): lưới 8 + 4. Cột trái là
- * card "Loại cây" (cố định từ S1 tới S4) rồi vùng làm việc (nguồn ảnh ở S1, card ảnh ở S3, S4);
- * cột phải là "Hướng dẫn chụp". Dưới 1024 một cột; dưới 768 ở S1 hướng dẫn đứng trước hai nút.
+ * Bố cục (khuôn Tác vụ; design_system/screens/diagnosis.md; Figma v3 U2, U2b, M2): hai cột
+ * tỉ lệ 1 : 0,44 (772 + 340 ở 1440), cách 16. Cột trái là card "Loại cây" (cố định từ S1 tới
+ * S4) rồi vùng làm việc (nguồn ảnh ở S1, card ảnh ở S3, S4); cột phải là "Hướng dẫn chụp", cao
+ * hết cột. Dưới 1024 một cột theo thứ tự loại cây → ảnh → hướng dẫn.
  */
 export function DiagnoseFlow() {
   const T = useText(DIAGNOSIS_TEXT)
@@ -309,14 +310,14 @@ export function DiagnoseFlow() {
 
       <div
         className={cn(
-          "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6",
+          "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.44fr)] lg:items-start",
           // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
           idle && photo && "max-md:pb-16"
         )}
       >
         <CropPicker
           ref={cropCardRef}
-          className="lg:col-span-8 lg:col-start-1 lg:row-start-1"
+          className="lg:col-start-1 lg:row-start-1"
           crops={plant ? [plant.crop] : waitingPlant ? undefined : crops.data}
           note={plant ? P.DIAGNOSE_FOR(plant.name) : null}
           loadError={crops.error}
@@ -332,7 +333,7 @@ export function DiagnoseFlow() {
 
         {!photo ? (
           <PhotoSource
-            className="max-md:order-last lg:col-span-8 lg:col-start-1 lg:row-start-2"
+            className="lg:col-start-1 lg:row-start-2"
             onBrowse={openFilePicker}
             onDropFile={handleFile}
             onOpenCamera={() => setCameraOpen(true)}
@@ -340,7 +341,7 @@ export function DiagnoseFlow() {
             busy={preparing}
           />
         ) : (
-          <Card className="min-w-0 lg:col-span-8 lg:col-start-1 lg:row-start-2">
+          <Card className="min-w-0 lg:col-start-1 lg:row-start-2">
             {/* Bước 2 giữ ô số và tiêu đề; vùng tải ảnh được thay bằng trình chỉnh ảnh (S3, S4). */}
             <StepLayout step={2} title={T.UPLOAD_STEP_TITLE} />
             {/* Cạnh tối đa 448: cả card và nút "Tiếp tục" nằm gọn trong màn 1440 × 960. */}
@@ -351,20 +352,19 @@ export function DiagnoseFlow() {
               disabled={!idle}
               className="mx-auto max-w-112"
             />
-            {submission.status === "idle" && (
-              <>
-                <EditTools
-                  edit={edit}
-                  onChange={setEdit}
-                  image={photo.bitmap}
-                  onRetake={retake}
-                />
-                <CardFooter className="max-md:hidden">
-                  <Button loading={exporting} onClick={submit}>
-                    {T.CONTINUE}
-                  </Button>
-                </CardFooter>
-              </>
+            <EditTools
+              edit={edit}
+              onChange={setEdit}
+              image={photo.bitmap}
+              onRetake={retake}
+              disabled={!idle}
+            />
+            {idle && (
+              <CardFooter className="max-md:hidden">
+                <Button loading={exporting} onClick={submit}>
+                  {T.CONTINUE}
+                </Button>
+              </CardFooter>
             )}
             {submission.status === "analyzing" && (
               <AnalyzingPanel key={submission.attempt} onCancel={cancel} />
@@ -379,7 +379,7 @@ export function DiagnoseFlow() {
           </Card>
         )}
 
-        <CaptureGuide className="lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1" />
+        <CaptureGuide className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch" />
       </div>
 
       {/* Mobile: "Tiếp tục" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}

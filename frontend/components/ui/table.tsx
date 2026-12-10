@@ -9,10 +9,14 @@ import { cn } from "cn"
  * **Căn cột (DS2-27):** mỗi cột khai báo `align` một lần, dùng chung cho `TableHead` và
  * `TableCell` (`defineTableColumns`). Chữ dài, ngày giờ: trái; tag, %, số đếm: giữa; thao tác:
  * phải. Số dùng `type-num` (Geist Mono, số cùng bề rộng).
+ * **`rows="cards"`** (v3, Figma U4): bảng nằm thẳng trên nền trang, header trong suốt, mỗi dòng
+ * là một khối trắng bo 16 cách nhau 8 (`border-separate`); hover `bg-surface-subtle`, đang chọn
+ * `bg-item-selected`. Vẫn là `<table>` nên cột thẳng hàng và trình đọc màn hình đọc như bảng.
  */
 function Table({
   className,
   framed = true,
+  rows = "lines",
   ...props
 }: React.ComponentProps<"table"> & {
   /**
@@ -20,19 +24,32 @@ function Table({
    * cùng một card, DS 6.6 khuôn Danh sách), không lồng hai lớp viền.
    */
   framed?: boolean
+  /** `lines`: dòng chia bằng đường kẻ (mặc định). `cards`: mỗi dòng là một khối trắng trên nền trang. */
+  rows?: "lines" | "cards"
 }) {
+  const cards = rows === "cards"
   return (
     <div
       data-slot="table-container"
+      data-rows={cards ? "cards" : undefined}
       className={cn(
-        "relative w-full bg-surface",
-        framed && "overflow-hidden rounded-xl border border-line-card shadow-card"
+        "relative w-full",
+        !cards && "bg-surface",
+        framed &&
+          !cards &&
+          "overflow-hidden rounded-xl border border-line-card shadow-card"
       )}
     >
       <div className="w-full overflow-x-auto">
         <table
           data-slot="table"
-          className={cn("w-full border-collapse type-body text-fg", className)}
+          className={cn(
+            "w-full type-body text-fg",
+            cards
+              ? "-my-2 border-separate border-spacing-x-0 border-spacing-y-2"
+              : "border-collapse",
+            className
+          )}
           {...props}
         />
       </div>
@@ -44,7 +61,10 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-surface-sunken", className)}
+      className={cn(
+        "bg-surface-sunken in-data-[rows=cards]:bg-transparent",
+        className
+      )}
       {...props}
     />
   )
@@ -64,6 +84,13 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   )
 }
 
+/**
+ * Lớp cho dòng của bảng `rows="cards"`: bỏ nền hover và nền đang chọn của dòng (ô tự đổi nền),
+ * để góc bo của ô đầu và ô cuối không lộ nền dòng. Truyền vào `className` của `TableRow`.
+ */
+const CARD_ROW_CLASS =
+  "[tbody_&]:hover:bg-transparent data-[state=selected]:bg-transparent"
+
 function TableRow({
   className,
   clickable = false,
@@ -82,7 +109,7 @@ function TableRow({
         media ? "h-[72px]" : "h-14 in-data-[area=admin]:h-12",
         // Hàng tiêu đề cao 44 theo `TableHead`.
         "[thead_&]:h-11",
-        "border-t border-line-subtlest transition-colors duration-[var(--dur-fast)] ease-standard [thead_&]:border-t-0",
+        "group/row border-t border-line-subtlest transition-colors duration-[var(--dur-fast)] ease-standard [thead_&]:border-t-0 in-data-[rows=cards]:border-t-0",
         "[tbody_&]:hover:bg-item-hover data-[state=selected]:bg-item-selected",
         clickable && "cursor-pointer",
         className
@@ -100,6 +127,13 @@ const ALIGN_CLASS: Record<TableAlign, string> = {
   right: "text-right",
 }
 
+/**
+ * Khu quản trị (v3, Figma D1, D3, D8): bảng nằm sát mép card nên ô đầu và ô cuối của hàng lùi
+ * vào bằng padding card (24) để cột đầu thẳng với tiêu đề card và hàng công cụ.
+ */
+const ADMIN_EDGE_CLASS =
+  "in-data-[area=admin]:first:ps-(--space-card) in-data-[area=admin]:last:pe-(--space-card)"
+
 function TableHead({
   className,
   align = "left",
@@ -110,6 +144,7 @@ function TableHead({
       data-slot="table-head"
       className={cn(
         "h-11 px-4 align-middle type-footnote font-semibold whitespace-nowrap text-fg-subtle",
+        ADMIN_EDGE_CLASS,
         ALIGN_CLASS[align],
         className
       )}
@@ -126,7 +161,15 @@ function TableCell({
   return (
     <td
       data-slot="table-cell"
-      className={cn("px-4 py-2 align-middle", ALIGN_CLASS[align], className)}
+      className={cn(
+        "px-4 py-2 align-middle",
+        // Dòng dạng card: ô mang nền trắng, ô đầu và cuối bo 16 (nền dòng không bo được).
+        "in-data-[rows=cards]:bg-surface in-data-[rows=cards]:transition-colors in-data-[rows=cards]:duration-[var(--dur-fast)] in-data-[rows=cards]:ease-standard in-data-[rows=cards]:first:rounded-l-md in-data-[rows=cards]:last:rounded-r-md",
+        "in-data-[rows=cards]:group-hover/row:bg-surface-subtle in-data-[rows=cards]:group-data-[state=selected]/row:bg-item-selected",
+        ADMIN_EDGE_CLASS,
+        ALIGN_CLASS[align],
+        className
+      )}
       {...props}
     />
   )
@@ -191,6 +234,7 @@ function TableCaption({ className, ...props }: React.ComponentProps<"caption">) 
 }
 
 export {
+  CARD_ROW_CLASS,
   defineTableColumns,
   Table,
   TableBody,

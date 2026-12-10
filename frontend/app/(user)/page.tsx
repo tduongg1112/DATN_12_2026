@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: HOME_TEXT.vi.PAGE_TITLE }
  */
 export default function Page() {
   return (
-    <UserPageShell tone="hero">
+    <UserPageShell>
       <HomeView />
     </UserPageShell>
   )

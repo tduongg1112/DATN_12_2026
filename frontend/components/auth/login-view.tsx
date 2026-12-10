@@ -18,7 +18,7 @@ import {
 } from "@/lib/auth/validation"
 import { ROUTES } from "@/lib/navigation"
 
-import { AuthCardHeader, AuthSwitchLine, LabeledDivider } from "./auth-card"
+import { AuthScreen, AuthSwitchLine, LabeledDivider } from "./auth-card"
 import { GoogleButton } from "./google-button"
 import { useAuthRedirect, withNext } from "./use-auth-redirect"
 import { UI_TEXT, useDocumentTitle, useText } from "@/lib/i18n"
@@ -27,7 +27,8 @@ type LoginField = "email" | "password"
 
 /**
  * S1 Đăng nhập (design_system/screens/auth.md; US-02, US-03; BR-01, 02, 03, 07, 08, 09).
- * Khuôn Xác thực (DS 6.6): logo, tiêu đề, nút Google, "hoặc", form, dòng sang đăng ký.
+ * Khuôn Xác thực v3 (`AuthScreen`, Figma A1, M9): tiêu đề, nút Google, "hoặc", form, dòng sang
+ * đăng ký; dưới 1024 có dải ảnh trên card.
  */
 export function LoginView() {
   const T = useText(AUTH_TEXT)
@@ -37,22 +38,23 @@ export function LoginView() {
   const searchParams = useSearchParams()
   const googleFailed = searchParams.get("error") === "google"
 
-  if (!ready) return <PageSkeleton label={ui.CHECKING_SESSION} />
-
   return (
-    <>
-      <AuthCardHeader title={T.LOGIN} />
-      <div className="grid gap-6">
-        <GoogleButton next={next} />
-        <LabeledDivider>{T.OR}</LabeledDivider>
-        <LoginForm initialError={googleFailed ? T.GOOGLE_FAILED : null} />
-        <AuthSwitchLine
-          prompt={T.NO_ACCOUNT}
-          linkLabel={T.CREATE_ACCOUNT}
-          href={withNext(ROUTES.register, next)}
-        />
-      </div>
-    </>
+    <AuthScreen title={T.LOGIN} banner>
+      {ready ? (
+        <div className="grid gap-5">
+          <GoogleButton next={next} />
+          <LabeledDivider>{T.OR}</LabeledDivider>
+          <LoginForm initialError={googleFailed ? T.GOOGLE_FAILED : null} />
+          <AuthSwitchLine
+            prompt={T.NO_ACCOUNT}
+            linkLabel={T.CREATE_ACCOUNT}
+            href={withNext(ROUTES.register, next)}
+          />
+        </div>
+      ) : (
+        <PageSkeleton label={ui.CHECKING_SESSION} />
+      )}
+    </AuthScreen>
   )
 }
 

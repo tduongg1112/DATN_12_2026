@@ -35,10 +35,11 @@ function messageOf(error: unknown): string {
  * thông báo thì đánh dấu đã đọc và mở chi tiết cây nếu thông báo gắn với lịch nhắc. Không có
  * xoá thông báo.
  *
- * Khuôn Danh sách (DS 8; design_system/screens/my_plants.md S6): một card danh sách; có chưa
- * đọc thì header card có nút Text "Đánh dấu tất cả đã đọc". Mục chưa đọc có chấm
- * `bg-indicator-info` 8; tiêu đề `type-title` 16, đã đọc thì về weight thường và
- * `text-fg-subtle` (M10). Thời gian là meta `type-body text-fg-subtlest` (bản 2.1).
+ * Khuôn Danh sách (DS 8; design_system/screens/my_plants.md S6; Figma U9, M11): một card danh
+ * sách rộng tối đa `--size-form`; có chưa đọc thì header card có link "Đánh dấu tất cả đã đọc"
+ * sát mép phải. Mục chưa đọc có chấm `bg-indicator-info` 8; tiêu đề `type-title` 16, đã đọc
+ * thì về weight thường và `text-fg-subtle` (M10). Thời gian là meta `type-body text-fg-subtlest`
+ * (bản 2.1). "Xem thêm" là nút Tertiary Gray giữa card.
  */
 export function NotificationsView() {
   const T = useText(NOTIFICATIONS_TEXT)
@@ -149,23 +150,24 @@ export function NotificationsView() {
     )
   } else {
     content = (
-      <Card className="min-w-0 gap-2">
+      <Card className="max-w-(--size-form) min-w-0 gap-2">
         {unread > 0 && (
           // Header card: một hành động bên phải (DS 7.8, DS 8).
-          <div className="flex justify-end">
-            <Button variant="text" loading={markingAll} onClick={markAll}>
+          <div className="-mt-2 -me-2 flex justify-end">
+            <Button variant="link" loading={markingAll} onClick={markAll}>
               {T.MARK_ALL}
             </Button>
           </div>
         )}
         <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">
           {items.map((notice) => (
-            <li key={notice.id} className="-mx-2 py-2 first:pt-0 last:pb-0">
+            <li key={notice.id} className="py-2 first:pt-0 last:pb-0">
+              {/* Nút lấn ra 8 mỗi bên để nền hover rộng hơn chữ; đường chia vẫn thẳng mép nội dung (U9). */}
               <button
                 type="button"
                 onClick={() => void open(notice)}
                 className={cn(
-                  "flex w-full cursor-pointer items-start gap-3 rounded-md px-2 py-2 text-left outline-none",
+                  "-mx-2 flex w-[calc(100%+--spacing(4))] cursor-pointer items-start gap-3 rounded-md px-2 py-2 text-left outline-none",
                   "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover focus-visible:ring-focus-brand"
                 )}
               >
@@ -199,7 +201,7 @@ export function NotificationsView() {
         </ul>
         {items.length < total && (
           <Button
-            variant="secondary-gray"
+            variant="tertiary-gray"
             className="mt-2 justify-self-center"
             loading={loadingMore}
             onClick={loadMore}
@@ -218,7 +220,11 @@ export function NotificationsView() {
 export function NotificationsSkeleton() {
   const T = useText(NOTIFICATIONS_TEXT)
   return (
-    <Card role="status" aria-live="polite" className="gap-5">
+    <Card
+      role="status"
+      aria-live="polite"
+      className="max-w-(--size-form) gap-5"
+    >
       <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex gap-3" aria-hidden>

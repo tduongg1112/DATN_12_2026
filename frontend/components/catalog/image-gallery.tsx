@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, ArrowRight, ImageUp, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Upload, X } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { IconButton } from "@/components/ds/icon-button"
@@ -152,10 +152,14 @@ export function ImageGallery({
         ))}
         {!full && (
           <li className="min-w-0">
-            {/* Vùng tải DS 7.17 bản gọn: cả ô bấm được, nút là phần tử nhận focus. */}
+            {/*
+             * Vùng tải DS 7.17 bản gọn (v3 D4): cả ô bấm được, nút là phần tử nhận focus. Ô bo 16
+             * như ảnh; `data-on="canvas"` cho nút Secondary Gray nền trắng trên nền chìm của ô.
+             */}
             <div
+              data-on="canvas"
               className={cn(
-                "grid aspect-4/3 cursor-pointer content-center justify-items-center gap-2 rounded-xl border-[1.5px] border-dashed bg-surface-subtle p-4 text-center",
+                "grid aspect-4/3 cursor-pointer content-center justify-items-center gap-2 rounded-md border-[1.5px] border-dashed bg-surface-subtle p-4 text-center",
                 message ? "border-line-danger" : "border-line",
                 (disabled || busy) && "pointer-events-none"
               )}
@@ -163,7 +167,7 @@ export function ImageGallery({
                 if (!disabled && !busy) inputRef.current?.click()
               }}
             >
-              <ImageUp aria-hidden className="size-6 text-icon-subtle" />
+              <Upload aria-hidden className="size-6 text-icon-subtle" />
               <Button
                 type="button"
                 variant="secondary-gray"

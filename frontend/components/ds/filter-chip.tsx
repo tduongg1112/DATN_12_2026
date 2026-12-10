@@ -28,18 +28,19 @@ const CHIP_CLASS = cn(
 )
 
 /**
- * Trạng thái đang chọn (DS 7.7, DS2-25; bản v3): nền `bg-chip-selected` (olive-400, màu logo),
- * viền cùng màu nền, chữ `text-fg-on-accent` weight 600; hover `bg-chip-selected-hover`. Vô hiệu
- * vẫn hiện là đang chọn (chỉ chữ nhạt đi). Cùng một kiểu ở mọi bề rộng.
+ * Trạng thái đang chọn (DS 7.7, DS2-25; bản v3, Figma U5b, U7): nền tối `bg-chip-selected` (cùng
+ * màu nút Primary), viền cùng màu nền, chữ `text-fg-inverse` weight 600; hover
+ * `bg-chip-selected-hover`. Vô hiệu vẫn hiện là đang chọn (chỉ chữ nhạt đi). Cùng một kiểu ở mọi
+ * bề rộng.
  */
 const CHIP_SELECTED_CLASS = cn(
-  "border-line-chip-selected bg-chip-selected text-fg-on-accent enabled:hover:border-chip-selected-hover enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected"
+  "border-line-chip-selected bg-chip-selected text-fg-inverse enabled:hover:border-chip-selected-hover enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected"
 )
 
 /**
  * Chip (DS 7.7 bản 2.1): bo full, viền `border-line`, nền trắng, chữ `text-fg-control
  * font-medium`, có thể kèm số đếm; hover nền `bg-item-hover`, viền `border-line-strong`. Đang
- * chọn tô màu logo và có icon `Check` 16 đứng đầu. Có `aria-pressed`. Cỡ `filter` (32) hoặc
+ * chọn nền tối và có icon `Check` 16 đứng đầu. Có `aria-pressed`. Cỡ `filter` (32) hoặc
  * `choice` (40). Quá 6 chip thì dùng `FilterChipSelect` (DS2-19).
  */
 export function FilterChip({
@@ -73,7 +74,7 @@ export function FilterChip({
         <span
           className={cn(
             "type-footnote text-fg-subtlest tabular-nums",
-            selected && "max-md:text-fg-inverse-subtle"
+            selected && "text-fg-inverse-subtle"
           )}
         >
           {count}

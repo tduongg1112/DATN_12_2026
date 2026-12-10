@@ -2,6 +2,7 @@
 
 > **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test). **Bố cục và thành phần cập nhật theo design system web v2 ngày 26/11 (U2), Dương duyệt cùng ngày.** Danh sách màn, câu chữ và hành vi không đổi.
 > **v2.1 (30/11, DS2-20 → DS2-29, P1 → P5):** S1 đánh số hai bước (không khoá bước 2, DS2-26 phương án b, nên **hành vi không đổi**, specs không đổi); S5 chuyển nút vào card kết quả và bố trí lại cột (DS2-24). Làm ở phiên R2a. Các mục ghi "v2.1" thay mô tả v2 tương ứng.
+> **v3 "Mầm" (10/12, V2 của `docs/ui_v3_migration.md`; Figma U2, U2b, U2c, U2d, U3, U3b, U3c, M2, M2b, M2d, M3):** bố cục đổi theo mục "Cập nhật v3" ở cuối file; **mục đó thắng các mô tả bố cục ở trên**. Câu chữ, dữ liệu, luồng và hành vi không đổi; chỉ vị trí nút ở S5 đổi theo DS3-07.
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/diagnosis.md`. Nguồn nghiệp vụ: `docs/diagnosis/specs_diagnosis.md` v0.3. API: `docs/diagnosis/api_diagnosis.md`.
 > **Ưu tiên máy tính (OQ-39):** bố cục desktop là bản chính, kiểm kỹ ở 1440. Từ 360 trở lên không vỡ, không tràn ngang.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 22/11 (OQ-40). Chữ không đánh dấu lấy từ specs.
@@ -245,3 +246,42 @@ S5 ── "Chẩn đoán lại" / "Chụp lại" ──► S1 (giữ loại cây
 - **DS2-24:** S5 không có nút ở page header; nút nằm cuối card kết quả theo dạng kết quả (P4). Thay DS2-10 (hàng nút ở page header).
 - **DS2-26, phương án b:** S1 đánh số hai bước, bước 1 là card nổi bật khi chưa chọn; bước 2 **không khoá**. Giữ thứ tự C4 UC02 (chọn loại cây ở bước 7) và quyết định 1; specs không đổi.
 - **P1, P2:** ảnh vuông, không phóng to (giữ quyết định 4, 5). **P3:** thay quyết định 6. **P5:** card "Thông tin lượt tra cứu" dùng nhãn "Tên cây" (Bảng 4.6).
+
+## Cập nhật v3 (10/12, thắng các mô tả bố cục ở trên)
+
+Khung Figma: S1 U2 / M2, S3 U2b / M2b, S4 U2c / M2c, S2 U2d / M2d, S5 U3 (`DISEASE`), U3b (`HEALTHY`), U3c (`UNCERTAIN`) / M3. Ảnh chụp ở `docs/ui_v3/diagnosis/`.
+
+### S1 → S4 (`/diagnose`)
+
+- **Lưới:** từ 1024 hai cột tỉ lệ 1 : 0,44 (772 + 340 ở 1440), cách 16 (thay lưới 8 + 4 cách 24). Cột trái: card "Loại cây" rồi card bước 2; cột phải: card "Hướng dẫn chụp" **cao hết cột**. Dưới 1024 một cột theo thứ tự loại cây → bước 2 → hướng dẫn (bản 2.1 đặt hướng dẫn trước hai nút trên mobile).
+- **Khung bước (`StepLayout`):** ô số 36 cách tiêu đề 12; mô tả thẳng hàng tiêu đề từ 768, dưới 768 rộng hết card; **thân bước rộng hết card ở mọi bề rộng** (bản 2.1 lùi thân thẳng hàng tiêu đề). Ô số bước đã xong: dấu tích trên nền `bg-highlight`.
+- **Bước 1 "Loại cây":** vẫn là hàng chip lựa chọn 40 (chip đang chọn nền tối, DS 7.7 v3), **xuống dòng ở mọi bề rộng** (dưới 768 không cuộn ngang nữa, để thấy đủ 7 loại như M2). Chưa chọn: card viền olive (`Card highlight`). "Đã chọn: {tên}" ở góc phải từ 768; dưới 768 nằm dưới hàng chip. Bản vẽ dùng ô ảnh cho từng loại cây, nhưng L1 `GET /crops` không trả ảnh nên **giữ chip** (`docs/ui_v3_migration.md` 7.2).
+- **Bước 2, chưa có ảnh:**
+  - Từ 768: mô tả "JPG, PNG, tối đa 10 MB" dưới tiêu đề; vùng tải ảnh DS 7.17 rộng hết card, bo 20, chữ "Kéo ảnh vào đây hoặc" `type-body text-fg-subtle`, nút Primary L "Tải ảnh lên" và **Tertiary Gray** L "Chụp ảnh" (trắng có viền). Giữ minh hoạ `upload.png` (Dương chốt 1/12) thay ô tròn có icon của bản vẽ.
+  - Dưới 768 (M2): bước 2 cũng là card có ô số; bên trong là khung nét đứt cùng kiểu vùng tải ảnh (bo 20, padding 16) gồm minh hoạ 64, Primary L "Chụp ảnh" rộng hết, Tertiary Gray L "Tải ảnh lên" rộng hết, dòng "JPG, PNG, tối đa 10 MB" `type-footnote`. Vẫn không kéo thả.
+- **Bước 2, đã có ảnh (S3, U2b):** vùng ảnh 448 căn giữa, bo 20. Hàng "Xoay" (trái) và "Chụp lại" (phải) là **nút kiểu chữ** (`variant="text"`), rộng bằng ảnh, chữ thẳng mép ảnh. Ba thanh trượt rộng hết card, từ 768 chia 3 cột; thanh màu `brand-bold` (tối). "Tiếp tục" căn phải cuối card; dưới 768 vẫn dính đáy trên dock (DS3-07, bản vẽ M2b đặt trong card).
+- **S4 (U2c):** hàng công cụ và thanh trượt **vẫn hiện nhưng khoá** (mờ) khi đang phân tích hoặc báo lỗi; khối "Đang phân tích…" và khối lỗi nằm dưới như cũ.
+- **Card "Hướng dẫn chụp":** icon 20 `icon` (tối) trong ô tròn 40 nền `surface-sunken` (thay `bg-brand-subtle` + `icon-brand`).
+- **S2 máy ảnh (U2d, M2d):** giữ bố cục; khung video từ 1024 bo 20, khung ngắm bo 10.
+
+### S5 (`/diagnose/result`) và `history` S2 (dùng chung `ResultDetail`)
+
+- **Page header (DS3-07):** nút quay lại, "Kết quả chẩn đoán", "Tra cứu lúc …", và **"Chẩn đoán lại"** (Tertiary Gray, icon máy ảnh, `ResultAgainAction`) ở bên phải với `DISEASE`, `HEALTHY` (lịch sử: cả `UNCERTAIN`). Lượt `UNCERTAIN` ở S5 không có nút này vì nút trong card là "Chụp lại" cùng đích (U3c). Dưới 768 nút nằm dưới tiêu đề.
+- **Lưới từ 1024:** hai cột 0,56 : 1 (400 + 712 ở 1440), cách 16.
+  - **Trái:** card ảnh (padding 12, ảnh vuông bo 20; lịch sử có `Segmented` đổi ảnh dưới ảnh), card "Thông tin lượt tra cứu" (tiêu đề L2; lưới hai cột, nhãn trên giá trị; vẫn đủ "Loại cây", "Tên cây" khi đã gắn, "Thời gian tra cứu", "Nhóm tác nhân" với `DISEASE`), rồi lưu ý (icon `Info` + `type-footnote text-fg-subtlest`). Cột trái dính khi cuộn chỉ khi vừa khung nhìn (giữ quyết định 30/11, nay áp cho cột ảnh).
+  - **Phải:** card kết quả **nền tối** (DS3-08), rồi các card nội dung (tiêu đề L2): `DISEASE` có "Triệu chứng" và "Các khả năng khác" chia đôi từ 768 (thiếu một thì card còn lại rộng hết), "Hướng xử lý" rộng hết; `HEALTHY` có "Gợi ý chăm sóc phòng bệnh" rồi "Các khả năng khác"; `UNCERTAIN` có "Các khả năng để tham khảo".
+- **Card kết quả nền tối** (thay dải đầu theo tone của P3): hàng tag `ResultStatus` (+ `SeverityPill` với `DISEASE`); "Có khả năng là" `text-fg-inverse-subtle`; tên `type-h2 font-bold text-fg-inverse`; độ tin cậy `ConfidenceMeter tone="inverse"` (số `type-h2 font-bold type-num` màu `accent-bold` bên trái, nhãn và thanh bên phải); mô tả ngắn của bệnh `type-body-lg text-fg-inverse-subtle`; `UNCERTAIN` có danh sách chấm hướng dẫn chụp lại (chấm màu nhấn). Bỏ tag loại cây trong card (loại cây đã có ở "Thông tin lượt tra cứu").
+- **Nút trong card** (không còn đường chia và hàng chia đôi của P4):
+
+  | Dạng | Nút chính `accent` | Nút `inverse` | Hàng tiêu đề |
+  |---|---|---|---|
+  | `DISEASE` | "Xem chi tiết bệnh" + mũi tên (chỉ khi `detailAvailable`) | "Lưu vào cây trồng của tôi" (icon `Sprout`) | "Chẩn đoán lại" |
+  | `HEALTHY` | — | "Lưu vào cây trồng của tôi" | "Chẩn đoán lại" |
+  | `UNCERTAIN` (S5) | "Chụp lại" + icon máy ảnh | "Lưu vào cây trồng của tôi" | — |
+  | `UNCERTAIN` (lịch sử) | — | "Lưu vào cây trồng của tôi" | "Chẩn đoán lại" |
+
+  Lượt đã gắn cây: nút `inverse` "Đã lưu vào hồ sơ cây {tên}" dẫn sang hồ sơ cây (icon tích). Dưới 768: nút chính dính đáy trên dock (kiểu Primary), không lặp trong card; nút `inverse` rộng hết.
+- **"Hướng xử lý":** số trong ô tròn 28 nền `accent-bold`, chữ `text-fg-on-accent`; từ 768 mỗi mục là khối chìm bo 20 (`bg-surface-sunken`, padding 12/16). "Bệnh đang mắc" ở chi tiết cây dùng cùng ô số, không có khối chìm.
+- **Dưới 1024 (M3):** một cột: card ảnh **gộp** với thông tin lượt tra cứu (tiêu đề chỉ cho trình đọc màn hình; 768–1023 ảnh và thông tin chia đôi), card kết quả, các card nội dung, lưu ý. Ảnh **vẫn vuông** (quyết định 4, P1), không theo khung ngang của M3.
+- **Skeleton:** cùng lưới 0,56 : 1.
+

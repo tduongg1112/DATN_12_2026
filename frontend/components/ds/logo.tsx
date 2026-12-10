@@ -25,7 +25,7 @@ export function LogoGlyph({ className }: { className?: string }) {
   )
 }
 
-/** Ô logo (DS 6.2 bản v3): hình tròn 34 nền `bg-highlight`, hình 18 màu `text-fg-on-accent`. */
+/** Ô logo (DS 6.2 bản v3, Figma A1, U10): ô vuông bo 10, cỡ 34 nền `bg-highlight`, hình 18 màu `text-fg-on-accent`. */
 export function LogoMark({
   size = 34,
   className,
@@ -38,7 +38,7 @@ export function LogoMark({
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-highlight text-fg-on-accent",
+        "grid shrink-0 place-items-center rounded-sm bg-highlight text-fg-on-accent",
         size === 34 ? "size-8.5" : "size-10",
         className
       )}

@@ -41,11 +41,12 @@ interface HistoryFiltersProps {
 }
 
 /**
- * Hàng công cụ của S1 (BR-03; design_system/screens/history.md S1 bản 2.1, hình 05): hàng 1 là
+ * Hàng công cụ của S1 (BR-03; design_system/screens/history.md S1, v3 Figma U4): hàng 1 là
  * ô tìm 320, lọc loại cây (chip "Tất cả" + chip sổ "Chọn loại cây", DS2-19) và nút "Chọn" đẩy
  * sang phải; hàng 2 là segmented dạng kết quả và khoảng ngày (`DateField`, DS2-28, OQ-42).
- * Dưới 1024: ô tìm rộng hết, chip lọc và nút "Chọn" cùng một hàng. Segmented cuộn ngang khi
- * không đủ chỗ (rule "hàng cuộn ngang trong grid").
+ * Dưới 1024: ô tìm rộng hết; chip lọc và nút "Chọn" cùng hàng, không đủ chỗ (điện thoại, nút cỡ
+ * L của v3) thì nút xuống dòng và vẫn căn phải, không làm hẹp ô tìm hay bẻ đôi cặp chip.
+ * Segmented cuộn ngang khi không đủ chỗ (rule "hàng cuộn ngang trong grid").
  */
 export function HistoryFilters(props: HistoryFiltersProps) {
   const T = useText(HISTORY_TEXT)
@@ -61,7 +62,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
 
   return (
     <div className={cn("grid grid-cols-1 gap-4", props.className)}>
-      {/* Mốc 1024 như bảng (screens/history.md): dưới 1024 mỗi thứ một hàng, ô tìm rộng hết. */}
+      {/* Mốc 1024 như bảng (screens/history.md): dưới 1024 ô tìm rộng hết một hàng. */}
       <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
         <SearchField
           value={props.text}
@@ -71,7 +72,8 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           maxLength={QUERY_MAX_LENGTH}
           className="md:w-full lg:w-80 lg:flex-none"
         />
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        {/* Cặp chip không co (giữ một hàng); thiếu chỗ thì nút "Chọn" xuống dòng. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
           {props.crops ? (
             <FilterChipSelect<number>
               options={props.crops.map((c) => ({ value: c.id, label: c.name }))}
@@ -80,10 +82,9 @@ export function HistoryFilters(props: HistoryFiltersProps) {
               label={T.CROP_FILTER_LABEL}
               allLabel={T.ALL}
               placeholder={T.CHOOSE_CROP}
-              className="min-w-0"
             />
           ) : (
-            <Skeleton className="h-8 w-56 rounded-full" />
+            <Skeleton className="h-9 w-56 rounded-full" />
           )}
           {props.selectButton && (
             <div className="ml-auto shrink-0">{props.selectButton}</div>
@@ -101,7 +102,8 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           className="min-w-0"
         />
         <div className="grid min-w-0 gap-1">
-          <div className="grid grid-cols-2 gap-2 lg:flex">
+          {/* Dưới 380 hai ô xếp dọc: chia đôi thì ô cỡ L không đủ chỗ cho "dd/mm/yyyy". */}
+          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 lg:flex">
             <LabeledDate
               label={T.FROM_DATE}
               value={props.fromDate}
@@ -139,9 +141,10 @@ export function HistoryFilters(props: HistoryFiltersProps) {
 }
 
 /**
- * Ô ngày có nhãn (OQ-42): `DateField` dạng `dd/mm/yyyy` (DS 7.2 bản 2.1, DS2-28). Từ 1024 nhãn
- * nằm bên trái ô, cách 8, ô rộng 160; dưới 1024 nhãn nằm trên ô, hai ô chia đôi (mobile: ô cỡ
- * L). Lỗi khoảng ngày do toolbar hiện một lần dưới hai ô; ô tự báo "Ngày không hợp lệ" khi gõ sai.
+ * Ô ngày có nhãn (OQ-42): `DateField` dạng `dd/mm/yyyy` (DS 7.2, DS2-28). Từ 1024 nhãn nằm bên
+ * trái ô, cách 8, ô rộng 160 cao 40 (cỡ M v3); dưới 1024 nhãn nằm trên ô, hai ô chia đôi (mobile:
+ * ô cỡ L; dưới 380 xếp dọc). Lỗi khoảng ngày do toolbar hiện một lần dưới hai ô; ô tự báo "Ngày không hợp lệ" khi
+ * gõ sai.
  */
 function LabeledDate({
   label,
@@ -165,7 +168,7 @@ function LabeledDate({
     <div className="grid min-w-0 gap-1 lg:flex lg:items-start lg:gap-2">
       <label
         htmlFor={id}
-        className="type-body font-medium whitespace-nowrap text-fg-subtle lg:leading-8"
+        className="type-body font-medium whitespace-nowrap text-fg-subtle lg:leading-10"
       >
         {label}
       </label>
