@@ -75,7 +75,7 @@ export function MobileBar({
         </Sheet>
       )}
       <Logo className="min-w-0 flex-1" />
-      {user && <NotificationButton count={unreadCount} />}
+      {user && <NotificationButton count={unreadCount} placement="bar" />}
       {user?.role === "ADMIN" && area === "user" && (
         <IconButton
           label={areas.toAdmin.label}

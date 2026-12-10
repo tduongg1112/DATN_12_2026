@@ -45,7 +45,6 @@ export const ROUTES = {
   diagnose: "/diagnose",
   history: "/history",
   plants: "/plants",
-  notifications: "/notifications",
   adminHome: "/admin",
   /** S2 Chi tiết chỉ số của dashboard (design_system/screens/dashboard.md). */
   adminDiagnoses: "/admin/diagnoses",
