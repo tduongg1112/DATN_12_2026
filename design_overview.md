@@ -37,7 +37,7 @@ Lấy từ DS 6.6, công thức từng màn ở DS mục 8. Mô tả màn hình 
 
 | Việc | Trạng thái |
 |---|---|
-| DS web | **v3 "Mầm" đang áp dụng** (DS3-01 → DS3-12 chốt 09/12; V1 nền móng xong 10/12, từng feature ở V2; tiến độ ở `docs/ui_v3_migration.md`). v2.0 áp dụng 28/11, v2.1 áp dụng 01/12. Các câu hỏi đã chốt ghi ở DS mục 13 |
+| DS web | **v3 "Mầm" đang áp dụng** (DS3-01 → DS3-11 chốt 09/12, DS3-12 bỏ 10/12; code xong 10/12: V1 nền móng, V2 cả 7 feature, V3 dọn dẹp; tiến độ ở `docs/ui_v3_migration.md`). v2.0 áp dụng 28/11, v2.1 áp dụng 01/12. Các câu hỏi đã chốt ghi ở DS mục 13 |
 | Bộ mobile | Bộ homai v1 ở `design_system/mobile/`: hồ sơ, không áp vào `frontend/` từ v3 (DS3-10 thay DS2-33) |
 | Font | Plus Jakarta Sans + Geist Mono (DS3-01, 09/12; thay Be Vietnam Pro của DS2-01) |
 | Điều hướng | Sidebar trắng nổi, thu gọn được; menu tài khoản ở đáy sidebar; không có thanh trên, nút đổi ngôn ngữ và chuông ở hàng tiêu đề trang; không vẽ breadcrumb (DS3-05, DS3-06). Dưới 768: thanh trên sáng + dock đáy (DS3-10) |

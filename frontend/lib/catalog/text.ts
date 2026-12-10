@@ -71,7 +71,6 @@ const vi = {
   /** ✎ chỉ cho trình đọc màn hình */
   STATUS_FILTER: "Lọc theo trạng thái",
   COL_NAME: "Tên bệnh",
-  COL_CROP: "Loại cây",
   COL_CLASS: "Mã lớp",
   COL_STATUS: "Trạng thái",
   COL_FEATURED: "Nổi bật",
@@ -136,8 +135,6 @@ const vi = {
   ASSIGNED_HEALTHY: (crop: string) => ` · khoẻ mạnh – ${crop}`,
   /** ✎ (ý C4 bước 4) */
   CLASS_CODE_HINT: "Chọn từ danh sách nhãn của mô hình đang dùng.",
-  /** ✎ */
-  COUNTER: (n: number, max: number) => `${n}/${max}`,
   /** ✎ */
   CONTENT_HINT:
     "Mỗi ý một dòng. Ba mục Mô tả ngắn, Triệu chứng, Biện pháp xử lý bắt buộc khi công khai.",
@@ -322,7 +319,6 @@ const en: CatalogText = {
   CHOOSE_CROP: "Select crop",
   STATUS_FILTER: "Filter by status",
   COL_NAME: "Disease name",
-  COL_CROP: "Crop",
   COL_CLASS: "Class code",
   COL_STATUS: "Status",
   COL_FEATURED: "Featured",
@@ -364,7 +360,6 @@ const en: CatalogText = {
   ASSIGNED_TO_DISEASE: (name) => ` · assigned to ${name}`,
   ASSIGNED_HEALTHY: (crop) => ` · healthy – ${crop}`,
   CLASS_CODE_HINT: "Choose from the label list of the current model.",
-  COUNTER: (n, max) => `${n}/${max}`,
   CONTENT_HINT:
     "One point per line. Short description, Symptoms, and Treatment are required to publish.",
   COVER: "Cover",

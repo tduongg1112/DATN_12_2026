@@ -258,7 +258,8 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
               aria-label={image.caption ?? T.IMAGE_LABEL(disease.name, i + 1)}
               onClick={() => setIndex(i)}
               className={cn(
-                "shrink-0 cursor-pointer rounded-[18px] border-2 border-transparent outline-none",
+                // Bo ngoài = bo ảnh nhỏ (md 16) + viền 2, để viền chọn ôm sát ảnh.
+                "shrink-0 cursor-pointer rounded-[calc(var(--radius-md-v)+2px)] border-2 border-transparent outline-none",
                 "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-brand",
                 "aria-pressed:border-line-selected"
               )}

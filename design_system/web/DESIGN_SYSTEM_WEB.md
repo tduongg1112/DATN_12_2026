@@ -1457,7 +1457,7 @@ Bản v3. Giá trị thang chữ và bo góc ở mục 0.1.
 | DS3-09 | Khu quản trị | Kiểu D1: card bo 20 viền mảnh, số liệu mono, tiêu đề bảng nền chìm, dòng 48 | Đã chốt (09/12), cài 10/12 |
 | DS3-10 | Dưới 768 | Thanh trên sáng; dock tối có nhãn ngắn ở mục đang chọn; sheet bo 28; bỏ seam, notch, nền sage. **Thay DS2-33** | Đã chốt (09/12), cài 10/12 (gỡ lớp cũ trong từng màn ở V2) |
 | DS3-11 | Minh hoạ trạng thái rỗng | Giữ 14 minh hoạ đang có | Đã chốt (09/12) |
-| DS3-12 | Hình mẫu trong repo | Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/` | Đã chốt (09/12), chưa làm |
+| DS3-12 | Hình mẫu trong repo | ~~Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/`~~ **Bỏ**: repo công khai, file Figma là của công ty. Cần hình mẫu thì xuất vào `design_system/ref/` (không vào git) | **Bỏ (Dương, 10/12)** |
 
 **Câu phụ chốt cùng DS2-21, DS2-24 (Dương chốt 30/11, theo đề xuất):**
 

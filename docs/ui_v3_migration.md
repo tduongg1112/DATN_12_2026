@@ -1,6 +1,6 @@
 # Chuyển giao diện sang bản v3 (hướng B "Mầm")
 
-> **Trạng thái: ĐÃ DUYỆT (Dương, 09/12/2026: "Đồng ý với các đề xuất của bạn, bắt đầu quá trình xây dựng UI mới ngay, các file rule cần sửa thì update lại luôn").** Chốt phương án A (mục 2.1) và DS3-01 → DS3-12 (mục 2.2). V1 làm xong 10/12 trên nhánh `ui-v3`, **Dương duyệt 10/12** cùng các chỗ lệch L1 → L7 và mặc định DS3-06 ("Đồng ý các chỗ lệch, commit và làm tiếp bước tiếp theo"). V2 code xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng các chỗ lệch L8 → L48 ("Đồng ý các chỗ lệch, commit v2 và lên plan bước tiếp"); tiếp theo là V3 (mục 5, mục 7).
+> **Trạng thái: ĐÃ DUYỆT (Dương, 09/12/2026: "Đồng ý với các đề xuất của bạn, bắt đầu quá trình xây dựng UI mới ngay, các file rule cần sửa thì update lại luôn").** Chốt phương án A (mục 2.1) và DS3-01 → DS3-12 (mục 2.2). V1 làm xong 10/12 trên nhánh `ui-v3`, **Dương duyệt 10/12** cùng các chỗ lệch L1 → L7 và mặc định DS3-06 ("Đồng ý các chỗ lệch, commit và làm tiếp bước tiếp theo"). V2 code xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng các chỗ lệch L8 → L48 ("Đồng ý các chỗ lệch, commit v2 và lên plan bước tiếp"). V3a, V3b, V3d xong 10/12. **Dương chốt 10/12** ("1 push, 2 bỏ, 3 duyệt, 4 mặc định. Ko cần làm v3c và v3f đâu, … sau đó push lên server và tôi sẽ trực tiếp UAT trên server luôn"): push `tduong-dev`; bỏ DS3-12; duyệt dòng rule "Mốc bề rộng tự đặt"; ảnh cho quyển theo danh sách mặc định; bỏ V3c, V3f, thay bằng UAT của Dương trên production; rà code lần cuối (mục 7.6) rồi đưa lên `main`.
 > **Mở đầu mọi phiên V0 → V3 bằng file này**, giống cách dùng `docs/ui_v2_migration.md` ở hai đợt trước.
 > Đợt này **chỉ đổi giao diện**: không đổi nghiệp vụ, API, route, luồng, phân quyền hay câu chữ trong specs.
 > Nguồn thiết kế: Figma file Planning, trang "Tùng Dương Playground", Section `2991:80887` (64 khung + khung "T0 · Token để code"). Bản đồ khung ở mục 4.
@@ -42,9 +42,9 @@
 | DS3-09 | Khu quản trị | Kiểu "D1": card bo 20 có viền mảnh, số liệu mono, tiêu đề bảng nền chìm | Card và bảng dùng chung một kiểu |
 | DS3-10 | Dưới 768 | Thanh trên **sáng**; dock đáy tối, mục đang chọn có nhãn chữ; bottom sheet bo 28. Bỏ seam, notch, nền sage của bộ homai | DS2-33 (lớp da homai), `styles/mobile.css`, `theme_color #282828` |
 | DS3-11 | Minh hoạ trạng thái rỗng | **Giữ 14 minh hoạ đang có** trong `public/empty-states/`. Figma vẽ icon tròn chỉ vì thiếu ảnh | Không |
-| DS3-12 | Hình mẫu trong repo | Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/` như `review_v2.1/mockups/`. Lưu ý: repo công khai, file Figma là file công ty | Không |
+| DS3-12 | Hình mẫu trong repo | ~~Xuất khung Figma thành PNG vào `design_system/web/v3/mockups/` như `review_v2.1/mockups/`~~ **Bỏ (Dương, 10/12)**: repo công khai, file Figma là file công ty | Không |
 
-Mọi dòng trong bảng đã được Dương đồng ý ngày 09/12; DS3-06 là mặc định của Claude, Dương duyệt ở điểm dừng V1 (10/12). DS3-12 chưa làm: việc xuất hình mẫu để sau điểm dừng V1.
+Mọi dòng trong bảng đã được Dương đồng ý ngày 09/12; DS3-06 là mặc định của Claude, Dương duyệt ở điểm dừng V1 (10/12). DS3-12 Dương bỏ ngày 10/12.
 
 Các điểm Claude đã tự quyết khi vẽ (ô chọn loại cây bằng ảnh, đăng nhập có ô ảnh, vùng tải ảnh trên mobile bỏ dòng "Kéo ảnh vào đây hoặc", lịch sử mobile dạng thẻ) được rà lại từng mục ở phiên V2 của feature tương ứng.
 
@@ -149,11 +149,11 @@ Khảo sát 10/12 sau khi commit V2 (`b8728b8`): `tduong-dev` và `origin/tduong
 |---|---|---|---|---|
 | V3a | **Dọn code.** Xoá `--size-topbar` (`tokens.css`, chú thích ở `catalog/disease-preview.tsx`); `--surface-hero`, `--seam-h` và đoạn "tên cũ" trong `mobile.css`; khối `--sidebar-*` của shadcn trong `globals.css` (0 chỗ dùng). Giữ `PageBreadcrumb`, `usePageBreadcrumb` (DS3-06 cố ý giữ). `/dev/design-check`: chữ còn ghi "v2.1" và số đo cũ đổi sang v3 | Claude | 11/12 | Grep chứng minh không còn token, class ở cột "Cũ" của DS 10.4 và không còn tên ở dòng này; 4 lệnh kiểm sạch |
 | V3b | **Hồi quy giao diện.** `npx playwright test` (smoke, hai khổ). Script chụp mọi route khu người dùng × 1440, 1280, 1024, 768, 390, 360 × hai ngôn ngữ: đo tràn ngang, nút vượt mép card. Chạy thật các luồng chính với backend và AI service trên máy: đăng nhập, chẩn đoán, lưu vào cây, đặt nhắc, ghi chú, xoá lịch sử, đổi ngôn ngữ, mất mạng | Claude | 11/12 | Bảng kết quả ở mục 7; lỗi chia Chặn / Quan trọng / Nhỏ, Chặn sửa ngay |
-| V3c | **Kiểm khu quản trị bằng ADMIN thật** (Claude không đăng nhập được, mục 7.4): ẩn, hiện, lưu nháp, xuất bản, xoá bệnh; thêm, sửa loại cây có ảnh; "Cập nhật theo mô hình" ở nhãn; đổi khoảng ngày ở dashboard; mở ảnh lượt chẩn đoán. Xem ở 1440 và trên điện thoại | Dương | Trước V3d | Dương báo đạt hoặc gửi lỗi |
+| V3c | ~~**Kiểm khu quản trị bằng ADMIN thật**~~ **Bỏ (Dương, 10/12): Dương UAT khu quản trị trên production.** (Claude không đăng nhập được, mục 7.4): ẩn, hiện, lưu nháp, xuất bản, xoá bệnh; thêm, sửa loại cây có ảnh; "Cập nhật theo mô hình" ở nhãn; đổi khoảng ngày ở dashboard; mở ảnh lượt chẩn đoán. Xem ở 1440 và trên điện thoại | Dương | Trước V3d | Dương báo đạt hoặc gửi lỗi |
 | V3d | **Đưa `ui-v3` vào `tduong-dev`** (fast-forward, trên máy; push khi Dương bảo; `tduong-dev` không tự deploy). Làm trước khi sửa lỗi W2 trên `tduong-dev`, để W2, W3 làm trên giao diện v3 và không phải gộp hai nhánh cùng sửa một component | Claude, Dương duyệt | Sau V3a, V3b | `git log` của `tduong-dev` có `b8728b8` và commit V3a |
-| V3e | **Ảnh cho quyển và `evidence/`** (hạn nộp 17/12). Hiện có 189 ảnh bản v2 ở `docs/<feature>/evidence/ui-v2/`. Chụp bản v3 vào `evidence/ui-v3/` theo danh sách hình Dương chọn cho quyển. Khu quản trị: script đọc email, mật khẩu ADMIN từ biến môi trường do Dương đặt trên dòng lệnh và Dương tự chạy; Claude không đọc `.env`, không thấy mật khẩu | Claude chụp, Dương chạy phần ADMIN | 12–14/12 | Đủ ảnh theo danh sách, dữ liệu thật, không lộ email tài khoản thử |
-| V3f | **iPhone thật.** `ui-v3` chưa lên production nên dùng đường hầm của `mobile_app_plan.md` mục 12 (Caddy :8080 + ngrok, hoặc cloudflared), bản build (`npm run build` rồi `npm run start`). Sửa dòng 8 của bảng kịch bản (còn tả seam, notch của bộ homai) theo v3 trước khi thử; cài lại PWA để nhận icon và màu mới | Dương cầm máy, Claude mở đường hầm | 13–15/12 | Bảng kịch bản mục 12 đạt, trừ các mục đã biết (Q8) |
-| V3g | **Nợ của V0.** Viết lại DS mục 1 → 7 và 10.1, 10.4 cho khớp code v3 (hiện mục 0.1 và 13 thắng). DS3-12 (xuất hình Figma vào repo): đề xuất **bỏ**, vì repo công khai và file Figma là của công ty | Claude | Sau V3e, trước 20/12 | Dương duyệt DS |
+| V3e | **Ảnh cho quyển và `evidence/`** (hạn nộp 17/12). Hiện có 189 ảnh bản v2 ở `docs/<feature>/evidence/ui-v2/`. Chụp bản v3 vào `evidence/ui-v3/` theo danh sách hình Dương chọn cho quyển (Dương chọn danh sách mặc định 22 hình của Claude, 10/12; chụp sau vòng UAT để ảnh khớp bản cuối). Khu quản trị: script đọc email, mật khẩu ADMIN từ biến môi trường do Dương đặt trên dòng lệnh và Dương tự chạy; Claude không đọc `.env`, không thấy mật khẩu | Claude chụp, Dương chạy phần ADMIN | 12–14/12 | Đủ ảnh theo danh sách, dữ liệu thật, không lộ email tài khoản thử |
+| V3f | ~~**iPhone thật.**~~ **Bỏ (Dương, 10/12): Dương UAT trên production, kể cả iPhone.** `ui-v3` chưa lên production nên dùng đường hầm của `mobile_app_plan.md` mục 12 (Caddy :8080 + ngrok, hoặc cloudflared), bản build (`npm run build` rồi `npm run start`). Sửa dòng 8 của bảng kịch bản (còn tả seam, notch của bộ homai) theo v3 trước khi thử; cài lại PWA để nhận icon và màu mới | Dương cầm máy, Claude mở đường hầm | 13–15/12 | Bảng kịch bản mục 12 đạt, trừ các mục đã biết (Q8) |
+| V3g | **Nợ của V0.** Viết lại DS mục 1 → 7 và 10.1, 10.4 cho khớp code v3 (hiện mục 0.1 và 13 thắng). DS3-12 (xuất hình Figma vào repo): **bỏ** (Dương, 10/12) | Claude | Sau V3e, trước 20/12 | Dương duyệt DS |
 
 Thứ tự gợi ý: V3a → V3b → (V3c song song) → V3d → V3e → V3f → V3g. Sau V3d, cổng ở mục 6 áp cho PR `tduong-dev` → `main` của W5; hạn chót vào `main` vẫn là 20/12.
 
@@ -161,11 +161,13 @@ Lưu ý cho W3: `web_test_plan.md` mục 6.3 định tạo ADMIN cho Playwright 
 
 ## 6. Cổng trước khi vào `main`
 
-- [ ] V1 → V3 xong, checklist DS mục 11 (bản v3) tick hết cho từng feature
-- [ ] `lint`, `typecheck`, `build`, `check:i18n`, Playwright đều sạch trên `ui-v3` sau khi merge `tduong-dev` mới nhất
-- [ ] Hồi quy W4 không có lỗi Chặn
-- [ ] Đã xem trên iPhone thật
-- [ ] Dương duyệt và yêu cầu merge; không merge sau 20/12
+Dương đổi cổng ngày 10/12 ("Ko cần làm v3c và v3f đâu, … push lên server và tôi sẽ trực tiếp UAT trên server luôn"): UAT trên production thay cho kiểm ADMIN trên máy, buổi iPhone qua đường hầm và hồi quy W4 trước khi merge. Lỗi UAT sửa trên `tduong-dev` rồi đưa lên `main` như thường lệ.
+
+- [x] V1 → V3a, V3b xong; rà code lần cuối (mục 7.6)
+- [x] `lint`, `typecheck`, `build`, `check:i18n`, Playwright sạch trên `tduong-dev` (mục 7.6)
+- [ ] ~~Hồi quy W4 không có lỗi Chặn~~ thay bằng UAT của Dương trên production
+- [ ] ~~Đã xem trên iPhone thật~~ thay bằng UAT của Dương trên production
+- [x] Dương yêu cầu đưa lên server (10/12), trước hạn 20/12
 
 ## 7. Tiến độ và ghi chú
 
@@ -174,7 +176,7 @@ Lưu ý cho W3: `web_test_plan.md` mục 6.3 định tạo ADMIN cho Playwright 
 | V0 | Xong 10/12: nhánh `ui-v3`; quyết định DS3-xx ghi vào DS mục 13; rule và file hướng dẫn đã sửa (mục 2.3). **Chưa làm:** viết lại chi tiết DS mục 1 → 7 (hiện mục 13 thắng), xuất hình mẫu DS3-12 |
 | V1 | Xong 10/12, **Dương duyệt 10/12** (qua điểm dừng của phương án A). Chi tiết ở 7.1 |
 | V2 `auth` · `disease_library` · `diagnosis` · `history` · `my_plants` · `dashboard` · `catalog` | Xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng L8 → L48, đã commit trên `ui-v3`. `dashboard`, `catalog` mới kiểm bằng dữ liệu mẫu (tài khoản thử không phải ADMIN); Dương kiểm lại bằng tài khoản ADMIN thật ở V3. Chi tiết ở 7.4 |
-| V3 | Kế hoạch ở mục 5. **V3a, V3b xong 10/12** (chi tiết ở 7.5). **V3d 10/12:** `tduong-dev` được fast-forward tới commit V3a, V3b của `ui-v3` trên máy (Dương: "commit và tiếp tục làm v3d"), chưa push; từ đây sửa lỗi W2, W3 làm trên `tduong-dev`. V3c, V3e → V3g chờ Dương |
+| V3 | Kế hoạch ở mục 5. **V3a, V3b xong 10/12** (chi tiết ở 7.5). **V3d 10/12:** `tduong-dev` được fast-forward tới commit V3a, V3b của `ui-v3` trên máy (Dương: "commit và tiếp tục làm v3d"), chưa push; từ đây sửa lỗi W2, W3 làm trên `tduong-dev`. **10/12:** V3c, V3f bỏ (Dương UAT trên production); rà code lần cuối (mục 7.6); `tduong-dev` push và đưa lên `main` theo yêu cầu của Dương. Còn V3e (ảnh cho quyển, sau UAT) và V3g (viết lại DS mục 1 → 7) |
 
 ### 7.1 V1 đã làm gì (10/12)
 
@@ -302,3 +304,29 @@ Kiểm tra trên máy: backend, frontend dev và AI service chạy cục bộ; t
 | R2 | Mọi chỗ dùng `min-[1440px]:` (chi tiết bệnh mới thêm; cột mã lớp S1 `catalog` từ V2) | Tailwind xếp biến thể `min-[1440px]:` (px) **trước** `lg:`, `xl:` (rem) trong CSS nên bị ghi đè: ở 1440 cột mã lớp S1 vẫn 240, không phải 320 như 7.4 ghi | Đổi sang `min-[90rem]:` (cùng đơn vị với các mốc); đã kiểm thứ tự trong CSS dev. Đo lại S1 bằng dữ liệu mẫu qua trang dev tạm (đã xoá): 1440 bảng 1126 / card 1128, 1280 bảng 966 / 968, không nút nào vượt mép; bản tiếng Anh như nhau. Ảnh `docs/ui_v3/catalog/v3b-s1-ma-lop-320-1440.png` |
 
 Kiểm sau khi sửa: `npm run lint`, `typecheck`, `build`, `check:i18n` sạch. Dữ liệu tài khoản thử trên máy có thêm: 1 lượt chẩn đoán Nho đã lưu vào cây "Lúa ruộng trên" (lưu khác loại cây được, có cảnh báo), 1 ghi chú, 3 lịch nhắc giống nhau ở cây id 547 (bước đặt lịch chạy 3 lần trong lúc sửa script); lượt chẩn đoán ở 390 đã xoá. Khu quản trị chưa kiểm lại (V3c, Dương).
+
+### 7.6 Rà code lần cuối trước khi vào `main` (10/12)
+
+Dương: "bắt đầu check xem code các tính năng theo UI mới đã xong chưa, còn phần việc nào cần thực hiện ko thì chạy sửa lỗi code và clean các code cũ ko còn dùng". Quét bằng script trên toàn bộ `frontend/` (`app`, `components`, `lib`, `hooks`, `styles`, `e2e`, `scripts`; 229 file).
+
+| Hạng mục | Cách kiểm | Kết quả |
+|---|---|---|
+| Tiến độ theo kế hoạch | Mục 5, 7 | 7/7 feature xong V2 (Dương duyệt); V3a, V3b, V3d xong; V3c, V3f bỏ. Còn V3e (ảnh cho quyển) và V3g (viết lại DS mục 1 → 7), không chặn UAT |
+| File không ai import | Đồ thị import từ mọi `page`, `layout`, trang dev, `e2e/`, `scripts/` | 0 |
+| Export không ai dùng | Tên export không có ở file nào khác (đã bỏ chú thích khi so) | Chết hẳn 1: `useCurrentBreadcrumb`. Giữ cùng component `Breadcrumb` và chữ `BREADCRUMB`, vì DS3-06 giữ bộ breadcrumb để bật lại không phải sửa từng trang. 52 tên khác chỉ thừa chữ `export` (có dùng trong chính file) hoặc là thành phần shadcn chưa dùng (`SelectGroup`, `TableFooter`…): giữ |
+| Key chữ (vi, en) không ai dùng | 12 file chữ | 2 key của `catalog` mồ côi từ đợt v2 (U2, 27/11): `COL_CROP`, `COUNTER`. **Đã xoá** cả bản vi lẫn en |
+| Token CSS, lớp theme | `tokens.css`, `mobile.css`, `globals.css` | Không còn token cũ. Chưa dùng nhưng giữ: vài bậc màu primitive, thang `--space-*`, `--size-control-*` (bộ token đầy đủ của DS 10.1), biến nền của shadcn. `--radius-m-*` tính ở `:root` (không đổi theo khu quản trị) chỉ dùng cho sheet và toast, hai lớp này nằm ngoài `[data-area]` nên đúng giá trị |
+| Ảnh trong `public/` | Tìm tên file trong code | 20/20 đang dùng |
+| Dependency | Tìm `import` | 10/10 đang dùng. Hai nguồn `cn` (gói `cn` ở 20 file, `@/lib/utils` ở 65 file) có từ trước v3, không đổi |
+| Luật giao diện | Grep theo `ui-design-rules.md`: cỡ chữ thô, mã màu, primitive, khoảng cách, bo góc tự đặt, `strokeWidth`, `type="date"`/`"time"`, `sr-only` trên bảng, `disabled={saving}`, `type-h1`/`h2`/`h3`, `CardTitle` thiếu cấp, card tự thêm viền hay bóng, seam/notch, chuyển động thiếu token, mốc `min-[…px]:`, chữ trắng trên nền accent | **Sửa 1:** `rounded-[18px]` ở ảnh nhỏ của chi tiết bệnh → `rounded-[calc(var(--radius-md-v)+2px)]` (vẫn 18 px, nay theo token). Ngoại lệ hợp lệ: mã màu của cờ, logo Google, `themeColor`; `strokeWidth` của biểu đồ, spinner, logo (SVG tự vẽ, không phải icon Lucide); ô ngày giờ gốc bên trong `DateField`, `TimeField`; `disabled={saving}` chỉ ở nút Huỷ và ô nhập trong lúc lưu (nút gửi đều dùng `loading`); `pl-9`, `pr-9` → `pr-11` chừa chỗ icon trong ô nhập; `min-[380px]:` không trùng thuộc tính với mốc có tên. Hai chỗ chữ ở bảng dưới |
+
+**Hai chỗ chữ ngoài thang của luật, giữ như bản Dương đã duyệt ở V2 (xem khi UAT):**
+
+| # | Màn | Đang làm | Luật | Đề xuất |
+|---|---|---|---|---|
+| L49 | Trang chủ, thẻ bệnh lớn (`DiseaseCard variant="feature"`, U1) | Tên `type-h3 font-bold` (22 / 30) theo Figma U1 | `type-h3` chỉ cho số độ tin cậy | Giữ và thêm ngoại lệ vào luật; hoặc đổi sang `type-section` (18 / 26), tên khi đó nhỏ đi rõ |
+| L50 | Chi tiết bệnh (U8) | Tên `type-h2 font-extrabold`, ghi ở `screens/disease_library.md` | Tên kết quả `type-h2 font-bold`; 800 chỉ cho câu chính | Đổi sang `font-bold` (gần như không khác bằng mắt) và sửa file screens |
+
+**Rule:** thêm dòng "Mốc bề rộng tự đặt" vào `ui-design-rules.md` mục 2 (Dương duyệt 10/12); câu trạng thái đợt v3 ở đầu file đó, `frontend/CLAUDE.md` và `design_overview.md` đổi sang "xong phần code 10/12". DS mục 13: DS3-12 ghi "Bỏ".
+
+**Kiểm chứng** (`tduong-dev` cộng các sửa trên): `npm run lint`, `npm run typecheck`, `npm run check:i18n` (0 chữ viết thẳng), `npm run build` (mọi route build tĩnh) đều sạch; `npx playwright test` 4/4 đạt (dùng dev server đang chạy). Không đổi API, route, luồng, phân quyền hay câu chữ. Backend và `ai_service` không đổi so với `main`; frontend thêm `@playwright/test` vào `devDependencies` (server sẽ `npm ci` lại, gói này không tự tải trình duyệt), không có biến môi trường mới.
