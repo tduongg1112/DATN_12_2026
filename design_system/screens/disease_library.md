@@ -191,7 +191,7 @@ Kết quả chẩn đoán, lịch sử ── "Xem chi tiết bệnh" ──► 
 **S2 Bệnh cây hay gặp** (Figma U7, M7): giữ lưới thẻ `tile`. Chip đang chọn nền tối (DS 0.1). Dưới 768 ảnh tỉ lệ 9 : 4, tag "Đang phổ biến" xuống hàng tag cuối thẻ thay vì đặt trên ảnh. Hàng tìm kiếm và chip nằm trên nền trang (`data-on="canvas"`).
 
 **S3 Chi tiết bệnh** (Figma U8, M8):
-- Từ 1024: lưới 8 + 4, các card cách nhau 16. Ảnh nằm trong card trắng (padding 12, ảnh bo 20, ảnh nhỏ 64 bo 16, tag mức nguy hại trên ảnh). Tên `type-h2 font-extrabold`. Các mục nội dung cách nhau 24, tiêu đề cách đoạn 8. Lưu ý "chỉ mang tính tham khảo" có icon `Info`. Nút "Chẩn đoán cây của bạn" có icon `Camera`.
+- Từ 1440: lưới 8 + 4 (Figma U8); **1024 – 1439: lưới 7 + 5** (V3b, 10/12: ở 1024 cột 4/12 hẹp hơn nút "Chẩn đoán cây của bạn" cỡ L, card cột phải tràn trang 4 px; ở 1280 vừa khít từng pixel). Các card cách nhau 16. Ảnh nằm trong card trắng (padding 12, ảnh bo 20, ảnh nhỏ 64 bo 16, tag mức nguy hại trên ảnh). Tên `type-h2 font-extrabold`. Các mục nội dung cách nhau 24, tiêu đề cách đoạn 8. Lưu ý "chỉ mang tính tham khảo" có icon `Info`. Nút "Chẩn đoán cây của bạn" có icon `Camera`.
 - Dưới 1024: ảnh, tag mức nguy hại, tên, tác nhân, mô tả và hàng thông tin gộp **một card**; hàng thông tin nhãn trái, giá trị phải (dưới 768). Các mục nội dung cách nhau bằng đường liền. "Các bệnh liên quan" là tiêu đề trên nền trang, mỗi bệnh một thẻ (từ 768 hai cột). Dưới 768 nút chính vẫn dính đáy trên dock (DS3-07; Figma M8 vẽ nút nằm trong trang).
 - Ảnh chụp: `docs/ui_v3/disease_library/`.
 

@@ -130,7 +130,7 @@ import { LanguageToggle } from "@/components/layout/language-toggle"
 import type { HealthStatus as HealthStatusValue } from "@/lib/types/domain"
 
 /*
- * Trang kiểm tra Design system Web v2.1 (chỉ có khi `next dev`). Chữ trên trang là dữ liệu
+ * Trang kiểm tra Design system Web v3 "Mầm" (chỉ có khi `next dev`). Chữ trên trang là dữ liệu
  * mẫu để so với DS, không phải câu chữ của sản phẩm. Mục lục theo DS 2 → 7.
  */
 
@@ -176,14 +176,14 @@ const BG_TOKENS: [string, string][] = [
   ["surface-canvas", "Nền trang"],
   ["surface-default", "Card, panel"],
   ["surface-subtle", "Khối phụ trong card"],
-  ["surface-sunken", "Header bảng"],
-  ["surface-inverse", "Sidebar, tooltip"],
+  ["surface-sunken", "Khối lồng trong card, ô nhập, header bảng"],
+  ["surface-inverse", "Card kết quả, dock mobile, tooltip"],
   ["bg-brand-bold", "Nút Primary"],
   ["bg-brand-subtle", "Secondary Brand"],
   ["bg-highlight", "Tag nổi bật"],
-  ["bg-chip-selected", "Chip đang chọn (v3: nền tối)"],
-  ["border-card", "Viền card (v2.1)"],
-  ["border-chip-selected", "Viền chip đang chọn (v3: nền tối)"],
+  ["bg-chip-selected", "Chip đang chọn (nền tối)"],
+  ["border-card", "Viền card: trong suốt ở khu người dùng, viền mảnh ở khu quản trị"],
+  ["border-chip-selected", "Viền chip đang chọn (nền tối)"],
   ["bg-neutral", "Secondary Gray"],
   ["bg-item-selected", "Mục đang chọn"],
   ["bg-control-on", "Switch bật"],
@@ -202,24 +202,25 @@ const TEXT_TOKENS: [string, string][] = [
   ["text-fg-info", "Thông tin"],
 ]
 
-/** Thang chữ bản 2.1 (DS 3.3, DS2-22): 4 cấp tiêu đề, đoạn đọc, meta 14. */
+/** Thang chữ v3 (DS 0.1, DS3-02; `app/globals.css`): 4 cấp tiêu đề, đoạn đọc, meta 14, số mono. */
 const TYPE_SCALE: [string, string][] = [
-  ["type-page-title", "L1 · type-page-title 30/40 · 600 · tiêu đề trang"],
-  ["type-section", "L2 · type-section 20/28 · 600 · tiêu đề khối, card đứng riêng"],
-  ["type-subsection", "L3 · type-subsection 16/24 · 600 · card trong nhóm"],
-  ["type-h2 font-bold", "Tên kết quả · type-h2 font-bold 30/40 · 600; số KPI"],
-  ["type-display", "Câu chính hero trang chủ · type-display 46/56 · 600 (hướng A, 1/12)"],
-  ["type-title", "Tên trong dòng · type-title 16/24 · 500"],
+  ["type-page-title", "L1 · type-page-title 28/36 · 700 · tiêu đề trang"],
+  ["type-section", "L2 · type-section 18/26 · 700 · tiêu đề khối, card đứng riêng"],
+  ["type-subsection", "L3 · type-subsection 16/24 · 700 · card trong nhóm"],
+  ["type-h2 font-bold", "Tên kết quả · type-h2 font-bold 28/36 · 700"],
+  ["type-display", "Câu chính hero trang chủ · type-display 44/52 · 800"],
+  ["type-title", "Tên trong dòng · type-title 16/24 · 600"],
   ["type-body-lg", "Đoạn đọc · type-body-lg 16/26 · 400"],
   ["type-body", "Nội dung · type-body 14/22 · 400 · mặc định"],
   ["type-body text-fg-subtlest", "Meta · type-body text-fg-subtlest 14/22"],
-  ["type-footnote", "Chú thích · type-footnote 12/18 · chỉ cho tag, trục, lỗi dưới ô…"],
-  ["type-code", "Code · type-code 14/22 · mono"],
+  ["type-footnote", "Chú thích · type-footnote 13/18 · chỉ cho tag, trục, lỗi dưới ô…"],
+  ["type-code", "Code · type-code 14/22 · Geist Mono"],
+  ["type-h2 type-num", "Số KPI · type-h2 type-num 28/36 · Geist Mono"],
 ]
 
-/** Class v2 còn giữ sau R3 (đã xoá `type-h0`, `type-h4`), không dùng cho chỗ mới. */
+/** Class còn giữ cho một chỗ dùng riêng, không dùng cho chỗ mới. */
 const LEGACY_TYPE: [string, string][] = [
-  ["type-h3", "H3 24/32 · 500 (chỉ còn: type-h3 font-bold cho số độ tin cậy, DS 7.16)"],
+  ["type-h3 font-bold", "H3 22/30 · 700 (chỉ cho số độ tin cậy, DS 7.16)"],
 ]
 
 const DEMO_COLUMNS = defineTableColumns([
@@ -344,7 +345,7 @@ export default function DesignCheckPage() {
         <header className="grid gap-4">
           <Logo />
           <div className="grid gap-1">
-            <h1 className="m-0 type-page-title">Design system Web v2.1</h1>
+            <h1 className="m-0 type-page-title">{'Design system Web v3 "Mầm"'}</h1>
             <p className="m-0 type-body text-fg-subtle">
               Trang kiểm tra thành phần (chỉ khi dev). Dữ liệu trên trang là mẫu.
             </p>
@@ -447,8 +448,8 @@ export default function DesignCheckPage() {
           <Card>
             <CardHeader>
               <CardHeading>
-                <CardTitle level="subsection">Class v2 còn giữ sau R3</CardTitle>
-                <CardDescription>Không dùng cho chỗ mới (DS 3.3 bản 2.1).</CardDescription>
+                <CardTitle level="subsection">Class dùng riêng</CardTitle>
+                <CardDescription>Không dùng cho chỗ mới (DS 0.1).</CardDescription>
               </CardHeading>
             </CardHeader>
             <CardContent className="gap-3">
@@ -635,7 +636,7 @@ export default function DesignCheckPage() {
                   <FieldCounter value={note.length} max={255} />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="dc-date">Từ ngày (DateField, v2.1)</FieldLabel>
+                  <FieldLabel htmlFor="dc-date">Từ ngày (DateField)</FieldLabel>
                   <DateField
                     id="dc-date"
                     value={date}
@@ -846,7 +847,7 @@ export default function DesignCheckPage() {
               </div>
               <div className="grid gap-3">
                 <p className="m-0 type-body font-medium text-fg-subtle">
-                  Chip lọc 32 (hàng công cụ) và chip lựa chọn 40 (chọn bắt buộc trong form), DS 7.7 bản 2.1
+                  Chip lọc 36 (hàng công cụ) và chip lựa chọn 40 (chọn bắt buộc trong form), DS 7.7 bản v3
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <FilterChip selected={false}>Nghỉ</FilterChip>
@@ -968,11 +969,11 @@ export default function DesignCheckPage() {
               </CardBand>
               <p className="m-0 type-body text-fg-subtle">Có khả năng là</p>
               <p className="m-0 type-h2 font-bold text-fg">Cháy lá lớn trên ngô</p>
-              <p className="m-0 type-body-lg text-fg">Card nổi bật kiểu A: dải đầu theo tone (DS 7.8 bản 2.1).</p>
+              <p className="m-0 type-body-lg text-fg">Card nổi bật kiểu A: dải đầu theo tone (DS 7.8).</p>
             </Card>
             <Card highlight="ring" className="min-w-0">
               <CardTitle level="section">Loại cây</CardTitle>
-              <CardDescription>Card nổi bật kiểu B: viền olive-600 1,5 px + vòng olive-100.</CardDescription>
+              <CardDescription>Card nổi bật kiểu B: viền olive-400 1,5 px + vòng nhạt.</CardDescription>
               <FilterChipGroup
                 label="Loại cây"
                 options={CROPS.filter((c) => c.value !== null)}
@@ -991,7 +992,7 @@ export default function DesignCheckPage() {
               <CardBand tone="warning" icon={<CircleHelp aria-hidden />} aside="Kết quả chẩn đoán">
                 Chưa xác định
               </CardBand>
-              <CardTitle level="subsection">Thông tin lượt tra cứu (info row 7.9 bản 2.1)</CardTitle>
+              <CardTitle level="subsection">Thông tin lượt tra cứu (info row 7.9)</CardTitle>
               <InfoList>
                 <InfoRow label="Loại cây">Ngô</InfoRow>
                 <InfoRow label="Thời gian tra cứu">30/11/2026 20:59</InfoRow>
@@ -1017,7 +1018,7 @@ export default function DesignCheckPage() {
           </div>
           <Table>
             <TableCaption>Bảng mẫu</TableCaption>
-            {/* Căn cột khai báo một lần cho header và ô (DS 7.10 bản 2.1, DS2-27). */}
+            {/* Căn cột khai báo một lần cho header và ô (DS 7.10, DS2-27). */}
             <TableHeader>
               <TableColumnHeads columns={DEMO_COLUMNS.list} />
             </TableHeader>

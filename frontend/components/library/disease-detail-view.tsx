@@ -108,7 +108,9 @@ export function DiseaseDetailContent({
         !preview && "pb-16 md:pb-0"
       )}
     >
-      <div className="grid min-w-0 gap-4 lg:col-span-8">
+      {/* Cột 7 : 5 ở 1024 – 1439, 8 : 4 từ 1440 (Figma U8): ở 1024 và 1280 cột 4/12 hẹp hơn nút
+       * "Chẩn đoán cây của bạn" cỡ L (chữ không xuống dòng), card cột phải bị đẩy tràn trang. */}
+      <div className="grid min-w-0 gap-4 lg:col-span-7 min-[90rem]:col-span-8">
         {/* Dưới 1024 ảnh và phần tên là một card; từ 1024 card này "tan" (`lg:contents`) để hai
          * khối bên trong thành hai card riêng (vẽ bằng lớp token vì không lồng `Card`). */}
         <Card className="gap-4 lg:contents">
@@ -178,7 +180,7 @@ export function DiseaseDetailContent({
       <aside
         ref={asideRef}
         className={cn(
-          "hidden lg:col-span-4 lg:grid lg:gap-4",
+          "hidden lg:col-span-5 lg:grid lg:gap-4 min-[90rem]:col-span-4",
           sticky && "lg:sticky lg:top-6"
         )}
       >
@@ -372,7 +374,7 @@ export function DiseaseDetailSkeleton() {
       className="grid gap-4 lg:grid-cols-12 lg:items-start"
     >
       <span className="sr-only">{T.LOADING}</span>
-      <div className="grid gap-4 lg:col-span-8">
+      <div className="grid gap-4 lg:col-span-7 min-[90rem]:col-span-8">
         <Skeleton className="aspect-video rounded-xl" />
         <Card className="gap-3">
           <Skeleton className="h-10 w-2/3" />
@@ -384,7 +386,7 @@ export function DiseaseDetailSkeleton() {
           <Skeleton className="h-20" />
         </Card>
       </div>
-      <Card className="hidden gap-3 lg:col-span-4 lg:flex">
+      <Card className="hidden gap-3 lg:col-span-5 lg:flex min-[90rem]:col-span-4">
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-2/3" />

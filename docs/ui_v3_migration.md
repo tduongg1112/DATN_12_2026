@@ -141,13 +141,23 @@ Mỗi lượt:
 4. Kiểm ở 1440, 1280, 1024, 768, 390, 360 và cả hai ngôn ngữ; đủ loading, rỗng, lỗi, mất mạng.
 5. Chụp 1440 và 390 lưu `docs/ui_v3/`; chạy bộ lệnh kiểm ở V1.
 
-### V3 · Dọn dẹp và hồi quy (1 phiên)
+### V3 · Dọn dẹp, hồi quy, ảnh cho quyển (kế hoạch 10/12; Dương cho chạy V3a, V3b trước: "chạy trước V3a và V3b")
 
-1. Xoá token, class, file không còn dùng (phần homai trong `mobile.css` nếu DS3-10 được duyệt, token sidebar tối, font cũ); chứng minh bằng grep.
-2. Đổi `themeColor`, `manifest.ts`; kiểm lại icon PWA.
-3. Chạy `npx playwright test` và lượt hồi quy W4 của `docs/web_test_plan.md` trên `ui-v3`.
-4. Thử trên iPhone thật theo `docs/mobile_app_plan.md` mục 12.
-5. Chụp lại ảnh dùng cho quyển và `evidence/` của các feature.
+Khảo sát 10/12 sau khi commit V2 (`b8728b8`): `tduong-dev` và `origin/tduong-dev` chưa có commit nào sau điểm tách nhánh (`9be9893`), nên `ui-v3` vào được `tduong-dev` bằng fast-forward. `themeColor`, `manifest` đã đổi ở V1; icon PWA (nền lime, lá tối) đã khớp logo v3. Playwright mới có `e2e/smoke.spec.ts` (2 test × 2 khổ); khoảng 250 test của W3 chưa viết.
+
+| # | Việc | Ai | Khi | Xong khi |
+|---|---|---|---|---|
+| V3a | **Dọn code.** Xoá `--size-topbar` (`tokens.css`, chú thích ở `catalog/disease-preview.tsx`); `--surface-hero`, `--seam-h` và đoạn "tên cũ" trong `mobile.css`; khối `--sidebar-*` của shadcn trong `globals.css` (0 chỗ dùng). Giữ `PageBreadcrumb`, `usePageBreadcrumb` (DS3-06 cố ý giữ). `/dev/design-check`: chữ còn ghi "v2.1" và số đo cũ đổi sang v3 | Claude | 11/12 | Grep chứng minh không còn token, class ở cột "Cũ" của DS 10.4 và không còn tên ở dòng này; 4 lệnh kiểm sạch |
+| V3b | **Hồi quy giao diện.** `npx playwright test` (smoke, hai khổ). Script chụp mọi route khu người dùng × 1440, 1280, 1024, 768, 390, 360 × hai ngôn ngữ: đo tràn ngang, nút vượt mép card. Chạy thật các luồng chính với backend và AI service trên máy: đăng nhập, chẩn đoán, lưu vào cây, đặt nhắc, ghi chú, xoá lịch sử, đổi ngôn ngữ, mất mạng | Claude | 11/12 | Bảng kết quả ở mục 7; lỗi chia Chặn / Quan trọng / Nhỏ, Chặn sửa ngay |
+| V3c | **Kiểm khu quản trị bằng ADMIN thật** (Claude không đăng nhập được, mục 7.4): ẩn, hiện, lưu nháp, xuất bản, xoá bệnh; thêm, sửa loại cây có ảnh; "Cập nhật theo mô hình" ở nhãn; đổi khoảng ngày ở dashboard; mở ảnh lượt chẩn đoán. Xem ở 1440 và trên điện thoại | Dương | Trước V3d | Dương báo đạt hoặc gửi lỗi |
+| V3d | **Đưa `ui-v3` vào `tduong-dev`** (fast-forward, trên máy; push khi Dương bảo; `tduong-dev` không tự deploy). Làm trước khi sửa lỗi W2 trên `tduong-dev`, để W2, W3 làm trên giao diện v3 và không phải gộp hai nhánh cùng sửa một component | Claude, Dương duyệt | Sau V3a, V3b | `git log` của `tduong-dev` có `b8728b8` và commit V3a |
+| V3e | **Ảnh cho quyển và `evidence/`** (hạn nộp 17/12). Hiện có 189 ảnh bản v2 ở `docs/<feature>/evidence/ui-v2/`. Chụp bản v3 vào `evidence/ui-v3/` theo danh sách hình Dương chọn cho quyển. Khu quản trị: script đọc email, mật khẩu ADMIN từ biến môi trường do Dương đặt trên dòng lệnh và Dương tự chạy; Claude không đọc `.env`, không thấy mật khẩu | Claude chụp, Dương chạy phần ADMIN | 12–14/12 | Đủ ảnh theo danh sách, dữ liệu thật, không lộ email tài khoản thử |
+| V3f | **iPhone thật.** `ui-v3` chưa lên production nên dùng đường hầm của `mobile_app_plan.md` mục 12 (Caddy :8080 + ngrok, hoặc cloudflared), bản build (`npm run build` rồi `npm run start`). Sửa dòng 8 của bảng kịch bản (còn tả seam, notch của bộ homai) theo v3 trước khi thử; cài lại PWA để nhận icon và màu mới | Dương cầm máy, Claude mở đường hầm | 13–15/12 | Bảng kịch bản mục 12 đạt, trừ các mục đã biết (Q8) |
+| V3g | **Nợ của V0.** Viết lại DS mục 1 → 7 và 10.1, 10.4 cho khớp code v3 (hiện mục 0.1 và 13 thắng). DS3-12 (xuất hình Figma vào repo): đề xuất **bỏ**, vì repo công khai và file Figma là của công ty | Claude | Sau V3e, trước 20/12 | Dương duyệt DS |
+
+Thứ tự gợi ý: V3a → V3b → (V3c song song) → V3d → V3e → V3f → V3g. Sau V3d, cổng ở mục 6 áp cho PR `tduong-dev` → `main` của W5; hạn chót vào `main` vẫn là 20/12.
+
+Lưu ý cho W3: `web_test_plan.md` mục 6.3 định tạo ADMIN cho Playwright bằng `docker exec postgres_db psql`; ngày 10/12 lệnh nâng quyền ADMIN trong CSDL máy bị bộ kiểm quyền của Claude chặn. Tới W3 cần Dương cho phép rõ ràng hoặc tự chạy bước đó.
 
 ## 6. Cổng trước khi vào `main`
 
@@ -164,7 +174,7 @@ Mỗi lượt:
 | V0 | Xong 10/12: nhánh `ui-v3`; quyết định DS3-xx ghi vào DS mục 13; rule và file hướng dẫn đã sửa (mục 2.3). **Chưa làm:** viết lại chi tiết DS mục 1 → 7 (hiện mục 13 thắng), xuất hình mẫu DS3-12 |
 | V1 | Xong 10/12, **Dương duyệt 10/12** (qua điểm dừng của phương án A). Chi tiết ở 7.1 |
 | V2 `auth` · `disease_library` · `diagnosis` · `history` · `my_plants` · `dashboard` · `catalog` | Xong cả 7 lượt 10/12, **Dương duyệt 10/12** cùng L8 → L48, đã commit trên `ui-v3`. `dashboard`, `catalog` mới kiểm bằng dữ liệu mẫu (tài khoản thử không phải ADMIN); Dương kiểm lại bằng tài khoản ADMIN thật ở V3. Chi tiết ở 7.4 |
-| V3 | Chưa |
+| V3 | Kế hoạch ở mục 5. **V3a, V3b xong 10/12** (chi tiết ở 7.5). **V3d 10/12:** `tduong-dev` được fast-forward tới commit V3a, V3b của `ui-v3` trên máy (Dương: "commit và tiếp tục làm v3d"), chưa push; từ đây sửa lỗi W2, W3 làm trên `tduong-dev`. V3c, V3e → V3g chờ Dương |
 
 ### 7.1 V1 đã làm gì (10/12)
 
@@ -267,3 +277,28 @@ Mỗi lượt:
 **Kiểm tra `dashboard`, `catalog`:** tài khoản thử trên máy là USER; lệnh nâng tài khoản đó lên ADMIN trong CSDL máy bị bộ kiểm quyền của Claude chặn, nên Claude không đăng nhập được khu quản trị. Thay vào đó dựng tạm các trang dev trỏ tới đúng trang quản trị (đã xoá sau khi chụp) và trả **dữ liệu mẫu** cho mọi request API quản trị ngay trong trình duyệt (không request nào tới backend). Đã kiểm ở 1440, 1280, 1024, 768, 390, 360, bản tiếng Anh, trạng thái rỗng, lỗi, đang tải: không tràn ngang, không nút nào vượt mép card hay thẻ, bảng vừa card. **Còn lại:** Dương kiểm bằng tài khoản ADMIN thật với dữ liệu thật; các thao tác ghi (ẩn, hiện, lưu, xoá, cập nhật theo mô hình) chưa chạy vì mọi request đều là dữ liệu mẫu.
 
 Kiểm tra trên máy: backend, frontend dev và AI service chạy cục bộ; tài khoản thử tạo lượt chẩn đoán thật (`DISEASE`, `UNCERTAIN`; không có ảnh lá khoẻ qua được lớp lọc nên `HEALTHY` chỉ kiểm bằng code). Chụp ở 1440, 1024, 768, 390, 360 và bản tiếng Anh; không màn nào tràn ngang.
+
+### 7.5 V3a, V3b đã làm (10/12)
+
+**V3a · Dọn code.**
+
+- Xoá token không còn chỗ dùng: `--size-topbar` (`tokens.css`); `--surface-hero`, `--seam-h`, `--size-m-dock`, `--size-m-dock-btn`, `--radius-m-thumb` và đoạn chú thích "tên cũ" (`mobile.css`; dock dùng thẳng nút 44, không dùng hai token dock); khối `--sidebar-*`, `--color-sidebar-*` của shadcn (`globals.css`, 0 chỗ dùng). Khối 10.1 của DS sửa cùng lúc. Giữ `PageBreadcrumb`, `usePageBreadcrumb` (DS3-06). DS mục 6.5 còn tả thanh trên 64 (`--size-topbar`) của bản 2.1: viết lại ở V3g.
+- `/dev/design-check`: tiêu đề và chú thích đổi từ "v2.1" sang v3; thang chữ ghi đúng cỡ và độ đậm trong `globals.css` (vd `type-page-title` 28/36 · 700, `type-footnote` 13/18); thêm dòng `type-h2 type-num`; chip lọc 36; viền card nổi bật olive-400. Sửa chú thích cỡ chip ở `ds/filter-chip.tsx`.
+- Grep chứng minh (script quét `app`, `components`, `hooks`, `lib`, `styles`, 222 file): 0 chỗ cho mọi tên ở cột "Cũ" của DS 10.4, `seam-before`, `card-notch`, `--surface-hero`, `tone="hero"`, `--size-topbar`, `--sidebar-*`, `content-bar`, class màu mặc định của Tailwind. 18 chỗ còn lại là tên v3 trùng tên cũ, đúng ý: `border-line` (viền mặc định v3, DS 10.3), `type-display` (câu hero v3), `border-dashed` chỉ ở 3 vùng tải ảnh (DS 10.4 cho phép), chú thích lịch sử trong `mobile.css` và `globals.css`.
+
+**V3b · Hồi quy.**
+
+| Việc | Kết quả |
+|---|---|
+| `npx playwright test` (`e2e/smoke.spec.ts`, khổ `desktop` và `mobile`) | 4/4 đạt |
+| Quét 17 màn khu người dùng (đăng nhập, tạo tài khoản, trang chủ, chẩn đoán, 2 kết quả, lịch sử, chi tiết tra cứu, bệnh cây, chi tiết bệnh, cây trồng, thêm cây, chi tiết cây, sửa cây, thông báo, hồ sơ, `/admin` bằng USER) × 1440, 1280, 1024, 768, 390, 360 × tiếng Việt, tiếng Anh: tràn ngang, nút hay ô nhập vượt mép card hoặc khung nhìn, ảnh hỏng, lỗi JS | Lượt đầu: **1 lỗi thật** (chi tiết bệnh ở 1024 tràn ngang 4 px, sửa bên dưới) và 3 loại báo nhầm của script (ô nhập ẩn 1 px của `Select`, `DateField`; card `display: contents`; 401 khi chưa đăng nhập ở màn đăng nhập). Sau khi sửa: **204/204 lượt sạch** (102 mỗi ngôn ngữ) |
+| Luồng thật trên máy (backend, AI service; tài khoản thử USER): đăng nhập; đổi ngôn ngữ Anh ↔ Việt; chẩn đoán thật ở 1440 và 390 (Nho, ảnh `Grape_0.jpg`, khoảng 3 giây); lưu kết quả vào cây; thêm ghi chú; đặt lịch nhắc; mất mạng (banner "Đang ngoại tuyến." hiện rồi tắt); API lỗi khi chuyển màn (báo lỗi có "Thử lại", bấm lại tải được); xoá lượt vừa chẩn đoán ở lịch sử (390); đăng xuất rồi vào lại trang cần đăng nhập | 12/12 bước đạt, không có lỗi JS. Lần chạy đầu có 3 bước báo lỗi do script (toast của Base UI mang `role="dialog"` nên bộ chọn bắt nhầm; Next dev không phục vụ trang khi máy ngoại tuyến hẳn nên mất mạng lúc chuyển màn được mô phỏng bằng chặn request API), không phải lỗi giao diện |
+
+**Lỗi tìm thấy và đã sửa:**
+
+| # | Màn | Lỗi | Sửa |
+|---|---|---|---|
+| R1 | Chi tiết bệnh (`/library/detail`) ở 1024 | Card cột phải rộng 313 trong cột 4/12 rộng 285: nút "Chẩn đoán cây của bạn" cỡ L không xuống dòng (khoảng 257 px) không vừa phần trong card (229). Trang tràn ngang 4 px; ở 1280 vừa khít từng pixel | Lưới 7 + 5 ở 1024 – 1439, giữ 8 + 4 từ 1440 như Figma U8 (cả skeleton). `screens/disease_library.md` mục "Cập nhật v3". Ảnh `docs/ui_v3/disease_library/v3b-chi-tiet-benh-1024.png` |
+| R2 | Mọi chỗ dùng `min-[1440px]:` (chi tiết bệnh mới thêm; cột mã lớp S1 `catalog` từ V2) | Tailwind xếp biến thể `min-[1440px]:` (px) **trước** `lg:`, `xl:` (rem) trong CSS nên bị ghi đè: ở 1440 cột mã lớp S1 vẫn 240, không phải 320 như 7.4 ghi | Đổi sang `min-[90rem]:` (cùng đơn vị với các mốc); đã kiểm thứ tự trong CSS dev. Đo lại S1 bằng dữ liệu mẫu qua trang dev tạm (đã xoá): 1440 bảng 1126 / card 1128, 1280 bảng 966 / 968, không nút nào vượt mép; bản tiếng Anh như nhau. Ảnh `docs/ui_v3/catalog/v3b-s1-ma-lop-320-1440.png` |
+
+Kiểm sau khi sửa: `npm run lint`, `typecheck`, `build`, `check:i18n` sạch. Dữ liệu tài khoản thử trên máy có thêm: 1 lượt chẩn đoán Nho đã lưu vào cây "Lúa ruộng trên" (lưu khác loại cây được, có cảnh báo), 1 ghi chú, 3 lịch nhắc giống nhau ở cây id 547 (bước đặt lịch chạy 3 lần trong lúc sửa script); lượt chẩn đoán ở 390 đã xoá. Khu quản trị chưa kiểm lại (V3c, Dương).

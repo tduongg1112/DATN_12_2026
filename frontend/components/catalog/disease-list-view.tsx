@@ -441,7 +441,7 @@ function DiseaseRow(props: DiseaseItemProps) {
       <TableCell align={COL.classCode.align} className="whitespace-nowrap">
         <ClassCode
           code={item.classCode}
-          className="block max-w-48 truncate min-[1440px]:max-w-80 xl:max-w-60"
+          className="block max-w-48 truncate min-[90rem]:max-w-80 xl:max-w-60"
         />
       </TableCell>
       <TableCell align={COL.status.align} className="whitespace-nowrap">

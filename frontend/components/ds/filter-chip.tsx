@@ -38,9 +38,9 @@ const CHIP_SELECTED_CLASS = cn(
 )
 
 /**
- * Chip (DS 7.7 bản 2.1): bo full, viền `border-line`, nền trắng, chữ `text-fg-control
+ * Chip (DS 7.7 bản v3): bo full, viền `border-line`, nền trắng, chữ `text-fg-control
  * font-medium`, có thể kèm số đếm; hover nền `bg-item-hover`, viền `border-line-strong`. Đang
- * chọn nền tối và có icon `Check` 16 đứng đầu. Có `aria-pressed`. Cỡ `filter` (32) hoặc
+ * chọn nền tối và có icon `Check` 16 đứng đầu. Có `aria-pressed`. Cỡ `filter` (36) hoặc
  * `choice` (40). Quá 6 chip thì dùng `FilterChipSelect` (DS2-19).
  */
 export function FilterChip({

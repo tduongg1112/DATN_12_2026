@@ -1094,7 +1094,6 @@ Bản v3 (10/12/2026), chép nguyên từ `frontend/styles/tokens.css`.
 
   --size-control-sm:32px; --size-control-md:40px; --size-control-lg:48px;
   --size-topnav:56px; /* thanh trên mobile */
-  --size-topbar:0px; /* v3: bỏ thanh trên vùng nội dung (DS3-05); còn giữ token cho các lớp sticky đang dùng, xoá ở V3 */
   --size-sidemenu:248px; --size-sidemenu-collapsed:72px; --size-shell-gap:16px; /* sidebar nổi cách mép 16 */
   --size-container:1216px; --size-form:720px;
   --space-card:28px; /* padding card từ 768; dưới 768 là 20 */
@@ -1204,10 +1203,6 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
   --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar); --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary); --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent); --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border); --color-sidebar-ring: var(--sidebar-ring);
 
   /* Bo góc: rounded-xs/sm/md/xl/2xl. lg, 3xl, 4xl chỉ để component shadcn biên dịch được */
   --radius-xs: var(--radius-xs-v); --radius-sm: var(--radius-sm-v); --radius-md: var(--radius-md-v);
@@ -1235,10 +1230,6 @@ Bán kính đặt hậu tố `-v`, font đặt `--font-family-*`, easing đặt 
   --destructive: var(--bg-danger-bold);
   --border: var(--border-subtlest); --input: var(--border-default); --ring: var(--border-focus);
   --radius: 8px;   /* --chart-1…6 đã có trong tokens.css */
-  --sidebar: var(--surface-default); --sidebar-foreground: var(--text-control);
-  --sidebar-primary: var(--bg-brand-bold); --sidebar-primary-foreground: var(--text-inverse);
-  --sidebar-accent: var(--bg-item-selected); --sidebar-accent-foreground: var(--text-selected);
-  --sidebar-border: var(--border-subtlest); --sidebar-ring: var(--border-focus);
 }
 
 @layer base {

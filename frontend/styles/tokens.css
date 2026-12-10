@@ -88,7 +88,6 @@
 
   --size-control-sm:32px; --size-control-md:40px; --size-control-lg:48px;
   --size-topnav:56px; /* thanh trên mobile */
-  --size-topbar:0px; /* v3: bỏ thanh trên vùng nội dung (DS3-05); còn giữ token cho các lớp sticky đang dùng, xoá ở V3 */
   --size-sidemenu:248px; --size-sidemenu-collapsed:72px; --size-shell-gap:16px; /* sidebar nổi cách mép 16 */
   --size-container:1216px; --size-form:720px;
   --space-card:28px; /* padding card từ 768; dưới 768 là 20 */

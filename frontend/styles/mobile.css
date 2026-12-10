@@ -2,27 +2,18 @@
    V1 (10/12): bỏ lớp da homai (seam, notch, nền sage, nút cao 52). Dưới 768 giao diện dùng cùng
    token với bản rộng; file này chỉ còn
    1. token riêng cho màn chạm (tên có `-m-`), component dùng qua lớp `max-md:`;
-   2. vài token ngữ nghĩa ghi đè dưới 768 (chuyển động).
-   Các tên cũ (`--seam-h`, `--surface-hero`, lớp `seam-before`, `card-notch`) còn được vài màn gọi
-   tới: giữ tên với giá trị trung tính để không vỡ, gỡ dần theo từng feature ở V2 rồi xoá ở V3.
+   2. vài token ngữ nghĩa ghi đè dưới 768 (padding card, chuyển động).
    Điều kiện `width < 48rem` trùng với lớp `max-md:` của Tailwind. */
 :root {
   --size-m-control: 48px;            /* nút chính, ô nhập trên màn chạm */
   --size-m-control-sm: 44px;         /* nút tròn, ngưỡng vùng chạm */
   --size-m-chip: 40px;
-  --size-m-dock: 64px;               /* chiều cao dock */
-  --size-m-dock-btn: 48px;           /* nút trong dock */
 
   --radius-m-card: var(--radius-xl-v);
   --radius-m-inner: var(--radius-inner-v);
-  --radius-m-thumb: var(--radius-md-v);
 
   --notch-handle-w: 40px;            /* thanh nắm của bottom sheet */
   --notch-handle-h: 4px;
-
-  /* Tên cũ, giá trị trung tính (xoá ở V3). */
-  --surface-hero: var(--surface-canvas);
-  --seam-h: 12px;
 }
 
 @media (width < 48rem) {
