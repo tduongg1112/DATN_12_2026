@@ -18,6 +18,13 @@ export interface RealSeedOptions {
   storage: StorageService;
   /** Khoá ảnh đã lưu trong lượt này, để nơi gọi xoá nếu giao dịch thất bại. */
   savedKeys: string[];
+  /**
+   * Mã nhãn bệnh (vd `Apple_3`) cần thay ảnh minh hoạ đang có bằng ảnh trong `imagesDir`
+   * (`--replace-images`, thêm 10/12 khi Dương đổi ảnh Ghẻ táo). Không có thì giữ ảnh đang có.
+   */
+  replaceImages?: ReadonlySet<string>;
+  /** Khoá ảnh cũ bị thay, để nơi gọi xoá khỏi kho sau khi giao dịch thành công. */
+  replacedKeys?: string[];
 }
 
 export interface RealSeedResult {
@@ -30,6 +37,8 @@ export interface RealSeedResult {
   labelsUpdated: number;
   labelsDeactivated: number;
   imagesSaved: number;
+  /** Số bệnh được thay ảnh minh hoạ theo `replaceImages`. */
+  imagesReplaced: number;
   /** Ảnh đã có trong CSDL được ghi thêm chú thích tiếng Anh (TD-41). */
   captionsTranslated: number;
   warnings: string[];
@@ -63,7 +72,8 @@ function pickDefined<T extends object>(values: Partial<T>): Partial<T> {
  * Nạp dữ liệu thật vào CSDL (TD-37). Chạy trong giao dịch của nơi gọi; chạy lại nhiều lần được:
  * - loại cây theo mã, bệnh theo (loại cây, tên), nhãn theo `class_code`;
  * - ô có giá trị thì ghi đè, ô trống giữ nguyên; trạng thái bệnh chỉ nâng lên Công khai, không hạ;
- * - ảnh chỉ nạp khi loại cây chưa có ảnh, bệnh chưa có ảnh minh hoạ nào;
+ * - ảnh chỉ nạp khi loại cây chưa có ảnh, bệnh chưa có ảnh minh hoạ nào; riêng bệnh có mã trong
+ *   `replaceImages` thì xoá ảnh đang có rồi nạp lại từ file (thiếu file thì báo lỗi, không ghi gì);
  * - nhãn đang dùng của các loại cây trong file mà không có trong file (vd nhãn mẫu dev) bị ngừng dùng;
  * - có bản tiếng Anh (TD-41) thì ghi các cột `*_en` theo cùng quy tắc; ảnh bệnh đã có trong CSDL
  *   được ghi thêm `caption_en` khi chú thích tiếng Việt còn đúng như file (chưa bị quản trị viên sửa).
@@ -83,6 +93,7 @@ export async function runRealSeed(
     labelsUpdated: 0,
     labelsDeactivated: 0,
     imagesSaved: 0,
+    imagesReplaced: 0,
     captionsTranslated: 0,
     warnings: [],
   };
@@ -241,7 +252,7 @@ export async function runRealSeed(
     }
   }
 
-  // 4. Ảnh minh hoạ bệnh: chỉ nạp cho bệnh chưa có ảnh nào.
+  // 4. Ảnh minh hoạ bệnh: chỉ nạp cho bệnh chưa có ảnh nào, hoặc bệnh cần thay ảnh.
   const images = manager.getRepository(DiseaseImage);
   const byDisease = new Map<string, typeof data.images>();
   for (const img of data.images) {
@@ -252,7 +263,16 @@ export async function runRealSeed(
   }
   for (const [labelCode, list] of byDisease) {
     const diseaseId = diseaseIdByLabel.get(labelCode) as number;
-    if (await images.existsBy({ diseaseId })) {
+    const replace = options.replaceImages?.has(labelCode) ?? false;
+    if (replace) {
+      const old = await images.find({
+        select: { id: true, imageUrl: true },
+        where: { diseaseId },
+      });
+      await images.delete({ diseaseId });
+      options.replacedKeys?.push(...old.map((o) => o.imageUrl));
+      result.imagesReplaced++;
+    } else if (await images.existsBy({ diseaseId })) {
       // Ảnh đã nạp từ trước: chỉ ghi thêm chú thích tiếng Anh cho đúng ảnh của file (TD-41).
       for (const img of list) {
         if (!img.captionEn) continue;
@@ -270,6 +290,11 @@ export async function runRealSeed(
     }
     for (const img of [...list].sort((a, b) => a.sortOrder - b.sortOrder)) {
       const key = await saveImage('diseases', img.fileStem);
+      if (!key && replace) {
+        throw new Error(
+          `Không thay được ảnh của ${labelCode}: thiếu file diseases/${img.fileStem}.jpg|png`,
+        );
+      }
       if (!key) continue;
       await images.insert({
         diseaseId,
