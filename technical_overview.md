@@ -115,7 +115,7 @@ Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình Plan
 | `GET /labels` | Danh sách `class_code` của phiên bản mô hình đang dùng, để đối chiếu với `model_labels` khi đổi mô hình. `ai_service/` trả mảng chuỗi (32 mã của 7 cây), `HttpAiClient` nhận đúng dạng này |
 | Thời gian chờ | 15 giây (Chương 4 UC02 ngoại lệ 10.1, ghi "define sau"). Để trong cấu hình |
 | Tiền xử lý | AI service resize về 224×224 và chuẩn hoá giống hệt lúc huấn luyện. Ứng dụng chỉ cắt vuông |
-| Ngưỡng độ tin cậy | **Một ngưỡng chung**, để trong cấu hình backend (`AI_CONFIDENCE_THRESHOLD`). Mặc định **0.9** theo model card (OQ-68, chốt 26/11 cho bản build; trước đó tạm 0.6, TD-26). Ngưỡng an toàn cuối cùng nhóm chốt sau |
+| Ngưỡng độ tin cậy | **Một ngưỡng chung**, để trong cấu hình backend (`AI_CONFIDENCE_THRESHOLD`). Mặc định **0.7** (Dương đổi 10/12 để bớt lượt "Chưa xác định"; 26/11 → 10/12 là 0.9 theo model card, trước đó tạm 0.6; OQ-68, TD-26). Ngưỡng an toàn cuối cùng nhóm chốt sau |
 | Ánh xạ | Backend tra `class_code` trong `model_labels` (`is_active = true`). Không tìm thấy thì coi là lỗi cấu hình: `FAILED`, ghi log ERROR và gửi thông báo trong ứng dụng cho mọi ADMIN (OQ-26) |
 
 Phía backend, mọi lời gọi AI service đi qua một interface client duy nhất, chọn bản cài theo `AI_MODE` (`mock` hoặc `http`, TD-04). Khi dev và test backend thì dùng mock; khi nghiệm thu thì dùng mô hình thật cùng nhóm AI. `crop_code` luôn được gửi, vì người dùng bắt buộc chọn loại cây trước khi chẩn đoán (OQ-05, chốt 22/11). Mô hình chạy trên server (OQ-18, chốt 22/11).

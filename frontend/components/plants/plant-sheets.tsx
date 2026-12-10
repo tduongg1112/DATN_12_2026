@@ -13,7 +13,11 @@ import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
 import { pickText, useText } from "@/lib/i18n"
 import { MANUAL_STATUS_LABEL, PLANTS_TEXT, todayInput } from "@/lib/plants/text"
-import type { ManualStatus, PlantDetail } from "@/lib/types/plants"
+import type {
+  ManualStatus,
+  PlantDetail,
+  PlantLogView,
+} from "@/lib/types/plants"
 
 function messageOf(error: unknown): string {
   return isApiError(error)
@@ -97,20 +101,26 @@ export function StatusSheet({
 /** H3 Thêm ghi chú (BR-09): nội dung bắt buộc, ngày mặc định hôm nay, ảnh tuỳ chọn. */
 export function CareNoteSheet({
   plantId,
+  log,
   open,
   onOpenChange,
   onSaved,
 }: {
   plantId: number
+  /** Có thì là "Sửa ghi chú" (BR-09a, OQ-117); nơi dùng đặt `key` theo ghi chú. */
+  log?: PlantLogView | null
   open: boolean
   onOpenChange: (open: boolean) => void
   onSaved: () => void
 }) {
   const T = useText(PLANTS_TEXT)
   const [today] = React.useState(() => todayInput())
-  const [content, setContent] = React.useState("")
-  const [actionDate, setActionDate] = React.useState(today)
+  const [content, setContent] = React.useState(log?.content ?? "")
+  const [actionDate, setActionDate] = React.useState(log?.actionDate ?? today)
   const [image, setImage] = React.useState<Blob | null>(null)
+  /** Sửa: người dùng bấm "Xoá ảnh" để bỏ ảnh đang có (gửi `removeImage`). */
+  const [removeImage, setRemoveImage] = React.useState(false)
+  const currentUrl = log && !removeImage ? log.imageUrl : null
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [formError, setFormError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
@@ -132,9 +142,19 @@ export function CareNoteSheet({
     setSaving(true)
     setFormError(null)
     try {
-      await plantsApi.addLog(plantId, { content, actionDate, image })
-      notify(T.NOTE_ADDED, { tone: "success" })
-      reset()
+      if (log) {
+        await plantsApi.updateLog(plantId, log.id, {
+          content,
+          actionDate,
+          image,
+          removeImage,
+        })
+        notify(T.NOTE_UPDATED, { tone: "success" })
+      } else {
+        await plantsApi.addLog(plantId, { content, actionDate, image })
+        notify(T.NOTE_ADDED, { tone: "success" })
+        reset()
+      }
       onSaved()
       onOpenChange(false)
     } catch (e) {
@@ -149,7 +169,7 @@ export function CareNoteSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={T.ADD_NOTE}
+      title={log ? T.EDIT_NOTE : T.ADD_NOTE}
       busy={saving}
       footer={
         <>
@@ -188,13 +208,28 @@ export function CareNoteSheet({
         onValueChange={setActionDate}
         className="md:max-w-50"
       />
-      <ImagePicker
-        label={T.NOTE_IMAGE}
-        value={image}
-        removeLabel={T.REMOVE_IMAGE}
-        onChange={setImage}
-        disabled={saving}
-      />
+      <div className="grid gap-2">
+        <ImagePicker
+          label={T.NOTE_IMAGE}
+          value={image}
+          currentUrl={currentUrl}
+          removeLabel={T.REMOVE_IMAGE}
+          onChange={setImage}
+          disabled={saving}
+        />
+        {currentUrl && !image && (
+          <Button
+            type="button"
+            variant="text"
+            size="sm"
+            className="justify-self-start"
+            disabled={saving}
+            onClick={() => setRemoveImage(true)}
+          >
+            {T.REMOVE_CURRENT_IMAGE}
+          </Button>
+        )}
+      </div>
       <FormError message={formError} />
     </Sheet>
   )

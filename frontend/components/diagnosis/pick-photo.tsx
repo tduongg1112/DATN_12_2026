@@ -151,7 +151,7 @@ export function CaptureGuide({ className }: { className?: string }) {
           const Icon = GUIDE_ICONS[i]
           return (
             <li key={item.title} className="flex items-start gap-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-sunken text-icon">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-bold text-fg-on-accent">
                 <Icon aria-hidden className="size-5" />
               </span>
               <div className="grid min-w-0 gap-1">

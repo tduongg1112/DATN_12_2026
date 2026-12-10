@@ -26,7 +26,7 @@ Lấy từ DS 6.6, công thức từng màn ở DS mục 8. Mô tả màn hình 
 | Khuôn | Bố cục desktop | Feature dùng |
 |---|---|---|
 | Tổng quan | Page header + lưới card (7 + 5 hoặc 8 + 4) | Trang chủ (`disease_library`), `dashboard` |
-| Danh sách | Page header + card chứa toolbar + bảng hoặc lưới thẻ + phân trang | `history`, `my_plants` (danh sách cây, thông báo), `disease_library` (xem tất cả), `catalog` |
+| Danh sách | Page header + card chứa toolbar + bảng hoặc lưới thẻ + phân trang | `history`, `my_plants` (danh sách cây; thông báo từ 10/12 là cửa sổ bật ra từ chuông, OQ-118), `disease_library` (xem tất cả), `catalog` |
 | Chi tiết | Page header có nút quay lại + 8 / 4 (nút ở hàng tiêu đề theo DS3-07) | Kết quả chẩn đoán, chi tiết lượt tra cứu, chi tiết bệnh, chi tiết cây |
 | Tác vụ | Page header + 8 (vùng làm việc) / 4 (hướng dẫn) | `diagnosis` (chọn cây, tải ảnh, chỉnh ảnh) |
 | Biểu mẫu | Page header + 1 card tối đa 720 | Thêm/sửa cây, hồ sơ; form bệnh giữ 8 + 4 (DS2-11) |

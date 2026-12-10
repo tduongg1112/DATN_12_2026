@@ -48,9 +48,20 @@ class RealSeedEnvironment extends DatabaseEnvironment {
  * trong REAL_DATA_IMAGES_DIR (tải trước bằng `npm run data:images`). Chạy sau `npm run seed`.
  * Có REAL_DATA_FILE_EN (mặc định `../data/data_eng.xlsx`) thì nạp thêm bản tiếng Anh (TD-41).
  * `--publish`: công khai mọi bệnh đủ điều kiện dù file ghi DRAFT (Dương chốt 26/11).
+ * `--replace-images=Apple_3,Rice_1`: thay ảnh minh hoạ đang có của các bệnh theo mã nhãn bằng
+ * ảnh trong REAL_DATA_IMAGES_DIR; ảnh cũ xoá khỏi kho sau khi nạp xong (thêm 10/12).
  */
 async function main() {
   const publish = process.argv.includes('--publish');
+  const replaceArg = process.argv.find((a) =>
+    a.startsWith('--replace-images='),
+  );
+  const replaceImages = new Set(
+    (replaceArg?.slice('--replace-images='.length) ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
   const env = validateWith(RealSeedEnvironment, process.env);
   const dataFile = path.resolve(env.REAL_DATA_FILE);
   const imagesDir = path.resolve(env.REAL_DATA_IMAGES_DIR);
@@ -69,6 +80,13 @@ async function main() {
   console.log(
     `[seed:real] File hợp lệ: ${data.crops.length} loại cây, ${data.diseases.length} bệnh, ${data.labels.length} nhãn, ${data.images.length} ảnh bệnh${hasEnglish ? ', có bản tiếng Anh' : ''}`,
   );
+  const imageCodes = new Set(data.images.map((i) => i.diseaseLabelCode));
+  const unknown = [...replaceImages].filter((c) => !imageCodes.has(c));
+  if (unknown.length > 0) {
+    throw new Error(
+      `--replace-images có mã không có ảnh trong sheet DiseaseImage: ${unknown.join(', ')}`,
+    );
+  }
 
   const storage = new LocalDiskStorage({
     rootDir: localStorageRoot(env.STORAGE_LOCAL_DIR),
@@ -76,6 +94,7 @@ async function main() {
     maxBytes: env.STORAGE_MAX_BYTES,
   });
   const savedKeys: string[] = [];
+  const replacedKeys: string[] = [];
   const dataSource = new DataSource(buildDataSourceOptions(env));
   await dataSource.initialize();
   try {
@@ -86,10 +105,13 @@ async function main() {
         maxBytes: env.STORAGE_MAX_BYTES,
         storage,
         savedKeys,
+        replaceImages,
+        replacedKeys,
       }),
     );
+    await Promise.all(replacedKeys.map((k) => storage.delete(k)));
     console.log(
-      `[seed:real] Loại cây: mới ${r.cropsCreated}, cập nhật ${r.cropsUpdated}. Bệnh: mới ${r.diseasesCreated}, cập nhật ${r.diseasesUpdated}, công khai ${r.diseasesPublished}. Nhãn: mới ${r.labelsCreated}, cập nhật ${r.labelsUpdated}, ngừng dùng ${r.labelsDeactivated}. Ảnh đã lưu: ${r.imagesSaved}. Chú thích tiếng Anh ghi thêm cho ảnh đã có: ${r.captionsTranslated}`,
+      `[seed:real] Loại cây: mới ${r.cropsCreated}, cập nhật ${r.cropsUpdated}. Bệnh: mới ${r.diseasesCreated}, cập nhật ${r.diseasesUpdated}, công khai ${r.diseasesPublished}. Nhãn: mới ${r.labelsCreated}, cập nhật ${r.labelsUpdated}, ngừng dùng ${r.labelsDeactivated}. Ảnh đã lưu: ${r.imagesSaved}, bệnh được thay ảnh: ${r.imagesReplaced}. Chú thích tiếng Anh ghi thêm cho ảnh đã có: ${r.captionsTranslated}`,
     );
     for (const w of r.warnings) console.warn(`[seed:real] Cảnh báo: ${w}`);
   } catch (err) {

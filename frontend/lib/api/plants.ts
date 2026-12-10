@@ -37,7 +37,23 @@ export function plantFormData(
   return form
 }
 
-/** Lời gọi API của feature `my_plants` (docs/my_plants/api_my_plants.md P1 → P7). */
+/** Ghi chú chăm sóc (P7, P8): nội dung, ngày thực hiện, ảnh mới tuỳ chọn. */
+function noteFormData(note: {
+  content: string
+  actionDate: string
+  image: Blob | null
+  removeImage?: boolean
+}): FormData {
+  const form = new FormData()
+  form.append("content", note.content.trim())
+  if (note.actionDate) form.append("actionDate", note.actionDate)
+  if (note.image)
+    form.append("image", note.image, imageName("note", note.image))
+  else if (note.removeImage) form.append("removeImage", "true")
+  return form
+}
+
+/** Lời gọi API của feature `my_plants` (docs/my_plants/api_my_plants.md P1 → P9, R1 → R4). */
 export const plantsApi = {
   /** P1. 10 cây mỗi trang (OQ-45). */
   list: (page: { page: number; pageSize: number }, signal?: AbortSignal) =>
@@ -69,6 +85,14 @@ export const plantsApi = {
   createReminder: (id: number, reminder: NewReminder) =>
     api.post<ReminderView>(`/plants/${id}/reminders`, reminder),
 
+  /** R3: sửa lịch nhắc đang bật, gửi lại cả form (BR-14a, OQ-117). */
+  updateReminder: (id: number, reminderId: number, reminder: NewReminder) =>
+    api.patch<ReminderView>(`/plants/${id}/reminders/${reminderId}`, reminder),
+
+  /** R4: xoá lịch nhắc (BR-14a, OQ-117). */
+  removeReminder: (id: number, reminderId: number) =>
+    api.delete<void>(`/plants/${id}/reminders/${reminderId}`),
+
   /** R2: tạo các nhắc gợi ý đã chọn; backend tính lại, không tạo trùng (BR-16). */
   createSuggested: (id: number, types: ReminderSuggestion["type"][]) =>
     api.post<ReminderView[]>(`/plants/${id}/reminders/suggested`, { types }),
@@ -77,12 +101,22 @@ export const plantsApi = {
   addLog: (
     id: number,
     note: { content: string; actionDate: string; image: Blob | null }
-  ) => {
-    const form = new FormData()
-    form.append("content", note.content.trim())
-    if (note.actionDate) form.append("actionDate", note.actionDate)
-    if (note.image)
-      form.append("image", note.image, imageName("note", note.image))
-    return api.post<PlantLogView>(`/plants/${id}/logs`, form)
-  },
+  ) => api.post<PlantLogView>(`/plants/${id}/logs`, noteFormData(note)),
+
+  /** P8: sửa ghi chú chăm sóc; ảnh mới thay ảnh cũ, `removeImage` bỏ ảnh (BR-09a, OQ-117). */
+  updateLog: (
+    id: number,
+    logId: number,
+    note: {
+      content: string
+      actionDate: string
+      image: Blob | null
+      removeImage: boolean
+    }
+  ) =>
+    api.patch<PlantLogView>(`/plants/${id}/logs/${logId}`, noteFormData(note)),
+
+  /** P9: xoá ghi chú chăm sóc và ảnh kèm theo (BR-09a, OQ-117). */
+  removeLog: (id: number, logId: number) =>
+    api.delete<void>(`/plants/${id}/logs/${logId}`),
 }

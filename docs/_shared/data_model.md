@@ -82,7 +82,7 @@ CHECK `(password_hash IS NOT NULL OR google_id IS NOT NULL)`.
 | prevention_en | TEXT | NULL | (OQ-75) |
 | treatment | TEXT | NULL | Bắt buộc trước khi công khai |
 | treatment_en | TEXT | NULL | (OQ-75) |
-| recheck_days | SMALLINT | NULL, CHECK > 0 | Số ngày gợi ý nhắc kiểm tra lại (OQ-15) |
+| recheck_days | SMALLINT | NULL, CHECK > 0 | Số ngày tới lịch nhắc mặc định "Kiểm tra lại cây" (OQ-84); dữ liệu thật đặt theo mức độ nguy hại, NULL thì hệ thống lấy theo `severity` (OQ-116) |
 | is_featured | BOOLEAN | NOT NULL, DEFAULT FALSE | |
 | status | VARCHAR(10) | NOT NULL, DEFAULT 'DRAFT', CHECK PublishStatus | |
 | published_at | TIMESTAMPTZ | NULL | Lần công khai đầu tiên |
@@ -252,7 +252,7 @@ Không có chức năng xoá tài khoản, nên mọi FK tới `users` là RESTR
 | Gắn lượt chẩn đoán vào cây: cây phải của cùng người dùng; cảnh báo nếu loại cây khác loại cây của nhãn hạng 1 | Service chẩn đoán, cây trồng |
 | `health_status` đổi theo Bảng 4.8; kết quả `UNCERTAIN` không làm đổi; xoá mềm hoặc hoàn tác lượt chẩn đoán không làm đổi (OQ-24) | Service cây trồng |
 | Cập nhật `TREATING`, `RECOVERED` ghi kèm một `PlantLog STATUS_CHANGE` trong cùng giao dịch | Service cây trồng |
-| Nhắc `SYSTEM` `WATERING`, `FERTILIZING` là gợi ý theo chu kỳ của `crops` khi tạo cây, chỉ tạo khi người dùng xác nhận; không tạo trùng khi cây đã có nhắc cùng loại đang bật (OQ-15). Nhắc `SYSTEM` `RECHECK` là **lịch nhắc mặc định**, tự tạo khi lượt `DISEASE` được áp vào cây hoặc cây "Bị bệnh lại", sau `diseases.recheck_days` ngày (NULL thì 7); đã có lịch mặc định đang bật thì dời mốc (OQ-84). Tắt nhắc `RECHECK` khi cây `RECOVERED`. Nhắc đến hạn chỉ gửi thông báo trong ứng dụng (OQ-09, OQ-82) | Service nhắc việc |
+| Nhắc `SYSTEM` `WATERING`, `FERTILIZING` là gợi ý theo chu kỳ của `crops` khi tạo cây, chỉ tạo khi người dùng xác nhận; không tạo trùng khi cây đã có nhắc cùng loại đang bật (OQ-15). Nhắc `SYSTEM` `RECHECK` là **lịch nhắc mặc định**, tự tạo khi lượt `DISEASE` được áp vào cây hoặc cây "Bị bệnh lại", sau `diseases.recheck_days` ngày (NULL thì theo `severity`: HIGH 2, MEDIUM 3, LOW 5; OQ-116); đã có lịch mặc định đang bật thì dời mốc (OQ-84). Tắt nhắc `RECHECK` khi cây `RECOVERED`. Nhắc đến hạn chỉ gửi thông báo trong ứng dụng (OQ-09, OQ-82) | Service nhắc việc |
 | Người dùng chỉ đọc, sửa dữ liệu có `user_id` của chính mình | Guard xác thực (JWT) |
 | Sai mật khẩu 5 lần liên tiếp thì `locked_until` = hiện tại + 15 phút; hai giá trị trong cấu hình (OQ-02) | Service tài khoản |
 | *(Song ngữ, 01/12)* Đọc nội dung danh mục theo ngôn ngữ của request: `en` thì lấy cột `*_en`, cột đó NULL thì lấy cột gốc tiếng Việt; `vi` luôn lấy cột gốc. API quản trị danh mục trả cả hai bản để sửa (OQ-75, OQ-79) | Service danh mục và mọi truy vấn đọc tên cây, tên bệnh, nội dung bệnh |

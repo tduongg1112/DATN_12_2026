@@ -82,3 +82,110 @@ describe('NotificationsService.notifyAdminsOnce (diagnosis BR-11, OQ-26, TD-25)'
     expect(repo.manager.transaction).not.toHaveBeenCalled();
   });
 });
+
+describe('NotificationsService.list (N1; thẻ thông báo, Dương yêu cầu 10/12)', () => {
+  function listSetup(rows: Record<string, unknown>[]) {
+    const calls: { method: string; args: unknown[] }[] = [];
+    const qb: Record<string, unknown> = {};
+    for (const method of [
+      'leftJoin',
+      'select',
+      'addSelect',
+      'where',
+      'orderBy',
+      'addOrderBy',
+      'offset',
+      'limit',
+    ]) {
+      qb[method] = (...args: unknown[]) => {
+        calls.push({ method, args });
+        return qb;
+      };
+    }
+    qb.getRawMany = vi.fn().mockResolvedValue(rows);
+    const repo = {
+      createQueryBuilder: vi.fn().mockReturnValue(qb),
+      countBy: vi
+        .fn()
+        .mockImplementation((where: { isRead?: boolean }) =>
+          Promise.resolve(where.isRead === false ? 1 : rows.length),
+        ),
+    };
+    const service = new NotificationsService(
+      repo as unknown as Repository<Notification>,
+      {} as UsersService,
+    );
+    return { service, calls };
+  }
+
+  it('nối lịch nhắc và cây, trả loại việc và tên cây', async () => {
+    const createdAt = new Date('2026-12-10T02:00:00Z');
+    const { service, calls } = listSetup([
+      {
+        id: '5',
+        title: 'Tưới nước',
+        content: 'Đến giờ tưới cây Lúa ruộng trên',
+        isRead: false,
+        createdAt,
+        plantId: '12',
+        reminderType: 'WATERING',
+        plantName: 'Lúa ruộng trên',
+      },
+    ]);
+    await expect(service.list(3, 1, 20)).resolves.toEqual({
+      items: [
+        {
+          id: 5,
+          title: 'Tưới nước',
+          content: 'Đến giờ tưới cây Lúa ruộng trên',
+          isRead: false,
+          createdAt,
+          plantId: 12,
+          reminderType: 'WATERING',
+          plantName: 'Lúa ruộng trên',
+        },
+      ],
+      page: 1,
+      pageSize: 20,
+      total: 1,
+      unreadCount: 1,
+    });
+    expect(calls).toContainEqual({
+      method: 'leftJoin',
+      args: ['n.reminder', 'r'],
+    });
+    expect(calls).toContainEqual({
+      method: 'leftJoin',
+      args: ['r.plant', 'p'],
+    });
+    expect(calls).toContainEqual({
+      method: 'addSelect',
+      args: ['r.reminderType', 'reminderType'],
+    });
+    expect(calls).toContainEqual({
+      method: 'addSelect',
+      args: ['p.name', 'plantName'],
+    });
+  });
+
+  it('thông báo không gắn lịch nhắc (cho ADMIN, hoặc lịch nhắc đã xoá): ba trường là null', async () => {
+    const { service } = listSetup([
+      {
+        id: 6,
+        title: 'Mã lớp lạ',
+        content: 'Nội dung',
+        isRead: true,
+        createdAt: new Date(),
+        plantId: null,
+        reminderType: null,
+        plantName: null,
+      },
+    ]);
+    const page = await service.list(1, 1, 20);
+    expect(page.items[0]).toMatchObject({
+      plantId: null,
+      reminderType: null,
+      plantName: null,
+    });
+  });
+});

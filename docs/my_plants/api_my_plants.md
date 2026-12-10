@@ -5,6 +5,7 @@
 > Dữ liệu đang tạm (chu kỳ tưới, bón, `recheck_days`, ngưỡng…) cần thay bằng dữ liệu thật: `docs/_shared/real_data_needed.md`.
 > **Code:** DONE (build-first). Đợt 1 (23/11): `backend/src/modules/plants/`, `diagnosis/plant-link/`, test `test/plants.e2e-spec.ts`; frontend `components/plants/`. Đợt 2 (24/11): `plants/reminder.job.ts`, `reminder-rules.ts`, `notifications.controller.ts`, test `test/reminders.e2e-spec.ts`; frontend `components/plants/reminder-sheets.tsx`, `components/notifications/`, `components/layout/notification-bell.tsx`.
 > **CR 01/12 (OQ-83 → OQ-85):** R1 đổi thành `POST /plants/:id/reminders` (loại, thời điểm, ghi chú); P6 nhận thêm `DISEASED` ("Bị bệnh lại"); lượt bệnh được áp vào cây (A1, A2, D1) và "Bị bệnh lại" tự tạo lịch nhắc mặc định, `suggestions` chỉ còn tưới, bón; R2 bỏ `RECHECK`; thông báo J1 kèm ghi chú; `ReminderView` có `note`. Code: `plants/` (DTO, service, job, `reminder-rules.ts`), migration `1796176800000-reminder-schedule.ts`; test `test/reminders.e2e-spec.ts`. **02/12:** bỏ email đã làm ngày 01/12 (OQ-82, TD-42 bỏ): J1 chỉ thông báo trong ứng dụng.
+> **CR 10/12 (OQ-116 → OQ-118):** thêm R3, R4 (sửa, xoá lịch nhắc) và P8, P9 (sửa, xoá ghi chú chăm sóc); N1 trả thêm `reminderType`, `plantName` cho thẻ thông báo trong cửa sổ bật ra (giao diện bỏ trang `/notifications`); số ngày của lịch nhắc mặc định theo mức độ nguy hại khi bệnh chưa có `recheck_days`. Không đổi CSDL.
 > **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi và chia đợt (TD-30)
@@ -31,11 +32,15 @@ Tiền tố chung: `/api/v1`. Mô-đun backend:
 | P5 | DELETE | `/plants/:id` | Xoá cây | 1 | US-08 · BR-11 |
 | P6 | POST | `/plants/:id/status` | Cập nhật tình trạng "Đang điều trị" / "Đã khỏi" / "Bị bệnh lại" | 1 | US-05 · BR-08, 16, 20 |
 | P7 | POST | `/plants/:id/logs` | Thêm ghi chú chăm sóc (multipart, ảnh tuỳ chọn) | 1 | US-06 · BR-09 |
+| P8 | PATCH | `/plants/:id/logs/:logId` | Sửa ghi chú chăm sóc (multipart: nội dung, ngày, ảnh mới hoặc bỏ ảnh) | CR 10/12 | US-15 · BR-09a · OQ-117 |
+| P9 | DELETE | `/plants/:id/logs/:logId` | Xoá ghi chú chăm sóc và ảnh | CR 10/12 | US-15 · BR-09a · OQ-117 |
 | A1 | POST | `/diagnoses/:id/plant` | Gắn một lượt vào cây đã có | 1 | diagnosis US-06, BR-22 → 25 · history BR-06 |
 | A2 | POST | `/diagnoses/:id/new-plant` | Tạo cây mới từ một lượt rồi gắn (multipart) | 1 | diagnosis US-06, BR-22, 27 |
 | D1 | POST | `/diagnoses` | **Bổ sung** trường `plantId`: chẩn đoán từ hồ sơ cây | 1 | diagnosis US-07, BR-24, 25 · my_plants US-04, BR-07 |
 | R1 | POST | `/plants/:id/reminders` | "Đặt lịch nhắc": loại, ngày giờ, ghi chú (thay `/reminders/recheck` từ 01/12) | 2 | US-09 · BR-14 · OQ-83 |
 | R2 | POST | `/plants/:id/reminders/suggested` | Tạo các nhắc tưới, bón gợi ý người dùng đã xác nhận | 2 | US-11 · BR-16, 18 · diagnosis BR-27 |
+| R3 | PATCH | `/plants/:id/reminders/:reminderId` | Sửa lịch nhắc đang bật: loại, ngày giờ, ghi chú | CR 10/12 | US-14 · BR-14a · OQ-117 |
+| R4 | DELETE | `/plants/:id/reminders/:reminderId` | Xoá lịch nhắc | CR 10/12 | US-14 · BR-14a · OQ-117 |
 | N1 | GET | `/notifications` | Danh sách thông báo của mình, kèm số chưa đọc | 2 | US-10 · BR-17, 19 |
 | N2 | GET | `/notifications/unread-count` | Số thông báo chưa đọc cho chuông | 2 | BR-19 |
 | N3 | POST | `/notifications/:id/read` | Đánh dấu một thông báo đã đọc | 2 | BR-19 |
@@ -183,7 +188,19 @@ Chỉ áp khi lượt này **mới hơn** mọi lượt khác đang gắn với 
 - **Xử lý (BR-09):** thêm `plant_logs` `CARE_NOTE`. Không đổi tình trạng.
 - **Response 201:** mục `logs` vừa tạo.
 - **Lỗi:** 400 `VALIDATION_ERROR` trường `content` với câu ✎ "Vui lòng nhập nội dung ghi chú"; ảnh sai như P2; 404.
-- Sửa, xoá ghi chú: không có trong specs, không làm.
+- Sửa, xoá ghi chú: P8, P9 (CR 10/12; trước đó không làm).
+
+### P8. PATCH `/plants/:id/logs/:logId` (CR 10/12)
+
+- **Request** (`multipart/form-data`): `content` bắt buộc, quy tắc như P7; `actionDate` như P7, không gửi thì giữ ngày cũ; `image` như P7, có thì **thay** ảnh cũ; `removeImage` (`true`/`false`) tuỳ chọn, `true` mà không có `image` thì bỏ ảnh.
+- **Xử lý (BR-09a):** chỉ ghi chú `CARE_NOTE` của cây mình. Lưu ảnh mới trước, cập nhật dòng, xong mới xoá ảnh cũ khỏi kho; cập nhật lỗi thì xoá ảnh vừa lưu.
+- **Response 200:** mục `logs` sau khi sửa. Giao diện báo ✎ "Đã cập nhật ghi chú".
+- **Lỗi:** 400 như P7; 404 `PLANT_NOT_FOUND` (cây không có hoặc của người khác); 404 `PLANT_LOG_NOT_FOUND` "Không tìm thấy dữ liệu" (không có ghi chú này trong cây, hoặc là dòng `STATUS_CHANGE`).
+
+### P9. DELETE `/plants/:id/logs/:logId` (CR 10/12)
+
+- **Xử lý (BR-09a):** xoá hẳn dòng `plant_logs` `CARE_NOTE`, rồi xoá ảnh kèm theo khỏi kho (lỗi xoá ảnh chỉ ghi log).
+- **Response 204.** Lỗi 404 như P8.
 
 ### A1. POST `/diagnoses/:id/plant`
 
@@ -227,6 +244,18 @@ Chỉ áp khi lượt này **mới hơn** mọi lượt khác đang gắn với 
 - **Response 201:** mục `reminders` (có `note`). Giao diện báo ✎ "Đã đặt lịch nhắc".
 - **Lỗi:** 400 `VALIDATION_ERROR` + `errors` theo trường như bảng trên; 404 `PLANT_NOT_FOUND`.
 
+### R3. PATCH `/plants/:id/reminders/:reminderId` (CR 10/12)
+
+- **Body (JSON):** như R1 (`type`, `remindAt`, `note`), cùng validation và câu lỗi. Gửi lại cả form; `note` rỗng hoặc không gửi thì xoá ghi chú.
+- **Xử lý (BR-14a):** chỉ lịch nhắc **đang bật** của cây mình, kể cả lịch mặc định (`RECHECK` + `SYSTEM`) ✎. Cập nhật `reminder_type`, `title` theo loại mới (ngôn ngữ của tài khoản), `note`, `next_remind_at`. Giữ `repeat_days`, `source`.
+- **Response 200:** mục `reminders` sau khi sửa. Giao diện báo ✎ "Đã cập nhật lịch nhắc".
+- **Lỗi:** 400 như R1; 404 `PLANT_NOT_FOUND`; 404 `REMINDER_NOT_FOUND` "Không tìm thấy dữ liệu" (không có, đã tắt, hoặc thuộc cây khác).
+
+### R4. DELETE `/plants/:id/reminders/:reminderId` (CR 10/12)
+
+- **Xử lý (BR-14a):** xoá hẳn dòng `reminders` của cây mình. Thông báo đã gửi vẫn còn, `notifications.reminder_id` về `NULL` theo khoá ngoại (BR-17). Xoá lịch mặc định thì lần áp bệnh sau tạo lại (BR-20).
+- **Response 204.** Lỗi 404 `PLANT_NOT_FOUND`, `REMINDER_NOT_FOUND`.
+
 ### R2. POST `/plants/:id/reminders/suggested`
 
 - **Body:** `{ "types": ["WATERING", "FERTILIZING"] }` (1–2 loại không trùng; `RECHECK` không còn nhận từ 01/12).
@@ -236,13 +265,13 @@ Chỉ áp khi lượt này **mới hơn** mọi lượt khác đang gắn với 
 ### Lịch nhắc mặc định (BR-20, OQ-84; không phải endpoint)
 
 - Chạy trong giao dịch của A1, A2, D1 (khi lượt `DISEASE` được áp vào cây, tức là lượt mới nhất theo OQ-48) và P6 `DISEASED`.
-- Số ngày: `diseases.recheck_days` của bệnh hạng 1 của lượt (P6: lượt `DISEASE` gần nhất của cây); `NULL` thì 7 ✎ (`DEFAULT_RECHECK_DAYS`).
+- Số ngày: `diseases.recheck_days` của bệnh hạng 1 của lượt (P6: lượt `DISEASE` gần nhất của cây); `NULL` thì theo `diseases.severity`: `HIGH` 2, `MEDIUM` 3, `LOW` 5 ✎ (`DEFAULT_RECHECK_DAYS_BY_SEVERITY`, hàm `recheckDaysFor` ở `reminder-rules.ts`; OQ-116). Trước 10/12: `NULL` thì 7.
 - Cây đã có nhắc `RECHECK` + `SYSTEM` đang bật: cập nhật `next_remind_at = now() + số ngày` (và `title` theo ngôn ngữ hiện tại), không tạo dòng mới. Chưa có: tạo `RECHECK`, `SYSTEM`, một lần. Nhắc `RECHECK` của người dùng (`USER`) giữ nguyên.
 
 ### N1. GET `/notifications`
 
 - **Query:** `page` (mặc định 1), `pageSize` (mặc định 20, tối đa 50).
-- **Response 200:** `{ items, page, pageSize, total, unreadCount }`. Mỗi mục: `{ id, title, content, isRead, createdAt, plantId }`. `plantId` lấy qua `reminder_id` → `reminders.plant_id`; `null` khi không gắn lịch nhắc (vd thông báo nhãn lạ cho ADMIN) hoặc lịch nhắc đã bị xoá. Mới nhất trước (BR-19).
+- **Response 200:** `{ items, page, pageSize, total, unreadCount }`. Mỗi mục: `{ id, title, content, isRead, createdAt, plantId, reminderType, plantName }`. `plantId`, `reminderType` (loại lịch nhắc, chọn icon của thẻ) và `plantName` lấy qua `reminder_id` → `reminders` → `plants`; cả ba `null` khi không gắn lịch nhắc (vd thông báo nhãn lạ cho ADMIN) hoặc lịch nhắc đã bị xoá. Mới nhất trước (BR-19). *`reminderType`, `plantName` thêm 10/12 cho cửa sổ thông báo (OQ-118).*
 
 ### N2. GET `/notifications/unread-count`
 
@@ -306,6 +335,17 @@ Chỉ áp khi lượt này **mới hơn** mọi lượt khác đang gắn với 
 | Email | Làm ngày 01/12 rồi **gỡ ngày 02/12** (OQ-82): bỏ `common/mail/`, `nodemailer`, khoá `SMTP_*`, `MAIL_FROM` và test email |
 | Giao diện | Ô giờ mới `components/ds/time-field.tsx` (DS2-32), sheet `ReminderSheet` thay `RecheckSheet` |
 
+## Ghi chú cài đặt CR 10/12
+
+| Mục | Cách làm |
+|---|---|
+| R3, R4 | `UpdateReminderDto extends CreateReminderDto`; `PlantsService.updateReminder`, `removeReminder`; lỗi `reminderNotFound()` ở `plant-messages.ts` |
+| P8, P9 | `UpdatePlantLogDto` (thêm `removeImage`, nhận chuỗi `'true'`/`'false'` của multipart); `PlantsService.updateLog`, `removeLog`; lỗi `plantLogNotFound()`; P8 dùng lại `PlantLogImageInterceptor` của P7 |
+| Số ngày mặc định | `recheckDaysFor({ recheckDays, severity })` ở `reminder-rules.ts`; `PlantReadsQuery.recheckOf` đọc cả `recheck_days` và `severity` của bệnh |
+| N1 | `NotificationsService` nối thêm `plants` để lấy `plantName`, đọc `reminders.reminder_type` |
+| Test | Unit `plants.service.spec.ts`, `reminder-rules.spec.ts`, `notifications.service.spec.ts`; e2e `reminders.e2e-spec.ts` (R3, R4, số ngày theo mức độ), `plants.e2e-spec.ts` (P8, P9) |
+| Giao diện | Nút "⋯" `components/plants/item-actions.tsx`; `ReminderSheet`, `CareNoteSheet` nhận `reminder` / `log` để sửa; cửa sổ thông báo `components/layout/notification-bell.tsx` + `components/notifications/notifications-panel.tsx`; bỏ `app/(user)/notifications/` |
+
 ## Nợ kỹ thuật
 
 | # | Nội dung | Lý do để sau |
@@ -323,3 +363,4 @@ Chỉ áp khi lượt này **mới hơn** mọi lượt khác đang gắn với 
 | 24/11/2026 | 0.4 | Code xong đợt 2: job dùng `REMINDER_JOB_INTERVAL_MINUTES`, `REMINDER_JOB_ENABLED` thay cho `REMINDER_CRON`; mục "Ghi chú cài đặt đợt 2" | Claude |
 | 01/12/2026 | 0.5 | CR (OQ-82 → OQ-85, TD-42): R1 mới, P6 `DISEASED`, lịch nhắc mặc định, R2 bỏ `RECHECK`, J1 gửi email, `ReminderView.note`; mục "Ghi chú cài đặt CR 01/12". Code và test xong cùng ngày | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.6 | Dương bỏ email (OQ-82): J1 chỉ thông báo trong ứng dụng; gỡ code email | Claude theo yêu cầu của Dương |
+| 10/12/2026 | 0.7 | CR 10/12: thêm R3, R4, P8, P9 (OQ-117); N1 thêm `reminderType`, `plantName` (OQ-118); số ngày mặc định của lịch nhắc theo mức độ nguy hại (OQ-116); mục "Ghi chú cài đặt CR 10/12" | Claude theo yêu cầu của Dương |

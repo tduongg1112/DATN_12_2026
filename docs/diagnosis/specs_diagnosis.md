@@ -42,7 +42,7 @@
 | BR-09 | [AI] Gọi AI service với `top_k = 3`, **luôn** kèm `crop_code` của loại cây đã chọn (OQ-05 đổi 22/11: mô hình cho kết quả tốt hơn nhiều khi biết loại cây). AI trả các lớp có khả năng cao nhất kèm xác suất, `model_version`, `inference_ms`. Cây có ít hơn 3 lớp (ớt chuông: 2) thì trả và hiển thị hết số lớp (OQ-69, 26/11) | C4 bước 9–10; ERD 4.11, 7.4; FL; OQ-05; OQ-69 |
 | BR-10 | [AI] AI không phản hồi trong 15 giây hoặc báo lỗi: thông báo "Hệ thống đang bận, vui lòng thử lại sau", giữ ảnh để thử lại, đặt lượt là `FAILED` và ghi `completed_at`. Thời gian chờ để trong cấu hình | C4 10.1 ("define sau"); ERD 7.4 |
 | BR-11 | Tra từng `class_code` trong `model_labels` (`is_active = true`). Có mã không tìm thấy thì coi là lỗi cấu hình: `FAILED`, ghi log mức ERROR và tạo thông báo trong ứng dụng cho mọi ADMIN, không gửi trùng cho cùng một `class_code` | ERD 6.5, 7.4; OQ-26 |
-| BR-12 | [AI] Xác định dạng kết quả (Bảng 4.4): xác suất hạng 1 < ngưỡng thì `UNCERTAIN`; nhãn hạng 1 là `HEALTHY` thì `HEALTHY`; còn lại `DISEASE`. **Một ngưỡng chung** cho mọi loại cây, để trong cấu hình; giá trị 0.9 theo model card cho bản build (OQ-68, 26/11), ngưỡng cuối cùng nhóm chốt sau | C4 bước 11, Bảng 4.4; ERD 6.5; OQ-06; OQ-68 |
+| BR-12 | [AI] Xác định dạng kết quả (Bảng 4.4): xác suất hạng 1 < ngưỡng thì `UNCERTAIN`; nhãn hạng 1 là `HEALTHY` thì `HEALTHY`; còn lại `DISEASE`. **Một ngưỡng chung** cho mọi loại cây, để trong cấu hình; giá trị **0.7** từ 10/12 (Dương đổi để bớt lượt "Chưa xác định", ưu tiên hiện tên bệnh; 26/11 → 10/12 là 0.9 theo model card; OQ-68), ngưỡng cuối cùng nhóm chốt sau | C4 bước 11, Bảng 4.4; ERD 6.5; OQ-06; OQ-68 |
 | BR-28 | [AI] **Lớp lọc ảnh** chạy trong AI service, trước mô hình bệnh: ảnh không phải lá cây (người, con vật, đồ vật, giấy tờ…, kể cả quả, thân, hoa của đúng loại cây) bị từ chối, không chẩn đoán. Hiển thị và lưu như AI từ chối ảnh: lượt `FAILED`, không vào lịch sử, câu "Ảnh chưa phân tích được. Hãy chụp lại một lá rõ nét, đủ sáng." (`AI_IMAGE_REJECTED`). Chỉ kiểm tra "có phải lá không", không kiểm tra lá đúng loại cây đã chọn | OQ-86, OQ-87, OQ-88 (Dương chốt 02/12); TD-43 |
 | BR-13 | Trong **một giao dịch**: ghi các dòng `diagnosis_predictions` theo số dự đoán AI trả (tối đa 3, `rank_no` 1..n; cây ít hơn 3 lớp thì ít dòng hơn, BR-09, OQ-69), đặt `status = COMPLETED`, `result_type`, `model_version`, `inference_ms`, `completed_at` | ERD 6.5, 7.4 |
 | BR-14 | Lượt chẩn đoán được **tự động lưu vào lịch sử tra cứu** với mọi dạng kết quả | C4 bước 13, 12c |
@@ -65,7 +65,7 @@
 | BR-23 | Cây phải thuộc cùng người dùng. Cảnh báo nếu loại cây của cây khác loại cây của nhãn hạng 1 | ERD 6.5 |
 | BR-24 | Chẩn đoán từ hồ sơ cây: loại cây chọn sẵn theo hồ sơ, kết quả tự gắn vào cây, người dùng không phải chọn lại | C4 1b, 7b, 14b |
 | BR-25 | Kết quả gắn vào cây: `DISEASE` thì cây thành `DISEASED`, `HEALTHY` thì thành `HEALTHY`, `UNCERTAIN` thì không đổi (chi tiết ở `specs_my_plants.md` BR-04) | C4 Bảng 4.4, 4.8 |
-| BR-26 | Gắn kết quả `DISEASE` (lượt được áp vào cây, `specs_my_plants.md` OQ-48): hệ thống **tự tạo** lịch nhắc mặc định "Kiểm tra lại cây" sau `recheck_days` ngày của bệnh (chưa có số ngày thì 7 ngày), `source = SYSTEM`, không cần xác nhận; cây đã có lịch mặc định đang bật thì dời mốc (`specs_my_plants.md` BR-20). *Trước 01/12: chỉ gợi ý, người dùng xác nhận mới tạo* | ERD 7.4; OQ-15, OQ-84 |
+| BR-26 | Gắn kết quả `DISEASE` (lượt được áp vào cây, `specs_my_plants.md` OQ-48): hệ thống **tự tạo** lịch nhắc mặc định "Kiểm tra lại cây" sau `recheck_days` ngày của bệnh (số ngày theo mức độ nguy hại; chưa có số ngày thì lấy theo mức độ: cao 2, trung bình 3, thấp 5; OQ-116), `source = SYSTEM`, không cần xác nhận; cây đã có lịch mặc định đang bật thì dời mốc (`specs_my_plants.md` BR-20). *Trước 01/12: chỉ gợi ý, người dùng xác nhận mới tạo* | ERD 7.4; OQ-15, OQ-84, OQ-116 |
 | BR-27 | Tạo cây mới từ kết quả: `health_status` lấy theo kết quả (`DISEASED` hoặc `HEALTHY`). Gợi ý nhắc tưới, bón như khi tạo cây (`specs_my_plants.md` BR-18) | ERD 4.6; OQ-15 |
 
 ## 4. Data requirements
@@ -92,7 +92,7 @@
 | Mã | Quyết định / trạng thái | Ảnh hưởng |
 |---|---|---|
 | OQ-05 [AI] | Đã chốt 22/11 (đổi từ "tuỳ chọn"): chọn loại cây là **bắt buộc**, luôn gửi `crop_code` | US-04, BR-07, BR-09, `diagnoses.crop_id` NOT NULL |
-| OQ-06 [AI] | Đã chốt: một ngưỡng chung, chờ 15 giây. Ngưỡng **0.9** theo model card cho bản build này (OQ-68, 26/11); ngưỡng an toàn cuối cùng nhóm họp chốt sau | BR-10, BR-12 |
+| OQ-06 [AI] | Đã chốt: một ngưỡng chung, chờ 15 giây. Ngưỡng **0.7** từ 10/12 (OQ-68; 26/11 → 10/12 là 0.9 theo model card); ngưỡng an toàn cuối cùng nhóm họp chốt sau | BR-10, BR-12 |
 | OQ-07 | Hoãn: bản build dùng `diseases.severity` như BR-18 | BR-18 |
 | OQ-14 | Đã chốt: bỏ đánh giá kết quả (DIAG-07) ở bản build này | Không có US đánh giá |
 | OQ-15 | Đã chốt: hệ thống gợi ý, người dùng xác nhận. Sửa 01/12 (OQ-84): nhắc kiểm tra lại tự tạo; tưới, bón vẫn gợi ý | BR-26, BR-27 |
@@ -122,3 +122,4 @@ Ngoài phạm vi specs này (Could): DIAG-08 heatmap (phụ thuộc phần diễ
 | 30/11/2026 | 0.4 | Khớp sau `cea1a47`: BR-12 ngưỡng 0.9 (OQ-68); BR-13 ghi n dòng dự đoán theo BR-09 (OQ-69) | Claude theo quyết định của Dương |
 | 01/12/2026 | 0.5 | CR `my_plants` (OQ-84): BR-26 đổi từ gợi ý sang tự tạo lịch nhắc mặc định | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.6 | Thêm BR-28 lớp lọc ảnh (OQ-86 → OQ-88, TD-43); mục 1 ghi số đo ngưỡng | Claude theo quyết định của Dương |
+| 10/12/2026 | 0.7 | CR 10/12: BR-12 ngưỡng 0.9 → 0.7 (OQ-68); BR-26 số ngày mặc định theo mức độ nguy hại (OQ-116). Số đo 63% ở mục 1 là ở ngưỡng 0.9 | Claude theo yêu cầu của Dương |

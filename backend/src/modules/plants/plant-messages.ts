@@ -69,6 +69,24 @@ export function plantNotFound(): AppException {
   );
 }
 
+/** 404 REMINDER_NOT_FOUND (R3, R4): không có, đã tắt, hoặc không thuộc cây này. */
+export function reminderNotFound(): AppException {
+  return new AppException(
+    HttpStatus.NOT_FOUND,
+    'REMINDER_NOT_FOUND',
+    PLANT_MESSAGES.NOT_FOUND,
+  );
+}
+
+/** 404 PLANT_LOG_NOT_FOUND (P8, P9): không có ghi chú chăm sóc này trong cây (mốc tình trạng không sửa, xoá được). */
+export function plantLogNotFound(): AppException {
+  return new AppException(
+    HttpStatus.NOT_FOUND,
+    'PLANT_LOG_NOT_FOUND',
+    PLANT_MESSAGES.NOT_FOUND,
+  );
+}
+
 /** 400 CROP_NOT_FOUND: loại cây không có hoặc đang ẩn (BR-02). */
 export function plantCropNotFound(): AppException {
   return new AppException(

@@ -8,6 +8,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import type { Severity } from '../catalog/entities/disease.entity.js';
 import type { HealthStatus } from './entities/plant.entity.js';
 import type { DiagnosisResultType } from './health-rules.js';
+import type { RecheckSource } from './reminder-rules.js';
 
 /** Một dòng danh sách cây (Q1). */
 export interface PlantListRow {
@@ -115,22 +116,26 @@ export class PlantReadsQuery {
   }
 
   /**
-   * `recheck_days` của bệnh hạng 1 của một lượt (gợi ý `RECHECK`, diagnosis BR-26). Chạy trong
-   * giao dịch của bên gọi; không có bệnh hoặc chưa đặt số ngày thì `null`.
+   * `recheck_days` và mức độ nguy hại của bệnh hạng 1 của một lượt (lịch nhắc mặc định, BR-20,
+   * diagnosis BR-26). Chạy trong giao dịch của bên gọi; không có bệnh thì `null`.
    */
-  async recheckDaysOf(
+  async recheckOf(
     manager: EntityManager,
     diagnosisId: number,
-  ): Promise<number | null> {
-    const [row] = await manager.query<{ recheck_days: number | null }[]>(
-      `SELECT ds.recheck_days
+  ): Promise<RecheckSource | null> {
+    const [row] = await manager.query<
+      { recheck_days: number | null; severity: Severity }[]
+    >(
+      `SELECT ds.recheck_days, ds.severity
          FROM diagnosis_predictions p
          JOIN model_labels ml ON ml.id = p.label_id
          JOIN diseases ds ON ds.id = ml.disease_id
         WHERE p.diagnosis_id = $1 AND p.rank_no = 1`,
       [diagnosisId],
     );
-    return row?.recheck_days ?? null;
+    return row
+      ? { recheckDays: row.recheck_days ?? null, severity: row.severity }
+      : null;
   }
 
   /**

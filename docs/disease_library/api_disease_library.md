@@ -147,7 +147,7 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
 |---|---|---|
 | `LIBRARY_TRENDING_LIMIT` | `3` ✎ | N của BR-04 (OQ-28 giao chọn khi làm feature này → OQ-37) |
 | `LIBRARY_TRENDING_DAYS` | `30` | BR-04 |
-| `AI_CONFIDENCE_THRESHOLD` | `0.9` | OQ-06, OQ-68 (Dương chốt 26/11 theo model card; ngưỡng cuối cùng chốt sau). Trước đó tạm 0.6 |
+| `AI_CONFIDENCE_THRESHOLD` | `0.7` | OQ-06, OQ-68 (Dương đổi 10/12; 26/11 → 10/12 là 0.9 theo model card, trước đó tạm 0.6; ngưỡng cuối cùng chốt sau) |
 
 ## Quyết định đã áp (chốt 22/11)
 

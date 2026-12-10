@@ -4,6 +4,7 @@
 > **Code:** DONE. Đợt 1 (23/11); đợt 2 (24/11): Q10 ở `plants/reminder.job.ts`, Q11 và R1, R2 ở `plants.service.ts`, Q12 ở `notifications.service.ts`; seed mẫu OQ-52 đã chạy.
 > Đợt 1: Q1 → Q3, Q7 ở `plants/plant-reads.query.ts`; Q4 → Q6, Q9 ở `plants/plants.service.ts`; Q8 ở `diagnosis/plant-link/plant-link.service.ts`.
 > **CR 01/12 (OQ-83 → OQ-85):** một migration `1796176800000-reminder-schedule.ts` sửa 2 ràng buộc CHECK (`TREATMENT`, `status_after = DISEASED`) và điền `diseases.recheck_days`. Không thêm bảng, cột. Dùng thêm `reminders.note` (đã có). Code: `plants.service.ts` (`createReminder`, `applyDefaultRecheck`, `upsertDefaultRecheck`), `reminder.job.ts` (ghi chú trong thông báo).
+> **CR 10/12 (OQ-116 → OQ-118):** không migration, không thêm bảng, cột. Thêm Q14 (R3, R4, P8, P9); Q12 nối thêm `plants`; Q13 lấy số ngày mặc định theo `diseases.severity`. Dãy `recheck_days` mới của 26 bệnh nạp bằng `seed:real` (mục 4).
 > Đợt 1, 2 không thêm bảng, cột hay migration. Entity đã có: `plants/entities/plant.entity.ts`, `plant-log.entity.ts`, `reminder.entity.ts`, `notification.entity.ts`. Đã có các khoá ngoại cần cho BR-11 (CASCADE, SET NULL) từ migration đầu tiên.
 
 ## 1. Bảng sử dụng
@@ -35,8 +36,9 @@
 | Q9 | P5 xoá (BR-11) | `DELETE FROM plants WHERE id = :id AND user_id = :me` (khoá ngoại làm phần còn lại); đọc trước `avatar_url` và `plant_logs.image_url` để xoá ảnh sau khi xong | `pk_plants` |
 | Q10 | J1 (BR-15, TD-28) | `SELECT r.* FROM reminders r WHERE r.is_active AND r.next_remind_at <= now() ORDER BY r.next_remind_at LIMIT 100 FOR UPDATE SKIP LOCKED`, join `plants` lấy `id`, `user_id`, `name`, join `users` lấy `locale`; mỗi dòng: `INSERT notifications` (kèm `reminders.note`), `UPDATE reminders` | `ix_reminders_due` |
 | Q11 | R2 không trùng (BR-16) | `EXISTS reminders WHERE plant_id = :id AND reminder_type = :type AND is_active` | `ix_reminders_plant` |
-| Q13 | Lịch nhắc mặc định (BR-20, OQ-84), trong giao dịch của A1, A2, D1, P6 | `SELECT id FROM reminders WHERE plant_id = :id AND reminder_type = 'RECHECK' AND source = 'SYSTEM' AND is_active ORDER BY id LIMIT 1`; có thì `UPDATE … SET next_remind_at = now() + :days, title`, không thì `INSERT (RECHECK, SYSTEM, repeat_days NULL)`. `:days` từ Q-đọc `recheck_days` của bệnh hạng 1 (`PlantReadsQuery.recheckDaysOf`), NULL thì 7. Dòng cây đã khoá ở giao dịch nên không tạo trùng | `ix_reminders_plant` |
-| Q12 | N1, N2 | `notifications n LEFT JOIN reminders r ON r.id = n.reminder_id WHERE n.user_id = :me ORDER BY n.created_at DESC, n.id DESC`; đếm `is_read = false` | `ix_notifications_user` |
+| Q13 | Lịch nhắc mặc định (BR-20, OQ-84), trong giao dịch của A1, A2, D1, P6 | `SELECT id FROM reminders WHERE plant_id = :id AND reminder_type = 'RECHECK' AND source = 'SYSTEM' AND is_active ORDER BY id LIMIT 1`; có thì `UPDATE … SET next_remind_at = now() + :days, title`, không thì `INSERT (RECHECK, SYSTEM, repeat_days NULL)`. `:days` từ Q-đọc `recheck_days`, `severity` của bệnh hạng 1 (`PlantReadsQuery.recheckOf`); `recheck_days` NULL thì theo mức độ: HIGH 2, MEDIUM 3, LOW 5 (OQ-116; trước 10/12: 7). Dòng cây đã khoá ở giao dịch nên không tạo trùng | `ix_reminders_plant` |
+| Q12 | N1, N2 | `notifications n LEFT JOIN reminders r ON r.id = n.reminder_id LEFT JOIN plants p ON p.id = r.plant_id WHERE n.user_id = :me ORDER BY n.created_at DESC, n.id DESC`, lấy thêm `r.reminder_type`, `p.name` (10/12, OQ-118); đếm `is_read = false` | `ix_notifications_user` |
+| Q14 | R3, R4, P8, P9 (BR-09a, BR-14a; OQ-117) | Sau khi kiểm cây của mình (`pk_plants`): R3 `UPDATE reminders SET reminder_type, title, note, next_remind_at WHERE id = :rid AND plant_id = :id AND is_active` (đọc trước để trả 404); R4 `DELETE FROM reminders WHERE id = :rid AND plant_id = :id` (khoá ngoại `notifications.reminder_id` `ON DELETE SET NULL`); P8 `UPDATE plant_logs SET content, action_date, image_url WHERE id = :lid AND plant_id = :id AND log_type = 'CARE_NOTE'`; P9 `DELETE` cùng điều kiện, xoá ảnh sau khi xong | `pk_reminders`, `pk_plant_logs` |
 
 Q1 → Q3 đọc bảng của mô-đun `diagnosis` từ mô-đun `plants`: TD-29 phương án A (chốt 23/11), truy vấn **chỉ đọc** qua `DataSource`, đặt trong một lớp riêng của `plants` (như `disease-trends.query.ts` của TD-24).
 
@@ -57,7 +59,37 @@ Q1 → Q3 đọc bảng của mô-đun `diagnosis` từ mô-đun `plants`: TD-29
 
 - Đợt 1, 2: không có migration mới.
 - **CR 01/12:** `1796176800000-reminder-schedule.ts` (ReminderSchedule1796176800000): CHECK `ck_reminders_reminder_type` thêm `TREATMENT`; CHECK `ck_plant_logs_content_by_type` nhận `DISEASED`; điền `diseases.recheck_days` (chỉ ô trống) cho 26 bệnh của dữ liệu thật theo tên bệnh và mã loại cây. CSDL mới (chưa có bệnh lúc chạy migration) nhận cùng giá trị từ cột `recheckDays` của `data/data_vie.xlsx`, `data_eng.xlsx` khi chạy `seed:real` (đã điền 01/12, bản cũ ở `data/backup/20261201-before-recheck-days/`). Đã chạy trên CSDL dev 01/12; `schema:log` báo khớp.
-- **`recheck_days` đề xuất (Claude, OQ-84; chờ nhóm xác nhận chuyên môn):** căn cứ tốc độ lây lan và khoảng cách phun thuốc thông thường. 3 ngày: bệnh lây rất nhanh (mốc sương cà chua, khoai tây). 5 ngày: bệnh vi khuẩn, nguy hại cao, có môi giới (sọc lá vi khuẩn lúa, đốm vi khuẩn cà chua và ớt chuông, cháy lá lớn ngô, đốm mục tiêu cà chua, xoăn vàng lá TYLCV, nhện đỏ, thối đen nho). 7 ngày: nấm trung bình, virus không có môi giới (cháy lá dạng vằn lúa, gỉ sắt và đốm lá xám ngô, đốm vòng sớm cà chua và khoai tây, mốc lá, Septoria, khảm ToMV, ghẻ táo, đốm lá Isariopsis). 10 ngày: bệnh nhẹ, chậm (đốm than đen và Alternaria trên lúa, thối đen táo). 14 ngày: bệnh mạn tính hoặc chu kỳ dài (trắng đầu lá lúa do tuyến trùng, gỉ sắt táo, Esca nho).
+- **`recheck_days` đề xuất 01/12 (Claude, OQ-84; thay bởi dãy 10/12 ở trên):** căn cứ tốc độ lây lan và khoảng cách phun thuốc thông thường. 3 ngày: bệnh lây rất nhanh (mốc sương cà chua, khoai tây). 5 ngày: bệnh vi khuẩn, nguy hại cao, có môi giới (sọc lá vi khuẩn lúa, đốm vi khuẩn cà chua và ớt chuông, cháy lá lớn ngô, đốm mục tiêu cà chua, xoăn vàng lá TYLCV, nhện đỏ, thối đen nho). 7 ngày: nấm trung bình, virus không có môi giới (cháy lá dạng vằn lúa, gỉ sắt và đốm lá xám ngô, đốm vòng sớm cà chua và khoai tây, mốc lá, Septoria, khảm ToMV, ghẻ táo, đốm lá Isariopsis). 10 ngày: bệnh nhẹ, chậm (đốm than đen và Alternaria trên lúa, thối đen táo). 14 ngày: bệnh mạn tính hoặc chu kỳ dài (trắng đầu lá lúa do tuyến trùng, gỉ sắt táo, Esca nho).
+- **CR 10/12 (OQ-116, Dương giao dãy số):** `recheck_days` theo mức độ nguy hại (cao 1–3 ngày, trung bình 2–4, thấp 5–7). Ghi vào cột `recheckDays` của `data/data_vie.xlsx`, `data_eng.xlsx` (bản cũ ở `data/backup/20261210-before-recheck-v2/`, không vào git) và nạp bằng `npm run seed:real -- --publish --replace-images=Apple_3` (ô đã điền ghi đè CSDL; `--replace-images` thay ảnh minh hoạ Apple_3, thêm 10/12). Migration 01/12 chỉ điền ô trống nên không dùng được. Đã chạy trên CSDL dev 10/12. Thay đề xuất 01/12 ở gạch đầu dòng dưới:
+
+  | Loại cây | Bệnh | Mức độ | Ngày |
+  |---|---|---|---|
+  | Lúa | Sọc lá vi khuẩn | Trung bình | 2 |
+  | Lúa | Cháy lá dạng vằn (leaf scald) | Thấp | 5 |
+  | Lúa | Đốm than đen (leaf smut) | Thấp | 7 |
+  | Lúa | Đốm lá Alternaria (stackburn) | Thấp | 5 |
+  | Lúa | Trắng đầu lá | Thấp | 5 |
+  | Ngô | Gỉ sắt thường | Trung bình | 3 |
+  | Ngô | Đốm lá xám | Trung bình | 3 |
+  | Ngô | Cháy lá lớn | Cao | 2 |
+  | Ớt chuông | Đốm vi khuẩn | Trung bình | 2 |
+  | Cà chua | Đốm vi khuẩn | Trung bình | 2 |
+  | Cà chua | Đốm vòng sớm | Trung bình | 3 |
+  | Cà chua | Mốc sương | Cao | 1 |
+  | Cà chua | Mốc lá | Trung bình | 3 |
+  | Cà chua | Đốm lá Septoria | Trung bình | 3 |
+  | Cà chua | Đốm mục tiêu | Cao | 2 |
+  | Cà chua | Khảm do ToMV | Trung bình | 2 |
+  | Cà chua | Xoăn vàng lá do TYLCV | Cao | 1 |
+  | Cà chua | Nhện đỏ hai chấm | Trung bình | 2 |
+  | Táo | Thối đen và đốm mắt ếch | Trung bình | 4 |
+  | Táo | Gỉ sắt (táo–bách xù) | Trung bình | 4 |
+  | Táo | Ghẻ táo | Trung bình | 3 |
+  | Nho | Thối đen | Cao | 2 |
+  | Nho | Thân gỗ Esca | Cao | 3 |
+  | Nho | Đốm lá Isariopsis | Trung bình | 4 |
+  | Khoai tây | Đốm vòng sớm | Trung bình | 3 |
+  | Khoai tây | Mốc sương | Cao | 1 |
 - **Seed dev (OQ-52, chốt 23/11, đợt 2):** điền mẫu khi cột đang trống (`SAMPLE_CROP_INTERVALS`, `SAMPLE_RECHECK_DAYS` trong `seeds/dev-sample-content.ts`; đã chạy `seed:dev` 24/11). Giá trị thật: `docs/_shared/real_data_needed.md`.
   - `crops.watering_interval_days`, `fertilizing_interval_days`: Lúa —/20, Ngô 3/21, Cà chua 2/14, Ớt 2/14, Khoai tây 3/14 (ngày). Lúa không gợi ý tưới vì là ruộng nước.
   - `diseases.recheck_days` của 6 bệnh mẫu: 7 ngày. (Dữ liệu thật: xem gạch đầu dòng CR 01/12 ở trên.)
@@ -83,3 +115,4 @@ Q1 → Q3 đọc bảng của mô-đun `diagnosis` từ mô-đun `plants`: TD-29
 | 24/11/2026 | 0.4 | Code xong đợt 2. Q10 cài bằng vòng lặp lấy một nhắc mỗi giao dịch (`LIMIT 1 FOR UPDATE OF r SKIP LOCKED`), tối đa 100 lần mỗi lần chạy | Claude |
 | 01/12/2026 | 0.5 | CR (OQ-83 → OQ-85): migration sửa 2 CHECK và điền `recheck_days`; Q6, Q10 sửa; thêm Q13 (lịch nhắc mặc định) | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.6 | Bỏ email (OQ-82): Q10 không đọc `email`, `full_name`; J1 không gửi thư | Claude theo yêu cầu của Dương |
+| 10/12/2026 | 0.7 | CR 10/12: Q12 nối `plants`; Q13 số ngày theo mức độ; thêm Q14 (sửa, xoá lịch nhắc và ghi chú); dãy `recheck_days` mới (mục 4) | Claude theo yêu cầu của Dương |

@@ -2,6 +2,7 @@
 
 > **Trạng thái:** VERIFIED (build-first 20/11, review lại ở giai đoạn test). Các điểm mở được Dương chốt ngày 20/11 (`docs/_shared/open_questions.md`). Chưa chạy `/cross-check specs`.
 > **CR 01/12 (Dương yêu cầu, v0.4; chốt lại 02/12, v0.5):** "Đặt lịch nhắc" có loại, ngày giờ, ghi chú (OQ-83) thay "Nhắc tôi kiểm tra lại"; lịch nhắc mặc định theo `recheck_days` của bệnh, tự tạo (OQ-84); "Bị bệnh lại" cho cây đã khỏi (OQ-85). Kênh gửi **chỉ thông báo trong ứng dụng** (02/12 bỏ email, OQ-82). Sửa US-05, US-09, US-11; thêm US-12; sửa BR-04, BR-05, BR-08, BR-14, BR-16, BR-18; thêm BR-20.
+> **CR 10/12 (Dương yêu cầu, v0.7):** sửa, xoá lịch nhắc và ghi chú chăm sóc ở chi tiết cây (OQ-117; thêm US-14, US-15, BR-09a, BR-14a); thông báo là cửa sổ bật ra từ chuông, mỗi thông báo một thẻ có icon, bỏ trang riêng (OQ-118; sửa BR-19); số ngày "Kiểm tra lại" theo mức độ nguy hại của bệnh (OQ-116; sửa BR-20). Mã US-13 đã dùng cho email (bỏ 02/12) nên không dùng lại.
 > **UC:** UC04 · **Mã chức năng:** PLANT-01..04 (Must), PLANT-05 (Should), PLANT-06 (Could) · NOTI-01..03 (Should), NOTI-04 (Could). Phần NOTI gắn vào đây theo OQ-16 (chốt 20/11: thêm luồng "Xem thông báo" vào UC04).
 > **Nguồn:** C4 = Chương 4 v0.2 Bảng 4.7, 4.8 · ERD = Phân tích Class & CSDL 3.2, 4.6–4.9, 6.5 · FL = Function List v0.2
 
@@ -25,6 +26,8 @@
 | US-10 | Là người dùng, tôi muốn xem thông báo và đánh dấu đã đọc | ERD C1; FL NOTI-03; OQ-16 | NOTI-03 Should |
 | US-11 | Là người dùng, tôi muốn hệ thống gợi ý lịch nhắc tưới, bón khi tạo cây; tôi xác nhận thì mới tạo | OQ-15; ERD 4.8 | NOTI Should |
 | US-12 | Là người dùng, tôi muốn mỗi cây được chẩn đoán ra bệnh luôn có sẵn lịch nhắc kiểm tra lại theo bệnh đó, hiện trong hồ sơ cây | OQ-84 | NOTI Should |
+| US-14 | Là người dùng, tôi muốn sửa hoặc xoá một lịch nhắc của cây (kể cả lịch nhắc kiểm tra lại do hệ thống tạo) | Dương yêu cầu 10/12; OQ-117 | NOTI Should |
+| US-15 | Là người dùng, tôi muốn sửa hoặc xoá một ghi chú chăm sóc trên dòng thời gian của cây | Dương yêu cầu 10/12; OQ-117 | PLANT-06 Could |
 
 ## 3. Business rules
 
@@ -40,6 +43,7 @@
 | BR-07 | "Chẩn đoán lại": mở luồng UC02 với loại cây chọn sẵn. Kết quả tự gắn vào cây và xuất hiện trên dòng thời gian | C4 9a |
 | BR-08 | "Cập nhật tình trạng": chọn "Đang điều trị" hoặc "Đã khỏi"; cây "Đã khỏi" có lựa chọn ✎ "Bị bệnh lại" (về "Đang có bệnh", OQ-85). Hệ thống cập nhật nhãn tình trạng và ghi mốc thay đổi lên dòng thời gian (một `plant_logs` loại `STATUS_CHANGE` **trong cùng giao dịch**). "Bị bệnh lại" thì đặt lịch nhắc mặc định (BR-20) trong cùng giao dịch | C4 9b–10b; ERD 6.5; OQ-47, OQ-85 |
 | BR-09 | "Thêm ghi chú": nội dung (ví dụ "Phun thuốc lần 1"), ngày thực hiện, ảnh tuỳ chọn. Lưu thành `plant_logs` loại `CARE_NOTE` (nội dung bắt buộc; ngày mặc định là hôm nay) và hiển thị trên dòng thời gian | C4 9c–10c; ERD 4.7 |
+| BR-09a | **Sửa, xoá ghi chú chăm sóc** (CR 10/12): mỗi ghi chú trên dòng thời gian có nút ✎ "⋯" gồm "Sửa", "Xoá". "Sửa" mở lại form "Thêm ghi chú" với giá trị đang có (tiêu đề ✎ "Sửa ghi chú"; quy tắc như BR-09): đổi nội dung, ngày thực hiện; chọn ảnh mới thì thay ảnh cũ, ✎ "Xoá ảnh" thì bỏ ảnh. Lưu thì báo ✎ "Đã cập nhật ghi chú". "Xoá" hỏi lại ✎ "Xoá ghi chú chăm sóc?" (✎ "Ghi chú và ảnh kèm theo sẽ bị xoá khỏi dòng thời gian."), đồng ý thì xoá hẳn ghi chú cùng ảnh, báo ✎ "Đã xoá ghi chú". **Chỉ ghi chú chăm sóc** sửa, xoá được; dòng cập nhật tình trạng và lượt chẩn đoán là lịch sử của cây, không sửa, xoá ở đây ✎ | Dương yêu cầu 10/12; OQ-117 |
 | BR-10 | "Chỉnh sửa": cập nhật thông tin và nhấn "Lưu". Thông báo "Đã cập nhật" | C4 9d–10d |
 | BR-11 | "Xoá cây": hộp thoại xác nhận nêu rõ các lần chẩn đoán của cây **vẫn được giữ** trong lịch sử tra cứu. Xác nhận thì xoá hồ sơ cây; nhật ký và lịch nhắc bị xoá theo; lượt chẩn đoán được gỡ liên kết (`plant_id = NULL`); thông báo đã gửi vẫn còn (`reminder_id = NULL`). Hiển thị "Đã xoá cây" | C4 9e–11e; ERD 4.6, 6.3 |
 | BR-12 | Chưa có cây nào: "Bạn chưa thêm cây nào" cùng hai lựa chọn "Thêm cây" và "Chẩn đoán ngay" | C4 2.1 |
@@ -49,12 +53,13 @@
 | Mã | Quy tắc | Nguồn |
 |---|---|---|
 | BR-14 | "Đặt lịch nhắc" (thay "Nhắc tôi kiểm tra lại" của C4 9f, Dương đổi 01/12): chọn **loại** ✎ (Tưới nước · Bón phân · Phun, bôi thuốc · Kiểm tra lại cây · Việc khác), **ngày và giờ** cụ thể (sau thời điểm hiện tại, trong 365 ngày tới ✎), **ghi chú** không bắt buộc (tối đa 500 ký tự ✎). Tạo `reminders` với `source = USER`, `reminder_type` theo loại, `note` là ghi chú, nhắc một lần đúng thời điểm đã chọn | C4 9f; ERD 4.8; OQ-83 |
+| BR-14a | **Sửa, xoá lịch nhắc** (CR 10/12; trước đó card "Lịch nhắc" chỉ xem, OQ-49): mỗi lịch nhắc đang bật có nút ✎ "⋯" gồm "Sửa", "Xoá", kể cả lịch nhắc mặc định "Kiểm tra lại cây" ✎. "Sửa" mở lại form "Đặt lịch nhắc" với giá trị đang có (tiêu đề ✎ "Sửa lịch nhắc"; quy tắc như BR-14): đổi loại, ngày giờ, ghi chú; nhắc lặp giữ chu kỳ, nguồn (`USER`/`SYSTEM`) giữ nguyên ✎. Lưu thì báo ✎ "Đã cập nhật lịch nhắc". "Xoá" hỏi lại ✎ "Xoá lịch nhắc "{tiêu đề}"?" (✎ "Lịch nhắc sẽ không còn gửi thông báo. Các thông báo đã nhận vẫn được giữ."), đồng ý thì xoá hẳn, báo ✎ "Đã xoá lịch nhắc"; thông báo đã gửi vẫn còn (BR-17). Xoá lịch nhắc mặc định thì lần áp bệnh sau hệ thống tạo lại (BR-20) ✎ | Dương yêu cầu 10/12; OQ-117 |
 | BR-15 | Đến hạn thì hệ thống gửi thông báo nhắc người dùng (nhắc kiểm tra lại: chụp lại cây để theo dõi tiến triển); có ghi chú thì kèm ghi chú. Job định kỳ: nhắc có `is_active` và `next_remind_at <= now()` thì tạo `notifications` và đặt `last_sent_at`. Nhắc lặp thì cộng `repeat_days`; nhắc một lần thì `is_active = false`. **Kênh: chỉ thông báo trong ứng dụng**, không email, không đẩy, không khung giờ gửi | C4 10f; ERD 4.8; OQ-09, OQ-82 (chốt lại 02/12) |
 | BR-16 | Cây chuyển `RECOVERED` thì tắt các nhắc `RECHECK` của cây. Gợi ý nhắc tưới, bón (`SYSTEM`, BR-18) không tạo trùng khi cây đã có nhắc cùng loại đang bật. Lịch nhắc mặc định (BR-20) luôn tạo, kể cả khi cây đã có nhắc "Kiểm tra lại cây" do người dùng tự đặt; cây đã có lịch mặc định đang bật thì dời mốc | ERD 4.8, 6.5; OQ-104 |
 | BR-17 | Thông báo trong ứng dụng có `is_read`. Không có chức năng xoá thông báo | ERD 4.9 |
 | BR-18 | Gợi ý nhắc tưới, bón: khi tạo cây (thủ công hoặc từ kết quả chẩn đoán), nếu loại cây có `watering_interval_days` hoặc `fertilizing_interval_days` thì gợi ý nhắc `WATERING` hoặc `FERTILIZING` lặp với `repeat_days` bằng chu kỳ đó. Người dùng xác nhận thì mới tạo, với `source = SYSTEM`. Nhắc kiểm tra lại theo bệnh không còn là gợi ý: BR-20 | OQ-15; DC-02; ERD 4.8 |
-| BR-20 | **Lịch nhắc mặc định:** mỗi khi một lượt "Phát hiện bệnh" được áp vào cây (gắn từ kết quả hoặc lịch sử, tạo cây từ kết quả, chẩn đoán từ hồ sơ cây; chỉ lượt mới nhất của cây, OQ-48) hoặc người dùng chọn "Bị bệnh lại", hệ thống **tự tạo** nhắc "Kiểm tra lại cây" (`RECHECK`, `source = SYSTEM`), một lần, sau `diseases.recheck_days` ngày của bệnh (bệnh chưa có số ngày thì 7 ngày ✎), **không cần xác nhận**, hiện trong card "Lịch nhắc" của hồ sơ cây. Cây đã có lịch nhắc mặc định đang bật thì dời mốc theo lần mới; nhắc người dùng tự đặt giữ nguyên | OQ-84; specs_diagnosis BR-26 |
-| BR-19 | Xem thông báo: biểu tượng chuông hiển thị số thông báo chưa đọc. Mở ra thấy danh sách thông báo của chính mình, mới nhất ở trên. Có thể đánh dấu đã đọc. Bấm vào thông báo gắn với lịch nhắc thì mở trang chi tiết cây tương ứng | OQ-16; FL NOTI-03; ERD 4.9 |
+| BR-20 | **Lịch nhắc mặc định:** mỗi khi một lượt "Phát hiện bệnh" được áp vào cây (gắn từ kết quả hoặc lịch sử, tạo cây từ kết quả, chẩn đoán từ hồ sơ cây; chỉ lượt mới nhất của cây, OQ-48) hoặc người dùng chọn "Bị bệnh lại", hệ thống **tự tạo** nhắc "Kiểm tra lại cây" (`RECHECK`, `source = SYSTEM`), một lần, sau `diseases.recheck_days` ngày của bệnh, **không cần xác nhận**, hiện trong card "Lịch nhắc" của hồ sơ cây. Cây đã có lịch nhắc mặc định đang bật thì dời mốc theo lần mới; nhắc người dùng tự đặt giữ nguyên. **Số ngày theo mức độ nguy hại của bệnh** (Dương chốt 10/12, OQ-116): dữ liệu thật đặt `recheck_days` trong khoảng nguy hại cao 1–3 ngày, trung bình 2–4, thấp 5–7 (bệnh lây nhanh lấy đầu thấp) ✎; bệnh chưa có số ngày thì lấy theo mức độ: cao 2, trung bình 3, thấp 5 ✎ (trước 10/12: 7 ngày chung) | OQ-84, OQ-116; specs_diagnosis BR-26 |
+| BR-19 | Xem thông báo: biểu tượng chuông hiển thị số thông báo chưa đọc. **Bấm chuông mở cửa sổ bật ra** (không có trang thông báo riêng, CR 10/12) gồm danh sách thông báo của chính mình, mới nhất ở trên. Mỗi thông báo là một thẻ hiện đầy đủ: icon theo loại việc của lịch nhắc (thông báo không gắn lịch nhắc dùng icon chuông), dấu chưa đọc, tiêu đề, toàn bộ nội dung, tên cây và thời gian. Có thể đánh dấu đã đọc từng thông báo hoặc tất cả. Bấm vào thẻ thì đánh dấu đã đọc; thông báo gắn với cây thì mở trang chi tiết cây tương ứng | OQ-16, OQ-118; FL NOTI-03; ERD 4.9 |
 
 Ghi chú: Function List v0.2 còn có: gửi đẩy qua FCM trong khung 6:00–20:00 (NOTI-02), bật/tắt nhắc cho từng cây (NOTI-04, Could), và quy tắc không gửi nhắc cho cây đã khỏi hoặc đã bị xoá (NOTI-02). Theo OQ-09 (chốt 20/11, Dương giữ lại 02/12 ở OQ-82): chỉ thông báo trong ứng dụng, không email, không đẩy FCM, không khung giờ, NOTI-04 hoãn. Cây bị xoá thì nhắc bị xoá theo (BR-11), cây đã khỏi thì tắt nhắc `RECHECK` (BR-16).
 
@@ -66,7 +71,7 @@ Ghi chú: Function List v0.2 còn có: gửi đẩy qua FCM trong khung 6:00–2
 ## 5. UI/UX requirements
 - Danh sách: khuôn "Danh sách", thành phần "Thẻ cây". Chi tiết cây: khuôn "Chi tiết". Form thêm/sửa: khuôn "Biểu mẫu" (DS 8). Bố cục từng màn ở `design_system/screens/my_plants.md` *(trước 26/11 theo bộ homai `05, 06`, nay ở `design_system/mobile/`)*.
 - Nhãn tình trạng có **cả màu lẫn chữ**, theo DS 2.4 và bảng tone ở `ui-design-rules` (trước 26/11 theo bộ homai `01-color.md`, nay ở `design_system/mobile/`). Chữ dùng đúng tên ở Bảng 4.8.
-- Hộp thoại xác nhận khi xoá (BR-11).
+- Hộp thoại xác nhận khi xoá (BR-11, BR-09a, BR-14a).
 
 ## 6. Technical requirements
 - Job nhắc việc dùng `@nestjs/schedule`. Tần suất: TD-28 (mặc định mỗi 1 phút từ 01/12, vì lịch nhắc đặt theo giờ phút).
@@ -80,13 +85,15 @@ Ghi chú: Function List v0.2 còn có: gửi đẩy qua FCM trong khung 6:00–2
 | OQ-15 | Đã chốt: gợi ý tưới, bón; người dùng xác nhận. Sửa 01/12 (OQ-84): `RECHECK` tự tạo | US-11, BR-16, BR-18 |
 | OQ-83 → OQ-85 | Đã chốt 01/12 (CR): "Đặt lịch nhắc"; lịch nhắc mặc định; "Bị bệnh lại" | US-05, US-09, US-12; BR-04, BR-08, BR-14, BR-16, BR-18, BR-20 |
 | OQ-82, TD-42 | 01/12 thêm email; **02/12 Dương bỏ**: chỉ thông báo trong ứng dụng, đã gỡ code email | BR-15 |
-| OQ-16 | Đã chốt: thêm luồng xem thông báo vào UC04 | US-10, BR-19 |
+| OQ-16 | Đã chốt: thêm luồng xem thông báo vào UC04. 10/12 (OQ-118): cửa sổ bật ra, bỏ trang riêng | US-10, BR-19 |
+| OQ-116 | Dãy `recheck_days` mới và "theo mức độ nguy hại" Dương chốt 10/12; số ngày mặc định theo mức độ chờ duyệt | BR-20 |
+| OQ-117 | Sửa, xoá lịch nhắc và ghi chú: yêu cầu Dương chốt 10/12; phạm vi (sửa cả lịch mặc định, chỉ ghi chú chăm sóc, xoá hẳn) chờ duyệt | US-14, US-15, BR-09a, BR-14a |
 | OQ-22 | Đã chốt: ADMIN dùng được "Cây trồng của tôi" | Mục 1 |
 | OQ-24 | Đã chốt: xoá mềm lượt chẩn đoán không đổi tình trạng cây | BR-04 |
 | DC-07 → DC-10 | Đã chốt, xem mục 4 | Mục 4 |
 | TD-01 | Đã chốt: AWS S3 | US-02, US-06 |
 
-Còn mở: số ngày `recheck_days` của 26 bệnh do Claude đề xuất, chờ nhóm xác nhận chuyên môn (`docs/_shared/real_data_needed.md`). Câu chữ ✎ của CR 01/12 chờ Dương duyệt.
+Còn mở: câu chữ ✎ của CR 01/12 và CR 10/12 chờ Dương duyệt. Số ngày `recheck_days` của 26 bệnh: Dương giao dãy mới 10/12 (OQ-116), thay đề xuất cũ của Claude.
 
 Ghi chú ưu tiên: FL xếp PLANT-06 (ghi chú chăm sóc) là Could, nhưng C4 đưa thành luồng 9c của UC04.
 
@@ -105,3 +112,4 @@ Ghi chú ưu tiên: FL xếp PLANT-06 (ghi chú chăm sóc) là Could, nhưng C4
 | 01/12/2026 | 0.4 | CR của Dương: "Đặt lịch nhắc" (loại, ngày giờ, ghi chú), lịch nhắc mặc định theo `recheck_days`, email nhắc việc, "Bị bệnh lại", tag mức độ nguy hại cùng dòng tên bệnh. OQ-82 → OQ-85, TD-42 | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.5 | Dương chốt lại: bỏ email, chỉ thông báo trong ứng dụng (OQ-82). Bỏ US-13, BR-15 về như cũ (thêm ghi chú trong thông báo) | Claude theo yêu cầu của Dương |
 | 05/12/2026 | 0.6 | Nghiệm thu web W1: BR-16 chỉ chặn trùng cho gợi ý tưới, bón; lịch nhắc mặc định theo BR-20 (OQ-104) | Claude theo quyết định của Dương |
+| 10/12/2026 | 0.7 | CR của Dương: thêm US-14, US-15, BR-09a, BR-14a (sửa, xoá lịch nhắc và ghi chú, OQ-117); BR-19 cửa sổ thông báo dạng thẻ (OQ-118); BR-20 số ngày theo mức độ nguy hại (OQ-116) | Claude theo yêu cầu của Dương |

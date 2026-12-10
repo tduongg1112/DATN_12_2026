@@ -6,8 +6,13 @@ import { DEFAULT_ERRORS } from '../../common/exceptions/default-errors.js';
 import { LOCALES, type Locale } from '../../common/i18n/locale.js';
 import { UsersService } from '../accounts/users.service.js';
 import { Notification } from './entities/notification.entity.js';
+import type { ReminderType } from './entities/reminder.entity.js';
 
-/** Một thông báo ở N1 (BR-19). `plantId` để mở chi tiết cây; null khi không gắn lịch nhắc. */
+/**
+ * Một thông báo ở N1 (BR-19). `plantId` để mở chi tiết cây; `reminderType`, `plantName` để thẻ
+ * thông báo hiện icon theo loại việc và tên cây (Dương yêu cầu 10/12). Cả ba là null khi thông
+ * báo không gắn lịch nhắc (thông báo cho ADMIN) hoặc lịch nhắc đã bị xoá.
+ */
 export interface NotificationView {
   id: number;
   title: string;
@@ -15,6 +20,8 @@ export interface NotificationView {
   isRead: boolean;
   createdAt: Date;
   plantId: number | null;
+  reminderType: ReminderType | null;
+  plantName: string | null;
 }
 
 export interface NotificationsPage {
@@ -87,7 +94,10 @@ export class NotificationsService {
     });
   }
 
-  /** N1 (Q12): thông báo của mình, mới nhất trước, kèm số chưa đọc. */
+  /**
+   * N1 (Q12): thông báo của mình, mới nhất trước, kèm số chưa đọc. Nối lịch nhắc và cây của
+   * nó để lấy loại việc và tên cây (thẻ thông báo, Dương yêu cầu 10/12).
+   */
   async list(
     userId: number,
     page: number,
@@ -97,12 +107,15 @@ export class NotificationsService {
       this.notifications
         .createQueryBuilder('n')
         .leftJoin('n.reminder', 'r')
+        .leftJoin('r.plant', 'p')
         .select('n.id', 'id')
         .addSelect('n.title', 'title')
         .addSelect('n.content', 'content')
         .addSelect('n.isRead', 'isRead')
         .addSelect('n.createdAt', 'createdAt')
         .addSelect('r.plantId', 'plantId')
+        .addSelect('r.reminderType', 'reminderType')
+        .addSelect('p.name', 'plantName')
         .where('n.userId = :userId', { userId })
         .orderBy('n.createdAt', 'DESC')
         .addOrderBy('n.id', 'DESC')
@@ -115,6 +128,8 @@ export class NotificationsService {
           isRead: boolean;
           createdAt: Date;
           plantId: number | string | null;
+          reminderType: ReminderType | null;
+          plantName: string | null;
         }>(),
       this.notifications.countBy({ userId }),
       this.unreadCount(userId),
@@ -127,6 +142,8 @@ export class NotificationsService {
         isRead: r.isRead,
         createdAt: r.createdAt,
         plantId: r.plantId === null ? null : Number(r.plantId),
+        reminderType: r.reminderType ?? null,
+        plantName: r.plantName ?? null,
       })),
       page,
       pageSize,

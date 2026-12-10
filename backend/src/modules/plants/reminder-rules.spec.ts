@@ -3,6 +3,7 @@ import {
   buildSuggestions,
   checkRemindAt,
   DEFAULT_RECHECK_DAYS,
+  recheckDaysFor,
   nextRepeatAfter,
   REMINDER_TITLES,
   reminderTitle,
@@ -59,9 +60,20 @@ describe('buildSuggestions (BR-16, BR-18)', () => {
   });
 });
 
-describe('Lịch nhắc mặc định (BR-20, OQ-84)', () => {
-  it('bệnh chưa có recheck_days thì dùng 7 ngày', () => {
-    expect(DEFAULT_RECHECK_DAYS).toBe(7);
+describe('Lịch nhắc mặc định (BR-20, OQ-84, OQ-116)', () => {
+  it('dùng recheck_days của bệnh khi có', () => {
+    expect(recheckDaysFor({ recheckDays: 4, severity: 'HIGH' })).toBe(4);
+  });
+
+  it('bệnh chưa có recheck_days thì theo mức độ nguy hại: Cao 2, Trung bình 3, Thấp 5', () => {
+    expect(recheckDaysFor({ recheckDays: null, severity: 'HIGH' })).toBe(2);
+    expect(recheckDaysFor({ recheckDays: null, severity: 'MEDIUM' })).toBe(3);
+    expect(recheckDaysFor({ recheckDays: null, severity: 'LOW' })).toBe(5);
+  });
+
+  it('không xác định được bệnh thì như mức Trung bình', () => {
+    expect(recheckDaysFor(null)).toBe(DEFAULT_RECHECK_DAYS);
+    expect(DEFAULT_RECHECK_DAYS).toBe(3);
   });
 });
 
