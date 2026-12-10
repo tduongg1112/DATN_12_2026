@@ -16,15 +16,17 @@ import { Spinner } from "@/components/ds/spinner"
  * `text`, `link`, `primary-negative`, `secondary-negative`, `tertiary-negative`, và hai kiểu **chỉ
  * đặt trên nền tối** (`bg-surface-inverse`, DS3-08): `accent` (hành động chính) và `inverse`
  * (nút trắng, hành động phụ).
- * - `secondary-gray` nằm thẳng trên nền trang (vùng có `data-on="canvas"`, vd hàng tiêu đề
- *   trang) đổi sang nền trắng để còn tách khỏi nền.
+ * - `secondary-gray` trên card, sheet dùng nền accent olive-400 `#CBD77E` (màu logo; DS3-14,
+ *   Dương yêu cầu 10/12): nền stone-100 cũ gần trùng nền trang olive nhạt nên nút bị chìm. Nằm
+ *   thẳng trên nền trang (vùng có `data-on="canvas"`, vd hàng tiêu đề trang) thì vẫn là nền
+ *   trắng để tách khỏi nền.
  */
 const PRIMARY =
   "bg-brand-bold text-fg-inverse shadow-btn-primary hover:bg-brand-bold-hover active:bg-brand-bold-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-brand-bold-disabled disabled:text-fg-inverse disabled:shadow-none"
 const SECONDARY_BRAND =
   "bg-brand-subtle text-fg-brand hover:bg-brand-subtle-hover active:bg-brand-subtle-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-disabled disabled:text-fg-disabled"
 const SECONDARY_GRAY =
-  "bg-neutral text-fg-control hover:bg-neutral-hover active:bg-neutral-pressed active:ring-focus-neutral focus-visible:ring-focus-neutral disabled:bg-disabled disabled:text-fg-disabled in-data-[on=canvas]:bg-surface in-data-[on=canvas]:hover:bg-surface-subtle in-data-[on=canvas]:active:bg-surface-sunken in-data-[on=canvas]:disabled:bg-disabled"
+  "bg-accent-bold text-fg-on-accent hover:bg-accent-bold-hover active:bg-accent-bold-pressed active:ring-focus-neutral focus-visible:ring-focus-neutral disabled:bg-disabled disabled:text-fg-disabled in-data-[on=canvas]:bg-surface in-data-[on=canvas]:text-fg-control in-data-[on=canvas]:hover:bg-surface-subtle in-data-[on=canvas]:active:bg-surface-sunken in-data-[on=canvas]:disabled:bg-disabled in-data-[on=canvas]:disabled:text-fg-disabled"
 const TERTIARY_BRAND =
   "border-line-brand bg-surface text-fg-brand hover:border-line-brand-hover hover:text-fg-brand-hover active:ring-focus-brand focus-visible:ring-focus-brand disabled:border-line-disabled disabled:text-fg-disabled"
 const TERTIARY_GRAY =

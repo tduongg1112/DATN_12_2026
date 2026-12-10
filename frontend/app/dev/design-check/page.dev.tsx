@@ -184,7 +184,7 @@ const BG_TOKENS: [string, string][] = [
   ["bg-chip-selected", "Chip đang chọn (nền tối)"],
   ["border-card", "Viền card: trong suốt ở khu người dùng, viền mảnh ở khu quản trị"],
   ["border-chip-selected", "Viền chip đang chọn (nền tối)"],
-  ["bg-neutral", "Secondary Gray"],
+  ["bg-accent-bold", "Secondary Gray trên card (DS3-14), ô icon"],
   ["bg-item-selected", "Mục đang chọn"],
   ["bg-control-on", "Switch bật"],
   ["bg-danger-bold", "Primary Negative"],
