@@ -1,11 +1,12 @@
-/* Phần dưới 768 px của design system web v3 "Mầm" (DS3-10, thay DS2-33).
+/* Phần dưới 768 px của design system web v4 "Leafy" (DS4-10; nguyên tắc của DS3-10 giữ nguyên).
    V1 (10/12): bỏ lớp da homai (seam, notch, nền sage, nút cao 52). Dưới 768 giao diện dùng cùng
    token với bản rộng; file này chỉ còn
    1. token riêng cho màn chạm (tên có `-m-`), component dùng qua lớp `max-md:`;
    2. vài token ngữ nghĩa ghi đè dưới 768 (padding card, chuyển động).
    Điều kiện `width < 48rem` trùng với lớp `max-md:` của Tailwind. */
 :root {
-  --size-m-control: 48px;            /* nút chính, ô nhập trên màn chạm */
+  --size-m-control: 52px;            /* nút chính trên màn chạm (v4: 52) */
+  --size-m-field: 48px;              /* ô nhập trên màn chạm */
   --size-m-control-sm: 44px;         /* nút tròn, ngưỡng vùng chạm */
   --size-m-chip: 40px;
 

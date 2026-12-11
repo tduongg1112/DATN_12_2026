@@ -67,7 +67,7 @@ function maxDateInput(now: Date = new Date()): string {
 type ReminderField = "type" | "date" | "time" | "note"
 
 /**
- * H4 "Đặt lịch nhắc" (BR-14, OQ-83): loại lịch nhắc, ngày và giờ cụ thể, ghi chú tuỳ chọn.
+ * H4 "Đặt lịch nhắc" (BR-14, OQ-83; v4 Figma O3, MS3): loại lịch nhắc, ngày và giờ, ghi chú tuỳ chọn.
  * Thời điểm ghép theo giờ máy rồi gửi ISO 8601 (UTC); backend kiểm sau hiện tại và trong 365
  * ngày. Lỗi `remindAt` của backend hiện dưới ô giờ.
  * Có `reminder` thì là H4a "Sửa lịch nhắc" (BR-14a, OQ-117): điền sẵn giá trị đang có, lưu bằng
@@ -230,7 +230,7 @@ export function ReminderSheet({
 }
 
 /**
- * H5 "Gợi ý lịch nhắc" tưới, bón (BR-18; diagnosis BR-27): mặc định chọn hết; người dùng xác
+ * H5 "Gợi ý lịch nhắc" tưới, bón (BR-18; diagnosis BR-27; v4 Figma O6): mặc định chọn hết; người dùng xác
  * nhận thì mới tạo (OQ-15). "Kiểm tra lại" không còn ở đây: hệ thống tự tạo (BR-20, OQ-84).
  */
 export function SuggestionsSheet({

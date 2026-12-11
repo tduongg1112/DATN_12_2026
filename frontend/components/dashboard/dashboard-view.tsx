@@ -3,12 +3,16 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowRight, ChartColumn } from "lucide-react"
+import {
+  ArrowRight,
+  ChartColumn,
+  Minus,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react"
 
 import { BarChart } from "@/components/ds/bar-chart"
 import { DonutChart, type DonutSegment } from "@/components/ds/donut-chart"
-import { InfoList, InfoRow } from "@/components/ds/info-row"
-import { Kpi } from "@/components/ds/kpi"
 import { LineChart } from "@/components/ds/line-chart"
 import { PageHeader } from "@/components/ds/page-header"
 import { EmptyState, ErrorState } from "@/components/ds/states"
@@ -73,12 +77,15 @@ const RESULT_ORDER: ResultType[] = ["DISEASE", "HEALTHY", "UNCERTAIN"]
 export const DASHBOARD_EMPTY_ICON = ChartColumn
 
 /**
- * Lưới card dưới hàng KPI (v3, Figma D1, MA1): từ 1024 ba cột 1 : 1,22 : 1 (D1 340 / 416 / 340),
+ * Lưới thẻ dưới hàng KPI (v4, Figma D1, MA1): từ 1024 ba cột 1 : 1,22 : 1 (D1 328 / 400 / 328),
  * biểu đồ đường chiếm hai cột đầu nên các cột thẳng nhau từ trên xuống; 768–1023 hai cột; dưới
- * 768 một cột. Cách nhau 16 ở mọi bề rộng.
+ * 768 một cột. Cách nhau 24 (mobile 20), như khoảng cách giữa các khối của trang (DS4-09).
  */
-const GRID_CLASS =
-  "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.22fr)_minmax(0,1fr)]"
+const GAP_CLASS = "gap-5 md:gap-6"
+const GRID_CLASS = cn(
+  "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.22fr)_minmax(0,1fr)]",
+  GAP_CLASS
+)
 /** Card chiếm hai cột (biểu đồ đường) và card rộng hết lưới (số bệnh công khai). */
 const SPAN_TWO = "md:col-span-2"
 const SPAN_ALL = "md:col-span-2 lg:col-span-3"
@@ -131,7 +138,8 @@ export function DashboardView() {
       <div
         aria-busy={reloading}
         className={cn(
-          "grid grid-cols-1 gap-4 transition-opacity duration-[var(--dur-base)] ease-standard",
+          "grid grid-cols-1 transition-opacity duration-[var(--dur-base)] ease-standard",
+          GAP_CLASS,
           reloading && "opacity-60"
         )}
       >
@@ -156,7 +164,7 @@ export function DashboardView() {
           />
         }
       />
-      <div className="grid grid-cols-1 gap-4 md:gap-6">
+      <div className={cn("grid grid-cols-1", GAP_CLASS)}>
         {range.kind === "custom" && (
           <CustomRangeFields
             bounds={bounds}
@@ -172,8 +180,9 @@ export function DashboardView() {
 }
 
 /**
- * Page header của S1 (DS 6.5 bản 2.1, P8): tiêu đề L1 "Dashboard", mô tả "Từ dd/MM/yyyy đến
- * dd/MM/yyyy", `Segmented` khoảng thời gian bên phải. Khung chờ của trang chỉ vẽ tiêu đề.
+ * Page header của S1 (DS 6.5, P8; v4 Figma D1): tiêu đề L1 "Dashboard", mô tả "Từ dd/MM/yyyy
+ * đến dd/MM/yyyy", `Segmented` khoảng thời gian (tấm kính cao 40) bên phải, trước nút đổi ngôn
+ * ngữ và chuông của khung. Khung chờ của trang chỉ vẽ tiêu đề.
  */
 export function DashboardHeader({
   description,
@@ -193,9 +202,9 @@ export function DashboardHeader({
 }
 
 /**
- * Nội dung S1 (v3, Figma D1, MA1): hàng KPI rồi một lưới card. Bỏ 4 nhóm có tiêu đề L2 của bản
- * 2.1 (D1 không có); thứ tự đọc giữ như cũ: số lượt, tỷ lệ dạng kết quả, loại cây, bệnh nhiều
- * nhất, chất lượng mô hình, số bệnh công khai. Tiêu đề card là L2 (`h2`, `type-section`).
+ * Nội dung S1 (v4, Figma D1, MA1): hàng KPI rồi một lưới thẻ sáng bo 24. Thứ tự đọc giữ như cũ:
+ * số lượt, tỷ lệ dạng kết quả, loại cây, bệnh nhiều nhất, chất lượng mô hình, số bệnh công khai.
+ * Tiêu đề thẻ là `h2` cỡ `type-subsection` (D1: thẻ trong lưới, 18/24).
  */
 function DashboardContent({
   data,
@@ -272,49 +281,104 @@ function DashboardContent({
   )
 }
 
-/** Hàng KPI (DS 7.18): 4 card; từ 1024 một hàng 4 cột, nhỏ hơn 2 × 2 (D1, MA1: cách 16). */
+/**
+ * Hàng KPI (DS 7.18 bản v4, Figma D1, MA1): 4 thẻ cao bằng nhau; từ 1024 một hàng 4 cột, nhỏ hơn
+ * 2 × 2, cách 24 (mobile 20). Thẻ đầu (số lượt chẩn đoán, chỉ số chính) là thẻ nền Moss, số Sprout
+ * (DS4-05); ba thẻ còn lại sáng.
+ */
 function KpiRow({ data }: { data: DashboardOverview }) {
   const T = useText(DASHBOARD_TEXT)
   const locale = useLocale()
   const { newUsers, activeUsers } = data.users
   const avg = data.model.avgConfidence
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <Card className="min-w-0">
-        <Kpi
-          label={T.DIAGNOSES}
-          value={formatCount(data.diagnoses.total, locale)}
-          unit={T.UNIT(data.diagnoses.total)}
-        />
-      </Card>
-      <Card className="min-w-0">
-        <Kpi
-          label={T.NEW_USERS}
-          value={formatCount(newUsers.current, locale)}
-          trend={
-            newUsers.changePercent === null ? (
-              <span className="type-footnote text-fg-subtlest">
-                {T.PREVIOUS(newUsers.previous)}
-              </span>
-            ) : (
-              <Trend percent={newUsers.changePercent} />
-            )
-          }
-        />
-      </Card>
-      <Card className="min-w-0">
-        <Kpi label={T.ACTIVE_USERS} value={formatCount(activeUsers, locale)} />
-      </Card>
-      <Card className="min-w-0">
-        <Kpi
-          label={T.AVG_CONFIDENCE}
-          value={
-            avg === null ? T.NO_VALUE : formatDecimal(avg * 100, 1, locale)
-          }
-          unit={avg === null ? undefined : "%"}
-        />
-      </Card>
+    <div className={cn("grid grid-cols-2 lg:grid-cols-4", GAP_CLASS)}>
+      <KpiCard
+        inverse
+        label={T.DIAGNOSES}
+        value={formatCount(data.diagnoses.total, locale)}
+        unit={T.UNIT(data.diagnoses.total)}
+      />
+      <KpiCard
+        label={T.NEW_USERS}
+        value={formatCount(newUsers.current, locale)}
+        trend={
+          newUsers.changePercent === null ? (
+            <span className="type-footnote text-fg-subtlest">
+              {T.PREVIOUS(newUsers.previous)}
+            </span>
+          ) : (
+            <Trend percent={newUsers.changePercent} />
+          )
+        }
+      />
+      <KpiCard
+        label={T.ACTIVE_USERS}
+        value={formatCount(activeUsers, locale)}
+      />
+      <KpiCard
+        label={T.AVG_CONFIDENCE}
+        value={avg === null ? T.NO_VALUE : formatDecimal(avg * 100, 1, locale)}
+        unit={avg === null ? undefined : "%"}
+      />
     </div>
+  )
+}
+
+/**
+ * Một thẻ KPI (Figma D1): nhãn `type-label` (viết hoa 12), số `type-kpi` (44, nét 400) kèm đơn vị
+ * `type-body-sm` căn đáy, tag so kỳ trước bên dưới. `inverse`: thẻ nền Moss, nhãn và đơn vị
+ * `text-fg-inverse-subtle`, số `text-highlight` (Sprout). Dưới 384 số còn `type-h2` để thẻ hai
+ * cột không tràn.
+ */
+function KpiCard({
+  label,
+  value,
+  unit,
+  trend,
+  inverse = false,
+}: {
+  label: string
+  value: string
+  unit?: string
+  trend?: React.ReactNode
+  inverse?: boolean
+}) {
+  return (
+    <Card
+      tone={inverse ? "inverse" : undefined}
+      className={cn("min-w-0 justify-start gap-2.5", inverse && "wash-leaf")}
+    >
+      <p
+        className={cn(
+          "m-0 type-label",
+          inverse ? "text-fg-inverse-subtle" : "text-fg-subtle"
+        )}
+      >
+        {label}
+      </p>
+      <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+        <span
+          className={cn(
+            "min-w-0 type-kpi [overflow-wrap:anywhere] max-[24rem]:type-h2 max-[24rem]:font-normal",
+            inverse ? "text-highlight" : "text-fg-strong"
+          )}
+        >
+          {value}
+        </span>
+        {unit && (
+          <span
+            className={cn(
+              "type-body-sm",
+              inverse ? "text-fg-inverse-subtle" : "text-fg-subtlest"
+            )}
+          >
+            {unit}
+          </span>
+        )}
+      </p>
+      {trend && <div className="min-w-0">{trend}</div>}
+    </Card>
   )
 }
 
@@ -326,20 +390,28 @@ function Trend({ percent }: { percent: number }) {
     "max-sm:h-auto max-sm:min-h-6 max-sm:py-0.5 max-sm:whitespace-normal [&>span:last-child]:max-sm:whitespace-normal"
   if (percent > 0) {
     return (
-      <StatusTag tone="success" className={wrap}>
+      <StatusTag
+        tone="success"
+        icon={<TrendingUp aria-hidden />}
+        className={wrap}
+      >
         {T.TREND_UP(formatDecimal(percent, 1, locale))}
       </StatusTag>
     )
   }
   if (percent < 0) {
     return (
-      <StatusTag tone="danger" className={wrap}>
+      <StatusTag
+        tone="danger"
+        icon={<TrendingDown aria-hidden />}
+        className={wrap}
+      >
         {T.TREND_DOWN(formatDecimal(-percent, 1, locale))}
       </StatusTag>
     )
   }
   return (
-    <StatusTag tone="neutral" className={wrap}>
+    <StatusTag tone="neutral" icon={<Minus aria-hidden />} className={wrap}>
       {T.TREND_SAME(formatDecimal(0, 1, locale))}
     </StatusTag>
   )
@@ -362,7 +434,7 @@ function SectionHeader({
   return (
     <CardHeader className={cn("flex-wrap items-center gap-y-1", className)}>
       <CardHeading className="flex-[1_1_auto]">
-        <CardTitle level="section">{title}</CardTitle>
+        <CardTitle level="subsection">{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeading>
       {action && <CardAction className="max-md:ml-0">{action}</CardAction>}
@@ -370,7 +442,10 @@ function SectionHeader({
   )
 }
 
-/** Link ở header card kèm `ArrowRight` 16 (DS 7.8). */
+/**
+ * Link ở header thẻ kèm `ArrowRight` 16 (DS 7.8): nút link cỡ S, lấn trên dưới 4 để hàng tiêu đề
+ * các thẻ cạnh nhau cao bằng nhau (Figma D1); vùng chạm 44 trên mobile do `Button` lo.
+ */
 function SeeLink({
   href,
   children,
@@ -381,9 +456,10 @@ function SeeLink({
   return (
     <Button
       variant="link"
+      size="sm"
       nativeButton={false}
       render={<Link href={href} />}
-      className="max-w-full"
+      className="-my-1 max-w-full type-body-sm"
     >
       <span className="truncate">{children}</span>
       <ArrowRight className="size-4" aria-hidden />
@@ -409,7 +485,7 @@ function EmptyChart({ message }: { message?: string }) {
 
 /**
  * Phân bố theo loại cây (Bảng 4.12): cột đang chọn mặc định là cột cao nhất. Link "Xem các lượt
- * của {loại cây}" nằm dưới biểu đồ, căn trái (v3, Figma D1, MA1; bản 2.1 ở header card).
+ * của {loại cây}" nằm dưới biểu đồ, căn trái (Figma D1, MA1; bản 2.1 ở header card).
  */
 function CropCard({
   data,
@@ -472,9 +548,9 @@ function CropCard({
 }
 
 /**
- * Card "Chất lượng mô hình" [AI]: tỷ lệ "Chưa xác định", thời gian phản hồi, phiên bản. Số liệu
- * dạng info row (DS 7.9 bản 2.1): nhãn trái, số phải `font-semibold` (Geist Mono, v3); phiên bản là
- * tag chữ mono.
+ * Thẻ "Chất lượng mô hình" [AI]: tỷ lệ "Chưa xác định", thời gian phản hồi, phiên bản, các dòng
+ * chia bằng vạch mảnh. Từ 768 (Figma D1) nhãn `type-body-sm` nằm trên số `type-h2` nét 400; dưới
+ * 768 (Figma MA1) nhãn trái, số phải `type-body font-medium`. Phiên bản là tag chữ mono.
  */
 function ModelCard({
   data,
@@ -489,20 +565,20 @@ function ModelCard({
   return (
     <Card className="min-w-0">
       <SectionHeader title={T.MODEL_QUALITY} />
-      <InfoList>
-        <InfoRow label={T.UNCERTAIN_RATE} metric>
+      <dl className="m-0 grid grid-cols-1 divide-y divide-line-subtlest">
+        <MetricRow label={T.UNCERTAIN_RATE}>
           {uncertainRate === null ? (
             T.NO_VALUE
           ) : (
             <Link
               href={dashboardDiagnosesHref(range, { resultType: "UNCERTAIN" })}
-              className="rounded-sm type-num text-fg-brand underline-offset-4 outline-none hover:underline focus-visible:ring-focus-brand"
+              className="rounded-sm text-fg-brand type-num underline underline-offset-4 outline-none hover:text-fg-brand-hover focus-visible:ring-focus-brand md:no-underline md:hover:underline"
             >
               {formatRate(uncertainRate, 1, locale)}
             </Link>
           )}
-        </InfoRow>
-        <InfoRow label={T.AVG_RESPONSE} metric>
+        </MetricRow>
+        <MetricRow label={T.AVG_RESPONSE}>
           {avgResponseMs === null ? (
             T.NO_VALUE
           ) : (
@@ -510,11 +586,13 @@ function ModelCard({
               <span className="type-num">
                 {formatDecimal(avgResponseMs / 1000, 1, locale)}
               </span>{" "}
-              <span className="font-normal">{T.SECONDS}</span>
+              <span className="type-body-sm font-normal text-fg-subtle">
+                {T.SECONDS}
+              </span>
             </span>
           )}
-        </InfoRow>
-        <InfoRow label={T.MODEL_VERSION} metric>
+        </MetricRow>
+        <MetricRow label={T.MODEL_VERSION}>
           {modelVersion === null ? (
             T.NO_VALUE
           ) : (
@@ -522,18 +600,36 @@ function ModelCard({
               <span className="truncate">{modelVersion}</span>
             </Tag>
           )}
-        </InfoRow>
-      </InfoList>
+        </MetricRow>
+      </dl>
     </Card>
+  )
+}
+
+/** Một dòng số liệu của thẻ "Chất lượng mô hình" (xem `ModelCard`). */
+function MetricRow({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 md:grid md:grid-cols-1 md:justify-items-start md:gap-1">
+      <dt className="min-w-0 flex-1 type-body-sm text-fg-subtle">{label}</dt>
+      <dd className="m-0 flex max-w-[60%] min-w-0 justify-end text-right type-body font-medium text-fg md:max-w-full md:justify-start md:text-left md:type-h2 md:font-normal">
+        {children}
+      </dd>
+    </div>
   )
 }
 
 const FLUSH_CARD = "min-w-0 gap-0 overflow-hidden p-0 md:p-0"
 
 /**
- * Cột bảng "Bệnh phát hiện nhiều nhất" (DS 7.10 bản 2.1, DS2-27; tiêu đề ẩn "Hạng", P8). v3
- * (Figma D1): loại cây thành dòng phụ dưới tên bệnh thay cho cột riêng, vì card chỉ còn một
- * phần ba hàng.
+ * Cột bảng "Bệnh phát hiện nhiều nhất" (DS 7.10 bản 2.1, DS2-27; tiêu đề ẩn "Hạng", P8). Từ
+ * v3, giữ ở v4 (Figma D1): loại cây thành dòng phụ dưới tên bệnh thay cho cột riêng, vì thẻ chỉ
+ * chiếm một phần ba hàng.
  */
 function topColumns(T: DashboardText) {
   return defineTableColumns([
@@ -545,7 +641,7 @@ function topColumns(T: DashboardText) {
       className: "w-12",
     },
     { key: "name", header: T.DISEASE_NAME, align: "left" },
-    { key: "count", header: T.COUNT, align: "center", className: "w-24" },
+    { key: "count", header: T.COUNT, align: "right", className: "w-24" },
   ])
 }
 const TOP_COLUMNS: Localized<ReturnType<typeof topColumns>> = {
@@ -598,7 +694,7 @@ function TopDiseasesCard({
                   >
                     <TableCell
                       align={TOP.rank.align}
-                      className="type-num text-fg-subtlest"
+                      className="text-fg-subtlest type-num"
                     >
                       {rank(i)}
                     </TableCell>
@@ -612,13 +708,13 @@ function TopDiseasesCard({
                       >
                         {row.disease.name}
                       </Link>
-                      <span className="block type-body text-fg-subtlest">
+                      <span className="block type-body-sm text-fg-subtlest">
                         {row.crop.name}
                       </span>
                     </TableCell>
                     <TableCell
                       align={TOP.count.align}
-                      className="type-num font-semibold"
+                      className="font-medium type-num"
                     >
                       {formatCount(row.count, locale)}
                     </TableCell>
@@ -634,14 +730,14 @@ function TopDiseasesCard({
                   href={href(row.disease.id)}
                   className="flex min-h-14 items-center gap-3 px-(--space-card) py-3 outline-none hover:bg-item-hover focus-visible:bg-item-hover focus-visible:shadow-[inset_0_0_0_2px_var(--border-focus)]"
                 >
-                  <span className="w-6 shrink-0 type-num text-fg-subtlest">
+                  <span className="w-6 shrink-0 text-fg-subtlest type-num">
                     {rank(i)}
                   </span>
                   <span className="grid min-w-0 flex-1 grid-cols-1">
                     <span className="type-body font-medium text-fg">
                       {row.disease.name}
                     </span>
-                    <span className="type-body text-fg-subtlest">
+                    <span className="type-body-sm text-fg-subtlest">
                       {row.crop.name}
                     </span>
                   </span>
@@ -664,31 +760,32 @@ function TopDiseasesCard({
 }
 
 /**
- * Số bệnh đang công khai theo loại cây, theo danh mục hiện tại (không theo khoảng, OQ-63). v3:
- * card rộng hết lưới, mỗi loại cây một ô chìm (tên trên, số dưới) và ô "Tổng" cuối; 8 ô một hàng
- * từ 1024, 4 ô từ 640, 2 ô dưới 640. D1, MA1 không vẽ card này; giữ vì là chỉ số của Bảng 4.12.
+ * Số bệnh đang công khai theo loại cây, theo danh mục hiện tại (không theo khoảng, OQ-63). v4
+ * (Figma D1, MA1): thẻ rộng hết lưới, mỗi loại cây một ô chìm bo 20 (tên trên, số `type-section`
+ * nét 400 dưới) và ô "Tổng" viền mảnh nền trắng cuối; 8 ô một hàng từ 1024, 4 ô từ 640, 2 ô dưới
+ * 640, cách nhau 12.
  */
 function PublishedCard({ data }: { data: DashboardOverview }) {
   const T = useText(DASHBOARD_TEXT)
   const locale = useLocale()
-  const cell = "grid min-w-0 content-start gap-0.5 rounded-lg px-4 py-3"
+  const cell = "grid min-w-0 content-start gap-1 rounded-lg px-4 py-3"
   return (
     <Card className={cn("min-w-0", SPAN_ALL)}>
       <SectionHeader title={T.PUBLISHED} description={T.PUBLISHED_NOTE} />
-      <dl className="m-0 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+      <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         {data.content.publishedByCrop.map((row) => (
           <div key={row.crop.id} className={cn(cell, "bg-surface-sunken")}>
-            <dt className="type-body [overflow-wrap:anywhere] text-fg-subtle">
+            <dt className="type-body-sm [overflow-wrap:anywhere] text-fg-subtle">
               {row.crop.name}
             </dt>
-            <dd className="m-0 type-num type-title font-semibold text-fg">
+            <dd className="m-0 type-section font-normal text-fg-strong type-num">
               {formatCount(row.count, locale)}
             </dd>
           </div>
         ))}
-        <div className={cn(cell, "border border-line-subtle")}>
-          <dt className="type-body font-medium text-fg">{T.TOTAL}</dt>
-          <dd className="m-0 type-num type-title font-semibold text-fg">
+        <div className={cn(cell, "border border-line-subtle bg-white/70")}>
+          <dt className="type-body-sm font-medium text-fg">{T.TOTAL}</dt>
+          <dd className="m-0 type-section font-normal text-fg-strong type-num">
             {formatCount(data.content.publishedTotal, locale)}
           </dd>
         </div>
@@ -697,7 +794,7 @@ function PublishedCard({ data }: { data: DashboardOverview }) {
   )
 }
 
-/** Khung chờ đúng hình (DS 7.15): hàng KPI rồi lưới card như S1 (D1). */
+/** Khung chờ đúng hình (DS 7.15): hàng KPI rồi lưới thẻ như S1 (D1). */
 export function DashboardSkeleton() {
   const T = useText(DASHBOARD_TEXT)
   const block = (className?: string) => (
@@ -707,13 +804,20 @@ export function DashboardSkeleton() {
     </Card>
   )
   return (
-    <div role="status" aria-live="polite" className="grid grid-cols-1 gap-4">
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn("grid grid-cols-1", GAP_CLASS)}
+    >
       <span className="sr-only">{T.LOADING}</span>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-hidden>
+      <div
+        className={cn("grid grid-cols-2 lg:grid-cols-4", GAP_CLASS)}
+        aria-hidden
+      >
         {[0, 1, 2, 3].map((i) => (
-          <Card key={i} className="min-w-0 gap-2">
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-8 w-1/2" />
+          <Card key={i} className="min-w-0 gap-2.5">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-11 w-1/2" />
           </Card>
         ))}
       </div>

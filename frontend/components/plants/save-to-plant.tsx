@@ -49,7 +49,7 @@ export function SaveToPlant({
   /** Cỡ nút (DS 4.3); hàng nút của card kết quả dùng `lg`. */
   size?: "md" | "lg"
   /**
-   * `inverse`: trong card kết quả nền tối (v3, DS3-08, Figma U3): nút `inverse` (trắng) có icon
+   * `inverse`: trong thẻ kết quả nền Moss (v4 DS4-05, Figma U3): nút `inverse` (viền trắng) có icon
    * `Sprout`; đã gắn cây thì vẫn là nút `inverse` dẫn sang hồ sơ cây, icon tích màu success.
    */
   tone?: "default" | "inverse"
@@ -139,8 +139,10 @@ export function SaveToPlant({
 }
 
 /**
- * Sheet chọn cây: 10 cây mỗi lần (OQ-45), cảnh báo khác loại cây (OQ-50). Lỗi khi lưu hoặc
- * tải thêm: toast `danger`, giữ modal; lỗi tải danh sách: câu lỗi kèm "Thử lại" trong modal.
+ * Sheet chọn cây (v4 Figma O5, MS5): 10 cây mỗi lần (OQ-45), cảnh báo khác loại cây (OQ-50). Lỗi
+ * khi lưu hoặc tải thêm: toast `danger`, giữ modal; lỗi tải danh sách: câu lỗi kèm "Thử lại"
+ * trong modal. Hộp thoại bo 28, hàng nút "Tạo cây mới" (viền) rồi "Lưu" (Sprout); mobile là tấm
+ * trượt đáy, "Lưu" ở trên (`Sheet` lo).
  */
 function PickPlantSheet({
   result,
@@ -285,8 +287,8 @@ function PickPlantSheet({
             const mismatch = checked && plant.crop.id !== result.crop.id
             return (
               <div key={plant.id} className="grid gap-2">
-                {/* Hàng chọn một: card đang chọn viền `border-line-selected`, nền
-                    `bg-brand-subtlest` (DS 7.8). */}
+                {/* Hàng chọn một bo 16: ảnh 40 bo 12, tên 15 medium, loại cây 14 mờ, tình trạng
+                    bên phải; hàng đang chọn viền `border-line-selected`, nền `bg-brand-subtlest`. */}
                 <button
                   type="button"
                   role="radio"
@@ -303,13 +305,13 @@ function PickPlantSheet({
                     src={plant.avatarUrl}
                     alt=""
                     iconSize={20}
-                    className="size-10 shrink-0 rounded-md"
+                    className="size-10 shrink-0 rounded-sm"
                   />
                   <span className="grid min-w-0 flex-1">
                     <span className="truncate type-body font-medium text-fg">
                       {plant.name}
                     </span>
-                    <span className="type-body text-fg-subtlest">
+                    <span className="type-body-sm text-fg-subtlest">
                       {plant.crop.name}
                     </span>
                   </span>

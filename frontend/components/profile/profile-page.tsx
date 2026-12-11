@@ -8,8 +8,9 @@ import { ROUTES } from "@/lib/navigation"
 import { ProfileView } from "./profile-view"
 
 /**
- * S4 Hồ sơ, khuôn "Biểu mẫu" (DS2-14; design_system/screens/auth.md). Tách khỏi `page.tsx`
- * (Server Component, giữ `metadata`) để tiêu đề trang và tiêu đề tab theo ngôn ngữ (P4 song ngữ).
+ * S4 Hồ sơ (design_system/screens/auth.md; bản v4 Figma U10, M12): hàng tiêu đề có nút quay lại,
+ * dưới là hai thẻ form (`ProfileView`). Tách khỏi `page.tsx` (Server Component, giữ `metadata`)
+ * để tiêu đề trang và tiêu đề tab theo ngôn ngữ (P4 song ngữ).
  */
 export function ProfilePage() {
   const T = useText(AUTH_TEXT)

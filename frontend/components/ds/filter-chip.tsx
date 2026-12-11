@@ -8,7 +8,7 @@ import { SelectContent, SelectItem } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 /**
- * Cỡ chip (DS 7.7 bản v3): `filter` 36 cho hàng công cụ; `choice` 40 cho chọn bắt buộc trong form.
+ * Cỡ chip (DS 7.7): `filter` 36 cho hàng công cụ; `choice` 40 cho chọn bắt buộc trong form.
  * Dưới 768 cả hai cao 40, padding 16.
  */
 export type ChipSize = "filter" | "choice"
@@ -28,17 +28,17 @@ const CHIP_CLASS = cn(
 )
 
 /**
- * Trạng thái đang chọn (DS 7.7, DS2-25; bản v3, Figma U5b, U7): nền tối `bg-chip-selected` (cùng
+ * Trạng thái đang chọn (DS 7.7, DS2-25; Figma U5b, U7): nền tối `bg-chip-selected` (cùng
  * màu nút Primary), viền cùng màu nền, chữ `text-fg-inverse` weight 500; hover
  * `bg-chip-selected-hover`. Vô hiệu vẫn hiện là đang chọn (chỉ chữ nhạt đi). Cùng một kiểu ở mọi
  * bề rộng.
  */
 const CHIP_SELECTED_CLASS = cn(
-  "border-line-chip-selected bg-chip-selected text-fg-inverse enabled:hover:border-chip-selected-hover enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected"
+  "border-line-chip-selected bg-chip-selected text-fg-inverse enabled:hover:border-chip-selected-hover enabled:hover:bg-chip-selected-hover disabled:border-line-chip-selected disabled:text-fg-inverse-subtle"
 )
 
 /**
- * Chip (DS 7.7 bản v3): bo full, viền `border-line`, nền trắng, chữ `text-fg-control
+ * Chip (DS 7.7): bo full, viền `border-line`, nền trắng, chữ `text-fg-control
  * font-medium`, có thể kèm số đếm; hover nền `bg-item-hover`, viền `border-line-strong`. Đang
  * chọn nền tối và có icon `Check` 16 đứng đầu. Có `aria-pressed`. Cỡ `filter` (36) hoặc
  * `choice` (40). Quá 6 chip thì dùng `FilterChipSelect` (DS2-19).

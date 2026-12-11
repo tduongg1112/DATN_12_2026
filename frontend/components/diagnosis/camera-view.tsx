@@ -28,9 +28,13 @@ interface CameraViewProps {
 }
 
 /**
- * S2 Máy ảnh (BR-02, BR-05; khuôn "Chụp ảnh" DS 6.6, design_system/screens/diagnosis.md):
- * lớp phủ toàn màn nền `surface-inverse`, che sidebar, thanh trên và dock; khung ngắm vuông.
- * Camera chỉ gọi qua `lib/device`.
+ * S2 Máy ảnh (BR-02, BR-05; design_system/screens/diagnosis.md; bản v4, Figma U2d, M2d): lớp phủ
+ * toàn màn nền Moss (`surface-inverse`), che sidebar, thanh trên và dock. Từ 1024 video là ô vuông
+ * bo 28 ở giữa; dưới 1024 video phủ kín. Khung ngắm vuông viền trắng 2, gợi ý "Đặt một lá vào giữa
+ * khung" trong viên kính tối dưới khung. Trên cùng: nút đóng tròn kính trắng 44 bên trái, tiêu đề
+ * giữa. Đáy: nút tải ảnh tròn kính tối 52, nút chụp vòng trắng 72 lõi trắng 56. Không mở được máy
+ * ảnh thì hiện thẻ trắng bo 28 (icon trong ô tròn Mist 72, Figma S0 "Chưa cấp quyền"). Camera chỉ
+ * gọi qua `lib/device`.
  */
 export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
   const T = useText(DIAGNOSIS_TEXT)
@@ -98,8 +102,8 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
       aria-label={T.TAKE_PHOTO}
       className="fixed inset-0 z-[var(--z-modal)] flex flex-col bg-surface-inverse text-fg-inverse"
     >
-      {/* Desktop: khung video tối đa 720 × 720 bo 12 ở giữa; mobile: video phủ kín. */}
-      <div className="absolute inset-0 lg:inset-auto lg:top-1/2 lg:left-1/2 lg:aspect-square lg:w-[min(720px,calc(100dvh-64px))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:overflow-hidden lg:rounded-lg">
+      {/* Từ 1024: ô video vuông tối đa 640, bo 28, ở giữa; dưới 1024: video phủ kín. */}
+      <div className="absolute inset-0 lg:inset-auto lg:top-1/2 lg:left-1/2 lg:aspect-square lg:w-[min(640px,calc(100dvh-240px))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:overflow-hidden lg:rounded-2xl">
         <video
           ref={videoRef}
           className="size-full object-cover"
@@ -109,7 +113,8 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
         />
       </div>
 
-      <header className="relative flex items-center justify-between px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] lg:px-8 lg:pt-6">
+      {/* Hàng trên và hàng nút nổi trên cùng lớp, để khung ngắm nằm đúng tâm màn (tâm ô video). */}
+      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] lg:px-8 lg:pt-6">
         <Tooltip>
           <TooltipTrigger
             render={
@@ -122,25 +127,25 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
               />
             }
           >
-            <X aria-hidden className="size-6" />
+            <X aria-hidden className="size-5" />
           </TooltipTrigger>
           <TooltipContent side="bottom" tone="light">
             {T.CLOSE_CAMERA}
           </TooltipContent>
         </Tooltip>
-        <h2 className="m-0 type-title">{T.TAKE_PHOTO}</h2>
+        <h2 className="m-0 type-title text-fg-inverse">{T.TAKE_PHOTO}</h2>
         <span className="size-11" aria-hidden />
       </header>
 
-      <div className="relative flex flex-1 flex-col items-center justify-center gap-4 px-4">
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
         {state.status === "error" ? (
           <div
             role="alert"
-            className="grid w-full max-w-100 justify-items-center gap-4 rounded-xl bg-surface p-6 text-center text-fg"
+            className="grid w-full max-w-100 justify-items-center gap-5 rounded-2xl bg-surface p-6 text-center text-fg shadow-overlay"
           >
             <span
               aria-hidden
-              className="grid size-16 place-items-center rounded-full bg-neutral-subtlest text-icon-subtle"
+              className="grid size-18 place-items-center rounded-full bg-neutral text-icon-subtle"
             >
               <CameraOff className="size-6" />
             </span>
@@ -148,36 +153,41 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
               {state.denied ? T.CAMERA_DENIED : T.CAMERA_UNAVAILABLE}
             </p>
             <div className="grid w-full gap-3">
-              <Button size="lg" onClick={onUpload}>
-                {T.UPLOAD}
-              </Button>
-              <Button size="lg" variant="secondary-gray" onClick={onClose}>
+              <Button onClick={onUpload}>{T.UPLOAD}</Button>
+              <Button variant="secondary-gray" onClick={onClose}>
                 {T.CLOSE}
               </Button>
             </div>
           </div>
         ) : (
           <>
-            {/* Khung ngắm vuông viền 2px trắng, bo 12 (DS 4.2), cạnh 80% cạnh ngắn. */}
-            <div
-              className="aspect-square w-[min(80vw,80dvh)] rounded-sm border-2 border-fg-inverse lg:w-[min(576px,calc(80dvh-64px))]"
-              aria-hidden
-            />
-            <p className="m-0 type-body" aria-live="polite">
-              {state.status === "starting" ? T.CAMERA_STARTING : T.FRAME_HINT}
-            </p>
+            {/* Khung ngắm vuông viền trắng 2, bo 12, đúng tâm màn; dưới 1024 cạnh 80% cạnh ngắn (tối
+             * đa 60% chiều cao) và phần ngoài khung phủ Moss mờ (Figma M2d), từ 1024 bằng 80% ô video.
+             * Gợi ý nằm ngay dưới khung, cách 16. */}
+            <div className="relative">
+              <div
+                className="aspect-square w-[min(80vw,60dvh)] rounded-sm border-2 border-white max-lg:shadow-[0_0_0_100vmax_var(--overlay-backdrop)] lg:w-[min(512px,calc(80dvh-192px))]"
+                aria-hidden
+              />
+              <p
+                className="glass-dark absolute top-full left-1/2 m-0 mt-4 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full px-4 py-2 text-center type-body-sm text-fg-inverse"
+                aria-live="polite"
+              >
+                {state.status === "starting" ? T.CAMERA_STARTING : T.FRAME_HINT}
+              </p>
+            </div>
           </>
         )}
       </div>
 
       {state.status !== "error" && (
-        <footer className="relative flex items-center justify-center gap-10 pt-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
+        <footer className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-10 pt-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))] lg:pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
           <Tooltip>
             <TooltipTrigger
               render={
                 <button
                   type="button"
-                  className="grid size-12 cursor-pointer place-items-center rounded-full bg-surface-inverse-hover text-icon-inverse transition-colors duration-[var(--dur-fast)] ease-standard outline-none focus-visible:ring-focus-inverse"
+                  className="glass-dark grid size-13 cursor-pointer place-items-center rounded-full text-icon-inverse transition-opacity duration-[var(--dur-fast)] ease-standard outline-none hover:opacity-90 focus-visible:ring-focus-inverse"
                   aria-label={T.UPLOAD}
                   onClick={onUpload}
                 />
@@ -187,28 +197,30 @@ export function CameraView({ onCapture, onUpload, onClose }: CameraViewProps) {
             </TooltipTrigger>
             <TooltipContent tone="light">{T.UPLOAD}</TooltipContent>
           </Tooltip>
-          {/* Nút chụp tròn trắng 64 có vòng viền. */}
+          {/* Nút chụp: vòng trắng 72 (viền 3), lõi trắng 56. */}
           <Tooltip>
             <TooltipTrigger
               render={
                 <button
                   type="button"
-                  className="size-16 cursor-pointer rounded-full border-4 border-surface-inverse bg-surface ring-2 ring-fg-inverse transition-opacity duration-[var(--dur-fast)] ease-standard outline-none focus-visible:ring-focus-inverse disabled:cursor-not-allowed disabled:opacity-60"
+                  className="grid size-18 cursor-pointer place-items-center rounded-full border-3 border-white transition-opacity duration-[var(--dur-fast)] ease-standard outline-none focus-visible:ring-focus-inverse disabled:cursor-not-allowed disabled:opacity-60"
                   aria-label={T.SHUTTER}
                   onClick={capture}
                   disabled={state.status !== "ready"}
                 />
               }
-            />
+            >
+              <span aria-hidden className="size-14 rounded-full bg-white" />
+            </TooltipTrigger>
             <TooltipContent tone="light">{T.SHUTTER}</TooltipContent>
           </Tooltip>
-          <span className="size-12" aria-hidden />
+          <span className="size-13" aria-hidden />
         </footer>
       )}
     </div>
   )
 }
 
-/** Nút tròn 44 nền trắng trên nền tối (đóng máy ảnh). */
+/** Nút tròn kính trắng 44 trên nền tối (đóng máy ảnh). */
 const ROUND_BUTTON =
-  "grid size-11 cursor-pointer place-items-center rounded-full bg-surface text-icon outline-none transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-neutral focus-visible:ring-focus-inverse"
+  "glass grid size-11 cursor-pointer place-items-center rounded-full text-icon outline-none transition-opacity duration-[var(--dur-fast)] ease-standard hover:opacity-90 focus-visible:ring-focus-inverse"

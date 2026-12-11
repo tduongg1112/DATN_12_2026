@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 /**
- * Nhãn trường (DS 7.2 bản v3): `type-footnote font-medium text-fg-control`. Trường bắt buộc có dấu
+ * Nhãn trường (DS 7.2): `type-footnote font-medium text-fg-control`. Trường bắt buộc có dấu
  * `*` màu `text-fg-danger` sau nhãn (dấu chỉ để nhìn, nơi dùng đặt `required` trên ô).
  */
 function Label({

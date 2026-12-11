@@ -19,7 +19,7 @@ export function SeverityPill({
 }) {
   const { label, tone } = useText(SEVERITY_DISPLAY)[severity]
   return (
-    <StatusTag tone={tone} className={className}>
+    <StatusTag tone={tone} dot={false} className={className}>
       {label}
     </StatusTag>
   )

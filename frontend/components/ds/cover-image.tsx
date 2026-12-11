@@ -5,8 +5,6 @@ import { Leaf } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-import { illustrationSrc, USE_ILLUSTRATIONS } from "./states/illustrations"
-
 interface CoverImageProps {
   src: string | null
   alt: string
@@ -56,16 +54,7 @@ export function CoverImage({
           aria-hidden
           className="grid size-full place-items-center text-icon-subtle"
         >
-          {USE_ILLUSTRATIONS && iconSize >= 48 ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={illustrationSrc("image-missing")}
-              alt=""
-              className="h-auto w-20 max-w-[60%] select-none"
-            />
-          ) : (
-            <Leaf size={iconSize} />
-          )}
+          <Leaf size={iconSize} />
         </div>
       )}
       {children}

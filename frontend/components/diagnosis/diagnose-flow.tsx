@@ -88,10 +88,14 @@ export function DiagnosePage() {
  * cây (BR-24): khoá loại cây theo cây, kết quả tự gắn vào cây; cây không mở được thì chẩn
  * đoán như thường. Đọc `useSearchParams` nên trang phải bọc `<Suspense>`.
  *
- * Bố cục (khuôn Tác vụ; design_system/screens/diagnosis.md; Figma v3 U2, U2b, M2): hai cột
- * tỉ lệ 1 : 0,44 (772 + 340 ở 1440), cách 16. Cột trái là card "Loại cây" (cố định từ S1 tới
- * S4) rồi vùng làm việc (nguồn ảnh ở S1, card ảnh ở S3, S4); cột phải là "Hướng dẫn chụp", cao
- * hết cột. Dưới 1024 một cột theo thứ tự loại cây → ảnh → hướng dẫn.
+ * Bố cục (bản v4, Figma U2, U2b, U2c, M2, M2b): từ 1024 lưới hai cột 1 : 0,47 (736 + 344 ở
+ * 1440) cách 24, **hai cột bằng đáy**: cột trái là thẻ "Loại cây" (cố định từ S1 tới S4) rồi thẻ
+ * bước 2 (nguồn ảnh ở S1; trình sửa ảnh ở S3, S4; thẻ này giãn tới đáy cột); cột phải là thẻ nền
+ * Moss "Hướng dẫn chụp" cao hết hai hàng. Dưới 1024 một cột theo thứ tự loại cây → ảnh → hướng
+ * dẫn, các khối cách nhau 20 (mobile) hoặc 24.
+ * Thẻ bước 2 ở S3, S4 (Figma U2b): header bước, ảnh vuông 448 căn giữa, hàng công cụ cách ảnh 8,
+ * thanh trượt, rồi "Tiếp tục" căn phải (dưới 768 dính đáy trên dock) hoặc khối đang phân tích,
+ * khối lỗi; các phần cách nhau 24.
  */
 export function DiagnoseFlow() {
   const T = useText(DIAGNOSIS_TEXT)
@@ -310,8 +314,8 @@ export function DiagnoseFlow() {
 
       <div
         className={cn(
-          "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.44fr)] lg:items-start",
-          // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+          "grid grid-cols-1 gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.47fr)] lg:items-start",
+          // Mobile: chừa chỗ cho nút "Tiếp tục" dính đáy (cao 52 + cách 12).
           idle && photo && "max-md:pb-16"
         )}
       >
@@ -333,7 +337,7 @@ export function DiagnoseFlow() {
 
         {!photo ? (
           <PhotoSource
-            className="lg:col-start-1 lg:row-start-2"
+            className="lg:col-start-1 lg:row-start-2 lg:self-stretch"
             onBrowse={openFilePicker}
             onDropFile={handleFile}
             onOpenCamera={() => setCameraOpen(true)}
@@ -341,26 +345,29 @@ export function DiagnoseFlow() {
             busy={preparing}
           />
         ) : (
-          <Card className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <Card className="min-w-0 gap-6 lg:col-start-1 lg:row-start-2 lg:self-stretch">
             {/* Bước 2 giữ ô số và tiêu đề; vùng tải ảnh được thay bằng trình chỉnh ảnh (S3, S4). */}
-            <StepLayout step={2} title={T.UPLOAD_STEP_TITLE} />
-            {/* Cạnh tối đa 448: cả card và nút "Tiếp tục" nằm gọn trong màn 1440 × 960. */}
-            <ImageEditor
-              image={photo.bitmap}
-              edit={edit}
-              onChange={setEdit}
-              disabled={!idle}
-              className="mx-auto max-w-112"
-            />
-            <EditTools
-              edit={edit}
-              onChange={setEdit}
-              image={photo.bitmap}
-              onRetake={retake}
-              disabled={!idle}
-            />
+            <StepLayout step={2} title={T.UPLOAD_STEP_TITLE}>
+              <div className="grid min-w-0 gap-2">
+                {/* Cạnh tối đa 448 (Figma U2b). */}
+                <ImageEditor
+                  image={photo.bitmap}
+                  edit={edit}
+                  onChange={setEdit}
+                  disabled={!idle}
+                  className="mx-auto max-w-112"
+                />
+                <EditTools
+                  edit={edit}
+                  onChange={setEdit}
+                  image={photo.bitmap}
+                  onRetake={retake}
+                  disabled={!idle}
+                />
+              </div>
+            </StepLayout>
             {idle && (
-              <CardFooter className="max-md:hidden">
+              <CardFooter className="mt-0 max-md:hidden">
                 <Button loading={exporting} onClick={submit}>
                   {T.CONTINUE}
                 </Button>
@@ -382,15 +389,10 @@ export function DiagnoseFlow() {
         <CaptureGuide className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch" />
       </div>
 
-      {/* Mobile: "Tiếp tục" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
+      {/* Mobile: "Tiếp tục" dính đáy, cách dock nổi 12 (dock cách đáy 22, cao 60), lề 20. */}
       {idle && photo && (
-        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
-          <Button
-            size="lg"
-            className="w-full"
-            loading={exporting}
-            onClick={submit}
-          >
+        <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+          <Button className="w-full" loading={exporting} onClick={submit}>
             {T.CONTINUE}
           </Button>
         </div>

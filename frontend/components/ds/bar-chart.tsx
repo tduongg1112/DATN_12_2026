@@ -11,13 +11,13 @@ export interface Bar {
 }
 
 /**
- * Biểu đồ cột ngang (DS 7.19, TD-34; design_system/screens/dashboard.md; v3 theo Figma D1,
+ * Biểu đồ cột ngang (DS 7.19, TD-34; design_system/screens/dashboard.md; theo Figma D1,
  * MA1). Mỗi hàng là một nút (`aria-pressed`): tên loại cây rộng 80, thanh bo tròn cao 14, số
- * lượt căn phải (Geist Mono). Thanh `bg-neutral`; hàng đang chọn thanh `bg-highlight`
- * (olive-400), tên và số đậm. Hàng cao 32 từ 768, 44 dưới 768 (vùng chạm). Hàng lấn ra 8 mỗi
+ * lượt căn phải (`type-num`). Thanh `bg-neutral`; hàng đang chọn thanh `bg-highlight`
+ * (Sprout), tên và số đậm. Hàng cao 32 từ 768, 44 dưới 768 (vùng chạm). Hàng lấn ra 8 mỗi
  * bên để nền hover rộng hơn chữ mà chữ vẫn thẳng mép nội dung card.
  *
- * Bản 2.1 vẽ cột dọc từ 768 và cột ngang dưới 768; v3 vẽ cột ngang ở mọi bề rộng như D1: tên
+ * Bản 2.1 vẽ cột dọc từ 768 và cột ngang dưới 768; từ v3 vẽ cột ngang ở mọi bề rộng như D1: tên
  * loại cây luôn đọc đủ, không phụ thuộc số cột (ui-design-rules, review `dashboard` 30/11).
  * Bảng `sr-only` cho số liệu.
  */
@@ -80,7 +80,7 @@ export function BarChart({
                 <span
                   className={cn(
                     "min-w-8 shrink-0 text-right type-num type-footnote",
-                    isSelected ? "font-semibold text-fg" : "text-fg-subtle"
+                    isSelected ? "font-medium text-fg" : "text-fg-subtle"
                   )}
                 >
                   {formatNumber(b.value)}

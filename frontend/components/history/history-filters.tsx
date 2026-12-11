@@ -35,18 +35,16 @@ interface HistoryFiltersProps {
   onDateChange: (range: { fromDate: string; toDate: string }) => void
   /** Câu lỗi khi ngày bắt đầu sau ngày kết thúc. */
   dateError: string | null
-  /** Nút "Chọn" / "Xong" ở cuối hàng 1 (v2.1, DS 6.5: thao tác trên dữ liệu nằm ở hàng công cụ). */
-  selectButton?: React.ReactNode
   className?: string
 }
 
 /**
- * Hàng công cụ của S1 (BR-03; design_system/screens/history.md S1, v3 Figma U4): hàng 1 là
- * ô tìm 320, lọc loại cây (chip "Tất cả" + chip sổ "Chọn loại cây", DS2-19) và nút "Chọn" đẩy
- * sang phải; hàng 2 là segmented dạng kết quả và khoảng ngày (`DateField`, DS2-28, OQ-42).
- * Dưới 1024: ô tìm rộng hết; chip lọc và nút "Chọn" cùng hàng, không đủ chỗ (điện thoại, nút cỡ
- * L của v3) thì nút xuống dòng và vẫn căn phải, không làm hẹp ô tìm hay bẻ đôi cặp chip.
- * Segmented cuộn ngang khi không đủ chỗ (rule "hàng cuộn ngang trong grid").
+ * Nội dung thanh lọc kính của S1 (BR-03; design_system/screens/history.md S1; bản v4 Figma U4,
+ * M4). Các nhóm cách nhau 12. Từ 1024: hàng 1 là ô tìm co giãn hết chỗ và lọc loại cây (chip
+ * "Tất cả" + chip sổ "Chọn loại cây", DS2-19); hàng 2 là segmented dạng kết quả bên trái và
+ * khoảng ngày bên phải (`DateField`, DS2-28, OQ-42). Dưới 1024 (M4): ô tìm rộng hết, rồi hàng
+ * chip, segmented (cuộn ngang khi không đủ chỗ), hai ô ngày chia đôi có nhãn ở trên. Nút
+ * "Chọn" nằm ở hàng tiêu đề trang (v4), không còn ở đây.
  */
 export function HistoryFilters(props: HistoryFiltersProps) {
   const T = useText(HISTORY_TEXT)
@@ -61,19 +59,19 @@ export function HistoryFilters(props: HistoryFiltersProps) {
   ]
 
   return (
-    <div className={cn("grid grid-cols-1 gap-4", props.className)}>
+    <div className={cn("grid grid-cols-1 gap-3", props.className)}>
       {/* Mốc 1024 như bảng (screens/history.md): dưới 1024 ô tìm rộng hết một hàng. */}
-      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center">
         <SearchField
           value={props.text}
           onChange={props.onTextChange}
           label={T.SEARCH_LABEL}
           clearLabel={T.CLEAR_SEARCH}
           maxLength={QUERY_MAX_LENGTH}
-          className="md:w-full lg:w-80 lg:flex-none"
+          className="md:w-full lg:min-w-0 lg:flex-1"
         />
-        {/* Cặp chip không co (giữ một hàng); thiếu chỗ thì nút "Chọn" xuống dòng. */}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+        {/* Cặp chip không co, giữ một hàng. */}
+        <div className="flex min-w-0 shrink-0 items-center">
           {props.crops ? (
             <FilterChipSelect<number>
               options={props.crops.map((c) => ({ value: c.id, label: c.name }))}
@@ -86,12 +84,9 @@ export function HistoryFilters(props: HistoryFiltersProps) {
           ) : (
             <Skeleton className="h-9 w-56 rounded-full" />
           )}
-          {props.selectButton && (
-            <div className="ml-auto shrink-0">{props.selectButton}</div>
-          )}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-4">
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between">
         <Segmented<ResultOption>
           options={resultOptions}
           value={props.resultType ?? ALL_RESULTS}
@@ -142,9 +137,9 @@ export function HistoryFilters(props: HistoryFiltersProps) {
 
 /**
  * Ô ngày có nhãn (OQ-42): `DateField` dạng `dd/mm/yyyy` (DS 7.2, DS2-28). Từ 1024 nhãn nằm bên
- * trái ô, cách 8, ô rộng 160 cao 40 (cỡ M v3); dưới 1024 nhãn nằm trên ô, hai ô chia đôi (mobile:
- * ô cỡ L; dưới 380 xếp dọc). Lỗi khoảng ngày do toolbar hiện một lần dưới hai ô; ô tự báo "Ngày không hợp lệ" khi
- * gõ sai.
+ * trái ô, cách 8, thẳng giữa ô cao 48, ô rộng 160; dưới 1024 nhãn nằm trên ô, hai ô chia đôi
+ * (dưới 380 xếp dọc). Lỗi khoảng ngày do thanh lọc hiện một lần dưới hai ô; ô tự báo "Ngày không
+ * hợp lệ" khi gõ sai.
  */
 function LabeledDate({
   label,
@@ -168,7 +163,7 @@ function LabeledDate({
     <div className="grid min-w-0 gap-1 lg:flex lg:items-start lg:gap-2">
       <label
         htmlFor={id}
-        className="type-body font-medium whitespace-nowrap text-fg-subtle lg:leading-10"
+        className="type-body font-medium whitespace-nowrap text-fg-subtle lg:leading-12"
       >
         {label}
       </label>

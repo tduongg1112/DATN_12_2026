@@ -1,5 +1,5 @@
 /**
- * Tên sản phẩm dùng chung (DS 6.2: tên lấy từ một hằng số). Tên **tạm** theo DS2-06
- * (Dương chốt 26/11), tên chính thức chốt sau: chỉ cần đổi ở đây.
+ * Tên sản phẩm dùng chung (DS 6.2: tên lấy từ một hằng số). Tên chính thức **Leafy** (Dương chốt
+ * 11/12, DS4-01), thay tên tạm "Mambotanic" của DS2-06.
  */
-export const PRODUCT_NAME = "Mambotanic"
+export const PRODUCT_NAME = "Leafy"

@@ -40,8 +40,8 @@ export function pageItems(page: number, pages: number): (number | null)[] {
 
 /**
  * Phân trang của bảng (DS 7.10): nút Tertiary Gray icon-only M (`ChevronLeft`,
- * `ChevronRight`) và số trang dạng nút Text M (số Geist Mono); trang hiện tại là viên tròn nền
- * tối `bg-chip-selected` chữ trắng (v3, Figma D3, D8, MA2; bản 2.1 nền `bg-item-selected`). Một
+ * `ChevronRight`) và số trang dạng nút Text M (số `type-num`); trang hiện tại là viên tròn nền
+ * tối `bg-chip-selected` chữ trắng (Figma D3, D8, MA2; bản 2.1 nền `bg-item-selected`). Một
  * trang thì không hiện. Danh sách cuộn dài dùng "Xem thêm" (OQ-37).
  */
 export function Pagination({

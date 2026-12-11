@@ -27,8 +27,9 @@ import { UI_TEXT, useDocumentTitle, useText } from "@/lib/i18n"
 type RegisterField = "fullName" | "email" | "password" | "confirmPassword"
 
 /**
- * S2 Tạo tài khoản (design_system/screens/auth.md; US-01; BR-05, 06, 10, 11). Khuôn Xác thực v3
- * (`AuthScreen`, Figma A2, M10): nút quay lại, tiêu đề, form, dòng sang đăng nhập.
+ * S2 Tạo tài khoản (design_system/screens/auth.md; US-01; BR-05, 06, 10, 11). Khuôn Xác thực v4
+ * (`AuthScreen`, Figma A2, M10): nút quay lại, tiêu đề, form (ô nhập cao 48, các trường cách 20),
+ * nút chính rộng hết, dòng sang đăng nhập.
  */
 export function RegisterView() {
   const T = useText(AUTH_TEXT)
@@ -37,7 +38,10 @@ export function RegisterView() {
   const { ready, next } = useAuthRedirect()
   return (
     // Luôn có nút quay lại: app đóng gói không có nút Back của trình duyệt (DS 6.5).
-    <AuthScreen title={T.CREATE_ACCOUNT} backHref={withNext(ROUTES.login, next)}>
+    <AuthScreen
+      title={T.CREATE_ACCOUNT}
+      backHref={withNext(ROUTES.login, next)}
+    >
       {ready ? (
         <div className="grid gap-5">
           <RegisterForm />
@@ -146,7 +150,7 @@ function RegisterForm() {
         {...bind("confirmPassword")}
       />
       <FormError message={formError} />
-      <Button type="submit" size="lg" className="w-full" loading={submitting}>
+      <Button type="submit" className="w-full" loading={submitting}>
         {T.REGISTER_SUBMIT}
       </Button>
     </form>

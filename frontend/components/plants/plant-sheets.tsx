@@ -25,7 +25,7 @@ function messageOf(error: unknown): string {
     : pickText(CLIENT_ERRORS).INTERNAL_ERROR
 }
 
-/** H2 Cập nhật tình trạng (BR-08; OQ-47): chỉ các lựa chọn được phép. */
+/** H2 Cập nhật tình trạng (BR-08; OQ-47; v4 Figma O1, MS1): chỉ các lựa chọn được phép. */
 export function StatusSheet({
   plant,
   open,
@@ -89,7 +89,7 @@ export function StatusSheet({
         }))}
         value={status}
         onChange={setStatus}
-        // Lựa chọn bắt buộc trong form: chip cỡ 40 (DS 7.7; v3 Figma O1, MS1).
+        // Lựa chọn bắt buộc trong form: chip cỡ 40 (DS 7.7; v4 Figma O1, MS1).
         size="choice"
         className="flex-wrap overflow-visible py-0"
       />
@@ -98,7 +98,7 @@ export function StatusSheet({
   )
 }
 
-/** H3 Thêm ghi chú (BR-09): nội dung bắt buộc, ngày mặc định hôm nay, ảnh tuỳ chọn. */
+/** H3 Thêm ghi chú (BR-09; v4 Figma O2, MS2): nội dung bắt buộc, ngày mặc định hôm nay, ảnh tuỳ chọn. */
 export function CareNoteSheet({
   plantId,
   log,

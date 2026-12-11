@@ -36,26 +36,11 @@ const TOAST_ACTION_TIMEOUT_MS = 5000
 
 export type ToastTone = "success" | "warning" | "danger" | "info"
 
-const TONE: Record<
-  ToastTone,
-  { tile: string; icon: string; Icon: LucideIcon }
-> = {
-  success: {
-    tile: "bg-success-subtlest",
-    icon: "text-icon-success",
-    Icon: CircleCheck,
-  },
-  warning: {
-    tile: "bg-warning-subtlest",
-    icon: "text-icon-warning",
-    Icon: TriangleAlert,
-  },
-  danger: {
-    tile: "bg-danger-subtlest",
-    icon: "text-icon-danger",
-    Icon: CircleAlert,
-  },
-  info: { tile: "bg-info-subtlest", icon: "text-icon-info", Icon: Info },
+const TONE: Record<ToastTone, { icon: string; Icon: LucideIcon }> = {
+  success: { icon: "text-highlight", Icon: CircleCheck },
+  warning: { icon: "text-fg-inverse-danger", Icon: TriangleAlert },
+  danger: { icon: "text-fg-inverse-danger", Icon: CircleAlert },
+  info: { icon: "text-fg-inverse", Icon: Info },
 }
 
 export interface NotifyOptions {
@@ -127,34 +112,28 @@ function ToastList() {
         toast={toast}
         swipeDirection="up"
         className={cn(
-          "pointer-events-auto flex w-full max-w-100 items-start gap-3 rounded-md border border-line-subtlest bg-surface-overlay px-4 py-3 text-fg shadow-overlay md:w-80",
-          // Bộ mobile (`05` mục Phản hồi, DS2-33): khối đen than bo 24, không viền.
-          "max-md:rounded-(--radius-m-inner) max-md:border-transparent max-md:bg-surface-inverse max-md:py-3.5 max-md:text-fg-inverse",
+          // v4 (DS4-07): kính tối nổi ở mọi bề rộng, bo 24, icon tô thẳng màu tone.
+          "glass-dark pointer-events-auto flex w-fit max-w-100 items-start gap-2.5 rounded-xl py-3 pr-3.5 pl-4 shadow-overlay max-md:w-full",
           "transition-[translate,opacity] duration-[var(--dur-base)] ease-standard data-ending-style:opacity-0 data-limited:hidden data-starting-style:-translate-y-2 data-starting-style:opacity-0"
         )}
       >
         {toneStyle && (
-          <span
+          <toneStyle.Icon
             aria-hidden
-            className={cn(
-              "grid size-8 shrink-0 place-items-center rounded-full",
-              toneStyle.tile
-            )}
-          >
-            <toneStyle.Icon className={cn("size-5", toneStyle.icon)} />
-          </span>
+            className={cn("mt-px size-5 shrink-0", toneStyle.icon)}
+          />
         )}
         <Toast.Content className="min-w-0 flex-1 self-center">
-          <Toast.Description className="m-0 type-body text-fg max-md:text-fg-inverse" />
+          <Toast.Description className="m-0 type-body-sm font-medium text-fg-inverse" />
         </Toast.Content>
-        <Toast.Action className="-my-1 shrink-0 cursor-pointer rounded-md px-2 py-1 type-body font-medium text-fg-brand outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-brand max-md:rounded-full max-md:text-highlight max-md:hover:bg-surface-inverse-hover max-md:focus-visible:ring-focus-inverse" />
+        <Toast.Action className="-my-1 shrink-0 cursor-pointer rounded-full px-2.5 py-1 type-body-sm font-medium text-highlight outline-none hover:bg-white/12 focus-visible:ring-focus-inverse" />
         {/* Icon button nên có tooltip (DS 7.5). */}
         <Tooltip>
           <TooltipTrigger
             render={
               <Toast.Close
                 aria-label={ui.CLOSE}
-                className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-sm text-icon-subtle outline-none hover:bg-neutral-subtle-hover focus-visible:ring-focus-neutral max-md:rounded-full max-md:text-icon-inverse max-md:hover:bg-surface-inverse-hover max-md:focus-visible:ring-focus-inverse"
+                className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-fg-inverse-subtle outline-none hover:bg-white/12 hover:text-fg-inverse focus-visible:ring-focus-inverse"
               />
             }
           >

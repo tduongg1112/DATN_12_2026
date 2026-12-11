@@ -10,7 +10,7 @@ const SIZE_CLASS: Record<SpinnerSize, string> = {
 }
 
 /**
- * Spinner tròn (DS 7.15): vành nền olive-100, cung olive-600 dài 25%, nét bằng cỡ ÷ 8,
+ * Spinner tròn (DS 7.15): vành nền nhạt, cung màu Leaf dài 25%, nét bằng cỡ ÷ 8,
  * quay 0.8s/vòng. `tone="current"` cho nút đang xử lý: theo màu chữ, vành 25%.
  * Giảm chuyển động thì đứng yên. Chỉ là hình: nơi dùng tự đặt `aria-busy` hoặc nhãn.
  */

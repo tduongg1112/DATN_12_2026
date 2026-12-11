@@ -28,6 +28,9 @@ import { plantDetailHref, ROUTES } from "@/lib/navigation"
 import { rememberSuggestions } from "@/lib/plants/follow-ups"
 import { PLANTS_TEXT, todayInput } from "@/lib/plants/text"
 import type { PlantDetail, PlantFormValues } from "@/lib/types/plants"
+import { cn } from "@/lib/utils"
+
+import { MEDIA, useMediaQuery } from "./use-media-query"
 
 type Mode =
   | { kind: "create" }
@@ -61,12 +64,18 @@ function cropOptions(
   return options
 }
 
+/** Thẻ form (v4, DS4-09): bo 28, padding 28 từ 768 (mobile thẻ bo 24, padding 20 của `Card`). */
+const FORM_CARD_CLASS = "gap-6 md:rounded-2xl md:p-7"
+
 /**
  * Form S2 Thêm cây · S4 Sửa cây (US-02, US-07; BR-02, 03, 10). Thiếu tên gọi hoặc loại cây
  * thì đánh dấu trường thiếu và báo câu C4 6.1. Sau khi lưu sang chi tiết cây.
  *
- * Khuôn Biểu mẫu (DS 8, M8): một card rộng tối đa 720, các trường dọc cách nhau 20, footer
- * căn phải "Huỷ" (Secondary Gray) + "Lưu" (Primary); mobile hai nút L rộng hết, "Lưu" ở trên.
+ * Bố cục v4 (Figma U5b, M5b): các trường dọc cách nhau 20, ô nhập cao 48; cuối form hàng nút căn
+ * phải "Huỷ" (viền) rồi "Lưu" (nút Sprout). Mobile hai nút rộng hết, "Lưu" ở trên.
+ * - Từ 1280 (U5b): hai thẻ bằng đáy rộng hết vùng nội dung: thẻ trái 2/3 (tên, loại cây, ngày
+ *   trồng, ghi chú, hàng nút), thẻ phải 1/3 "Ảnh đại diện".
+ * - Dưới 1280 (M5b): một thẻ rộng tối đa 720, "Ảnh đại diện" nằm giữa ngày trồng và ghi chú.
  */
 export function PlantForm({ mode }: { mode: Mode }) {
   const T = useText(PLANTS_TEXT)
@@ -89,6 +98,7 @@ export function PlantForm({ mode }: { mode: Mode }) {
   const [formError, setFormError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
   const [today] = React.useState(() => todayInput())
+  const split = useMediaQuery(MEDIA.split)
 
   function set<K extends keyof PlantFormValues>(
     key: K,
@@ -152,121 +162,176 @@ export function PlantForm({ mode }: { mode: Mode }) {
     }
   }
 
+  const nameField = (
+    <TextField
+      id="plant-name"
+      label={T.NAME}
+      required
+      value={values.name}
+      maxLength={100}
+      autoComplete="off"
+      error={fieldMessage("name")}
+      aria-invalid={errors.name ? true : undefined}
+      onChange={(e) => set("name", e.target.value)}
+    />
+  )
+  const cropField = (
+    <Field invalid={Boolean(errors.cropId)}>
+      <Label id="plant-crop-label" required>
+        {T.CROP}
+      </Label>
+      {crops.data ? (
+        <div
+          aria-labelledby="plant-crop-label"
+          aria-describedby={
+            fieldMessage("cropId") ? "plant-crop-help" : undefined
+          }
+          className="min-w-0"
+        >
+          <FilterChipGroup<number | null>
+            label={T.CROP}
+            options={cropOptions(crops.data, initial?.crop)}
+            value={values.cropId}
+            onChange={(id) => set("cropId", id)}
+            invalid={Boolean(errors.cropId)}
+            size="choice"
+            // U5b, M5b: chip xuống dòng ở mọi bề rộng, như bước "Loại cây" của chẩn đoán.
+            className="flex-wrap overflow-visible py-0"
+          />
+        </div>
+      ) : (
+        <div className="flex gap-2" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-10 w-24 rounded-full" />
+          ))}
+        </div>
+      )}
+      <FieldError id="plant-crop-help">{fieldMessage("cropId")}</FieldError>
+    </Field>
+  )
+  const dateField = (
+    <DateTextField
+      id="plant-date"
+      label={T.PLANTED_DATE}
+      value={values.plantedDate}
+      max={today}
+      error={errors.plantedDate}
+      onValueChange={(value) => set("plantedDate", value)}
+      className="md:max-w-50"
+    />
+  )
+  const avatarField = (
+    <ImagePicker
+      label={T.AVATAR}
+      value={values.avatar}
+      currentUrl={initial?.avatarUrl}
+      removeLabel={T.REMOVE_IMAGE}
+      onChange={(avatar) => set("avatar", avatar)}
+      disabled={saving}
+      layout={split ? "stacked" : "inline"}
+    />
+  )
+  const noteField = (
+    <TextareaField
+      id="plant-note"
+      label={T.NOTE}
+      value={values.note}
+      maxLength={255}
+      error={errors.note}
+      onChange={(e) => set("note", e.target.value)}
+    />
+  )
+  const footer = (
+    <>
+      <FormError message={formError} />
+      <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end">
+        <Button
+          type="button"
+          variant="secondary-gray"
+          className="max-md:w-full"
+          onClick={goBack}
+          disabled={saving}
+        >
+          {T.CANCEL}
+        </Button>
+        <Button type="submit" className="max-md:w-full" loading={saving}>
+          {T.SAVE}
+        </Button>
+      </div>
+    </>
+  )
+
+  if (split) {
+    return (
+      <form
+        noValidate
+        onSubmit={submit}
+        className="grid w-full grid-cols-3 items-stretch gap-6"
+      >
+        <Card className={cn(FORM_CARD_CLASS, "col-span-2")}>
+          <FieldGroup>
+            {nameField}
+            {cropField}
+            {dateField}
+            {noteField}
+          </FieldGroup>
+          {footer}
+        </Card>
+        <Card className={FORM_CARD_CLASS}>{avatarField}</Card>
+      </form>
+    )
+  }
   return (
-    <Card className="w-full max-w-(--size-form)">
+    <Card className={cn(FORM_CARD_CLASS, "w-full max-w-(--size-form)")}>
       <form noValidate onSubmit={submit} className="grid gap-6">
         <FieldGroup>
-          <TextField
-            id="plant-name"
-            label={T.NAME}
-            required
-            value={values.name}
-            maxLength={100}
-            autoComplete="off"
-            error={fieldMessage("name")}
-            aria-invalid={errors.name ? true : undefined}
-            onChange={(e) => set("name", e.target.value)}
-          />
-          <Field invalid={Boolean(errors.cropId)}>
-            <Label id="plant-crop-label" required>
-              {T.CROP}
-            </Label>
-            {crops.data ? (
-              <div
-                aria-labelledby="plant-crop-label"
-                aria-describedby={
-                  fieldMessage("cropId") ? "plant-crop-help" : undefined
-                }
-                className="min-w-0"
-              >
-                <FilterChipGroup<number | null>
-                  label={T.CROP}
-                  options={cropOptions(crops.data, initial?.crop)}
-                  value={values.cropId}
-                  onChange={(id) => set("cropId", id)}
-                  invalid={Boolean(errors.cropId)}
-                  size="choice"
-                  // v3 (M5b): chip xuống dòng ở mọi bề rộng, như bước "Loại cây" của chẩn đoán.
-                  className="flex-wrap overflow-visible py-0"
-                />
-              </div>
-            ) : (
-              <div className="flex gap-2" aria-hidden>
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-10 w-24 rounded-full" />
-                ))}
-              </div>
-            )}
-            <FieldError id="plant-crop-help">
-              {fieldMessage("cropId")}
-            </FieldError>
-          </Field>
-          <DateTextField
-            id="plant-date"
-            label={T.PLANTED_DATE}
-            value={values.plantedDate}
-            max={today}
-            error={errors.plantedDate}
-            onValueChange={(value) => set("plantedDate", value)}
-            className="md:max-w-50"
-          />
-          <ImagePicker
-            label={T.AVATAR}
-            value={values.avatar}
-            currentUrl={initial?.avatarUrl}
-            removeLabel={T.REMOVE_IMAGE}
-            onChange={(avatar) => set("avatar", avatar)}
-            disabled={saving}
-          />
-          <TextareaField
-            id="plant-note"
-            label={T.NOTE}
-            value={values.note}
-            maxLength={255}
-            error={errors.note}
-            onChange={(e) => set("note", e.target.value)}
-          />
+          {nameField}
+          {cropField}
+          {dateField}
+          {avatarField}
+          {noteField}
         </FieldGroup>
-        <FormError message={formError} />
-        {/* v3 (M5b): dưới 768 hai nút chia đôi cùng hàng, "Huỷ" bên trái; từ 768 căn phải. */}
-        <div className="grid grid-cols-2 gap-3 md:flex md:justify-end md:gap-2">
-          <Button
-            type="button"
-            variant="secondary-gray"
-            onClick={goBack}
-            disabled={saving}
-          >
-            {T.CANCEL}
-          </Button>
-          <Button type="submit" loading={saving}>
-            {T.SAVE}
-          </Button>
-        </div>
+        {footer}
       </form>
     </Card>
   )
 }
 
-/** Khung chờ đúng hình card form (S2 từ kết quả chẩn đoán, S4). */
+/**
+ * Khung chờ đúng hình thẻ form (S2 từ kết quả chẩn đoán, S4): một thẻ 720; từ 1280 thêm thẻ ảnh
+ * bên phải như form thật.
+ */
 export function PlantFormSkeleton() {
   const T = useText(PLANTS_TEXT)
   return (
-    <Card
+    <div
       role="status"
       aria-live="polite"
-      className="w-full max-w-(--size-form) gap-5"
+      className="grid w-full grid-cols-1 gap-6 xl:grid-cols-3"
     >
       <span className="sr-only">{T.LOADING}</span>
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="grid gap-2" aria-hidden>
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-10 w-full md:h-8" />
+      <Card
+        className={cn(
+          FORM_CARD_CLASS,
+          "w-full max-w-(--size-form) gap-5 xl:col-span-2 xl:max-w-none"
+        )}
+        aria-hidden
+      >
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="grid gap-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-12 w-full rounded-full" />
+          </div>
+        ))}
+        <div className="flex justify-end gap-3">
+          <Skeleton className="h-12 w-20 rounded-full" />
+          <Skeleton className="h-12 w-20 rounded-full" />
         </div>
-      ))}
-      <div className="flex justify-end gap-2" aria-hidden>
-        <Skeleton className="h-10 w-20 md:h-8" />
-        <Skeleton className="h-10 w-20 md:h-8" />
-      </div>
-    </Card>
+      </Card>
+      <Card className={cn(FORM_CARD_CLASS, "max-xl:hidden")} aria-hidden>
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="size-24 rounded-md" />
+      </Card>
+    </div>
   )
 }

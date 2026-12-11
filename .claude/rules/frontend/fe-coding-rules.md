@@ -5,7 +5,7 @@ paths:
 
 # Quy tắc code frontend (Next.js)
 
-> Nguồn: **[Repo]** cấu hình hiện có, **[DS]** design system web `design_system/web/DESIGN_SYSTEM_WEB.md` (v2 từ 26/11, v2.1 từ 30/11, **v3 "Mầm" từ 10/12**), **[D]** bộ homai `design_system/mobile/` (nguồn của các quy tắc hành vi ghi trước 26/11; phần giao diện không áp vào `frontend/`, DS3-10), **[C4]** Chương 4, **[FL]** Function List v0.2, **[OQ-xx] / [TD-xx]** quyết định ngày 20/11 (build-first) trong `docs/_shared/open_questions.md`, **[Next]** `node_modules/next/dist/docs/`. Quy tắc gắn **(đề xuất)** là mặc định chưa được duyệt. Quy tắc về giao diện: `ui-design-rules.md`.
+> Nguồn: **[Repo]** cấu hình hiện có, **[DS]** design system web `design_system/web/DESIGN_SYSTEM_WEB.md` (**v4 "Leafy" từ 11/12, bản chốt cuối**; mã DS2-xx, DS3-xx của các bản trước tra ở `docs/ui_v4_migration.md` mục 6), **[D]** bộ homai `design_system/mobile/` (nguồn của các quy tắc hành vi ghi trước 26/11; phần giao diện không áp vào `frontend/`, DS3-10), **[C4]** Chương 4, **[FL]** Function List v0.2, **[OQ-xx] / [TD-xx]** quyết định ngày 20/11 (build-first) trong `docs/_shared/open_questions.md`, **[Next]** `node_modules/next/dist/docs/`. Quy tắc gắn **(đề xuất)** là mặc định chưa được duyệt. Quy tắc về giao diện: `ui-design-rules.md`.
 
 ## 1. Nền tảng
 
@@ -23,13 +23,13 @@ paths:
 | `app/` | Route và layout | [Repo] |
 | `components/ui/` | Component shadcn (registry `base-nova`), đã chỉnh theo DS mục 7 trước khi dùng | [Repo][DS 7, 10] |
 | `components/ds/` | Component tự xây: `status-tag`, `page-header`, `icon-button`, `filter-chip`, `segmented`, `info-row`, `kpi`, `alert`, `logo`, `field`, `select-field`, `switch`, `sheet`, `confirm-dialog`… (wrapper tạm của bản cũ đã xoá ở U3, 28/11) | [DS 7, 10.4] |
-| `styles/` | `tokens.css` (bản chạy thật của DS 10.1, bản v3; cuối file có khối `[data-area="admin"]` cho khu quản trị), `mobile.css` (vài token cho màn chạm dưới 768; lớp da homai đã bỏ ở v3). Bảng màu mặc định của Tailwind tắt trong `app/globals.css` | [DS 10] |
+| `styles/` | `tokens.css` (nguồn sự thật của mọi giá trị thiết kế, bản v4; khu quản trị dùng chung token, DS4-11), `mobile.css` (vài token cho màn chạm dưới 768). Bảng màu mặc định của Tailwind tắt trong `app/globals.css` | [DS 10] |
 | `hooks/`, `lib/` | Hook và tiện ích dùng chung | [Repo] |
 | `lib/api/` | **Lớp duy nhất gọi backend**, kể cả giữ token và tự refresh | [TD-02][TD-12] |
 | `lib/device/` | Lớp bọc API thiết bị: camera, thông báo, lưu tệp | [D 06] |
 | `components/<feature>/` | Component riêng của từng feature | [Repo] |
-| `components/layout/` | Khung trang: `UserPageShell`, `AdminPageShell` (gắn `data-area`), `FormShell`; sidebar trắng nổi (`sidebar.tsx`, `nav-link.tsx`), menu tài khoản ở đáy sidebar (`user-menu.tsx`), thanh trên mobile (`mobile-bar.tsx`), nút đổi ngôn ngữ và chuông đặt ở hàng tiêu đề trang. Không còn thanh trên vùng nội dung (`content-bar.tsx` xoá 10/12, DS3-05). Page header ở `components/ds/page-header.tsx` | Dựng 21/11, làm lại 26/11 (DS2-02) và 10/12 (DS3-05) |
-| `components/ds/states/` | `EmptyState` (minh hoạ DS 5.2), `ErrorState`, `Skeleton`/`PageSkeleton`, `OfflineBanner` (DS 7.12–7.15) | Dựng 21/11, làm lại 26/11 |
+| `components/layout/` | Khung trang: `UserPageShell`, `AdminPageShell` (gắn `data-area`), `FormShell`; sidebar kính nổi (`sidebar.tsx`, `nav-link.tsx`; DS4-08), menu tài khoản ở đáy sidebar (`user-menu.tsx`), thanh trên mobile (`mobile-bar.tsx`), nút đổi ngôn ngữ và chuông đặt ở hàng tiêu đề trang. Không còn thanh trên vùng nội dung (`content-bar.tsx` xoá 10/12, DS3-05). Page header ở `components/ds/page-header.tsx` | Dựng 21/11, làm lại 26/11 (DS2-02), 10/12 (DS3-05) và 11/12 (DS4-08) |
+| `components/ds/states/` | `EmptyState` (icon trong ô tròn, DS 5.2), `ErrorState`, `Skeleton`/`PageSkeleton`, `OfflineBanner` (DS 7.12–7.15) | Dựng 21/11, làm lại 26/11 và 11/12 |
 | `lib/auth/` | `AuthProvider`/`useAuth`, `RequireAuth`, `postLoginRedirect`, `loginUrl` | Dựng 21/11 |
 | `app/dev/` | Trang kiểm tra giao diện, đặt tên `page.dev.tsx`: chỉ có khi `next dev`, bản build production không chứa (`next.config.ts`) | Dựng 21/11 |
 

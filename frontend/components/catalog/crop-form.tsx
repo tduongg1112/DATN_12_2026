@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { X } from "lucide-react"
 
 import { FormError, TextareaField, TextField } from "@/components/ds/field"
 import { ImagePicker } from "@/components/ds/image-picker"
@@ -22,20 +23,25 @@ import {
 import { UI_TEXT, useText } from "@/lib/i18n"
 import { ROUTES } from "@/lib/navigation"
 import type { AdminCrop, CropFormValues } from "@/lib/types/catalog"
+import { cn } from "@/lib/utils"
 
 import { ClassCodeField } from "./class-code-field"
+import { FORM_CARD_CLASS, FORM_GRID_CLASS } from "./form-parts"
 
 type Errors = Partial<Record<keyof CropFormValues, string>>
 
-/** Thứ tự trường trên form và id ô tương ứng, để cuộn tới trường lỗi đầu tiên. */
+/**
+ * Thứ tự trường trên form (theo DOM: thẻ chính rồi thẻ phụ, v4 D7) và id ô tương ứng, để cuộn
+ * tới trường lỗi đầu tiên.
+ */
 const FIELD_ORDER = [
   "code",
   "name",
-  "image",
   "description",
   "careGuide",
   "wateringIntervalDays",
   "fertilizingIntervalDays",
+  "image",
   "healthyClassCode",
 ] as const
 const FIELD_IDS: Record<(typeof FIELD_ORDER)[number], string> = {
@@ -50,9 +56,10 @@ const FIELD_IDS: Record<(typeof FIELD_ORDER)[number], string> = {
 }
 
 /**
- * S5 Thêm loại cây · Sửa loại cây (US-06, 07; BR-11; OQ-17, OQ-53): mã, tên, ảnh, mô tả,
- * hướng dẫn chăm sóc, chu kỳ tưới, bón, mã lớp khoẻ mạnh. Khuôn Biểu mẫu (DS 6.6, M8): một
- * card tối đa 720, footer "Huỷ" + "Lưu" căn phải. Lưu xong về S4.
+ * S5 Thêm loại cây · Sửa loại cây (US-06, 07; BR-11; OQ-17, OQ-53; v4 Figma D7): từ 1024 hai
+ * thẻ 2 : 1 bằng đáy. Thẻ chính: mã, tên, mô tả, hướng dẫn chăm sóc, chu kỳ tưới, bón. Thẻ phụ:
+ * ảnh, mã lớp khoẻ mạnh, rồi nhóm nút "Huỷ" + "Lưu" (mỗi nút một nửa) bám đáy thẻ. Dưới 1024
+ * hai thẻ xếp dọc; dưới 768 nút "Lưu" ở trên, rộng hết. Lưu xong về S4.
  */
 export function CropForm({ crop }: { crop: AdminCrop | null }) {
   const T = useText(CATALOG_TEXT)
@@ -153,8 +160,8 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
   const currentUrl = values.removeImage ? null : (crop?.imageUrl ?? null)
 
   return (
-    <Card className="w-full max-w-(--size-form)">
-      <form noValidate onSubmit={submit} className="grid gap-6">
+    <form noValidate onSubmit={submit} className={FORM_GRID_CLASS}>
+      <Card className={FORM_CARD_CLASS}>
         <FieldGroup>
           <TextField
             id="crop-code"
@@ -181,29 +188,6 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
             aria-invalid={invalid("name")}
             onChange={(e) => set("name", e.target.value)}
           />
-          <div id="crop-image" className="grid scroll-mt-6 gap-2">
-            <ImagePicker
-              label={T.CROP_IMAGE}
-              value={values.image}
-              currentUrl={currentUrl}
-              removeLabel={T.REMOVE_IMAGE}
-              onChange={(image) => set("image", image)}
-              disabled={saving}
-            />
-            {currentUrl && !values.image && (
-              <Button
-                type="button"
-                variant="text"
-                size="sm"
-                className={`justify-self-start ${BUTTON_TOUCH_CLASS}`}
-                disabled={saving}
-                onClick={() => set("removeImage", true)}
-              >
-                {T.REMOVE_IMAGE}
-              </Button>
-            )}
-            <FieldError role="alert">{errors.image}</FieldError>
-          </div>
           <TextareaField
             id="crop-description"
             label={T.DESCRIPTION}
@@ -250,6 +234,38 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
             </div>
             <FieldDescription>{T.INTERVAL_HINT}</FieldDescription>
           </div>
+        </FieldGroup>
+      </Card>
+
+      {/* Thẻ phụ (D7): ảnh, mã lớp khoẻ mạnh; nhóm nút bám đáy thẻ khi thẻ cao hơn nội dung. */}
+      <Card className={FORM_CARD_CLASS}>
+        <FieldGroup>
+          <div id="crop-image" className="grid scroll-mt-6 gap-2">
+            {/* `stacked`: ảnh xem trước rộng hết thẻ phụ, tỉ lệ 4:3 (D7). */}
+            <ImagePicker
+              layout="stacked"
+              label={T.CROP_IMAGE}
+              value={values.image}
+              currentUrl={currentUrl}
+              removeLabel={T.REMOVE_IMAGE}
+              onChange={(image) => set("image", image)}
+              disabled={saving}
+            />
+            {currentUrl && !values.image && (
+              <Button
+                type="button"
+                variant="text"
+                size="sm"
+                className={`justify-self-start ${BUTTON_TOUCH_CLASS}`}
+                disabled={saving}
+                onClick={() => set("removeImage", true)}
+              >
+                <X aria-hidden />
+                {T.REMOVE_IMAGE}
+              </Button>
+            )}
+            <FieldError role="alert">{errors.image}</FieldError>
+          </div>
           <ClassCodeField
             id="crop-healthyClassCode"
             label={T.HEALTHY_CLASS_CODE}
@@ -260,47 +276,51 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
             onChange={(code) => set("healthyClassCode", code)}
           />
         </FieldGroup>
-        <FormError message={formError} />
-        <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end md:gap-2">
-          <Button
-            type="button"
-            variant="secondary-gray"
-            disabled={saving}
-            onClick={() => router.push(ROUTES.catalogCrops)}
-          >
-            {T.CANCEL}
-          </Button>
-          <Button type="submit" loading={saving}>
-            {T.SAVE}
-          </Button>
+        <div className="mt-auto grid gap-3 pt-2">
+          <FormError message={formError} />
+          <div className="flex flex-col-reverse gap-3 md:flex-row md:gap-2">
+            <Button
+              type="button"
+              variant="secondary-gray"
+              className="md:flex-1"
+              disabled={saving}
+              onClick={() => router.push(ROUTES.catalogCrops)}
+            >
+              {T.CANCEL}
+            </Button>
+            <Button type="submit" className="md:flex-1" loading={saving}>
+              {T.SAVE}
+            </Button>
+          </div>
         </div>
-      </form>
-    </Card>
+      </Card>
+    </form>
   )
 }
 
-/** Khung chờ đúng hình card form 720 (S5 sửa). */
+/** Khung chờ đúng hình S5 sửa (v4 D7): thẻ chính 4 trường + thẻ phụ ảnh, mã lớp và nhóm nút. */
 export function CropFormSkeleton() {
   const ui = useText(UI_TEXT)
   return (
-    <Card
-      role="status"
-      aria-live="polite"
-      className="w-full max-w-(--size-form) gap-5"
-    >
+    <div role="status" aria-live="polite" className={FORM_GRID_CLASS}>
       <span className="sr-only">{ui.LOADING}</span>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} className="grid gap-2" aria-hidden>
-          <Skeleton className="h-4 w-28" />
-          <Skeleton
-            className={i === 3 ? "h-20 w-full" : "h-10 w-full md:h-8"}
-          />
+      <Card className={cn(FORM_CARD_CLASS, "gap-5")} aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="grid gap-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className={i >= 2 ? "h-20 w-full" : "h-12 w-full"} />
+          </div>
+        ))}
+      </Card>
+      <Card className={cn(FORM_CARD_CLASS, "gap-5")} aria-hidden>
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="aspect-4/3 w-full rounded-lg" />
+        <Skeleton className="h-12 w-full" />
+        <div className="mt-auto flex gap-2">
+          <Skeleton className="h-12 flex-1 rounded-full" />
+          <Skeleton className="h-12 flex-1 rounded-full" />
         </div>
-      ))}
-      <div className="flex justify-end gap-2" aria-hidden>
-        <Skeleton className="h-10 w-20 md:h-8" />
-        <Skeleton className="h-10 w-20 md:h-8" />
-      </div>
-    </Card>
+      </Card>
+    </div>
   )
 }

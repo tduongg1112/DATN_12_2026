@@ -21,14 +21,19 @@ import { cn } from "@/lib/utils"
 
 import { PlantCard } from "./plant-card"
 
-/** Lưới thẻ cây: 1 cột (mobile, cách 12), 2 (768–1023), 3 (≥ 1024), cách 16 (DS 8; v3 U5, M5). */
+/**
+ * Lưới thẻ cây (v4 Figma U5, M5): 1 cột dưới 768 (cách 12), 2 cột từ 768, 3 cột từ 1280 (thẻ
+ * dưới ~300 thì hàng tag và ngày chẩn đoán bị chật), cách 24.
+ */
 const GRID_CLASS =
-  "grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3"
+  "grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3"
 
 /**
- * S1 Cây trồng của tôi (US-01; BR-01, 04, 12; OQ-45): lưới thẻ, 10 cây mỗi lần, "Xem thêm".
- * Thứ tự do API sắp ("Đang có bệnh" → "Đang điều trị" → còn lại). Tự vẽ page header vì nút
- * "Thêm cây" ẩn khi chưa có cây (trạng thái rỗng đã có Primary "Thêm cây", DS2-08).
+ * S1 Cây trồng của tôi (US-01; BR-01, 04, 12; OQ-45; v4 Figma U5, M5): lưới thẻ, 10 cây mỗi lần,
+ * "Xem thêm". Thứ tự do API sắp ("Đang có bệnh" → "Đang điều trị" → còn lại). Tự vẽ page header
+ * vì nút "Thêm cây" (nút Sprout duy nhất của màn) ẩn khi chưa có cây: trạng thái rỗng đã có
+ * Primary "Thêm cây" cùng nút phụ (ngoại lệ hai nút, DS2-08). Dưới 768 nút "Thêm cây" dính đáy
+ * trên dock thay vì nằm ở hàng tiêu đề (giữ hành vi của code, khung M5 không vẽ phần này).
  */
 export function PlantsListView() {
   const T = useText(PLANTS_TEXT)
@@ -98,7 +103,7 @@ export function PlantsListView() {
     )
   } else {
     content = (
-      // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1).
+      // Mobile: chừa chỗ cho nút "Thêm cây" dính đáy (cao 52 + cách 12).
       <div className="grid grid-cols-1 gap-6 max-md:pb-16">
         <ul className={cn(GRID_CLASS, "m-0 list-none p-0")}>
           {items.map((plant) => (
@@ -141,11 +146,10 @@ export function PlantsListView() {
         }
       />
       {content}
-      {/* Dưới 768: "Thêm cây" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
+      {/* Dưới 768: "Thêm cây" (cao 52, lề 20 như lề trang) dính đáy, cách dock nổi 12 (DS4-10). */}
       {hasList && (
-        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+        <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
           <Button
-            size="lg"
             className="w-full"
             nativeButton={false}
             render={<Link href={plantNewHref()} />}
@@ -159,24 +163,24 @@ export function PlantsListView() {
   )
 }
 
-/** Khung chờ đúng hình (DS 7.15): 3 thẻ; từ 768 ảnh 16:9 ở trên, dưới 768 ảnh 84 bên trái. */
+/** Khung chờ đúng hình (DS 7.15): 3 thẻ; từ 768 ảnh 16:10 ở trên, dưới 768 ảnh 88 bên trái. */
 export function PlantsListSkeleton() {
   const T = useText(PLANTS_TEXT)
   return (
     <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2].map((i) => (
-        // Đúng hình thẻ cây v3: padding 12, tên L2, meta 14.
+        // Đúng hình thẻ cây v4: padding 12, tên 18, hàng tag loại cây và ngày.
         <Card
           key={i}
-          className="flex-row items-center gap-3 p-3 md:flex-col md:items-stretch md:p-3"
+          className="flex-row items-center gap-4 p-3 md:flex-col md:items-stretch md:gap-0 md:p-3"
           aria-hidden
         >
-          <Skeleton className="size-21 shrink-0 rounded-md md:aspect-video md:size-auto" />
-          <div className="grid flex-1 gap-2 md:px-2 md:pb-1">
+          <Skeleton className="size-22 shrink-0 rounded-md md:aspect-[16/10] md:size-auto" />
+          <div className="grid flex-1 gap-2 md:gap-3 md:px-2 md:pt-4 md:pb-1">
             <Skeleton className="h-6 w-24 rounded-full md:hidden" />
             <Skeleton className="h-6 w-2/3" />
-            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-6.5 w-1/2 rounded-full" />
           </div>
         </Card>
       ))}

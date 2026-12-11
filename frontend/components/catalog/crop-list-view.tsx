@@ -45,6 +45,8 @@ import {
   LIST_ITEM_CLASS,
   RowsSkeleton,
   STRETCHED_LINK,
+  TABLE_CARD_CLASS,
+  TABLE_HEAD_CLASS,
 } from "./list-parts"
 
 /**
@@ -55,7 +57,7 @@ const cropColumns = (T: CatalogText) =>
   defineTableColumns([
     { key: "name", header: T.COL_CROP_NAME, align: "left" },
     { key: "code", header: T.COL_CODE, align: "left" },
-    { key: "diseaseCount", header: T.COL_DISEASE_COUNT, align: "center" },
+    { key: "diseaseCount", header: T.COL_DISEASE_COUNT, align: "right" },
     { key: "healthy", header: T.COL_HEALTHY, align: "left" },
     { key: "status", header: T.COL_STATUS, align: "center" },
     {
@@ -73,10 +75,10 @@ const COLUMNS: Localized<ReturnType<typeof cropColumns>> = {
 const COL = COLUMNS.vi.byKey
 
 /**
- * S4 Danh mục loại cây (US-06; BR-11, 12; C4 2d, 3d1; design_system/screens/catalog.md; v3
- * Figma D5, MA3): page header + card chỉ có bảng (từ 1024) / các thẻ loại cây trên nền trang
- * (dưới 1024). Ảnh gộp vào cột "Tên" (Dương chốt 27/11). Ẩn loại cây còn bệnh công khai thì
- * hỏi xác nhận trước.
+ * S4 Danh mục loại cây (US-06; BR-11, 12; C4 2d, 3d1; design_system/screens/catalog.md; v4
+ * Figma D5, MA3): page header + thẻ bảng bo 28, tiêu đề cột trong suốt (từ 1024) / các thẻ loại
+ * cây trên nền trang (dưới 1024). Ảnh gộp vào cột "Tên" (Dương chốt 27/11). Ẩn loại cây còn bệnh
+ * công khai thì hỏi xác nhận trước (D9, nút xác nhận giữ kiểu của code).
  */
 export function CropListView() {
   const T = useText(CATALOG_TEXT)
@@ -117,7 +119,7 @@ export function CropListView() {
     }
   }
 
-  /** `table`: trong card (từ 1024); `cards`: thẻ trên nền trang (dưới 1024). */
+  /** `table`: trong thẻ bảng (từ 1024); `cards`: thẻ trên nền trang (dưới 1024). */
   let table: React.ReactNode
   let cards: React.ReactNode
   if (list.error) {
@@ -134,7 +136,7 @@ export function CropListView() {
     table = (
       <Table framed={false}>
         <TableCaption>{T.CROPS}</TableCaption>
-        <TableHeader>
+        <TableHeader className={TABLE_HEAD_CLASS}>
           <TableColumnHeads columns={columns.list} />
         </TableHeader>
         <TableBody>
@@ -163,7 +165,12 @@ export function CropListView() {
             : undefined
         }
         actions={
-          <Button nativeButton={false} render={<Link href={cropNewHref()} />}>
+          // Dưới 768 nút chính rộng hết hàng (v4 MA3).
+          <Button
+            className="max-md:w-full"
+            nativeButton={false}
+            render={<Link href={cropNewHref()} />}
+          >
             <Plus aria-hidden />
             {T.ADD_CROP}
           </Button>
@@ -174,9 +181,7 @@ export function CropListView() {
         <ErrorState message={list.error.message} onRetry={list.reload} />
       ) : (
         <>
-          <Card className="min-w-0 gap-0 overflow-hidden p-0 max-lg:hidden">
-            {table}
-          </Card>
+          <Card className={cn(TABLE_CARD_CLASS, "max-lg:hidden")}>{table}</Card>
           {cards}
         </>
       )}
@@ -243,7 +248,7 @@ function RowActions({
   )
 }
 
-/** Mã lớp khoẻ mạnh `type-code`; chưa gán thì "Chưa gán" `text-fg-subtlest`. */
+/** Mã lớp khoẻ mạnh `type-body-sm` (v4 D5: chữ thường, không còn mono); chưa gán thì mờ. */
 function HealthyCode({
   code,
   className,
@@ -253,24 +258,24 @@ function HealthyCode({
 }) {
   const T = useText(CATALOG_TEXT)
   return code ? (
-    <span className={cn("type-code text-fg", className)}>{code}</span>
+    <span className={cn("type-body-sm text-fg", className)}>{code}</span>
   ) : (
-    <span className="type-body text-fg-subtlest">{T.UNASSIGNED}</span>
+    <span className="type-body-sm text-fg-subtlest">{T.UNASSIGNED}</span>
   )
 }
 
 /**
- * Một loại cây trong bảng (từ 1024; v3 D5): dòng cao 64, ảnh 40 bo 10 và tên `type-body
- * font-medium` trong cột "Tên"; mã, mã lớp khoẻ mạnh `type-code`; số bệnh `type-num`.
+ * Một loại cây trong bảng (từ 1024; v4 D5): dòng có ảnh cao 72, ảnh 48 bo 16 và tên `type-body
+ * font-medium` trong cột "Tên"; mã, mã lớp khoẻ mạnh `type-body-sm`; số bệnh `type-num`.
  */
 function CropRow(props: CropItemProps) {
   const locale = useLocale()
   const { crop } = props
   return (
-    <TableRow clickable media className={cn(LINK_ROW_CLASS, "h-16")}>
+    <TableRow clickable media className={LINK_ROW_CLASS}>
       <TableCell align={COL.name.align} className="w-full max-w-0 min-w-48">
         <div className="flex min-w-0 items-center gap-3">
-          <CropImage crop={crop} className="size-10" />
+          <CropImage crop={crop} className="size-12" />
           <Link
             href={cropEditHref(crop.id)}
             className={cn(
@@ -283,7 +288,7 @@ function CropRow(props: CropItemProps) {
         </div>
       </TableCell>
       <TableCell align={COL.code.align} className="whitespace-nowrap">
-        <span className="type-code text-fg">{crop.code}</span>
+        <span className="type-body-sm text-fg">{crop.code}</span>
       </TableCell>
       <TableCell align={COL.diseaseCount.align} className="type-num">
         {formatCount(crop.diseaseCount, locale)}
@@ -294,7 +299,7 @@ function CropRow(props: CropItemProps) {
       <TableCell align={COL.status.align} className="whitespace-nowrap">
         <CropStatusTag status={crop.status} />
       </TableCell>
-      {/* Nút thao tác cách mép card 12: icon thẳng mép chữ 24 của bảng (D5). */}
+      {/* Nút thao tác cách mép thẻ 12: icon thẳng mép chữ 24 của bảng (D5). */}
       <TableCell
         align={COL.actions.align}
         className="w-px py-0 in-data-[area=admin]:last:pe-3"
@@ -306,9 +311,9 @@ function CropRow(props: CropItemProps) {
 }
 
 /**
- * Một loại cây trong danh sách thẻ (dưới 1024; v3 MA3): ảnh 44 bo 10, tên `type-title` và mã
- * `type-code`; tag trạng thái góc phải trên. Hàng dưới là hai cặp nhãn – giá trị "Số bệnh",
- * "Mã lớp khoẻ mạnh" (thay dòng meta nối "·") và nút thao tác bên phải.
+ * Một loại cây trong danh sách thẻ (dưới 1024; v4 MA3): ảnh 48 bo 16, tên `type-title` và mã
+ * `type-body-sm` mờ; tag trạng thái góc phải trên. Hàng dưới là hai cặp nhãn – giá trị "Số
+ * bệnh", "Mã lớp khoẻ mạnh" (thay dòng meta nối "·") và nút thao tác bên phải.
  */
 function CropListItem(props: CropItemProps) {
   const T = useText(CATALOG_TEXT)
@@ -322,7 +327,7 @@ function CropListItem(props: CropItemProps) {
       )}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <CropImage crop={crop} className="size-11 rounded-sm" />
+        <CropImage crop={crop} className="size-12" />
         <div className="grid min-w-0 grid-cols-1">
           <Link
             href={cropEditHref(crop.id)}
@@ -330,7 +335,9 @@ function CropListItem(props: CropItemProps) {
           >
             {crop.name}
           </Link>
-          <span className="truncate type-code text-fg-subtle">{crop.code}</span>
+          <span className="truncate type-body-sm text-fg-subtle">
+            {crop.code}
+          </span>
         </div>
       </div>
       <div className="self-start">
@@ -338,15 +345,15 @@ function CropListItem(props: CropItemProps) {
       </div>
       <dl className="m-0 flex min-w-0 flex-wrap items-start gap-x-6 gap-y-2 self-end">
         <div className="grid gap-0.5">
-          <dt className="type-footnote text-fg-subtlest">
+          <dt className="type-body-sm text-fg-subtlest">
             {T.COL_DISEASE_COUNT}
           </dt>
-          <dd className="m-0 type-num type-body font-semibold text-fg">
+          <dd className="m-0 type-body text-fg type-num">
             {formatCount(crop.diseaseCount, locale)}
           </dd>
         </div>
         <div className="grid min-w-0 gap-0.5">
-          <dt className="type-footnote text-fg-subtlest">{T.COL_HEALTHY}</dt>
+          <dt className="type-body-sm text-fg-subtlest">{T.COL_HEALTHY}</dt>
           <dd className="m-0 min-w-0">
             <HealthyCode
               code={crop.healthyClassCode}
@@ -362,7 +369,7 @@ function CropListItem(props: CropItemProps) {
   )
 }
 
-/** Ảnh loại cây bo 10; không có ảnh thì `CoverImage` hiện icon `Leaf`. */
+/** Ảnh loại cây bo 16; không có ảnh thì `CoverImage` hiện icon `Leaf`. */
 function CropImage({
   crop,
   className,
@@ -375,7 +382,7 @@ function CropImage({
       src={crop.imageUrl}
       alt=""
       iconSize={20}
-      className={cn("shrink-0 rounded-sm", className)}
+      className={cn("shrink-0 rounded-md", className)}
     />
   )
 }

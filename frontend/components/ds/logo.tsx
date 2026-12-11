@@ -2,53 +2,42 @@ import { PRODUCT_NAME } from "@/lib/brand"
 import { cn } from "@/lib/utils"
 
 /**
- * Hình logo tạm của Mambotanic (DS2-06): một chiếc lá có gân giữa uốn lượn hình chữ S,
- * gợi mô hình CNN–Mamba (đường sóng của mô hình không gian trạng thái) trên nền thực vật.
- * Vẽ cùng kiểu icon Lucide (nét tròn, không tô) để hợp với bộ icon của app.
+ * Dấu logo Leafy (DS 6.2 bản v4, DS4-01): hình tròn có ba đường gân lá, dựng lại thành vector từ
+ * bản tham khảo Dương chốt (`design_system/Design Mock/Leafy - Logo References`). Một màu, tô
+ * bằng `currentColor`: xanh logo trên nền sáng, trắng trên nền tối.
  */
 export function LogoGlyph({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className={className}
-    >
-      <path d="M4.5 19.5C4.5 10.5 10.5 4.5 19.5 4.5C19.5 13.5 13.5 19.5 4.5 19.5Z" />
-      <path d="M4.5 19.5C7.5 18 7.25 14.75 10 13.5C12.75 12.25 13 9.25 16 7.75" />
-      <path d="M4.5 19.5L2.75 21.25" />
+    <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden className={className}>
+      <path d="M28.65 0.17L26.79 0.40L25.93 0.61L25.11 0.72L22.40 1.44L21.57 1.72L21.15 1.95L20.58 2.07L19.07 2.70L16.36 4.06L14.16 5.40L12.82 6.38L10.73 8.07L9.37 9.36L7.80 11.03L6.36 12.83L5.73 13.74L5.56 14.15L5.79 14.57L6.57 15.43L7.40 16.56L7.87 17.07L9.27 19.00L10.66 21.03L12.61 24.19L13.08 25.20L13.26 25.40L13.93 26.65L15.61 30.20L15.73 30.63L16.57 32.53L17.82 36.11L18.02 36.05L18.23 35.81L18.39 35.20L18.58 34.78L18.72 34.15L18.97 33.53L19.07 33.14L19.27 32.71L19.43 32.07L20.31 29.99L20.42 29.57L20.94 28.60L21.37 27.49L23.13 24.15L25.48 20.40L27.11 18.11L27.61 17.53L28.40 16.45L30.75 13.74L33.44 11.05L36.08 8.74L38.19 7.07L40.53 5.40L43.65 3.42L44.61 2.90L44.58 2.70L44.27 2.42L41.57 1.42L39.48 0.92L39.07 0.75L37.82 0.57L37.19 0.39L34.69 0.08L33.02 0.01L30.11 0.03ZM49.90 5.97L49.48 6.12L47.65 7.07L45.32 8.42L43.86 9.37L41.77 10.78L41.25 11.24L40.11 12.05L37.82 14.01L36.57 15.26L36.33 15.40L35.69 16.03L33.72 18.11L32.82 19.19L31.50 20.82L31.25 21.24L30.11 22.70L28.94 24.57L28.73 24.78L27.91 26.24L27.72 26.45L26.07 29.57L25.56 30.82L25.05 31.86L24.93 32.28L24.78 32.49L23.42 36.24L23.24 37.07L22.76 38.53L22.11 41.24L21.43 45.40L21.08 48.74L21.00 50.82L21.01 52.49L21.15 52.73L22.70 50.82L23.23 50.29L23.78 49.57L25.06 48.11L27.54 45.61L29.42 43.74L32.06 41.45L34.69 39.36L38.44 36.72L41.62 34.78L42.09 34.57L43.49 33.74L46.15 32.41L47.40 31.91L48.44 31.41L52.82 29.74L54.48 29.28L55.11 29.04L55.62 28.95L56.15 28.73L56.98 28.58L58.86 28.06L59.90 27.91L60.69 27.70L61.77 27.54L62.19 27.42L63.23 27.29L63.44 27.22L63.57 27.07L63.61 26.86L63.37 25.82L63.27 24.99L62.95 23.74L62.72 23.11L62.61 22.48L62.40 22.03L61.98 20.74L61.25 18.95L59.98 16.45L58.60 14.15L57.61 12.76L56.57 11.45L54.65 9.36L52.86 7.70L51.15 6.33L50.52 5.92L50.11 5.88ZM2.82 19.11L2.41 19.78L2.07 20.61L1.42 22.49L1.07 23.74L0.73 25.09L0.57 26.24L0.39 26.86L0.07 29.36L0.01 32.70L0.11 34.92L0.39 37.07L0.69 38.74L1.10 40.40L1.73 42.49L1.95 42.90L2.04 43.32L2.61 44.59L2.72 44.99L3.30 46.03L4.07 47.65L5.09 49.36L6.39 51.24L7.75 52.90L9.48 54.75L11.06 56.24L12.82 57.65L14.05 58.53L15.52 59.42L15.73 59.33L15.84 59.15L15.90 58.11L15.88 55.61L15.65 51.24L15.30 48.11L14.96 45.82L14.70 44.78L14.60 43.95L13.59 39.78L13.41 39.36L13.29 38.74L12.77 37.28L12.33 35.82L12.12 35.40L11.60 33.95L9.98 30.20L9.38 29.15L8.91 28.11L8.74 27.90L7.61 25.84L7.40 25.59L6.96 24.78L5.94 23.22L3.93 20.40L3.23 19.52ZM63.23 32.47L60.11 33.04L56.15 34.06L54.07 34.71L52.61 35.30L52.13 35.40L50.94 35.95L50.52 36.05L47.96 37.28L47.61 37.39L43.86 39.38L42.60 40.20L42.15 40.40L40.94 41.26L39.64 42.07L37.82 43.41L36.42 44.57L36.07 44.78L35.52 45.29L34.09 46.45L32.06 48.32L29.98 50.40L28.40 52.07L26.09 54.78L25.94 55.06L24.07 57.44L22.40 59.84L21.38 61.45L21.20 61.86L21.28 62.07L21.58 62.28L23.44 62.82L24.90 63.22L26.77 63.59L29.48 63.95L31.57 64.00L34.07 63.97L37.19 63.62L38.86 63.29L41.57 62.58L42.87 62.07L43.23 61.99L45.07 61.24L48.27 59.57L49.90 58.57L51.15 57.65L52.93 56.24L54.28 54.99L56.57 52.55L57.39 51.45L57.63 51.24L59.58 48.32L60.94 45.74L61.97 43.32L62.61 41.45L63.23 39.08L63.62 37.07L63.94 34.57L63.98 32.70L63.96 32.49L63.86 32.38Z" />
     </svg>
   )
 }
 
-/** Ô logo (DS 6.2 bản v3, Figma A1, U10): ô vuông bo 10, cỡ 34 nền `bg-highlight`, hình 18 màu `text-fg-on-accent`. */
+/** Dấu logo: cỡ 30 trên sidebar và thanh trên mobile (`size={34}`), 36 trên khung xác thực (`size={40}`). */
 export function LogoMark({
   size = 34,
+  inverse = false,
   className,
 }: {
-  /** 34 trên sidebar và thanh trên mobile; 40 trên khung xác thực. */
   size?: 34 | 40
+  /** Đặt trên nền tối. */
+  inverse?: boolean
   className?: string
 }) {
   return (
-    <span
-      aria-hidden
+    <LogoGlyph
       className={cn(
-        "grid shrink-0 place-items-center rounded-sm bg-highlight text-fg-on-accent",
-        size === 34 ? "size-8.5" : "size-10",
+        "shrink-0",
+        inverse ? "text-fg-inverse" : "text-logo",
+        size === 34 ? "size-7.5" : "size-9",
         className
       )}
-    >
-      <LogoGlyph className={size === 34 ? "size-4.5" : "size-6"} />
-    </span>
+    />
   )
 }
 
-/** Logo đầy đủ: ô logo + tên sản phẩm (`type-subsection` ở cỡ 34; `type-section` ở cỡ 40). */
+/** Logo đầy đủ: dấu logo + chữ "Leafy" (Montserrat Medium, `type-brand`), cách nhau 9. */
 export function Logo({
   size = 34,
   inverse = false,
@@ -60,12 +49,12 @@ export function Logo({
   className?: string
 }) {
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-2.5", className)}>
-      <LogoMark size={size} />
+    <span className={cn("inline-flex min-w-0 items-center gap-2.25", className)}>
+      <LogoMark size={size} inverse={inverse} />
       <span
         className={cn(
           "truncate",
-          size === 34 ? "type-subsection" : "type-section",
+          size === 34 ? "type-brand" : "type-brand-lg",
           inverse ? "text-fg-inverse" : "text-fg-strong"
         )}
       >

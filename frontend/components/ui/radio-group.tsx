@@ -16,7 +16,7 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
 }
 
 /**
- * Radio (DS 7.3 bản v3): tròn 18. Tắt như checkbox; bật là viền 5px `bg-control-on`, lõi trắng.
+ * Radio (DS 7.3): tròn 18. Tắt như checkbox; bật là viền 5px `bg-control-on`, lõi trắng.
  */
 function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
   return (

@@ -49,3 +49,6 @@ yarn-error.log*
 /model/golden/
 /data/backup/
 /data/test_images/
+
+# ---- Bản thử giao diện, ảnh tham khảo của người khác (Behance), không đưa vào git ----
+design_system/Design Mock/

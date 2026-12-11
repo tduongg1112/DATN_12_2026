@@ -6,12 +6,12 @@ import { cn } from "@/lib/utils"
  * không cách), làm tròn **xuống** như `formatPercent` (lượt 0,895 với ngưỡng 0,9 hiện 89%,
  * không hiện 90%; sửa ở R2a, trước đó làm tròn thường). `role="meter"` cùng `aria-valuenow`.
  * - `lg` (card kết quả): hộp phụ trong card (nền `surface-subtle`, viền `border-line-subtlest`,
- *   bo 8, padding 16): nhãn `type-body font-medium` bên trái, số `type-h3 font-semibold` bên phải,
+ *   bo 8, padding 16): nhãn `type-body font-medium` bên trái, số `type-h3 font-medium` bên phải,
  *   thanh ở dưới.
  * - `sm` (trong danh sách): chỉ có thanh, số `type-body font-medium` bên phải thanh; `label`
  *   chỉ dành cho trình đọc màn hình.
  * - `tone="inverse"` (card kết quả nền tối v3, DS3-08, Figma U3): không có hộp; số
- *   `type-h2 font-semibold type-num` màu nhấn `accent-bold` bên trái, nhãn `text-fg-inverse-subtle`
+ *   `type-h2 font-medium type-num` màu nhấn `accent-bold` bên trái, nhãn `text-fg-inverse-subtle`
  *   trên thanh bên phải; rãnh `surface-inverse-hover`, phần đầy `accent-bold` (không sọc).
  */
 export function ConfidenceMeter({
@@ -75,7 +75,7 @@ export function ConfidenceMeter({
       <div className={cn("flex items-center gap-5", className)}>
         <span
           aria-hidden
-          className="shrink-0 type-h2 font-semibold text-accent-bold type-num"
+          className="shrink-0 type-h2 font-medium text-accent-bold type-num"
         >
           {percent}%
         </span>
@@ -98,7 +98,7 @@ export function ConfidenceMeter({
     >
       <div aria-hidden className="flex items-baseline justify-between gap-3">
         <span className="type-body font-medium text-fg">{label}</span>
-        <span className="type-h3 font-semibold text-fg tabular-nums">{percent}%</span>
+        <span className="type-h3 font-medium text-fg tabular-nums">{percent}%</span>
       </div>
       {bar}
     </div>

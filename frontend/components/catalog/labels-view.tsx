@@ -2,12 +2,11 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Pencil } from "lucide-react"
+import { Pencil, Plus } from "lucide-react"
 
 import { Alert } from "@/components/ds/alert"
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { IconButton } from "@/components/ds/icon-button"
-import { Kpi } from "@/components/ds/kpi"
 import { PageHeader } from "@/components/ds/page-header"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, ErrorState } from "@/components/ds/states"
@@ -43,12 +42,13 @@ import type { ModelLabelItem, StaleLabelItem } from "@/lib/types/catalog"
 import { cn } from "@/lib/utils"
 
 import {
-  CardBody,
   CardBodyFooter,
   CardList,
   CardListSkeleton,
   LIST_ITEM_CLASS,
   RowsSkeleton,
+  TABLE_CARD_CLASS,
+  TABLE_HEAD_CLASS,
   TOOLBAR_CLASS,
 } from "./list-parts"
 
@@ -79,7 +79,9 @@ const COL = COLUMNS.vi.byKey
 
 /** Hàng tóm tắt: 2 cột dưới 1024 (alert xuống hàng riêng), từ 1024 KPI 1 : 1 : alert 2,6 (D6). */
 const SUMMARY_GRID =
-  "grid grid-cols-2 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2.6fr)]"
+  "grid grid-cols-2 gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2.6fr)]"
+/** Khoảng cách giữa các khối của màn: 20 dưới 768, 24 từ 768 (v4). */
+const STACK_CLASS = "grid grid-cols-1 gap-5 md:gap-6"
 
 function assignedTo(
   T: CatalogText,
@@ -97,11 +99,12 @@ function editHref(item: ModelLabelItem | StaleLabelItem): string | null {
 }
 
 /**
- * S6 Nhãn mô hình (US-07; BR-15, 19; OQ-59; design_system/screens/catalog.md; v3 Figma D6,
+ * S6 Nhãn mô hình (US-07; BR-15, 19; OQ-59; design_system/screens/catalog.md; v4 Figma D6,
  * MA4): đối chiếu danh sách mã lớp của mô hình đang dùng (M1) với danh mục. Trên cùng là hàng
- * tóm tắt: 2 card KPI và alert nhắc gán (khi còn mã chưa gán); rồi card "Không còn trong mô
- * hình" (M2, khi có); rồi card bảng rộng hết (lọc "Tất cả" / "Chưa gán") từ 768, dưới 768 là
- * các thẻ mã lớp trên nền trang. Page header vẽ ở đây vì mô tả "{n} mã lớp" lấy từ M1 (bản 2.1).
+ * tóm tắt: 2 thẻ KPI và alert nhắc gán (khi còn mã chưa gán); rồi thẻ "Không còn trong mô
+ * hình" (M2, khi có); rồi thẻ bảng bo 28 (lọc "Tất cả" / "Chưa gán" trong thẻ, danh sách phẳng
+ * theo code chứ không nhóm theo loại cây như bản vẽ) từ 768, dưới 768 là các thẻ mã lớp trên
+ * nền trang. Page header vẽ ở đây vì mô tả "{n} mã lớp" lấy từ M1 (bản 2.1).
  */
 export function LabelsView() {
   const T = useText(CATALOG_TEXT)
@@ -182,30 +185,18 @@ export function LabelsView() {
   return (
     <>
       <LabelsHeader count={items.length} />
-      <div className="grid grid-cols-1 gap-4">
+      <div className={STACK_CLASS}>
         {/* Hàng tóm tắt (D6): 2 KPI + alert; dưới 1024 alert xuống hàng riêng rộng hết (MA4). */}
         <div className={SUMMARY_GRID}>
-          <Card className="min-w-0">
-            {/* Số bám đáy card: nhãn dài xuống dòng (EN, 360) mà hai số vẫn thẳng hàng. */}
-            <Kpi
-              className="flex-1 content-between"
-              label={T.MODEL_CODES}
-              value={formatCount(items.length, locale)}
-            />
-          </Card>
-          <Card className="min-w-0">
-            <Kpi
-              className="flex-1 content-between"
-              label={T.UNASSIGNED}
-              value={
-                <span
-                  className={cn(unassigned.length > 0 && "text-fg-warning")}
-                >
-                  {formatCount(unassigned.length, locale)}
-                </span>
-              }
-            />
-          </Card>
+          <LabelKpi
+            label={T.MODEL_CODES}
+            value={formatCount(items.length, locale)}
+          />
+          <LabelKpi
+            label={T.UNASSIGNED}
+            value={formatCount(unassigned.length, locale)}
+            warning={unassigned.length > 0}
+          />
           {unassigned.length > 0 && (
             <Alert
               tone="warning"
@@ -223,11 +214,11 @@ export function LabelsView() {
             </CardHeader>
             <ul className="m-0 grid list-none p-0 [&>li+li]:border-t [&>li+li]:border-line-subtlest">
               {stale.map((s) => (
-                <li key={s.classCode} className="grid gap-0.5 py-3 first:pt-0">
-                  <span className="type-code [overflow-wrap:anywhere] text-fg">
+                <li key={s.classCode} className="grid gap-1 py-3 first:pt-0">
+                  <span className="type-body-sm font-medium [overflow-wrap:anywhere] text-fg">
                     {s.classCode}
                   </span>
-                  <span className="type-body text-fg-subtle">
+                  <span className="type-body-sm text-fg-subtle">
                     {assignedTo(T, s) ?? "—"}
                   </span>
                 </li>
@@ -244,59 +235,57 @@ export function LabelsView() {
           </Card>
         )}
 
-        {/* Từ 768: card bảng (toolbar, bảng sát mép card, chân card). */}
-        <Card className="min-w-0 gap-0 p-0 max-md:hidden">
+        {/* Từ 768: thẻ bảng bo 28 (bộ lọc trong thẻ, bảng sát mép thẻ, chân thẻ; D6). */}
+        <Card className={cn(TABLE_CARD_CLASS, "max-md:hidden")}>
           <div className={TOOLBAR_CLASS}>{filterControl}</div>
-          <CardBody>
-            {empty ?? (
-              <Table framed={false}>
-                <TableCaption>{T.LABELS}</TableCaption>
-                <TableHeader>
-                  <TableColumnHeads columns={columns.list} />
-                </TableHeader>
-                <TableBody>
-                  {shown.map((item) => (
-                    <TableRow key={item.classCode}>
-                      <TableCell
-                        align={COL.classCode.align}
-                        className="min-w-44 type-code [overflow-wrap:anywhere]"
-                      >
-                        {item.classCode}
-                      </TableCell>
-                      <TableCell
-                        align={COL.assignedTo.align}
-                        className="min-w-32"
-                      >
-                        <AssignedTo item={item} />
-                      </TableCell>
-                      <TableCell
-                        align={COL.status.align}
-                        className="whitespace-nowrap"
-                      >
-                        <AssignedStatus assigned={item.assigned} />
-                      </TableCell>
-                      {/* Nút thao tác cách mép card 12: icon thẳng mép chữ 24 của bảng (D6). */}
-                      <TableCell
-                        align={COL.actions.align}
-                        className="w-px py-0 whitespace-nowrap in-data-[area=admin]:last:pe-3"
-                      >
-                        <LabelAction item={item} />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-            <CardBodyFooter>
-              <p className="m-0 type-body text-fg-subtlest">
-                {T.HEALTHY_IN_CROP_FORM}
-              </p>
-            </CardBodyFooter>
-          </CardBody>
+          {empty ?? (
+            <Table framed={false}>
+              <TableCaption>{T.LABELS}</TableCaption>
+              <TableHeader className={TABLE_HEAD_CLASS}>
+                <TableColumnHeads columns={columns.list} />
+              </TableHeader>
+              <TableBody>
+                {shown.map((item) => (
+                  <TableRow key={item.classCode}>
+                    <TableCell
+                      align={COL.classCode.align}
+                      className="min-w-44 type-body-sm font-medium [overflow-wrap:anywhere] text-fg"
+                    >
+                      {item.classCode}
+                    </TableCell>
+                    <TableCell
+                      align={COL.assignedTo.align}
+                      className="min-w-32 type-body-sm text-fg-subtle"
+                    >
+                      <AssignedTo item={item} />
+                    </TableCell>
+                    <TableCell
+                      align={COL.status.align}
+                      className="whitespace-nowrap"
+                    >
+                      <AssignedStatus assigned={item.assigned} />
+                    </TableCell>
+                    {/* Nút thao tác cách mép thẻ 12: icon thẳng mép chữ 24 của bảng (D6). */}
+                    <TableCell
+                      align={COL.actions.align}
+                      className="w-px py-0 whitespace-nowrap in-data-[area=admin]:last:pe-3"
+                    >
+                      <LabelAction item={item} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          <CardBodyFooter>
+            <p className="m-0 type-body-sm text-fg-subtlest">
+              {T.HEALTHY_IN_CROP_FORM}
+            </p>
+          </CardBodyFooter>
         </Card>
 
         {/* Dưới 768 (MA4): bộ lọc, các thẻ mã lớp và ghi chú nằm thẳng trên nền trang. */}
-        <div className="grid grid-cols-1 gap-4 md:hidden">
+        <div className="grid grid-cols-1 gap-5 md:hidden">
           <div data-on="canvas" className="flex min-w-0">
             {filterControl}
           </div>
@@ -312,13 +301,13 @@ export function LabelsView() {
                     "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2"
                   )}
                 >
-                  <span className="min-w-0 self-center type-code font-semibold [overflow-wrap:anywhere] text-fg">
+                  <span className="min-w-0 self-center type-title [overflow-wrap:anywhere] text-fg">
                     {item.classCode}
                   </span>
                   <div className="self-start">
                     <AssignedStatus assigned={item.assigned} />
                   </div>
-                  <p className="m-0 min-w-0 self-center type-body text-fg-subtle">
+                  <p className="m-0 min-w-0 self-center type-body-sm text-fg-subtle">
                     {assignedTo(T, item) ?? "—"}
                   </p>
                   <div className="self-end">
@@ -328,7 +317,7 @@ export function LabelsView() {
               ))}
             </CardList>
           )}
-          <p className="m-0 type-body text-fg-subtlest">
+          <p className="m-0 type-body-sm text-fg-subtlest">
             {T.HEALTHY_IN_CROP_FORM}
           </p>
         </div>
@@ -346,6 +335,35 @@ export function LabelsView() {
         />
       </div>
     </>
+  )
+}
+
+/**
+ * Một ô KPI của hàng tóm tắt (v4 D6, MA4): nhãn `type-label`, số `type-kpi` nét 400 (dưới 768
+ * `type-h1`). Số bám đáy thẻ: nhãn dài xuống dòng (EN, 360) mà hai số vẫn thẳng hàng. Còn mã
+ * chưa gán thì số tô Clay (`text-fg-warning`), như bản trước.
+ */
+function LabelKpi({
+  label,
+  value,
+  warning = false,
+}: {
+  label: string
+  value: string
+  warning?: boolean
+}) {
+  return (
+    <Card className="min-w-0 justify-between gap-2">
+      <p className="m-0 type-label text-fg-subtle">{label}</p>
+      <p
+        className={cn(
+          "m-0 type-kpi type-num max-md:type-h1 max-md:font-normal",
+          warning ? "text-fg-warning" : "text-fg-strong"
+        )}
+      >
+        {value}
+      </p>
+    </Card>
   )
 }
 
@@ -376,9 +394,9 @@ function AssignedStatus({ assigned }: { assigned: boolean }) {
 }
 
 /**
- * Chưa gán: nút Tertiary Gray S "Thêm bệnh với mã này" (dưới 768 cỡ L; v3 D6 nút trắng có
- * viền). Đã gán: "Chỉnh sửa" sang form của bệnh hoặc loại cây đang giữ mã; trên thẻ dưới 768
- * là nút tròn Secondary Gray (MA4).
+ * Chưa gán: nút Tertiary Gray S "Thêm bệnh với mã này" kèm icon `Plus` trong bảng (dưới 768 cao
+ * 44, không icon; v4 D6, MA4). Đã gán: "Chỉnh sửa" sang form của bệnh hoặc loại cây đang giữ
+ * mã; trên thẻ dưới 768 là nút tròn Secondary Gray (MA4).
  */
 function LabelAction({
   item,
@@ -397,6 +415,7 @@ function LabelAction({
         nativeButton={false}
         render={<Link href={diseaseNewHref(item.classCode)} />}
       >
+        {!inCard && <Plus aria-hidden />}
         {T.ADD_WITH_CODE}
       </Button>
     )
@@ -416,27 +435,23 @@ function LabelAction({
   )
 }
 
-/** Khung chờ đúng hình S6: hàng 2 KPI + card bảng 8 dòng (từ 768) hoặc các thẻ (dưới 768). */
+/** Khung chờ đúng hình S6: hàng 2 KPI + thẻ bảng 8 dòng (từ 768) hoặc các thẻ (dưới 768). */
 function LabelsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <div className={STACK_CLASS}>
       <div className={SUMMARY_GRID}>
         {[0, 1].map((i) => (
-          <Card key={i} className="min-w-0">
-            <div className="grid gap-2">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-8 w-12" />
-            </div>
+          <Card key={i} className="min-w-0 gap-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-10 w-16 md:h-12" />
           </Card>
         ))}
       </div>
-      <Card className="min-w-0 gap-0 p-0 max-md:hidden">
+      <Card className={cn(TABLE_CARD_CLASS, "max-md:hidden")}>
         <div className={TOOLBAR_CLASS}>
           <Skeleton className="h-9 w-44 rounded-full" />
         </div>
-        <CardBody>
-          <RowsSkeleton rows={8} tableFrom="md" />
-        </CardBody>
+        <RowsSkeleton rows={8} tableFrom="md" />
       </Card>
       <CardListSkeleton rows={4} />
     </div>

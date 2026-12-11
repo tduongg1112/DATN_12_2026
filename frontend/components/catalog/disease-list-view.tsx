@@ -43,15 +43,16 @@ import type { AdminDiseaseItem, PublishStatus } from "@/lib/types/catalog"
 import { cn } from "@/lib/utils"
 
 import {
-  CardBody,
   CardBodyFooter,
   CardList,
   CardListSkeleton,
+  FILTER_BAR_CLASS,
   LINK_ROW_CLASS,
   LIST_ITEM_CLASS,
   RowsSkeleton,
   STRETCHED_LINK,
-  TOOLBAR_CLASS,
+  TABLE_CARD_CLASS,
+  TABLE_HEAD_CLASS,
 } from "./list-parts"
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -87,10 +88,10 @@ const COL = COLUMNS.vi.byKey
 
 /**
  * S1 Danh mục bệnh (US-01, US-05; BR-01, 08; design_system/screens/catalog.md, khuôn Danh
- * sách; v3 Figma D3, MA2): page header + từ 1024 một card gồm toolbar (tìm theo tên, lọc loại
- * cây DS2-19, lọc trạng thái), bảng và phân trang 20 bệnh (OQ-60); dưới 1024 toolbar, các thẻ
- * bệnh và phân trang nằm thẳng trên nền trang. Nút "Ẩn" / "Hiện" theo từng dòng (C4 3c). Trang
- * tự vẽ page header vì nút "Thêm bệnh" ẩn khi danh mục rỗng.
+ * sách; v4 Figma D3, MA2): page header (nút chính "Thêm bệnh") + từ 1024 thanh lọc kính (tìm theo
+ * tên, lọc loại cây DS2-19, lọc trạng thái) rồi thẻ bảng bo 28 (bảng và phân trang 20 bệnh,
+ * OQ-60); dưới 1024 hàng lọc, các thẻ bệnh và phân trang nằm thẳng trên nền trang. Nút "Ẩn" /
+ * "Hiện" theo từng dòng (C4 3c). Trang tự vẽ page header vì nút "Thêm bệnh" ẩn khi danh mục rỗng.
  */
 export function DiseaseListView() {
   const T = useText(CATALOG_TEXT)
@@ -183,7 +184,7 @@ export function DiseaseListView() {
   ) : (
     <Skeleton className="h-9 w-56 rounded-full" />
   )
-  const statusFilter = (className?: string) => (
+  const statusFilter = (className: string) => (
     <Segmented<StatusOption>
       label={T.STATUS_FILTER}
       options={statusOptions}
@@ -196,28 +197,24 @@ export function DiseaseListView() {
     />
   )
 
-  /** Phần dưới hàng công cụ: `table` trong card (từ 1024), `cards` trên nền trang (dưới 1024). */
+  /** Phần dưới thanh lọc: `table` trong thẻ bảng (từ 1024), `cards` trên nền trang (dưới 1024). */
   let table: React.ReactNode
   let cards: React.ReactNode
   if (list.error) {
     const state = (
       <ErrorState message={list.error.message} onRetry={list.reload} />
     )
-    table = <CardBody className="p-(--space-card)">{state}</CardBody>
+    table = <div className="p-(--space-card)">{state}</div>
     // `ErrorState` tự là một card.
     cards = state
   } else if (!data) {
-    table = (
-      <CardBody>
-        <RowsSkeleton variant="meta" />
-      </CardBody>
-    )
+    table = <RowsSkeleton variant="meta" />
     cards = <CardListSkeleton until="lg" />
   } else if (data.total === 0) {
     const state = (
       <EmptyState size="sm" illustration="search-empty" message={T.NO_MATCH} />
     )
-    table = <CardBody>{state}</CardBody>
+    table = state
     cards = <Card>{state}</Card>
   } else {
     const from = (data.page - 1) * data.pageSize + 1
@@ -243,11 +240,11 @@ export function DiseaseListView() {
         />
       ) : null
     table = (
-      <CardBody>
+      <>
         <div aria-busy={list.loading}>
           <Table framed={false}>
             <TableCaption>{T.DISEASES}</TableCaption>
-            <TableHeader>
+            <TableHeader className={TABLE_HEAD_CLASS}>
               <TableColumnHeads columns={columns.list} />
             </TableHeader>
             <TableBody>
@@ -258,7 +255,7 @@ export function DiseaseListView() {
           </Table>
         </div>
         {pagination && <CardBodyFooter>{pagination}</CardBodyFooter>}
-      </CardBody>
+      </>
     )
     cards = (
       <>
@@ -283,7 +280,9 @@ export function DiseaseListView() {
         }
         actions={
           catalogEmpty ? undefined : (
+            // Dưới 768 nút chính rộng hết hàng (v4 MA2).
             <Button
+              className="max-md:w-full"
               nativeButton={false}
               render={<Link href={diseaseNewHref()} />}
             >
@@ -303,27 +302,25 @@ export function DiseaseListView() {
         </Card>
       ) : (
         <>
-          <Card className="min-w-0 gap-0 p-0 max-lg:hidden">
-            <div
-              className={cn(
-                "flex min-w-0 flex-wrap items-center gap-4",
-                TOOLBAR_CLASS
-              )}
-            >
+          {/* Từ 1024 (D3): thanh lọc kính rồi thẻ bảng, cách nhau 24. */}
+          <div className="grid grid-cols-1 gap-6 max-lg:hidden">
+            <div data-on="canvas" className={FILTER_BAR_CLASS}>
               {search}
               {cropFilter}
               {statusFilter("ml-auto")}
             </div>
-            {table}
-          </Card>
+            <Card className={TABLE_CARD_CLASS}>{table}</Card>
+          </div>
           {/* `grid-cols-1`: segmented, hàng chip không được nới rộng trang ở 360. */}
-          <div className="grid grid-cols-1 gap-4 lg:hidden">
+          <div className="grid grid-cols-1 gap-5 md:gap-6 lg:hidden">
             <div
               data-on="canvas"
               className="flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-center"
             >
               {search}
-              {statusFilter()}
+              {statusFilter(
+                "max-md:w-full max-md:[&>button]:flex-1 max-md:[&>button]:justify-center"
+              )}
               {cropFilter}
             </div>
             {cards}
@@ -393,7 +390,7 @@ function Featured({ featured }: { featured: boolean }) {
   )
 }
 
-/** Mã lớp `type-code`; chưa gán thì "Chưa gán" `text-fg-subtlest`. */
+/** Mã lớp `type-body-sm` (v4 D3: chữ thường, không còn mono); chưa gán thì "Chưa gán" mờ. */
 function ClassCode({
   code,
   className,
@@ -403,19 +400,19 @@ function ClassCode({
 }) {
   const T = useText(CATALOG_TEXT)
   return code ? (
-    <span title={code} className={cn("type-code text-fg", className)}>
+    <span title={code} className={cn("type-body-sm text-fg", className)}>
       {code}
     </span>
   ) : (
-    <span className="type-body text-fg-subtlest">{T.UNASSIGNED}</span>
+    <span className="type-body-sm text-fg-subtlest">{T.UNASSIGNED}</span>
   )
 }
 
 /**
- * Một bệnh trong bảng (từ 1024; v3 D3): cả dòng bấm được sang S2. Ô chính là tên `type-body
- * font-medium` + loại cây meta 14 (như cột "Kết quả" của `history`); mã lớp cắt một dòng ở
- * 192 (1024–1279), 240 (1280–1439) hoặc 320 (từ 1440, đủ mã thật dài 39 ký tự) để bảng vừa
- * card khi sidebar mở; mã đầy đủ ở `title`, ở S2 và S6.
+ * Một bệnh trong bảng (từ 1024; v4 D3): cả dòng bấm được sang S2. Ô chính là tên `type-body
+ * font-medium` + loại cây `type-body-sm` mờ; mã lớp cắt một dòng ở
+ * 160 (1024–1279; tiêu đề cột v4 viết hoa rộng hơn), 240 (1280–1439) hoặc 320 (từ 1440, đủ mã
+ * thật dài 39 ký tự) để bảng vừa thẻ khi sidebar mở; mã đầy đủ ở `title`, ở S2 và S6.
  * Ngày cập nhật là chữ số `type-num`.
  */
 function DiseaseRow(props: DiseaseItemProps) {
@@ -433,7 +430,7 @@ function DiseaseRow(props: DiseaseItemProps) {
           >
             {item.name}
           </Link>
-          <span className="truncate type-body text-fg-subtlest">
+          <span className="truncate type-body-sm text-fg-subtlest">
             {item.crop.name}
           </span>
         </div>
@@ -441,7 +438,7 @@ function DiseaseRow(props: DiseaseItemProps) {
       <TableCell align={COL.classCode.align} className="whitespace-nowrap">
         <ClassCode
           code={item.classCode}
-          className="block max-w-48 truncate min-[90rem]:max-w-80 xl:max-w-60"
+          className="block max-w-40 truncate xl:max-w-60 min-[90rem]:max-w-80"
         />
       </TableCell>
       <TableCell align={COL.status.align} className="whitespace-nowrap">
@@ -452,11 +449,11 @@ function DiseaseRow(props: DiseaseItemProps) {
       </TableCell>
       <TableCell
         align={COL.updated.align}
-        className="type-num whitespace-nowrap"
+        className="type-body-sm whitespace-nowrap text-fg-subtle type-num"
       >
         {formatDate(item.updatedAt)}
       </TableCell>
-      {/* Nút thao tác cách mép card 12: icon thẳng mép chữ 24 của bảng (D3). */}
+      {/* Nút thao tác cách mép thẻ 12: icon thẳng mép chữ 24 của bảng (D3). */}
       <TableCell
         align={COL.actions.align}
         className="w-px py-0 in-data-[area=admin]:last:pe-3"
@@ -468,8 +465,8 @@ function DiseaseRow(props: DiseaseItemProps) {
 }
 
 /**
- * Một bệnh trong danh sách thẻ (dưới 1024; v3 MA2): tên `type-title` (xuống dòng khi dài) và
- * loại cây meta 14 bên trái, nút thao tác bên phải; dưới là mã lớp `type-code` rộng hết thẻ
+ * Một bệnh trong danh sách thẻ (dưới 1024; v4 MA2): tên `type-title` (xuống dòng khi dài) và
+ * loại cây `type-body-sm` mờ bên trái, nút thao tác bên phải; dưới là mã lớp rộng hết thẻ
  * (ngắt được ở bất kỳ đâu); hàng cuối là tag trạng thái, tag "Nổi bật" và ngày cập nhật bên
  * phải. Mỗi thông tin một dòng, không nối bằng "·".
  */
@@ -491,7 +488,7 @@ function DiseaseListItem(props: DiseaseItemProps) {
         >
           {item.name}
         </Link>
-        <span className="type-body text-fg-subtlest">{item.crop.name}</span>
+        <span className="type-body-sm text-fg-subtlest">{item.crop.name}</span>
       </div>
       <RowActions {...props} inCard />
       <div className="col-span-2 -mt-2 min-w-0">
@@ -505,7 +502,7 @@ function DiseaseListItem(props: DiseaseItemProps) {
           <PublishStatusTag status={item.status} />
           {item.isFeatured && <Tag variant="highlight">{T.FEATURED}</Tag>}
         </div>
-        <span className="shrink-0 type-num type-body text-fg-subtlest">
+        <span className="shrink-0 type-body-sm text-fg-subtlest type-num">
           {formatDate(item.updatedAt)}
         </span>
       </div>

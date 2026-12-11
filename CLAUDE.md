@@ -17,8 +17,8 @@ code/
 ├── CLAUDE.md                 ← file này (= INSTRUCTION.md)
 ├── project_overview.md       ← Business context: mục tiêu, vai trò, UC, quy tắc chung, nguồn tài liệu
 ├── technical_overview.md     ← Technical context: kiến trúc, stack, hợp đồng AI service, quyết định kỹ thuật
-├── design_overview.md        ← Design context: ánh xạ các mục framework sang design system web v3
-├── design_system/            ← README.md (bộ nào dùng khi nào); web/DESIGN_SYSTEM_WEB.md (nguồn sự thật giao diện, v3 "Mầm"), mobile/ (bộ homai v1, hồ sơ, không áp vào frontend), screens/ (mô tả màn hình), assets/; ref/ không vào git
+├── design_overview.md        ← Design context: ánh xạ các mục framework sang design system v4 "Leafy"
+├── design_system/            ← README.md (bộ nào dùng khi nào); web/DESIGN_SYSTEM_WEB.md (nguồn sự thật giao diện, v4 "Leafy"), mobile/ (bộ homai v1, hồ sơ, không áp vào frontend), screens/ (mô tả màn hình); "Design Mock/" không vào git
 ├── .claude/
 │   ├── rules/                ← Quy tắc bắt buộc, tự nạp theo đường dẫn file đang làm (frontmatter `paths`)
 │   │   ├── backend/          be-coding-rules.md, database-rules.md
@@ -44,7 +44,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 | Đầu phiên | Chạy `/load-context [feature]` |
 | Làm một feature | Toàn bộ `docs/<feature>/`, rồi `docs/_shared/data_model.md` nếu đụng CSDL |
 | Viết code backend | `.claude/rules/backend/*` (tự nạp khi đọc file trong `backend/`) |
-| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `design_system/web/DESIGN_SYSTEM_WEB.md` (mục 0.1 trước), `design_system/screens/<feature>.md`; đợt giao diện v3 đang làm: quyết định DS3-xx, bản đồ route → khung Figma và tiến độ ở `docs/ui_v3_migration.md` (các đợt v2, v2.1 ở `docs/ui_v2_migration.md`) |
+| Viết code frontend / UI | `frontend/AGENTS.md`, `.claude/rules/frontend/*`, `design_system/web/DESIGN_SYSTEM_WEB.md` (mục 0.1 trước), `design_system/screens/<feature>.md`; giao diện v4 "Leafy" (bản chốt cuối, 11/12): quyết định DS4-xx, bản đồ route → khung Figma, chỗ lệch bản vẽ và sổ quyết định cũ (DS2-xx, DS3-xx) ở `docs/ui_v4_migration.md` |
 | Gặp chỗ chưa rõ | `docs/_shared/open_questions.md` |
 
 ## 4. Luật cứng, áp dụng mọi phiên
@@ -56,7 +56,7 @@ Nguồn gốc (SRS) nằm **ngoài repo**, ở thư mục cha `../`: Chương 4,
 5. **Tài liệu đi cùng code.** Nếu đổi API, schema hoặc luồng, cập nhật file tương ứng trong `docs/<feature>/` ngay trong cùng lượt.
 6. **"Xong" nghĩa là đã kiểm chứng.** Phải chạy build, lint, typecheck và test liên quan, sau đó báo rõ lệnh nào đã chạy và kết quả ra sao. Chưa chạy thì không được báo xong.
 7. **Bảo mật.** Không đọc, in hay commit `.env`. Khoá cấu hình mới ghi vào `.env.example`. Không hard-code secret, mật khẩu, token.
-8. **Giao diện** theo `design_system/web/DESIGN_SYSTEM_WEB.md` (design system web v3 "Mầm", từ 10/12/2026), ở mọi bề rộng; mục 0.1 và các quyết định ở mục 13 của file đó thắng các mục khác. Mô tả màn hình ở `design_system/screens/<feature>.md`. Bộ `design_system/mobile/` (homai) không áp vào `frontend/` (DS3-10). Gặp mâu thuẫn với thói quen mặc định thì design system thắng.
+8. **Giao diện** theo `design_system/web/DESIGN_SYSTEM_WEB.md` (design system v4 "Leafy", bản chốt cuối, từ 11/12/2026), ở mọi bề rộng; mục 0.1 của file đó và các quyết định DS4-xx (`docs/ui_v4_migration.md` mục 1) thắng các mục khác. Tên sản phẩm: **Leafy**. Mô tả màn hình ở `design_system/screens/<feature>.md`. Bộ `design_system/mobile/` (homai) không áp vào `frontend/` (DS3-10). Gặp mâu thuẫn với thói quen mặc định thì design system thắng.
 9. **Không tự sửa** `.claude/`, `CLAUDE.md` và 3 file overview. Muốn sửa thì đề xuất trong bước `/review-code`, Dương duyệt mới sửa.
 10. **Ngôn ngữ.** Tài liệu và chú thích nghiệp vụ viết bằng tiếng Việt có dấu. Giao diện có hai ngôn ngữ (feature `i18n`, TD-40): bản tiếng Việt là bản gốc, chép đúng specs; bản tiếng Anh là bản dịch cùng nghĩa, đặt cạnh bản tiếng Việt trong cùng file chữ. Không viết chữ hiển thị thẳng trong component. Tên biến, hàm, bảng, cột, endpoint viết bằng tiếng Anh.
 

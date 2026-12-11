@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Trash2 } from "lucide-react"
+import { Eye, EyeOff, Trash2 } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { FormError, TextareaField, TextField } from "@/components/ds/field"
@@ -28,7 +28,6 @@ import {
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
-import { useFitsViewport } from "@/hooks/use-fits-viewport"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { catalogApi } from "@/lib/api/catalog"
 import {
@@ -49,6 +48,8 @@ import type {
 } from "@/lib/types/catalog"
 import type { PathogenGroup, Severity } from "@/lib/types/domain"
 import { cn } from "@/lib/utils"
+
+import { FORM_CARD_CLASS, FORM_GRID_CLASS } from "./form-parts"
 
 import { ClassCodeField } from "./class-code-field"
 import { DiseasePreview, type PreviewSource } from "./disease-preview"
@@ -109,9 +110,11 @@ function revokeNew(images: GalleryImage[]) {
 
 /**
  * S2 Thêm bệnh · Sửa bệnh (US-02, 03, 05, 07; BR-02 → 06, 09, 10; OQ-53 → 58;
- * design_system/screens/catalog.md, DS2-11; v3 Figma D4): lưới 8 + 4 cách 16, trái ba card
- * nhóm trường, phải card "Xuất bản" dính khi cuộn. Dưới 768 nút "Lưu" dính đáy. Thiếu trường
- * bắt buộc thì chỉ đánh dấu trường và báo câu C4 6.1 một lần trên nhóm nút.
+ * design_system/screens/catalog.md, DS2-11; v4 Figma D4): từ 1024 lưới 2 : 1 cách 24, hàng 1 là
+ * "Thông tin chung" + "Xuất bản", hàng 2 là "Nội dung hiển thị" + "Ảnh minh hoạ" (thẻ cùng hàng
+ * bằng đáy, nhóm nút của "Xuất bản" bám đáy thẻ). Dưới 1024 một cột theo thứ tự DOM: chung, nội
+ * dung, ảnh, xuất bản. Dưới 768 nút "Lưu" dính đáy. Thiếu trường bắt buộc thì chỉ đánh dấu
+ * trường và báo câu C4 6.1 một lần trên nhóm nút.
  */
 export function DiseaseForm({ mode }: { mode: Mode }) {
   const T = useText(CATALOG_TEXT)
@@ -318,191 +321,181 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
       : null
 
   const cropLocked = disease?.cropLocked ?? false
-  // Card "Xuất bản" chỉ dính khi cả card vừa khung nhìn (DS 6.5 bản 2.1), để nút "Lưu" và
-  // "Xoá bệnh" ở cuối card không bị che trên màn thấp.
-  const [publishRef, publishSticky] = useFitsViewport<HTMLElement>()
 
   return (
     <form
       noValidate
       onSubmit={submit}
-      className="grid grid-cols-1 gap-4 max-md:pb-16 lg:grid-cols-12 lg:items-start"
+      className={cn(FORM_GRID_CLASS, "max-md:pb-16")}
     >
-      <div className="grid min-w-0 gap-4 lg:col-span-8">
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle level="section">{T.GROUP_GENERAL}</CardTitle>
-          </CardHeader>
-          <FieldGroup>
-            <ChipField
-              id="disease-cropId"
-              label={T.CROP}
-              required
-              invalid={invalid("cropId")}
-              error={fieldMessage("cropId")}
-              help={cropLocked ? T.CROP_LOCKED : undefined}
-            >
-              {crops.data ? (
-                <FilterChipGroup<number | null>
-                  label={T.CROP}
-                  options={crops.data
-                    .filter((c) => !cropLocked || c.id === values.cropId)
-                    .map((c) => ({
-                      value: c.id,
-                      label:
-                        c.status === "HIDDEN"
-                          ? `${c.name} ${T.CROP_HIDDEN_SUFFIX}`
-                          : c.name,
-                    }))}
-                  value={values.cropId}
-                  onChange={(id) => set("cropId", id)}
-                  invalid={invalid("cropId")}
-                  disabled={cropLocked}
-                  size="choice"
-                  className={WRAP_CHIPS}
-                />
-              ) : (
-                <div className="flex gap-2" aria-hidden>
-                  {[0, 1, 2].map((i) => (
-                    <Skeleton key={i} className="h-10 w-24 rounded-full" />
-                  ))}
-                </div>
-              )}
-            </ChipField>
-            <TextField
-              id="disease-name"
-              label={T.NAME}
-              required
-              value={values.name}
-              maxLength={LIMITS.diseaseName}
-              autoComplete="off"
-              error={fieldMessage("name")}
-              aria-invalid={invalid("name")}
-              onChange={(e) => set("name", e.target.value)}
-            />
-            <TextField
-              id="disease-pathogen"
-              label={T.PATHOGEN}
-              value={values.pathogen}
-              maxLength={LIMITS.pathogen}
-              autoComplete="off"
-              placeholder={T.PATHOGEN_HINT}
-              error={errors.pathogen}
-              onChange={(e) => set("pathogen", e.target.value)}
-            />
-            <ChipField
-              id="disease-pathogenGroup"
-              label={T.PATHOGEN_GROUP}
-              required
-              invalid={invalid("pathogenGroup")}
-              error={fieldMessage("pathogenGroup")}
-            >
-              <FilterChipGroup<PathogenGroup | null>
-                label={T.PATHOGEN_GROUP}
-                options={PATHOGEN_GROUPS.map((g) => ({
-                  value: g,
-                  label: pathogenGroupLabel[g],
-                }))}
-                value={values.pathogenGroup}
-                onChange={(g) => set("pathogenGroup", g)}
-                invalid={invalid("pathogenGroup")}
+      <Card className={cn(FORM_CARD_CLASS, "lg:col-start-1 lg:row-start-1")}>
+        <CardHeader>
+          <CardTitle level="section">{T.GROUP_GENERAL}</CardTitle>
+        </CardHeader>
+        <FieldGroup>
+          <ChipField
+            id="disease-cropId"
+            label={T.CROP}
+            required
+            invalid={invalid("cropId")}
+            error={fieldMessage("cropId")}
+            help={cropLocked ? T.CROP_LOCKED : undefined}
+          >
+            {crops.data ? (
+              <FilterChipGroup<number | null>
+                label={T.CROP}
+                options={crops.data
+                  .filter((c) => !cropLocked || c.id === values.cropId)
+                  .map((c) => ({
+                    value: c.id,
+                    label:
+                      c.status === "HIDDEN"
+                        ? `${c.name} ${T.CROP_HIDDEN_SUFFIX}`
+                        : c.name,
+                  }))}
+                value={values.cropId}
+                onChange={(id) => set("cropId", id)}
+                invalid={invalid("cropId")}
+                disabled={cropLocked}
                 size="choice"
                 className={WRAP_CHIPS}
               />
-            </ChipField>
-            <ChipField
-              id="disease-severity"
-              label={T.SEVERITY}
-              required
-              invalid={invalid("severity")}
-              error={fieldMessage("severity")}
-            >
-              <FilterChipGroup<Severity | null>
-                label={T.SEVERITY}
-                options={SEVERITIES.map((s) => ({
-                  value: s,
-                  label: severityChoice[s],
-                }))}
-                value={values.severity}
-                onChange={(s) => set("severity", s)}
-                invalid={invalid("severity")}
-                size="choice"
-                className={WRAP_CHIPS}
-              />
-            </ChipField>
-            <ClassCodeField
-              id="disease-classCode"
-              label={T.CLASS_CODE}
-              value={values.classCode}
-              current={disease?.classCode ?? null}
-              error={errors.classCode}
-              disabled={busy}
-              onChange={(code) => set("classCode", code)}
-            />
-          </FieldGroup>
-        </Card>
-
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardHeading>
-              <CardTitle level="section">{T.GROUP_CONTENT}</CardTitle>
-              <CardDescription>{T.CONTENT_HINT}</CardDescription>
-            </CardHeading>
-          </CardHeader>
-          <FieldGroup>
-            <TextareaField
-              id="disease-summary"
-              label={T.SUMMARY}
-              value={values.summary}
-              maxLength={LIMITS.summary}
-              rows={3}
-              error={fieldMessage("summary")}
-              aria-invalid={invalid("summary")}
-              onChange={(e) => set("summary", e.target.value)}
-            />
-            {CONTENT_FIELDS.map(([key, labelKey]) => (
-              <TextareaField
-                key={key}
-                id={`disease-${key}`}
-                label={T[labelKey]}
-                value={values[key]}
-                maxLength={LIMITS.content}
-                rows={5}
-                error={fieldMessage(key)}
-                aria-invalid={invalid(key)}
-                onChange={(e) => set(key, e.target.value)}
-              />
-            ))}
-          </FieldGroup>
-        </Card>
-
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle
-              level="section"
-              id="disease-images"
-              className="scroll-mt-6"
-            >
-              {T.GROUP_IMAGES}
-            </CardTitle>
-          </CardHeader>
-          <ImageGallery
-            images={values.images}
-            onChange={(images) => set("images", images)}
-            error={errors.images}
-            disabled={busy}
+            ) : (
+              <div className="flex gap-2" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-10 w-24 rounded-full" />
+                ))}
+              </div>
+            )}
+          </ChipField>
+          <TextField
+            id="disease-name"
+            label={T.NAME}
+            required
+            value={values.name}
+            maxLength={LIMITS.diseaseName}
+            autoComplete="off"
+            error={fieldMessage("name")}
+            aria-invalid={invalid("name")}
+            onChange={(e) => set("name", e.target.value)}
           />
-        </Card>
-      </div>
+          <TextField
+            id="disease-pathogen"
+            label={T.PATHOGEN}
+            value={values.pathogen}
+            maxLength={LIMITS.pathogen}
+            autoComplete="off"
+            placeholder={T.PATHOGEN_HINT}
+            error={errors.pathogen}
+            onChange={(e) => set("pathogen", e.target.value)}
+          />
+          <ChipField
+            id="disease-pathogenGroup"
+            label={T.PATHOGEN_GROUP}
+            required
+            invalid={invalid("pathogenGroup")}
+            error={fieldMessage("pathogenGroup")}
+          >
+            <FilterChipGroup<PathogenGroup | null>
+              label={T.PATHOGEN_GROUP}
+              options={PATHOGEN_GROUPS.map((g) => ({
+                value: g,
+                label: pathogenGroupLabel[g],
+              }))}
+              value={values.pathogenGroup}
+              onChange={(g) => set("pathogenGroup", g)}
+              invalid={invalid("pathogenGroup")}
+              size="choice"
+              className={WRAP_CHIPS}
+            />
+          </ChipField>
+          <ChipField
+            id="disease-severity"
+            label={T.SEVERITY}
+            required
+            invalid={invalid("severity")}
+            error={fieldMessage("severity")}
+          >
+            <FilterChipGroup<Severity | null>
+              label={T.SEVERITY}
+              options={SEVERITIES.map((s) => ({
+                value: s,
+                label: severityChoice[s],
+              }))}
+              value={values.severity}
+              onChange={(s) => set("severity", s)}
+              invalid={invalid("severity")}
+              size="choice"
+              className={WRAP_CHIPS}
+            />
+          </ChipField>
+          <ClassCodeField
+            id="disease-classCode"
+            label={T.CLASS_CODE}
+            value={values.classCode}
+            current={disease?.classCode ?? null}
+            error={errors.classCode}
+            disabled={busy}
+            onChange={(code) => set("classCode", code)}
+          />
+        </FieldGroup>
+      </Card>
 
-      <aside
-        ref={publishRef}
-        className={cn(
-          "min-w-0 lg:col-span-4",
-          publishSticky && "lg:sticky lg:top-6"
-        )}
-      >
-        <Card>
+      <Card className={cn(FORM_CARD_CLASS, "lg:col-start-1 lg:row-start-2")}>
+        <CardHeader>
+          <CardHeading>
+            <CardTitle level="section">{T.GROUP_CONTENT}</CardTitle>
+            <CardDescription>{T.CONTENT_HINT}</CardDescription>
+          </CardHeading>
+        </CardHeader>
+        <FieldGroup>
+          <TextareaField
+            id="disease-summary"
+            label={T.SUMMARY}
+            value={values.summary}
+            maxLength={LIMITS.summary}
+            rows={3}
+            error={fieldMessage("summary")}
+            aria-invalid={invalid("summary")}
+            onChange={(e) => set("summary", e.target.value)}
+          />
+          {CONTENT_FIELDS.map(([key, labelKey]) => (
+            <TextareaField
+              key={key}
+              id={`disease-${key}`}
+              label={T[labelKey]}
+              value={values[key]}
+              maxLength={LIMITS.content}
+              rows={5}
+              error={fieldMessage(key)}
+              aria-invalid={invalid(key)}
+              onChange={(e) => set(key, e.target.value)}
+            />
+          ))}
+        </FieldGroup>
+      </Card>
+
+      <Card className={cn(FORM_CARD_CLASS, "lg:col-start-2 lg:row-start-2")}>
+        <CardHeader>
+          <CardTitle
+            level="section"
+            id="disease-images"
+            className="scroll-mt-6"
+          >
+            {T.GROUP_IMAGES}
+          </CardTitle>
+        </CardHeader>
+        <ImageGallery
+          images={values.images}
+          onChange={(images) => set("images", images)}
+          error={errors.images}
+          disabled={busy}
+        />
+      </Card>
+
+      {/* Thẻ phụ "Xuất bản" (D4): từ 1024 cột phải hàng 1, cao bằng "Thông tin chung". */}
+      <aside className="flex min-w-0 lg:col-start-2 lg:row-start-1">
+        <Card className={cn(FORM_CARD_CLASS, "flex-1")}>
           <CardHeader>
             <CardTitle level="section">{T.GROUP_PUBLISH}</CardTitle>
           </CardHeader>
@@ -534,6 +527,11 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                     disabled={saving || deleting}
                     onClick={() => void toggleStatus()}
                   >
+                    {disease.status === "PUBLISHED" ? (
+                      <EyeOff aria-hidden />
+                    ) : (
+                      <Eye aria-hidden />
+                    )}
                     {disease.status === "PUBLISHED" ? T.HIDE : T.SHOW}
                   </Button>
                 </div>
@@ -560,7 +558,8 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
               onChange={(e) => set("recheckDays", e.target.value)}
             />
           </FieldGroup>
-          <div className="mt-2 grid gap-3">
+          {/* Nhóm nút bám đáy thẻ khi thẻ cao hơn nội dung (từ 1024, D4). */}
+          <div className="mt-auto grid gap-3 pt-2">
             <FormError message={formError} />
             <Button
               type="button"
@@ -569,6 +568,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
               disabled={busy}
               onClick={openPreview}
             >
+              <Eye aria-hidden />
               {T.PREVIEW}
             </Button>
             <div className="flex gap-2">
@@ -687,37 +687,47 @@ function ChipField({
   )
 }
 
-/** Khung chờ đúng hình S2: 3 card trái + card "Xuất bản" (từ 1024). */
+/**
+ * Khung chờ đúng hình S2 (v4 D4): "Thông tin chung", "Nội dung hiển thị", "Ảnh minh hoạ" và thẻ
+ * "Xuất bản" (chỉ từ 1024), xếp như form thật.
+ */
 export function DiseaseFormSkeleton() {
   const ui = useText(UI_TEXT)
+  const cards = [
+    { fields: 4, tall: false, place: "lg:col-start-1 lg:row-start-1" },
+    { fields: 3, tall: true, place: "lg:col-start-1 lg:row-start-2" },
+    { fields: 1, tall: true, place: "lg:col-start-2 lg:row-start-2" },
+  ]
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start"
-    >
+    <div role="status" aria-live="polite" className={FORM_GRID_CLASS}>
       <span className="sr-only">{ui.LOADING}</span>
-      <div className="grid min-w-0 gap-4 lg:col-span-8" aria-hidden>
-        {[4, 3, 1].map((fields, i) => (
-          <Card key={i} className="gap-5">
-            <Skeleton className="h-5 w-40" />
-            {Array.from({ length: fields }, (_, j) => (
-              <div key={j} className="grid gap-2">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton
-                  className={i === 1 ? "h-20 w-full" : "h-10 w-full md:h-8"}
-                />
-              </div>
-            ))}
-          </Card>
-        ))}
-      </div>
-      <Card className="hidden gap-5 lg:col-span-4 lg:flex" aria-hidden>
+      {cards.map(({ fields, tall, place }, i) => (
+        <Card
+          key={i}
+          className={cn(FORM_CARD_CLASS, "gap-5", place)}
+          aria-hidden
+        >
+          <Skeleton className="h-5 w-40" />
+          {Array.from({ length: fields }, (_, j) => (
+            <div key={j} className="grid gap-2">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className={tall ? "h-20 w-full" : "h-12 w-full"} />
+            </div>
+          ))}
+        </Card>
+      ))}
+      <Card
+        className={cn(
+          FORM_CARD_CLASS,
+          "hidden gap-5 lg:col-start-2 lg:row-start-1 lg:flex"
+        )}
+        aria-hidden
+      >
         <Skeleton className="h-5 w-24" />
         <Skeleton className="h-8 w-44" />
         <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="mt-auto h-12 w-full rounded-full" />
+        <Skeleton className="h-12 w-full rounded-full" />
       </Card>
     </div>
   )

@@ -32,24 +32,26 @@ interface ShellProps {
   backBehavior?: "link" | "history"
   /** Nhóm hành động bên phải page header (tối đa 1 Primary, DS 6.5). */
   actions?: React.ReactNode
+  /** Xem `PageHeader`: dưới 768 giữ hành động cùng hàng tiêu đề. */
+  actionsInline?: boolean
   /**
-   * Breadcrumb của trang. **Bản v3 không vẽ breadcrumb** (DS3-06: thanh trên đã bỏ, màn chi
+   * Breadcrumb của trang. **Không vẽ breadcrumb** (DS3-06: thanh trên đã bỏ, màn chi
    * tiết dùng nút quay lại); prop và `usePageBreadcrumb` vẫn nhận dữ liệu để bật lại được mà
    * không phải sửa từng trang.
    */
   breadcrumb?: BreadcrumbItem[]
-  /** Không còn tác dụng ở v3 (nền sage của bộ homai đã bỏ, DS3-10); gỡ ở V2 trang chủ. */
+  /** Không còn tác dụng (nền sage của bộ homai đã bỏ, DS3-10); gỡ ở V2 trang chủ. */
   tone?: "default" | "hero"
   children: React.ReactNode
 }
 
 /**
- * Khung app của v3 (DS 6.4, 6.5; DS3-05, DS3-10): từ 768 là sidebar trắng nổi bên trái, **không
- * có thanh trên**; nút đổi ngôn ngữ và chuông nằm cùng hàng tiêu đề trang (`ShellUtilities`, đưa
+ * Khung app của v4 (DS 6.4, 6.5; DS4-08, DS4-10; cấu trúc giữ từ DS3-05): nền trang Oat có quầng
+ * sáng (`app-canvas`); từ 768 là sidebar kính mờ nổi bên trái, **không có thanh trên**; nút đổi ngôn ngữ và chuông nằm cùng hàng tiêu đề trang (`ShellUtilities`, đưa
  * xuống mọi `PageHeader` qua `PageHeaderSlotContext`; trang không có page header thì khung vẽ một
  * hàng chỉ có tiện ích), menu tài khoản ở đáy sidebar. Dưới 768 là thanh trên sáng + dock đáy (khu người dùng) hoặc drawer
- * (khu quản trị). Vùng nội dung: padding ngang 16 / 24, trên 16 / 24, dưới 48 (mobile khu người
- * dùng chừa 88 cho dock). Khu người dùng giới hạn 1216 và căn giữa; khu quản trị dùng hết bề
+ * (khu quản trị). Vùng nội dung: dưới 768 lề 20; từ 768 trái 24, phải 40, trên 32, dưới 40
+ * (mobile khu người dùng chừa 112 cho dock). Khu người dùng giới hạn 1216 và căn giữa; khu quản trị dùng hết bề
  * rộng để bảng có chỗ (DS 6.3) và gắn `data-area="admin"` để nhận token mật độ cao (DS3-09).
  */
 function AppFrame({
@@ -86,15 +88,15 @@ function AppFrame({
   return (
     <PageBreadcrumbProvider items={breadcrumb}>
       <PageHeaderSlotContext.Provider value={slot}>
-        <div data-area={area} className="flex min-h-dvh bg-canvas">
+        <div data-area={area} className="app-canvas flex min-h-dvh">
           <AppSidebar area={area} collapsed={collapsed} onToggle={toggle} />
           <div className="flex min-w-0 flex-1 flex-col">
             <MobileBar area={area} unreadCount={unreadCount} />
             <main
               className={cn(
-                "w-full min-w-0 flex-1 px-4 pt-2 md:px-6 md:pt-6 md:pb-12",
+                "w-full min-w-0 flex-1 px-5 pt-2.5 md:pt-8 md:pr-10 md:pb-10 md:pl-6",
                 area === "user"
-                  ? "pb-[calc(88px+env(safe-area-inset-bottom,0px))]"
+                  ? "pb-[calc(112px+env(safe-area-inset-bottom,0px))]"
                   : "pb-12"
               )}
             >
@@ -107,7 +109,7 @@ function AppFrame({
                 {headerCount === 0 && (
                   <div
                     data-on="canvas"
-                    className="mb-6 hidden min-h-10 items-center justify-end gap-2 md:flex"
+                    className="mb-6 hidden min-h-11 items-center justify-end gap-2.5 md:flex"
                   >
                     {slot.utilities}
                   </div>
@@ -149,6 +151,7 @@ export function UserPageShell({
   backHref,
   backBehavior,
   actions,
+  actionsInline,
   breadcrumb,
   children,
 }: ShellProps) {
@@ -161,6 +164,7 @@ export function UserPageShell({
         backHref={backHref}
         backBehavior={backBehavior}
         actions={actions}
+        actionsInline={actionsInline}
       />
       {children}
     </AppFrame>
@@ -174,6 +178,7 @@ export function AdminPageShell({
   backHref,
   backBehavior,
   actions,
+  actionsInline,
   breadcrumb,
   children,
 }: ShellProps) {
@@ -185,6 +190,7 @@ export function AdminPageShell({
         backHref={backHref}
         backBehavior={backBehavior}
         actions={actions}
+        actionsInline={actionsInline}
       />
       {children}
     </AppFrame>
@@ -192,14 +198,14 @@ export function AdminPageShell({
 }
 
 /**
- * Nền của khuôn "Xác thực" (DS 6.6, mục 8; bản v3): nền `canvas`, lề 16 (< 768) hoặc 24 (≥ 768)
+ * Nền của khuôn "Xác thực" (DS 6.6, mục 8;): nền `canvas`, lề 16 (< 768) hoặc 24 (≥ 768)
  * cộng safe-area. Hàng trên (nút đổi ngôn ngữ, DS 7.20, design_system/screens/i18n.md T3), card
  * form và ô ảnh do `AuthScreen` (`components/auth/auth-card.tsx`) vẽ, vì nút quay lại và dải ảnh
  * khác nhau giữa đăng nhập và đăng ký (Figma A1, A2, M9, M10).
  */
 export function FormShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col bg-canvas px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:px-6 md:pt-[calc(24px+env(safe-area-inset-top,0px))]">
+    <main className="app-canvas flex min-h-dvh flex-col px-5 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:px-6 md:pt-[calc(24px+env(safe-area-inset-top,0px))]">
       {children}
     </main>
   )

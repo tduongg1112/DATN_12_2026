@@ -18,8 +18,8 @@ const GRID_LINES = 4
 /**
  * Biểu đồ đường (DS 7.19, TD-34; design_system/screens/dashboard.md): SVG tự vẽ, lưới ngang
  * nét đứt, nhãn trục ngang ở điểm đầu, giữa, cuối; trục dọc ghi 0 và giá trị lớn nhất (nhãn trục
- * Geist Mono). Đường dày 2 màu `chart-1`, vùng dưới đường tô `surface-sunken` và chỉ chấm điểm
- * đang chọn (v3, Figma D1, MA1; bản 2.1 chấm mọi điểm khi từ 31 điểm trở xuống). Rê chuột hoặc
+ * `type-num`). Đường dày 2 màu `chart-1`, vùng dưới đường tô `chart-2` (Sprout) nhạt dần và chỉ chấm điểm
+ * đang chọn (Figma D1, MA1; bản 2.1 chấm mọi điểm khi từ 31 điểm trở xuống). Rê chuột hoặc
  * chạm chọn điểm gần nhất; bàn phím: vùng biểu đồ nhận focus, mũi tên trái phải đổi điểm. Điểm
  * đang chọn hiện tooltip sáng (DS 7.5). Vùng SVG `aria-hidden`; số liệu đọc qua bảng `sr-only`.
  */
@@ -50,6 +50,7 @@ export function LineChart({
   className?: string
 }) {
   const [ref, { width, height }] = useElementSize<HTMLDivElement>()
+  const gradientId = React.useId()
   const [active, setActive] = React.useState<number | null>(null)
   const [focused, setFocused] = React.useState(false)
 
@@ -150,7 +151,7 @@ export function LineChart({
               y={y(max)}
               dy="0.35em"
               textAnchor="end"
-              className="fill-fg-subtlest type-num type-footnote"
+              className="fill-fg-subtlest type-footnote type-num"
             >
               {formatAxis(max)}
             </text>
@@ -159,7 +160,7 @@ export function LineChart({
               y={y(0)}
               dy="0.35em"
               textAnchor="end"
-              className="fill-fg-subtlest type-num type-footnote"
+              className="fill-fg-subtlest type-footnote type-num"
             >
               {formatAxis(0)}
             </text>
@@ -175,7 +176,7 @@ export function LineChart({
                       ? "end"
                       : "middle"
                 }
-                className="fill-fg-subtlest type-num type-footnote"
+                className="fill-fg-subtlest type-footnote type-num"
               >
                 {formatShortKey(points[i].key)}
               </text>
@@ -189,7 +190,25 @@ export function LineChart({
                 className="stroke-line-subtle"
               />
             )}
-            {n > 1 && <path d={area} className="fill-surface-sunken" />}
+            {n > 1 && (
+              <>
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="0%"
+                      stopOpacity={0.5}
+                      className="[stop-color:var(--chart-2)]"
+                    />
+                    <stop
+                      offset="100%"
+                      stopOpacity={0}
+                      className="[stop-color:var(--chart-2)]"
+                    />
+                  </linearGradient>
+                </defs>
+                <path d={area} fill={`url(#${gradientId})`} />
+              </>
+            )}
             {n > 1 && (
               <path
                 d={path}

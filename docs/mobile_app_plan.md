@@ -241,7 +241,7 @@ Thử thẳng trên `https://mambatonic.site`. Đã có HTTPS và một tên mi�
 
 | # | Thử | Đạt khi |
 |---|---|---|
-| 1 | Cài app: iPhone Safari → Chia sẻ → "Thêm vào MH chính" (Android nếu có: Chrome ⋮ → "Cài đặt ứng dụng"). Mở từ icon | Icon logo nền olive, tên Mambotanic, không có thanh địa chỉ |
+| 1 | Cài app: iPhone Safari → Chia sẻ → "Thêm vào MH chính" (Android nếu có: Chrome ⋮ → "Cài đặt ứng dụng"). Mở từ icon | Icon logo Leafy nền kem (Oat), tên Leafy (từ 11/12; trước là nền olive, tên Mambotanic), không có thanh địa chỉ |
 | 2 | Đăng nhập email trong Safari và trong app đã cài; đăng nhập Google trong Safari, rồi trong app đã cài (T10) | Email: vào trang chủ, đóng mở lại app vẫn còn phiên. Google: chạy trong Safari; trong app đã cài nếu hỏng thì ghi "hỏng như dự đoán" (Q8), không tính là lỗi mới |
 | 3 | Chọn loại cây → chụp lá bằng camera → cắt, xoay → gửi (T5). Lần khác từ chối quyền camera | Mở camera sau, có kết quả trong khoảng 15 giây (BR-10); bị từ chối thì có hướng dẫn cấp quyền và gợi ý "Tải ảnh lên" |
 | 4 | "Tải ảnh lên" từ thư viện Ảnh, chọn ảnh chụp bằng iPhone (HEIC) (T6) | Nhận ảnh và có kết quả, hoặc báo đúng câu "Chỉ hỗ trợ ảnh JPG, PNG, dung lượng tối đa 10 MB" |

@@ -27,10 +27,12 @@ let keySeed = 0
 const nextKey = () => `new-${++keySeed}`
 
 /**
- * "Ảnh minh hoạ" của form bệnh (design_system/screens/catalog.md S2; ERD-doc 4.4): lưới ô 4:3
- * (3 cột từ 768, 2 cột dưới 768), ảnh đầu là ảnh bìa (tag trung tính, DS 7.8), chú thích, đổi
- * thứ tự bằng nút (dùng được bằng bàn phím), bỏ ảnh. Ô cuối là vùng tải DS 7.17 bản gọn. Ảnh
- * được nén trước khi gửi (TD-17). Tối đa 10 ảnh (OQ-60).
+ * "Ảnh minh hoạ" của form bệnh (design_system/screens/catalog.md S2; ERD-doc 4.4; v4 Figma D4):
+ * lưới ô 4:3 (2 cột dưới 768, 3 cột 768 – 1023, 1 cột từ 1024 vì thẻ nằm ở cột phải hẹp của
+ * form), ảnh đầu là ảnh bìa (tag trung tính, DS 7.8), chú thích, đổi thứ tự bằng nút (dùng được
+ * bằng bàn phím), bỏ ảnh. Từ 1024 nút đổi thứ tự kẹp hai bên ô chú thích [←][ô][→] như D4; dưới
+ * 1024 hai nút nằm dưới ô. Ô cuối là vùng tải DS 7.17 bản gọn. Ảnh được nén trước khi gửi
+ * (TD-17). Tối đa 10 ảnh (OQ-60).
  */
 export function ImageGallery({
   images,
@@ -97,14 +99,17 @@ export function ImageGallery({
 
   return (
     <div className="grid gap-3">
-      <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3">
+      <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-1 lg:gap-5">
         {images.map((image, i) => (
-          <li key={image.key} className="grid min-w-0 content-start gap-2">
+          <li
+            key={image.key}
+            className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] content-start gap-2"
+          >
             <CoverImage
               src={image.url}
               alt={image.caption || T.IMAGE_N(i + 1)}
               iconSize={24}
-              className="aspect-4/3 rounded-md"
+              className="col-span-3 aspect-4/3 rounded-md"
             >
               {i === 0 && (
                 <Tag className="absolute top-3 left-3">{T.COVER}</Tag>
@@ -128,12 +133,18 @@ export function ImageGallery({
               value={image.caption}
               disabled={disabled}
               onChange={(e) => setCaption(i, e.target.value)}
-              className={cn(FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS.md)}
+              className={cn(
+                FIELD_CONTROL_CLASS,
+                FIELD_SIZE_CLASS.md,
+                "col-span-3 lg:col-span-1 lg:col-start-2 lg:row-start-2"
+              )}
             />
-            <div className="flex justify-between gap-2">
+            {/* Từ 1024 `contents`: hai nút thành ô lưới hai bên ô chú thích. */}
+            <div className="col-span-3 flex justify-between gap-2 lg:contents">
               <IconButton
                 label={T.MOVE_EARLIER(i + 1)}
                 variant="tertiary-gray"
+                className="lg:col-start-1 lg:row-start-2"
                 disabled={disabled || i === 0}
                 onClick={() => move(i, -1)}
               >
@@ -142,6 +153,7 @@ export function ImageGallery({
               <IconButton
                 label={T.MOVE_LATER(i + 1)}
                 variant="tertiary-gray"
+                className="lg:col-start-3 lg:row-start-2"
                 disabled={disabled || i === images.length - 1}
                 onClick={() => move(i, 1)}
               >
@@ -153,7 +165,7 @@ export function ImageGallery({
         {!full && (
           <li className="min-w-0">
             {/*
-             * Vùng tải DS 7.17 bản gọn (v3 D4): cả ô bấm được, nút là phần tử nhận focus. Ô bo 16
+             * Vùng tải DS 7.17 bản gọn (D4): cả ô bấm được, nút là phần tử nhận focus. Ô bo 16
              * như ảnh; `data-on="canvas"` cho nút Secondary Gray nền trắng trên nền chìm của ô.
              * Nút giữ cỡ S ở mọi bề rộng, không nâng lên L dưới 768: cả ô đã là vùng chạm, và ô
              * rộng khoảng 131 – 146 ở 360 – 390 không chứa nổi nút L; lề ngang dưới 768 còn 6 để

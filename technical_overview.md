@@ -181,7 +181,7 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 | F6 | `lib/device/`: `CameraService` + bản web (`getUserMedia`), nén ảnh (cạnh dài 1600px, JPEG 0.85, đề xuất), kiểm tra JPG/PNG ≤ 10 MB | design/06 |
 | F7 | Trang `/dev/*` (`app/dev/**/page.dev.tsx`) chỉ có khi `next dev` nhờ `pageExtensions` theo phase trong `next.config.ts`; bản build production không chứa chúng. Dùng để xem thành phần và khung trang không cần đăng nhập | |
 | F8 | ~~Next.js 16.4.3 báo có lỗ hổng bảo mật đã công bố~~ Đã nâng lên 16.4.6 (commit `ff029cb`) | |
-| F9 | 26/11 → 28/11: chuyển giao diện sang design system web v2, đã xong (U3 28/11: xoá `styles/legacy.css`, `styles/components.css` và wrapper tạm, tắt bảng màu mặc định của Tailwind). F1, F2 là hiện trạng của bản homai cũ. Hồ sơ và kết quả kiểm tra ở `docs/ui_v2_migration.md` | DS2-01 → DS2-19 |
+| F9 | 26/11 → 28/11: chuyển giao diện sang design system web v2, đã xong (U3 28/11: xoá `styles/legacy.css`, `styles/components.css` và wrapper tạm, tắt bảng màu mặc định của Tailwind). F1, F2 là hiện trạng của bản homai cũ. Giao diện hiện tại là v4 "Leafy" (11/12); quyết định và sổ mã cũ ở `docs/ui_v4_migration.md` | DS2-01 → DS2-19; DS4-01 → DS4-12 |
 
 **Tài liệu:**
 

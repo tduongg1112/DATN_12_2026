@@ -35,14 +35,14 @@ function GoogleLogo() {
 
 /**
  * "Tiếp tục với Google" (BR-02): điều hướng toàn trang tới backend (A5), backend chuyển
- * sang Google rồi quay về /login (TD-22). Tertiary Gray L rộng hết (DS 8, 7.1).
+ * sang Google rồi quay về /login (TD-22). Nút viền (cấp 3, DS4-04) rộng hết, cao 52 dưới 768 và
+ * 48 từ 768.
  */
 export function GoogleButton({ next }: { next: string | null }) {
   const T = useText(AUTH_TEXT)
   return (
     <Button
       variant="tertiary-gray"
-      size="lg"
       className="w-full"
       nativeButton={false}
       render={<a href={accountsApi.googleLoginUrl(next)} />}

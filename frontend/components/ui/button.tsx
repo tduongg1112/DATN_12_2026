@@ -6,45 +6,44 @@ import { cn } from "cn"
 import { Spinner } from "@/components/ds/spinner"
 
 /**
- * Nút theo DS 7.1 bản v3 (DS3-03) và 4.3: **viên thuốc** ở mọi cỡ, S/M/L = 32/40/48, không bóng.
- * - `md` (mặc định) là L (48) dưới 768 và M (40) từ 768 trở lên.
+ * Nút theo DS 7.1 bản v4 (DS4-04) và 4.3: **viên thuốc** ở mọi cỡ, S/M/L = 32/48/48.
+ * Bốn cấp, mỗi màn tối đa một nút cấp 1:
+ * - Cấp 1 `primary`: nền Sprout, chữ Moss, có bóng nhẹ. Trên nền tối dùng `accent` (cùng hình).
+ * - Cấp 2 `secondary-brand`: nền Moss, chữ trắng.
+ * - Cấp 3 `secondary-gray`, `tertiary-gray`, `tertiary-brand`: viền mảnh, nền trắng mờ. Trên nền
+ *   tối dùng `inverse` (viền trắng).
+ * - Cấp 4 `text`, `link`: chỉ chữ (`link` màu Leaf).
+ * - Xoá: `primary-negative` nền Clay (nút xác nhận trong hộp thoại xoá), `secondary-negative`,
+ *   `tertiary-negative`.
+ * - `md` (mặc định) cao 52 dưới 768 và 48 từ 768; trong hàng tiêu đề trang (`PageHeader`) là 40.
  * - Dưới 768: vùng chạm tối thiểu 44 × 44 mở rộng bằng `::after`, không phóng to hình; nhấn thu
  *   về `scale(.98)`. Cỡ `sm` (32) hiện ở hàng hành động chính trên mobile thì thêm
  *   `BUTTON_TOUCH_CLASS` để lên L.
  * - Focus bàn phím dùng cùng vòng focus của trạng thái nhấn.
- * Kiểu: `primary`, `secondary-brand`, `secondary-gray`, `tertiary-brand`, `tertiary-gray`,
- * `text`, `link`, `primary-negative`, `secondary-negative`, `tertiary-negative`, và hai kiểu **chỉ
- * đặt trên nền tối** (`bg-surface-inverse`, DS3-08): `accent` (hành động chính) và `inverse`
- * (nút trắng, hành động phụ).
- * - `secondary-gray` trên card, sheet dùng nền accent olive-400 `#CBD77E` (màu logo; DS3-14,
- *   Dương yêu cầu 10/12): nền stone-100 cũ gần trùng nền trang olive nhạt nên nút bị chìm. Nằm
- *   thẳng trên nền trang (vùng có `data-on="canvas"`, vd hàng tiêu đề trang) thì vẫn là nền
- *   trắng để tách khỏi nền.
  */
 const PRIMARY =
-  "bg-brand-bold text-fg-inverse shadow-btn-primary hover:bg-brand-bold-hover active:bg-brand-bold-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-brand-bold-disabled disabled:text-fg-inverse disabled:shadow-none"
+  "bg-accent-bold text-fg-on-accent shadow-btn-primary hover:bg-accent-bold-hover active:bg-accent-bold-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-disabled disabled:text-fg-disabled disabled:shadow-none"
 const SECONDARY_BRAND =
-  "bg-brand-subtle text-fg-brand hover:bg-brand-subtle-hover active:bg-brand-subtle-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-disabled disabled:text-fg-disabled"
+  "bg-brand-bold text-fg-inverse hover:bg-brand-bold-hover active:bg-brand-bold-pressed active:ring-focus-brand focus-visible:ring-focus-brand disabled:bg-disabled disabled:text-fg-disabled"
 const SECONDARY_GRAY =
-  "bg-accent-bold text-fg-on-accent hover:bg-accent-bold-hover active:bg-accent-bold-pressed active:ring-focus-neutral focus-visible:ring-focus-neutral disabled:bg-disabled disabled:text-fg-disabled in-data-[on=canvas]:bg-surface in-data-[on=canvas]:text-fg-control in-data-[on=canvas]:hover:bg-surface-subtle in-data-[on=canvas]:active:bg-surface-sunken in-data-[on=canvas]:disabled:bg-disabled in-data-[on=canvas]:disabled:text-fg-disabled"
+  "border-line bg-white/55 text-fg-control hover:bg-white/90 active:bg-neutral active:ring-focus-neutral focus-visible:ring-focus-neutral disabled:border-line-disabled disabled:bg-transparent disabled:text-fg-disabled"
 const TERTIARY_BRAND =
-  "border-line-brand bg-surface text-fg-brand hover:border-line-brand-hover hover:text-fg-brand-hover active:ring-focus-brand focus-visible:ring-focus-brand disabled:border-line-disabled disabled:text-fg-disabled"
-const TERTIARY_GRAY =
-  "border-line bg-surface text-fg-control shadow-btn hover:bg-neutral active:bg-neutral-hover active:ring-focus-neutral focus-visible:ring-focus-neutral disabled:border-line-disabled disabled:bg-surface disabled:text-fg-disabled disabled:shadow-none"
+  "border-line-brand bg-white/55 text-fg-brand hover:border-line-brand-hover hover:text-fg-brand-hover active:ring-focus-brand focus-visible:ring-focus-brand disabled:border-line-disabled disabled:text-fg-disabled"
+const TERTIARY_GRAY = SECONDARY_GRAY
 const TEXT =
   "bg-transparent text-fg-control hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed focus-visible:ring-focus-neutral disabled:bg-transparent disabled:text-fg-disabled"
 const LINK =
   "bg-transparent px-2! text-fg-brand hover:bg-neutral-subtle-hover hover:text-fg-brand-hover active:bg-neutral-subtle-pressed focus-visible:ring-focus-brand disabled:bg-transparent disabled:text-fg-disabled"
 const PRIMARY_NEGATIVE =
-  "bg-danger-bold text-fg-inverse hover:bg-danger-bold-hover active:bg-danger-bold-pressed active:ring-focus-danger focus-visible:ring-focus-danger disabled:bg-brand-bold-disabled disabled:text-fg-inverse"
+  "bg-danger-bold text-fg-inverse hover:bg-danger-bold-hover active:bg-danger-bold-pressed active:ring-focus-danger focus-visible:ring-focus-danger disabled:bg-disabled disabled:text-fg-disabled"
 const SECONDARY_NEGATIVE =
   "bg-danger-subtle text-fg-danger hover:bg-danger-subtle-hover active:bg-danger-subtle-pressed active:ring-focus-danger focus-visible:ring-focus-danger disabled:bg-disabled disabled:text-fg-disabled"
 const ACCENT =
-  "bg-accent-bold text-fg-on-accent hover:bg-accent-bold-hover active:bg-accent-bold-pressed active:ring-focus-inverse focus-visible:ring-focus-inverse disabled:bg-surface-inverse-hover disabled:text-fg-inverse-subtle"
+  "bg-accent-bold text-fg-on-accent hover:bg-accent-bold-hover active:bg-accent-bold-pressed active:ring-focus-inverse focus-visible:ring-focus-inverse disabled:bg-white/10 disabled:text-fg-inverse-subtle"
 const INVERSE =
-  "bg-surface text-fg-strong hover:bg-surface-sunken active:bg-neutral active:ring-focus-inverse focus-visible:ring-focus-inverse disabled:bg-surface-inverse-hover disabled:text-fg-inverse-subtle"
+  "border-white/40 bg-white/8 text-fg-inverse hover:bg-white/16 active:bg-white/24 active:ring-focus-inverse focus-visible:ring-focus-inverse disabled:border-white/20 disabled:text-fg-inverse-subtle"
 const TERTIARY_NEGATIVE =
-  "border-line-danger bg-surface text-fg-danger hover:border-line-danger-hover active:ring-focus-danger focus-visible:ring-focus-danger disabled:border-line-disabled disabled:text-fg-disabled"
+  "border-line-danger bg-white/55 text-fg-danger hover:border-line-danger-hover active:ring-focus-danger focus-visible:ring-focus-danger disabled:border-line-disabled disabled:text-fg-disabled"
 
 const buttonVariants = cva(
   [
@@ -78,7 +77,7 @@ const buttonVariants = cva(
       },
       size: {
         sm: "h-8 px-3.5 type-footnote font-medium [&_svg:not([class*='size-'])]:size-4",
-        md: "h-(--size-m-control) px-6 type-title md:h-10 md:px-5 md:type-body md:font-medium [&_svg:not([class*='size-'])]:size-4.5",
+        md: "h-(--size-m-control) px-6 type-title md:h-12 in-data-[slot=page-header]:md:h-10 in-data-[slot=page-header]:md:px-5 in-data-[slot=page-header]:md:type-body in-data-[slot=page-header]:md:font-medium [&_svg:not([class*='size-'])]:size-4.5",
         lg: "h-12 px-6 type-title [&_svg:not([class*='size-'])]:size-5",
         "icon-sm": "size-8 [&_svg:not([class*='size-'])]:size-4",
         icon: "size-(--size-m-control-sm) md:size-10 [&_svg:not([class*='size-'])]:size-5",
@@ -96,6 +95,13 @@ const buttonVariants = cva(
  * Nâng nút cỡ `sm` (32) lên cỡ L của màn chạm khi hiện dưới 768: cao 48, padding 24, chữ 16
  * (ui-design-rules mục 2 "Control"). Dùng ở `className`.
  */
+/**
+ * Nút tiện ích nằm thẳng trên nền trang (đổi ngôn ngữ, chuông, quay lại; DS4-08): nền trắng mờ,
+ * không viền, bóng thẻ. Dùng ở `className` của nút `secondary-gray`.
+ */
+const CANVAS_CONTROL_CLASS =
+  "border-transparent bg-white/80 shadow-card hover:bg-white"
+
 const BUTTON_TOUCH_CLASS =
   "max-md:h-(--size-m-control) max-md:px-6 max-md:type-title"
 
@@ -131,5 +137,5 @@ function Button({
   )
 }
 
-export { Button, BUTTON_TOUCH_CLASS, buttonVariants }
+export { Button, BUTTON_TOUCH_CLASS, CANVAS_CONTROL_CLASS, buttonVariants }
 export type { ButtonProps }

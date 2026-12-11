@@ -4,7 +4,6 @@ import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { ScanSearch } from "lucide-react"
 
-import { CoverImage } from "@/components/ds/cover-image"
 import { PageHeader } from "@/components/ds/page-header"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { UserPageShell } from "@/components/layout/page-shells"
@@ -22,7 +21,7 @@ import type { PlantLink } from "@/lib/types/plants"
 import {
   ResultAgainAction,
   ResultDetail,
-  ResultPhotoCard,
+  ResultPhoto,
   ResultSkeleton,
 } from "./result-cards"
 
@@ -57,10 +56,11 @@ export function DiagnosisResultPage() {
 }
 
 /**
- * Page header của S5 (v3, DS3-07, Figma U3): nút quay lại (về trang trước trong app; mở thẳng
- * thì về `/diagnose`), tiêu đề "Kết quả chẩn đoán", mô tả "Tra cứu lúc {thời gian}" khi đã có
- * dữ liệu, và `actions` "Chẩn đoán lại" (`ResultAgainAction`) khi dạng kết quả có nút này.
- * Breadcrumb do trang truyền qua shell nhưng v3 không vẽ (DS3-06).
+ * Page header của S5 (DS3-07; bản v4, Figma U3, M3): nút quay lại (về trang trước trong app; mở
+ * thẳng thì về `/diagnose`; khung Figma không vẽ nhưng code giữ, fe-coding-rules mục 7), tiêu đề
+ * "Kết quả chẩn đoán", mô tả "Tra cứu lúc {thời gian}" khi đã có dữ liệu, và `actions` "Chẩn đoán
+ * lại" (`ResultAgainAction`) khi dạng kết quả có nút này. Breadcrumb do trang truyền qua shell
+ * nhưng không vẽ (DS3-06).
  */
 export function ResultPageHeader({
   description,
@@ -146,10 +146,11 @@ export function DiagnosisResultView() {
 }
 
 /**
- * S5 bản v3 (design_system/screens/diagnosis.md S5; DS3-07, DS3-08; P1, P2, P5): bố cục dùng
- * chung `ResultDetail` với chi tiết tra cứu. Card ảnh chỉ có ảnh đã chỉnh, vuông; lưu ý gồm câu
- * tham khảo (BR-20) và "Kết quả đã được lưu vào Lịch sử tra cứu." (BR-14). Lượt `UNCERTAIN` dùng
- * "Chụp lại" trong card, không có nút ở hàng tiêu đề.
+ * S5 bản v4 (design_system/screens/diagnosis.md S5; DS3-07, DS4-05; P2, P5; Figma U3, U3b, U3c,
+ * M3): bố cục dùng chung `ResultDetail` với chi tiết tra cứu. Ảnh chỉ có ảnh đã chỉnh
+ * (`ResultPhoto`: dưới 1024 vuông trong thẻ ảnh, từ 1024 giãn cao cho hai cột bằng đáy); lưu ý gồm
+ * câu tham khảo (BR-20) và "Kết quả đã được lưu vào Lịch sử tra cứu." (BR-14). Lượt `UNCERTAIN`
+ * dùng "Chụp lại" là nút chính trong thẻ Moss, không có nút ở hàng tiêu đề.
  */
 function ResultContent({
   result,
@@ -172,14 +173,7 @@ function ResultContent({
         uncertainLabel={T.RETAKE}
         notes={[T.DISCLAIMER, T.SAVED_TO_HISTORY]}
         photo={
-          <ResultPhotoCard>
-            <CoverImage
-              src={result.processedImageUrl}
-              alt={T.RESULT_IMAGE}
-              iconSize={56}
-              className="aspect-square rounded-lg"
-            />
-          </ResultPhotoCard>
+          <ResultPhoto src={result.processedImageUrl} alt={T.RESULT_IMAGE} />
         }
       />
     </>

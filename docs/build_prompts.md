@@ -128,7 +128,7 @@ FEATURE = auth
 
 Chế độ build-first đã được duyệt: specs đang ở trạng thái "VERIFIED (build-first)". Phiên này build trọn FEATURE (backend + frontend).
 
-Bước 1 — Nạp ngữ cảnh: làm theo .claude/skills/load-context/SKILL.md với FEATURE. Đọc toàn bộ docs/<FEATURE>/, docs/_shared/data_model.md, các mục "Đã chốt" trong open_questions.md, .claude/rules/ (backend, frontend), frontend/AGENTS.md, design_system/web/DESIGN_SYSTEM_WEB.md (design system web v2.1, mục 13 thắng các mục khác) và docs/ui_v2_migration.md. Đọc code nền đã có (common/, lib/api/, components/ui/, components/ds/) để dùng lại, không viết trùng; không dùng wrapper tạm ở mục 5 của docs/ui_v2_migration.md.
+Bước 1 — Nạp ngữ cảnh: làm theo .claude/skills/load-context/SKILL.md với FEATURE. Đọc toàn bộ docs/<FEATURE>/, docs/_shared/data_model.md, các mục "Đã chốt" trong open_questions.md, .claude/rules/ (backend, frontend), frontend/AGENTS.md, design_system/web/DESIGN_SYSTEM_WEB.md (design system v4 "Leafy", mục 0.1 thắng các mục khác) và docs/ui_v4_migration.md. Đọc code nền đã có (common/, lib/api/, components/ui/, components/ds/) để dùng lại, không viết trùng.
 
 Bước 2 — Tài liệu kỹ thuật bản gọn (thay /gen-docs ở chế độ build-first):
 - Sinh docs/<FEATURE>/api_<FEATURE>.md và database_design_<FEATURE>.md theo docs/_templates/ và quy tắc trong .claude/skills/gen-docs/SKILL.md.

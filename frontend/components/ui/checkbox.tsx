@@ -5,7 +5,7 @@ import { Check, Minus } from "lucide-react"
 import { cn } from "cn"
 
 /**
- * Checkbox (DS 7.3 bản v3): 18 × 18, bo 6. Tắt: viền `border-line`, nền trắng, hover viền
+ * Checkbox (DS 7.3): 18 × 18, bo 6. Tắt: viền `border-line`, nền trắng, hover viền
  * `border-line-focus`. Bật: nền `bg-control-on`, dấu tích trắng. Chọn một phần: gạch
  * ngang trắng. Vô hiệu: nền `bg-disabled`, viền `border-line-disabled`.
  */

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Upload, X } from "lucide-react"
+import { ImageIcon, Upload, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
@@ -21,13 +21,18 @@ interface ImagePickerProps {
   /** Nhãn của nút bỏ ảnh mới chọn (chỉ cho trình đọc màn hình). */
   removeLabel: string
   disabled?: boolean
+  /**
+   * `inline` (mặc định): ảnh 96 cạnh nút. `stacked` (v4, Figma U5b): ảnh xem trước rộng hết khối,
+   * tỉ lệ 4:3, nút và dòng quy định tệp ở dưới; dùng khi bộ chọn ảnh đứng riêng một thẻ.
+   */
+  layout?: "inline" | "stacked"
   className?: string
 }
 
 /**
- * Chọn một ảnh JPG/PNG ≤ 10 MB (design_system/screens/my_plants.md `ImagePicker`; v3 Figma U5b,
- * M5b): nhãn cùng kiểu nhãn trường (DS 7.2), ảnh xem trước 96 bo 16 có nút bỏ ảnh ở góc, bên phải
- * là nút Tertiary Gray "Tải ảnh lên" và dòng quy định tệp (không còn khung nét đứt). Ảnh được nén
+ * Chọn một ảnh JPG/PNG ≤ 10 MB (design_system/screens/my_plants.md `ImagePicker`; Figma U5b,
+ * M5b): nhãn cùng kiểu nhãn trường (DS 7.2), ảnh xem trước bo 16 có nút bỏ ảnh ở góc, kèm nút
+ * viền "Tải ảnh lên" và dòng quy định tệp. Hai bố cục: `inline` (ảnh 96 bên trái) và `stacked`. Ảnh được nén
  * trước khi gửi (TD-17). Sai định dạng thì báo câu BR-04.
  */
 export function ImagePicker({
@@ -37,8 +42,10 @@ export function ImagePicker({
   currentUrl,
   removeLabel,
   disabled = false,
+  layout = "inline",
   className,
 }: ImagePickerProps) {
+  const stacked = layout === "stacked"
   const T = useText(DIAGNOSIS_TEXT)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const labelId = React.useId()
@@ -76,15 +83,29 @@ export function ImagePicker({
 
   return (
     <div className={cn("grid min-w-0 gap-1.5", className)}>
-      <span
-        id={labelId}
-        className="type-footnote font-medium text-fg-control"
-      >
+      <span id={labelId} className="type-footnote font-medium text-fg-control">
         {label}
       </span>
-      <div className="flex items-center gap-4">
+      <div
+        className={cn(
+          stacked ? "grid grid-cols-1 gap-4" : "flex items-center gap-4"
+        )}
+      >
+        {stacked && !shown && (
+          <div
+            aria-hidden
+            className="grid aspect-[4/3] w-full place-items-center rounded-md bg-surface-sunken text-icon-subtle"
+          >
+            <ImageIcon className="size-6" />
+          </div>
+        )}
         {shown && (
-          <div className="relative size-24 shrink-0 overflow-hidden rounded-md bg-skeleton">
+          <div
+            className={cn(
+              "relative shrink-0 overflow-hidden rounded-md bg-skeleton",
+              stacked ? "aspect-[4/3] w-full" : "size-24"
+            )}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={shown} alt="" className="size-full object-cover" />
             {value && (
@@ -92,7 +113,10 @@ export function ImagePicker({
                 label={removeLabel}
                 variant="tertiary-gray"
                 size="icon-sm"
-                className="absolute top-1 right-1"
+                className={cn(
+                  "absolute",
+                  stacked ? "top-2 right-2" : "top-1 right-1"
+                )}
                 onClick={() => onChange(null)}
                 disabled={disabled}
               >

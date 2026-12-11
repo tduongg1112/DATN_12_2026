@@ -13,11 +13,11 @@ import { UI_TEXT, useText } from "@/lib/i18n"
  * - Từ 768: hộp giữa màn, bo 28, padding 28, các khối cách 24. `size`: `form` 520 (nhập
  *   liệu), `content` 880 (nội dung), `alert` 440 (xác nhận, xem `alert-dialog.tsx`).
  * - Dưới 768: sheet đáy rộng hết, bo 28 ở 2 góc trên, padding 20 + safe-area, có thanh nắm
- *   (bản v3, DS3-10).
+ *   (DS3-10).
  * - Nền mờ `overlay-backdrop`; mở thì focus vào phần tử đầu, Esc trả focus (base-ui).
  */
 export const OVERLAY_CLASS = cn(
-  "fixed inset-0 z-[var(--z-modal)] bg-[var(--overlay-backdrop)]",
+  "fixed inset-0 z-[var(--z-modal)] bg-[var(--overlay-backdrop)] backdrop-blur-[3px]",
   "transition-opacity duration-[var(--dur-slow)] ease-standard data-ending-style:opacity-0 data-starting-style:opacity-0"
 )
 
@@ -34,7 +34,7 @@ export function popupClass(size: PopupSize) {
   return cn(
     "fixed z-[var(--z-modal)] grid gap-6 bg-surface-overlay text-fg shadow-overlay outline-none",
     // Dưới 768: sheet đáy, bo trên 28, padding 20
-    "inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-(--radius-m-card) p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))]",
+    "inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-2xl p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))]",
     "transition-[translate,opacity,scale] duration-[var(--dur-slow)] ease-standard",
     "data-ending-style:translate-y-full data-starting-style:translate-y-full",
     // Từ 768: hộp giữa màn

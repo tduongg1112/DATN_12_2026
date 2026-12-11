@@ -8,12 +8,10 @@ import { cn } from "@/lib/utils"
 import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
- * Dock nổi ở đáy, **chỉ trên mobile** (< 768) (DS 6.2 bản v3, DS3-10): viên thuốc nền
- * `surface-inverse`, padding 8, cách đáy 12 + safe-area, không bóng. Mục nghỉ là nút tròn 44,
- * icon 20 `text-fg-inverse-subtle`. Mục đang chọn là viên thuốc nền accent (`bg-accent-bold`),
- * icon + **nhãn ngắn** `type-footnote font-medium` màu `text-fg-on-accent`. Nội dung trang
- * chừa 88px ở đáy (khung trang lo phần này). Ở 360 px với nhãn dài nhất ("Chẩn đoán") dock rộng
- * khoảng 334, còn cách mép mỗi bên 13.
+ * Dock nổi ở đáy, **chỉ trên mobile** (< 768) (DS 6.2 bản v4, DS4-10): viên thuốc **kính mờ**,
+ * padding 6, cách đáy 22 + safe-area, rộng hết trừ lề 20 (tối đa 420). Mục nghỉ là nút cao 48,
+ * icon 20 màu Moss. Mục đang chọn là viên thuốc nền Moss, icon Sprout + **nhãn ngắn**
+ * `type-body-sm font-medium` chữ trắng. Nội dung trang chừa 112px ở đáy (khung trang lo phần này).
  */
 export function MobileDock({
   items,
@@ -28,7 +26,7 @@ export function MobileDock({
   return (
     <nav
       aria-label={label ?? ui.MAIN_NAV}
-      className="fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] left-1/2 z-[var(--z-dock)] flex max-w-[calc(100vw-16px)] -translate-x-1/2 gap-1 rounded-full bg-surface-inverse p-2 md:hidden"
+      className="glass fixed bottom-[calc(22px+env(safe-area-inset-bottom,0px))] left-1/2 z-[var(--z-dock)] flex w-[calc(100vw-40px)] max-w-105 -translate-x-1/2 items-center justify-between gap-0.5 rounded-full p-1.5 shadow-overlay md:hidden"
     >
       {items.map((item) => {
         const active = isNavActive(item, pathname)
@@ -40,14 +38,17 @@ export function MobileDock({
             aria-label={item.label}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-fg-inverse-subtle outline-none",
-              "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-inverse-hover focus-visible:ring-focus-inverse",
-              "aria-[current=page]:bg-accent-bold aria-[current=page]:px-4 aria-[current=page]:text-fg-on-accent"
+              "group/dock flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full text-fg-subtle outline-none",
+              "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover focus-visible:ring-focus-brand",
+              "aria-[current=page]:bg-surface-inverse aria-[current=page]:px-4.5 aria-[current=page]:text-fg-inverse aria-[current=page]:hover:bg-surface-inverse-hover"
             )}
           >
-            <Icon aria-hidden className="size-5 shrink-0" />
+            <Icon
+              aria-hidden
+              className="size-5 shrink-0 group-aria-[current=page]/dock:text-highlight"
+            />
             {active && (
-              <span className="type-footnote font-medium whitespace-nowrap">
+              <span className="type-body-sm font-medium whitespace-nowrap">
                 {item.shortLabel ?? item.label}
               </span>
             )}

@@ -7,7 +7,7 @@ import { cn } from "cn"
 
 /**
  * Dropdown menu (DS 7.4), dựng trên `@base-ui/react/menu`.
- * - Panel (bản v3): nền `surface-overlay`, viền `border-line-subtlest`, bo 16, padding 6,
+ * - Panel : nền `surface-overlay`, viền `border-line-subtlest`, bo 16, padding 6,
  *   `shadow-overlay`, cách control 4, rộng 200–320, cao tối đa khoảng 8 mục.
  * - Mục cao 36 (2 dòng: 56), padding ngang 10, bo 10, icon 16, chữ `type-body`.
  * - Hover hoặc focus bàn phím `bg-item-hover`; hành động nguy hiểm `variant="danger"`.
@@ -48,7 +48,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "max-h-[min(304px,var(--available-height))] min-w-50 max-w-80 origin-(--transform-origin) overflow-y-auto rounded-md border border-line-subtlest bg-surface-overlay p-1.5 text-fg shadow-overlay outline-none",
+            "max-h-[min(304px,var(--available-height))] min-w-50 max-w-80 origin-(--transform-origin) overflow-y-auto rounded-lg border border-line-subtlest bg-surface-overlay p-2 text-fg shadow-overlay outline-none",
             "transition-[opacity,transform] duration-[var(--dur-base)] ease-standard data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0",
             className
           )}

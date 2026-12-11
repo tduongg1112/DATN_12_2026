@@ -24,7 +24,7 @@ const TONE: Record<
   success: {
     box: "bg-success-subtlest",
     icon: "text-icon-success",
-    title: "text-fg-success",
+    title: "text-fg",
     Icon: CircleCheck,
   },
   warning: {
@@ -81,8 +81,8 @@ export function Alert({
       role={role}
       data-slot="alert"
       className={cn(
-        "flex gap-3 rounded-md px-4",
-        compact ? "min-h-10 items-center py-2" : "items-start py-3",
+        "flex gap-3 px-4.5",
+        compact ? "min-h-11 items-center rounded-full py-2" : "items-start rounded-lg py-3.5",
         box,
         className
       )}

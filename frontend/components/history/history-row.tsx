@@ -2,19 +2,15 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Trash2 } from "lucide-react"
+import { ChevronRight, Trash2 } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { IconButton } from "@/components/ds/icon-button"
 import { ResultStatus } from "@/components/ds/result-status"
 import { SeverityPill } from "@/components/ds/severity-pill"
+import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  CARD_ROW_CLASS,
-  defineTableColumns,
-  TableCell,
-  TableRow,
-} from "@/components/ui/table"
+import { defineTableColumns, TableCell, TableRow } from "@/components/ui/table"
 import {
   DIAGNOSIS_TEXT,
   formatDiagnosisTime,
@@ -46,11 +42,17 @@ export function historyTitle(
   return D.UNCERTAIN_TITLE
 }
 
+/** Tiêu đề cột v4 (Figma U4): nhãn viết hoa 12 `type-label`, mờ 70%. */
+function ColumnLabel({ children }: { children: React.ReactNode }) {
+  return <span className="type-label text-fg-subtlest">{children}</span>
+}
+
 /**
- * Cột bảng S1, khai báo một lần cho header và ô (DS 7.10 bản 2.1, DS2-27; hình 05): chữ dài,
- * ngày giờ căn trái; tag, % căn giữa; thao tác căn phải. Bề rộng cố định chỉ áp từ 1280; ở
- * 1024–1279 các cột co theo nội dung, cột "Kết quả" lấy phần còn lại (Dương chốt 30/11, R2b).
- * Tiêu đề cột theo ngôn ngữ đang dùng; căn cột giống nhau ở mọi ngôn ngữ.
+ * Cột bảng S1 bản v4 (Figma U4), khai báo một lần cho header và ô (DS2-27): "Kết quả" co giãn
+ * lấy phần còn lại; tag dạng kết quả và mức độ nguy hại căn giữa (mỗi cột một loại thông tin);
+ * thời gian căn trái; độ tin cậy căn phải như U4 (số `type-num`); cột cuối là nút xoá và mũi tên
+ * mở chi tiết. Bảng chỉ hiện từ 1280 (dưới mốc này cột "Kết quả" quá hẹp, dùng danh sách thẻ);
+ * các cột ngoài "Kết quả" có bề rộng tối thiểu gần đúng nội dung.
  */
 function historyColumns(
   T: (typeof HISTORY_TEXT)["vi"],
@@ -64,32 +66,36 @@ function historyColumns(
       srOnlyHeader: true,
       className: "w-12 pr-0",
     },
-    { key: "result", header: T.COL_RESULT, align: "left" },
+    { key: "result", header: <ColumnLabel>{T.COL_RESULT}</ColumnLabel> },
     {
       key: "resultType",
-      header: T.COL_RESULT_TYPE,
+      header: <ColumnLabel>{T.COL_RESULT_TYPE}</ColumnLabel>,
       align: "center",
-      className: "xl:w-[170px]",
+      className: "w-[152px]",
     },
     {
       key: "severity",
-      header: T.COL_SEVERITY,
+      header: <ColumnLabel>{T.COL_SEVERITY}</ColumnLabel>,
       align: "center",
-      className: "xl:w-[190px]",
+      className: "w-[168px]",
+    },
+    {
+      key: "time",
+      header: <ColumnLabel>{T.TIME}</ColumnLabel>,
+      className: "w-[152px]",
     },
     {
       key: "confidence",
-      header: confidenceHeader,
-      align: "center",
-      className: "xl:w-[120px]",
+      header: <ColumnLabel>{confidenceHeader}</ColumnLabel>,
+      align: "right",
+      className: "w-[112px]",
     },
-    { key: "time", header: T.TIME, align: "left", className: "xl:w-[190px]" },
     {
       key: "actions",
       header: T.COL_ACTIONS,
       align: "right",
       srOnlyHeader: true,
-      className: "w-16 pl-0",
+      className: "w-px pl-0",
     },
   ])
 }
@@ -118,20 +124,11 @@ export interface HistoryItemProps {
 /**
  * Liên kết nằm ở tiêu đề và phủ cả dòng bằng `::after` (khối cha `relative`): cả dòng bấm
  * được, trình đọc màn hình chỉ đọc tiêu đề. Nút xoá và ô chọn nằm trên lớp này (`z-10`).
- * Vòng focus vẽ trên `::after` để ôm đúng khối trắng của dòng; nơi dùng truyền bo góc của khối
+ * Vòng focus vẽ trên `::after` để ôm đúng khối của dòng; nơi dùng truyền bo góc của khối
  * (`after:rounded-*`).
  */
 const STRETCHED_LINK =
   "outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-focus-brand"
-
-function Tags({ item }: { item: HistoryItem }) {
-  return (
-    <>
-      <ResultStatus resultType={item.resultType} />
-      <Severity item={item} />
-    </>
-  )
-}
 
 /**
  * Mức độ nguy hại chỉ với lượt `DISEASE`: lượt `UNCERTAIN` vẫn có `disease` trong H1 nhưng chưa
@@ -148,6 +145,27 @@ function Severity({
     return <SeverityPill severity={item.disease.severity} />
   }
   return dash ? <span className="text-fg-subtlest">—</span> : null
+}
+
+/**
+ * Dòng phụ dưới tên: loại cây (tên ngắn, không cắt), rồi tên cây (khi lượt đã gắn cây; cắt một
+ * dòng) sau một chấm tròn 3 (v4 không nối chữ bằng "·").
+ */
+function Meta({ item, className }: { item: HistoryItem; className: string }) {
+  return (
+    <span className={cn("flex min-w-0 items-center gap-2", className)}>
+      <span className="shrink-0">{item.crop.name}</span>
+      {item.plant && (
+        <>
+          <span
+            aria-hidden
+            className="size-0.75 shrink-0 rounded-full bg-current"
+          />
+          <span className="min-w-0 truncate">{item.plant.name}</span>
+        </>
+      )}
+    </span>
+  )
 }
 
 function Title({
@@ -217,9 +235,10 @@ function DeleteButton({
 }
 
 /**
- * Một lượt ở bảng S1 (≥ 1024; Bảng 4.6 cột DS; DS 7.10, v3 Figma U4): dòng là khối trắng cao 72
- * bo 16 (`Table rows="cards"`), ảnh 48 bo 16, tên `type-title`, meta 14 `text-fg-subtlest`; cột
- * theo `useHistoryColumns`. Bấm dòng: sang S2, hoặc chọn/bỏ chọn khi đang ở chế độ chọn nhiều.
+ * Một lượt ở bảng S1 (≥ 1280; Bảng 4.6 cột DS; bản v4 Figma U4): dòng cao 80 trong thẻ bảng, kẻ
+ * mảnh giữa các dòng; ảnh 56 bo 16, tên `type-title` + dòng phụ meta mờ; tag dạng kết quả và mức
+ * độ nguy hại; thời gian 14 mờ; độ tin cậy 18 căn phải; cuối dòng nút xoá và mũi tên
+ * `ChevronRight` mờ. Bấm dòng: sang S2, hoặc chọn/bỏ chọn khi đang ở chế độ chọn nhiều.
  */
 export function HistoryTableRow({
   item,
@@ -231,7 +250,6 @@ export function HistoryTableRow({
 }: HistoryItemProps) {
   const COL = useHistoryColumns().byKey
   const titleId = React.useId()
-  const meta = [item.crop.name, item.plant?.name].filter(Boolean).join(" · ")
 
   return (
     <TableRow
@@ -239,7 +257,7 @@ export function HistoryTableRow({
       media
       data-state={selected ? "selected" : undefined}
       onClick={selecting ? onToggle : undefined}
-      className={cn("relative", CARD_ROW_CLASS)}
+      className="relative h-20"
     >
       {selecting && (
         // Bấm ô chọn không lan lên dòng (tránh đổi hai lần).
@@ -262,20 +280,16 @@ export function HistoryTableRow({
             src={item.thumbnailUrl}
             alt=""
             iconSize={20}
-            className="size-12 shrink-0 rounded-md"
+            className="size-14 shrink-0 rounded-md"
           />
-          <div className="grid min-w-0">
+          <div className="grid min-w-0 gap-0.5">
             <Title
               item={item}
               id={titleId}
               selecting={selecting}
-              className="truncate type-title text-fg after:rounded-md"
+              className="truncate type-title text-fg"
             />
-            {meta && (
-              <span className="truncate type-body text-fg-subtlest">
-                {meta}
-              </span>
-            )}
+            <Meta item={item} className="type-body-sm text-fg-subtlest" />
           </div>
         </div>
       </TableCell>
@@ -286,17 +300,23 @@ export function HistoryTableRow({
         <Severity item={item} dash />
       </TableCell>
       <TableCell
+        align={COL.time.align}
+        className="type-body-sm whitespace-nowrap text-fg-subtle type-num"
+      >
+        {formatDiagnosisTime(item.createdAt)}
+      </TableCell>
+      <TableCell
         align={COL.confidence.align}
-        className="type-title font-semibold whitespace-nowrap type-num"
+        className="type-subsection whitespace-nowrap type-num"
       >
         {formatPercent(item.probability)}
       </TableCell>
-      <TableCell align={COL.time.align} className="whitespace-nowrap">
-        {formatDiagnosisTime(item.createdAt)}
-      </TableCell>
       {!selecting && (
-        <TableCell align={COL.actions.align} className="w-16 py-0 pl-0">
-          <DeleteButton item={item} onDelete={onDelete} />
+        <TableCell align={COL.actions.align} className="py-0 pl-0">
+          <div className="flex items-center justify-end gap-1">
+            <DeleteButton item={item} onDelete={onDelete} />
+            <ChevronRight aria-hidden className="size-5 text-icon-subtle" />
+          </div>
         </TableCell>
       )}
     </TableRow>
@@ -304,10 +324,11 @@ export function HistoryTableRow({
 }
 
 /**
- * Một lượt ở danh sách thẻ S1 (dưới 1024; v3 Figma M4): khối trắng bo 20 trên nền trang, ảnh 56;
- * bên phải ảnh: tiêu đề `type-title` (cắt một dòng) và độ tin cậy cùng dòng; loại cây (· tên cây)
- * bên trái, thời gian bên phải; hàng tag (mức độ nguy hại chỉ với `DISEASE`) và nút xoá ở cuối.
- * Cả mục bấm được; hover `bg-surface-subtle`, đang chọn `bg-item-selected`.
+ * Một lượt ở danh sách thẻ S1 (dưới 1280; bản v4 Figma M4): thẻ sáng (`<Card interactive>`,
+ * padding mặc định của thẻ). Hàng trên: ảnh 56 bo 16; bên phải ảnh là tên `type-title` (cắt một
+ * dòng) và độ tin cậy cùng dòng, dưới là loại cây (tên cây) bên trái, thời gian bên phải. Hàng
+ * dưới rộng hết thẻ: tag (mức độ nguy hại chỉ với `DISEASE`) và nút xoá ở cuối. Cả thẻ bấm
+ * được; đang chọn dùng kiểu `selected` của thẻ.
  */
 export function HistoryListItem({
   item,
@@ -318,58 +339,59 @@ export function HistoryListItem({
   onDelete,
 }: HistoryItemProps) {
   const titleId = React.useId()
-  const meta = [item.crop.name, item.plant?.name].filter(Boolean).join(" · ")
 
   return (
-    <li
-      onClick={selecting ? onToggle : undefined}
-      className={cn(
-        "relative flex items-start gap-3 rounded-lg bg-surface p-3 md:p-4",
-        "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-surface-subtle",
-        selecting && "cursor-pointer",
-        selected && "bg-item-selected hover:bg-item-selected-hover"
-      )}
-    >
-      {selecting && (
-        <span
-          className="grid h-14 shrink-0 place-items-center"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <SelectBox
-            selected={selected}
-            selectDisabled={selectDisabled}
-            onToggle={onToggle}
-            labelledBy={titleId}
+    <li>
+      <Card
+        interactive
+        selected={selected}
+        onClick={selecting ? onToggle : undefined}
+        className="relative gap-3"
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          {selecting && (
+            <span
+              className="grid h-14 shrink-0 place-items-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <SelectBox
+                selected={selected}
+                selectDisabled={selectDisabled}
+                onToggle={onToggle}
+                labelledBy={titleId}
+              />
+            </span>
+          )}
+          <CoverImage
+            src={item.thumbnailUrl}
+            alt=""
+            iconSize={24}
+            className="size-14 shrink-0 rounded-md"
           />
-        </span>
-      )}
-      <CoverImage
-        src={item.thumbnailUrl}
-        alt=""
-        iconSize={24}
-        className="size-14 shrink-0 rounded-md"
-      />
-      <div className="grid min-w-0 flex-1 gap-1">
-        <div className="flex min-w-0 items-baseline gap-3">
-          <Title
-            item={item}
-            id={titleId}
-            selecting={selecting}
-            className="min-w-0 flex-1 truncate type-title text-fg after:rounded-lg"
-          />
-          <span className="shrink-0 type-title font-semibold text-fg type-num">
-            {formatPercent(item.probability)}
-          </span>
+          <div className="grid min-w-0 flex-1 gap-1">
+            <div className="flex min-w-0 items-baseline gap-3">
+              <Title
+                item={item}
+                id={titleId}
+                selecting={selecting}
+                className="line-clamp-2 min-w-0 flex-1 type-title text-fg after:rounded-xl"
+              />
+              <span className="shrink-0 type-title text-fg type-num">
+                {formatPercent(item.probability)}
+              </span>
+            </div>
+            <div className="flex min-w-0 items-center gap-3 type-body-sm text-fg-subtlest">
+              <Meta item={item} className="flex-1" />
+              <span className="shrink-0 type-num">
+                {formatDiagnosisTime(item.createdAt)}
+              </span>
+            </div>
+          </div>
         </div>
-        <div className="flex min-w-0 items-baseline gap-3 type-body text-fg-subtlest">
-          <span className="min-w-0 flex-1 truncate">{meta}</span>
-          <span className="shrink-0">
-            {formatDiagnosisTime(item.createdAt)}
-          </span>
-        </div>
-        <div className="flex min-w-0 items-center gap-2 pt-1">
+        <div className="flex min-w-0 items-center gap-2">
           <div className="flex min-w-0 flex-1 flex-wrap gap-2">
-            <Tags item={item} />
+            <ResultStatus resultType={item.resultType} />
+            <Severity item={item} />
           </div>
           {!selecting && (
             <span className="-my-2 -mr-2 shrink-0">
@@ -377,7 +399,7 @@ export function HistoryListItem({
             </span>
           )}
         </div>
-      </div>
+      </Card>
     </li>
   )
 }

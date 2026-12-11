@@ -27,8 +27,9 @@ type LoginField = "email" | "password"
 
 /**
  * S1 Đăng nhập (design_system/screens/auth.md; US-02, US-03; BR-01, 02, 03, 07, 08, 09).
- * Khuôn Xác thực v3 (`AuthScreen`, Figma A1, M9): tiêu đề, nút Google, "hoặc", form, dòng sang
- * đăng ký; dưới 1024 có dải ảnh trên card.
+ * Khuôn Xác thực v4 (`AuthScreen`, Figma A1, M9): tiêu đề, nút Google (nút viền), "hoặc", form
+ * (ô nhập cao 48, các trường cách 20), nút chính rộng hết, dòng sang đăng ký; dưới 1024 có dải ảnh
+ * trên thẻ form.
  */
 export function LoginView() {
   const T = useText(AUTH_TEXT)
@@ -125,7 +126,7 @@ function LoginForm({ initialError }: { initialError: string | null }) {
         error={errors.password}
       />
       <FormError message={formError} />
-      <Button type="submit" size="lg" className="w-full" loading={submitting}>
+      <Button type="submit" className="w-full" loading={submitting}>
         {T.LOGIN}
       </Button>
     </form>

@@ -7,7 +7,7 @@ import { Bell } from "lucide-react"
 import { IconButton } from "@/components/ds/icon-button"
 import { CountBadge } from "@/components/ds/status-tag"
 import { NotificationsList } from "@/components/notifications/notifications-panel"
-import { Button } from "@/components/ui/button"
+import { Button, CANVAS_CONTROL_CLASS } from "@/components/ui/button"
 import { OVERLAY_CLASS, popupClass, SheetHandle } from "@/components/ui/dialog"
 import {
   Popover,
@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils"
  * Chuông thông báo (my_plants BR-19; design_system/screens/my_plants.md S6). Có chưa đọc thì
  * badge đếm `bg-indicator-danger`, tối đa "99+" (DS 7.6). Số chưa đọc do khung trang tải
  * (`useUnreadCount`, 60 giây một lần) rồi truyền xuống.
- * Bản v3 (DS3-05, DS3-10): nút tròn trắng trên nền trang, đặt ở hàng tiêu đề trang (≥ 768) và
+ * DS3-05, DS4-08: nút tròn trắng trên nền trang, đặt ở hàng tiêu đề trang (≥ 768) và
  * trên thanh trên của mobile; nơi đặt bọc trong vùng `data-on="canvas"`.
  *
  * Từ 10/12 (Dương yêu cầu) bấm chuông mở danh sách thông báo dạng thẻ ngay tại chỗ, không còn
@@ -64,7 +64,7 @@ export function NotificationButton({
         <IconButton
           label={label}
           variant="secondary-gray"
-          className="text-icon"
+          className={cn("text-icon", CANVAS_CONTROL_CLASS)}
           tooltipSide="bottom"
           aria-haspopup="dialog"
           aria-expanded={open}
@@ -105,7 +105,7 @@ export function NotificationButton({
                     variant="secondary-gray"
                     size="icon"
                     aria-label={label}
-                    className="text-icon"
+                    className={cn("text-icon", CANVAS_CONTROL_CLASS)}
                   />
                 }
               />
@@ -117,12 +117,12 @@ export function NotificationButton({
         </Tooltip>
         <PopoverContent
           align="end"
-          className="max-h-[min(640px,80dvh)] w-100 grid-rows-[auto_minmax(0,1fr)] gap-2 p-0"
+          className="max-h-[min(44rem,80dvh)] w-105 grid-rows-[auto_minmax(0,1fr)] gap-3 p-0"
         >
           <NotificationsList
             onNavigate={close}
-            headerClassName="ps-5 pe-3 pt-3"
-            className="overflow-y-auto px-3 pb-3"
+            headerClassName="ps-5 pe-4 pt-4"
+            className="overflow-y-auto px-4 pb-4"
             renderTitle={(title) => (
               <PopoverTitle className="type-subsection">{title}</PopoverTitle>
             )}
