@@ -73,8 +73,13 @@ function RegisterForm() {
 
   const bind = (field: RegisterField) => ({
     value: values[field],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setValues((v) => ({ ...v, [field]: e.target.value })),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      setValues((v) => ({ ...v, [field]: e.target.value }))
+      setErrors((prev) =>
+        prev[field] ? { ...prev, [field]: undefined } : prev
+      )
+      if (formError) setFormError(null)
+    },
     error: errors[field],
   })
 
@@ -89,7 +94,13 @@ function RegisterForm() {
     })
     setErrors(found)
     setFormError(null)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      const first = (
+        ["fullName", "email", "password", "confirmPassword"] as const
+      ).find((k) => found[k])
+      if (first) document.getElementById(first)?.focus()
+      return
+    }
 
     setSubmitting(true)
     try {

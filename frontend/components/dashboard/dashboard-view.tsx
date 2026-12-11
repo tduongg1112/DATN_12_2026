@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import {
   ArrowRight,
   ChartColumn,
+  ChevronRight,
   Minus,
   TrendingDown,
   TrendingUp,
@@ -716,7 +717,13 @@ function TopDiseasesCard({
                       align={TOP.count.align}
                       className="font-medium type-num"
                     >
-                      {formatCount(row.count, locale)}
+                      <span className="inline-flex items-center justify-end gap-1.5">
+                        {formatCount(row.count, locale)}
+                        <ChevronRight
+                          aria-hidden
+                          className="size-4 shrink-0 text-icon-subtle"
+                        />
+                      </span>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -741,13 +748,17 @@ function TopDiseasesCard({
                       {row.crop.name}
                     </span>
                   </span>
-                  <span className="shrink-0 type-body font-medium text-fg">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 type-body font-medium text-fg">
                     <span className="type-num">
                       {formatCount(row.count, locale)}
                     </span>{" "}
                     <span className="font-normal text-fg-subtlest">
                       {T.UNIT(row.count)}
                     </span>
+                    <ChevronRight
+                      aria-hidden
+                      className="size-4 shrink-0 text-icon-subtle"
+                    />
                   </span>
                 </Link>
               </li>

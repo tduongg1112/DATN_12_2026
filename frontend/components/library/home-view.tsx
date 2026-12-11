@@ -134,7 +134,7 @@ function Hero({
                     <span className="type-kpi text-fg-strong md:type-figure">
                       {formatCount(n, locale)}
                     </span>
-                    <span className="type-body-sm text-fg-subtlest">{unit}</span>
+                    <span className="type-body-sm text-fg-subtle">{unit}</span>
                   </li>
                 ))}
                 {loading && (

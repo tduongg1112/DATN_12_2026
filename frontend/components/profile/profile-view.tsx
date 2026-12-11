@@ -22,7 +22,7 @@ import {
 } from "@/lib/auth/validation"
 import { device, validateImageFile } from "@/lib/device"
 import type { UserProfile } from "@/lib/types/account"
-import { useText } from "@/lib/i18n"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 const IMAGE_ERROR_CODES = new Set(["INVALID_IMAGE_TYPE", "IMAGE_TOO_LARGE"])
 
@@ -51,7 +51,9 @@ export function ProfileView() {
     <div className="grid w-full max-w-(--size-form) grid-cols-1 gap-5 md:gap-6 xl:max-w-none xl:grid-cols-2">
       <ProfileInfoCard key={`info-${profile.id}`} profile={profile} />
       {/* BR-17, OQ-27: tài khoản chỉ dùng Google thì không có mục đổi mật khẩu. */}
-      {profile.hasPassword && <ChangePasswordCard key={`pw-${profile.id}`} />}
+      {profile.hasPassword && (
+        <ChangePasswordCard key={`pw-${profile.id}`} email={profile.email} />
+      )}
     </div>
   )
 }
@@ -67,6 +69,7 @@ const FORM_FOOTER_CLASS = "mt-auto pt-1"
 
 function ProfileInfoCard({ profile }: { profile: UserProfile }) {
   const T = useText(AUTH_TEXT)
+  const ui = useText(UI_TEXT)
   const { setProfile } = useAuth()
   const fileInput = React.useRef<HTMLInputElement>(null)
   const [fullName, setFullName] = React.useState(profile.fullName)
@@ -77,6 +80,16 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
   >({})
   const [formError, setFormError] = React.useState<string | null>(null)
   const [submitting, setSubmitting] = React.useState(false)
+  const isDirty = fullName.trim() !== profile.fullName || avatar !== null
+
+  React.useEffect(() => {
+    if (!isDirty) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [isDirty])
 
   // Thu hồi URL xem trước cũ để không rò bộ nhớ.
   React.useEffect(() => {
@@ -106,7 +119,10 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
     const found = compact({ fullName: checkFullName(fullName) })
     setErrors(found)
     setFormError(null)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      if (found.fullName) document.getElementById("fullName")?.focus()
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -156,8 +172,24 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
             >
               {T.CHANGE_AVATAR}
             </Button>
+            {preview && (
+              <Button
+                type="button"
+                variant="text"
+                size="sm"
+                onClick={() => {
+                  setAvatar(null)
+                  setPreview(null)
+                  setErrors((e) => ({ ...e, avatar: undefined }))
+                }}
+              >
+                {ui.RESET}
+              </Button>
+            )}
             <input
               ref={fileInput}
+              id="profile-avatar"
+              name="avatar"
               type="file"
               accept="image/jpeg,image/png"
               className="sr-only"
@@ -178,7 +210,13 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
           type="text"
           autoComplete="name"
           value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
+          onChange={(e) => {
+            setFullName(e.target.value)
+            setErrors((prev) =>
+              prev.fullName ? { ...prev, fullName: undefined } : prev
+            )
+            if (formError) setFormError(null)
+          }}
           error={errors.fullName}
         />
         {/* Email chỉ để xem: ô chỉ đọc (DS 7.2). */}
@@ -186,6 +224,7 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
           id="email"
           label={T.EMAIL}
           type="email"
+          autoComplete="email"
           value={profile.email}
           readOnly
         />
@@ -194,6 +233,7 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
           <Button
             type="submit"
             className="w-full md:w-auto"
+            disabled={!isDirty}
             loading={submitting}
           >
             {T.SAVE_CHANGES}
@@ -213,7 +253,7 @@ const EMPTY_PASSWORDS: Record<PasswordFieldName, string> = {
   confirmNewPassword: "",
 }
 
-function ChangePasswordCard() {
+function ChangePasswordCard({ email }: { email: string }) {
   const T = useText(AUTH_TEXT)
   const [values, setValues] = React.useState(EMPTY_PASSWORDS)
   const [errors, setErrors] = React.useState<FieldErrors<PasswordFieldName>>({})
@@ -222,8 +262,13 @@ function ChangePasswordCard() {
 
   const bind = (field: PasswordFieldName) => ({
     value: values[field],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setValues((v) => ({ ...v, [field]: e.target.value })),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      setValues((v) => ({ ...v, [field]: e.target.value }))
+      setErrors((prev) =>
+        prev[field] ? { ...prev, [field]: undefined } : prev
+      )
+      if (formError) setFormError(null)
+    },
     error: errors[field],
   })
 
@@ -239,7 +284,13 @@ function ChangePasswordCard() {
     })
     setErrors(found)
     setFormError(null)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      const first = (
+        ["currentPassword", "newPassword", "confirmNewPassword"] as const
+      ).find((k) => found[k])
+      if (first) document.getElementById(first)?.focus()
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -266,6 +317,16 @@ function ChangePasswordCard() {
         <CardTitle level="section">{T.CHANGE_PASSWORD}</CardTitle>
       </CardHeader>
       <form className={FORM_CLASS} noValidate onSubmit={handleSubmit}>
+        <input
+          type="email"
+          name="username"
+          autoComplete="username"
+          value={email}
+          readOnly
+          tabIndex={-1}
+          aria-hidden
+          className="sr-only"
+        />
         <PasswordField
           id="currentPassword"
           label={T.CURRENT_PASSWORD}

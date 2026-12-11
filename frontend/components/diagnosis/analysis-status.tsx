@@ -38,15 +38,13 @@ export function AnalyzingPanel({ onCancel }: { onCancel: () => void }) {
           <p className="m-0 type-body-sm text-fg-subtle">{T.ANALYZING_SLOW}</p>
         )}
       </div>
-      {slow && (
-        <Button
-          variant="secondary-gray"
-          className="max-md:w-full md:justify-self-start"
-          onClick={onCancel}
-        >
-          {T.CANCEL}
-        </Button>
-      )}
+      <Button
+        variant="secondary-gray"
+        className="max-md:w-full md:justify-self-start"
+        onClick={onCancel}
+      >
+        {T.CANCEL}
+      </Button>
     </div>
   )
 }

@@ -62,7 +62,7 @@ export function PhotoSource({
             onBrowse={onBrowse}
             onDropFile={onDropFile}
             error={error}
-            disabled={busy}
+            loading={busy}
           />
         </StepLayout>
       </Card>
@@ -81,11 +81,7 @@ export function PhotoSource({
             >
               <ImageUp className="size-6" />
             </span>
-            <Button
-              className="w-full"
-              onClick={onOpenCamera}
-              disabled={busy}
-            >
+            <Button className="w-full" onClick={onOpenCamera} loading={busy}>
               <Camera aria-hidden />
               {T.TAKE_PHOTO}
             </Button>

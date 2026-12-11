@@ -9,6 +9,7 @@ import { InfoList, InfoRow } from "@/components/ds/info-row"
 import { PageHeader } from "@/components/ds/page-header"
 import { Pagination } from "@/components/ds/pagination"
 import { ResultStatus } from "@/components/ds/result-status"
+import { Segmented, type SegmentOption } from "@/components/ds/segmented"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { usePageBreadcrumb } from "@/components/layout/page-breadcrumb"
 import { Card } from "@/components/ui/card"
@@ -30,7 +31,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useApiRequest } from "@/hooks/use-api-request"
+import { catalogApi } from "@/lib/api/catalog"
 import { dashboardApi } from "@/lib/api/dashboard"
+import { HISTORY_TEXT } from "@/lib/history/text"
 import { formatDay, rangeBounds, readRange } from "@/lib/dashboard/range"
 import {
   DASHBOARD_PAGE_SIZE,
@@ -136,6 +139,7 @@ function predicted(
  */
 export function DashboardDiagnosesView() {
   const T = useText(DASHBOARD_TEXT)
+  const H = useText(HISTORY_TEXT)
   const resultStatus = useText(RESULT_STATUS_DISPLAY)
   const columns = useText(COLUMNS)
   useDocumentTitle(T.DIAGNOSES_TITLE)
@@ -147,6 +151,10 @@ export function DashboardDiagnosesView() {
   const filter = readFilter(searchParams)
   const page = parsePositiveId(searchParams.get("page")) ?? 1
   const [open, setOpen] = React.useState<DashboardDiagnosisItem | null>(null)
+  const crops = useApiRequest(
+    filter.cropId ? "admin-crops" : null,
+    (signal) => catalogApi.crops(signal)
+  )
 
   const list = useApiRequest(
     `dashboard-diagnoses|${bounds.from}|${bounds.to}|${JSON.stringify(filter)}|${page}`,
@@ -171,6 +179,21 @@ export function DashboardDiagnosesView() {
     router.replace(dashboardDiagnosesHref(range, { ...filter, page: next }))
   }
 
+  function changeResultType(next: ResultType | null) {
+    router.replace(
+      dashboardDiagnosesHref(range, { ...filter, resultType: next, page: 1 }),
+      { scroll: false }
+    )
+  }
+
+  const resultOptions: SegmentOption<ResultType | "ALL">[] = [
+    { value: "ALL", label: H.ALL },
+    ...RESULT_TYPES.map((value) => ({
+      value,
+      label: resultStatus[value].label,
+    })),
+  ]
+
   // `?page=` vượt số trang (sửa URL tay): về trang cuối thay vì hiện bảng chỉ có hàng tiêu đề.
   const overflowHref =
     data && data.total > 0 && data.items.length === 0
@@ -185,10 +208,13 @@ export function DashboardDiagnosesView() {
 
   // Dòng tóm tắt bộ lọc (mô tả page header): khoảng · dạng kết quả · loại cây · bệnh · tổng.
   const first = data?.items[0]
+  const activeCropName =
+    first?.crop.name ??
+    crops.data?.find((c) => c.id === filter.cropId)?.name
   const summary = [
     T.PERIOD(formatDay(bounds.firstDay), formatDay(bounds.lastDay)),
     filter.resultType && resultStatus[filter.resultType].label,
-    filter.cropId && first?.crop.name,
+    filter.cropId && activeCropName,
     filter.diseaseId && first?.topLabel.disease?.name,
     data && T.COUNT_UNIT(data.total),
   ]
@@ -265,9 +291,20 @@ export function DashboardDiagnosesView() {
         title={title}
         description={summary}
       />
-      <Card className="min-w-0 gap-0 overflow-hidden rounded-2xl p-0 md:p-0">
-        {content}
-      </Card>
+      <div className="grid grid-cols-1 gap-5 md:gap-6">
+        <div data-on="canvas" className="min-w-0">
+          <Segmented<ResultType | "ALL">
+            variant="glass"
+            label={H.RESULT_FILTER_LABEL}
+            options={resultOptions}
+            value={filter.resultType ?? "ALL"}
+            onChange={(v) => changeResultType(v === "ALL" ? null : v)}
+          />
+        </div>
+        <Card className="min-w-0 gap-0 overflow-hidden rounded-2xl p-0 md:p-0">
+          {content}
+        </Card>
+      </div>
       <ImageDialog item={open} onClose={() => setOpen(null)} />
     </>
   )

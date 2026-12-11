@@ -6,10 +6,11 @@ import { DateField } from "@/components/ds/date-field"
 import { FilterChipSelect } from "@/components/ds/filter-chip"
 import { SearchField } from "@/components/ds/search-field"
 import { Segmented, type SegmentOption } from "@/components/ds/segmented"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RESULT_STATUS_DISPLAY } from "@/lib/diagnosis/text"
 import { HISTORY_TEXT } from "@/lib/history/text"
-import { useText } from "@/lib/i18n"
+import { UI_TEXT, useText } from "@/lib/i18n"
 import type { ResultType } from "@/lib/types/diagnosis"
 import type { CropSummary } from "@/lib/types/library"
 import { cn } from "@/lib/utils"
@@ -35,6 +36,8 @@ interface HistoryFiltersProps {
   onDateChange: (range: { fromDate: string; toDate: string }) => void
   /** Câu lỗi khi ngày bắt đầu sau ngày kết thúc. */
   dateError: string | null
+  hasFilter?: boolean
+  onClearFilters?: () => void
   className?: string
 }
 
@@ -48,6 +51,7 @@ interface HistoryFiltersProps {
  */
 export function HistoryFilters(props: HistoryFiltersProps) {
   const T = useText(HISTORY_TEXT)
+  const ui = useText(UI_TEXT)
   const resultStatus = useText(RESULT_STATUS_DISPLAY)
   const dateErrorId = React.useId()
   const resultOptions: SegmentOption<ResultOption>[] = [
@@ -98,7 +102,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
         />
         <div className="grid min-w-0 gap-1">
           {/* Dưới 380 hai ô xếp dọc: chia đôi thì ô cỡ L không đủ chỗ cho "dd/mm/yyyy". */}
-          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 lg:flex">
+          <div className="grid grid-cols-1 gap-2 min-[23.75rem]:grid-cols-2 lg:flex lg:items-center">
             <LabeledDate
               label={T.FROM_DATE}
               value={props.fromDate}
@@ -119,6 +123,17 @@ export function HistoryFilters(props: HistoryFiltersProps) {
                 props.onDateChange({ fromDate: props.fromDate, toDate })
               }
             />
+            {props.hasFilter && props.onClearFilters && (
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="justify-self-start lg:ml-1"
+                onClick={props.onClearFilters}
+              >
+                {ui.CLEAR_FILTERS}
+              </Button>
+            )}
           </div>
           {props.dateError && (
             <p

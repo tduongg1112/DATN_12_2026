@@ -103,7 +103,12 @@ export function SaveToPlant({
             className
           )}
         >
-          <Check aria-hidden className="text-icon-success" />
+          <Check
+            aria-hidden
+            className={
+              tone === "inverse" ? "text-highlight" : "text-icon-success"
+            }
+          />
           <span className="truncate">
             {T.SAVED_TO_PLANT_NAMED(linked.name)}
           </span>
@@ -168,6 +173,7 @@ function PickPlantSheet({
   const [loadingMore, setLoadingMore] = React.useState(false)
   const [selected, setSelected] = React.useState<number | null>(null)
   const [saving, setSaving] = React.useState(false)
+  const optionRefs = React.useRef<(HTMLButtonElement | null)[]>([])
 
   /** Tải danh sách cây lỗi (chưa có dữ liệu): không coi là "chưa có cây nào". */
   const listError = firstPage.data ? null : (firstPage.error ?? null)
@@ -281,18 +287,46 @@ function PickPlantSheet({
           role="radiogroup"
           aria-label={T.SAVE_TO_PLANT}
           className="grid gap-2"
+          onKeyDown={(e) => {
+            if (
+              e.key !== "ArrowDown" &&
+              e.key !== "ArrowUp" &&
+              e.key !== "ArrowRight" &&
+              e.key !== "ArrowLeft"
+            ) {
+              return
+            }
+            e.preventDefault()
+            const delta =
+              e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1
+            const currentIndex = plants.findIndex((p) => p.id === selected)
+            const nextIndex =
+              currentIndex === -1
+                ? delta > 0
+                  ? 0
+                  : plants.length - 1
+                : (currentIndex + delta + plants.length) % plants.length
+            setSelected(plants[nextIndex].id)
+            optionRefs.current[nextIndex]?.focus()
+          }}
         >
-          {plants.map((plant) => {
+          {plants.map((plant, idx) => {
             const checked = plant.id === selected
             const mismatch = checked && plant.crop.id !== result.crop.id
+            const focusable =
+              selected === null ? idx === 0 : checked
             return (
               <div key={plant.id} className="grid gap-2">
                 {/* Hàng chọn một bo 16: ảnh 40 bo 12, tên 15 medium, loại cây 14 mờ, tình trạng
                     bên phải; hàng đang chọn viền `border-line-selected`, nền `bg-brand-subtlest`. */}
                 <button
+                  ref={(el) => {
+                    optionRefs.current[idx] = el
+                  }}
                   type="button"
                   role="radio"
                   aria-checked={checked}
+                  tabIndex={focusable ? 0 : -1}
                   onClick={() => setSelected(plant.id)}
                   className={cn(
                     "flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-line-subtlest bg-surface p-2 text-left outline-none",

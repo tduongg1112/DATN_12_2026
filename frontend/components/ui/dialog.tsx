@@ -6,6 +6,7 @@ import { X } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "./button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip"
 import { UI_TEXT, useText } from "@/lib/i18n"
 
 /**
@@ -92,18 +93,27 @@ function DialogContent({
         <SheetHandle />
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close
-            render={
-              <Button
-                variant="text"
-                size="icon"
-                className="absolute top-3 right-3 md:top-5.5 md:right-5.5"
-              />
-            }
-            aria-label={closeLabel ?? ui.CLOSE}
-          >
-            <X aria-hidden />
-          </DialogPrimitive.Close>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <DialogPrimitive.Close
+                  render={
+                    <Button
+                      variant="text"
+                      size="icon"
+                      className="absolute top-3 right-3 md:top-5.5 md:right-5.5"
+                    />
+                  }
+                  aria-label={closeLabel ?? ui.CLOSE}
+                />
+              }
+            >
+              <X aria-hidden />
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {closeLabel ?? ui.CLOSE}
+            </TooltipContent>
+          </Tooltip>
         )}
       </DialogPrimitive.Popup>
     </DialogPrimitive.Portal>

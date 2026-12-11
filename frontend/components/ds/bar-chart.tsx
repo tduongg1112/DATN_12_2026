@@ -68,11 +68,16 @@ export function BarChart({
                 >
                   {b.label}
                 </span>
-                <span aria-hidden className="h-3.5 min-w-0 flex-1">
+                <span
+                  aria-hidden
+                  className="h-3.5 min-w-0 flex-1 overflow-hidden rounded-full bg-item-hover"
+                >
                   <span
                     className={cn(
                       "block h-full rounded-full",
-                      isSelected ? "bg-highlight" : "bg-neutral"
+                      isSelected
+                        ? "bg-highlight ring-1 ring-inset ring-line-subtle"
+                        : "bg-brand-bold"
                     )}
                     style={{ width: `${(b.value / max) * 100}%` }}
                   />

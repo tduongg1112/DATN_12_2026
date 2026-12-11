@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { Search, X } from "lucide-react"
 
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
@@ -15,6 +16,8 @@ interface SearchFieldProps {
   /** `aria-label` của nút xoá. */
   clearLabel: string
   maxLength?: number
+  id?: string
+  name?: string
   className?: string
 }
 
@@ -29,8 +32,12 @@ export function SearchField({
   label,
   clearLabel,
   maxLength,
+  id,
+  name,
   className,
 }: SearchFieldProps) {
+  const autoId = React.useId()
+  const inputId = id ?? autoId
   return (
     <div className={cn("relative w-full md:w-80", className)}>
       <Search
@@ -38,6 +45,8 @@ export function SearchField({
         className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-icon-subtle"
       />
       <input
+        id={inputId}
+        name={name ?? inputId}
         type="search"
         inputMode="search"
         enterKeyHint="search"

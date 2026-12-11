@@ -23,6 +23,8 @@ interface DiseaseCardProps {
    * - `entry`: thẻ ngang của trang chủ (các bệnh còn lại), ảnh nhỏ bên trái.
    */
   variant: Variant
+  /** Cấp tiêu đề cho biến thể `tile` (mặc định `h3`; trang `/library` không có `h2` nên dùng `h2`). */
+  headingAs?: "h2" | "h3"
   className?: string
 }
 
@@ -65,7 +67,12 @@ function TrendingTag({ className }: { className?: string }) {
  * Thẻ tin bệnh (BR-02: ảnh, tên bệnh, loại cây, mô tả ngắn), theo
  * design_system/screens/disease_library.md mục "Thẻ bệnh".
  */
-export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
+export function DiseaseCard({
+  disease,
+  variant,
+  headingAs = "h3",
+  className,
+}: DiseaseCardProps) {
   const href = diseaseDetailHref(disease.id)
 
   if (variant === "row") {
@@ -223,11 +230,19 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
         )}
       </CoverImage>
       <div className="grid flex-1 content-start gap-1.5 px-1">
-        <h3 className="m-0 line-clamp-2 type-subsection text-fg-strong md:type-title">
-          <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
-            {disease.name}
-          </Link>
-        </h3>
+        {headingAs === "h2" ? (
+          <h2 className="m-0 line-clamp-2 type-subsection text-fg-strong md:type-title">
+            <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
+              {disease.name}
+            </Link>
+          </h2>
+        ) : (
+          <h3 className="m-0 line-clamp-2 type-subsection text-fg-strong md:type-title">
+            <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
+              {disease.name}
+            </Link>
+          </h3>
+        )}
         <p className="m-0 type-body-sm text-fg-subtlest md:type-footnote md:font-medium md:text-fg-brand">
           {disease.crop.name}
         </p>

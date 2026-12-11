@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, Camera, Info } from "lucide-react"
+import { ArrowRight, Camera, ChevronRight, Info } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { ResultStatus } from "@/components/ds/result-status"
@@ -164,8 +164,8 @@ export function ResultDetail({
       >
         {/* `@container`: ảnh giãn cao tối đa 1,5 lần bề rộng cột (`cqw`). */}
         <div className="max-lg:contents lg:@container lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          {/* Dưới 1024 là một thẻ (ảnh + thông tin); từ 1024 tách thành ảnh và thẻ thông tin. */}
-          <Card className="min-w-0 gap-3 p-3 max-lg:order-1 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-center md:max-lg:gap-6 lg:contents">
+          {/* Dưới 1024 là một thẻ (ảnh + thông tin), xếp sau thẻ kết luận Moss để người dùng thấy kết quả ngay. */}
+          <Card className="min-w-0 gap-3 p-3 max-lg:order-2 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-center md:max-lg:gap-6 lg:contents">
             <div className="grid min-w-0 lg:contents">{photo}</div>
             <LookupInfo result={result} />
           </Card>
@@ -187,7 +187,7 @@ export function ResultDetail({
             result={result}
             primary={primary}
             plantLink={plantLink}
-            className="max-lg:order-2"
+            className="max-lg:order-1"
           />
           {cards.length > 0 && (
             // Từ 1024 lưới giãn tới đáy cột (các hàng chia phần dư) khi cột ảnh cao hơn.
@@ -205,10 +205,12 @@ export function ResultDetail({
         </div>
       </div>
 
-      {/* BR-21 / C4 12d. Dưới 768: dính đáy, cách dock nổi 12 (dock cách đáy 22, cao 60), lề 20. */}
+      {/* BR-21 / C4 12d. Dưới 768: dính đáy trên dock kèm nền chuyển mờ tránh đè cắt nội dung. */}
       {primary && (
-        <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
-          <ResultLinkButton link={primary} className="w-full" />
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pt-6 pb-[calc(94px+env(safe-area-inset-bottom,0px))] md:hidden">
+          <div className="pointer-events-auto">
+            <ResultLinkButton link={primary} className="w-full" />
+          </div>
         </div>
       )}
     </>
@@ -507,7 +509,7 @@ function LookupInfo({ result }: { result: DiagnosisResult }) {
             <dt className="type-body-sm text-fg-subtlest lg:shrink-0 lg:type-body">
               {row.term}
             </dt>
-            <dd className="m-0 min-w-0 type-body font-medium break-words text-fg lg:text-right">
+            <dd className="m-0 min-w-0 type-body font-medium [overflow-wrap:anywhere] text-fg lg:text-right">
               {row.value}
             </dd>
           </div>
@@ -528,14 +530,21 @@ function PredictionList({ items }: { items: DiagnosisPrediction[] }) {
     <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">
       {items.map((p) => {
         const percent = formatPercent(p.probability)
-        return (
-          <li key={p.rank} className="grid gap-2.5 py-3 first:pt-0 last:pb-0">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="min-w-0 type-body-sm text-fg">
+        const canOpen = Boolean(p.disease?.detailAvailable)
+        const inner = (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 flex-1 type-body-sm text-fg">
                 {p.disease?.name ?? T.HEALTHY_TITLE}
               </span>
-              <span className="shrink-0 type-body-sm font-medium text-fg type-num">
+              <span className="inline-flex shrink-0 items-center gap-1 type-body-sm font-medium text-fg type-num">
                 {percent}
+                {canOpen && (
+                  <ChevronRight
+                    aria-hidden
+                    className="size-4 text-icon-subtle"
+                  />
+                )}
               </span>
             </div>
             <div
@@ -547,6 +556,20 @@ function PredictionList({ items }: { items: DiagnosisPrediction[] }) {
                 style={{ width: percent }}
               />
             </div>
+          </>
+        )
+        return (
+          <li key={p.rank} className="py-3 first:pt-0 last:pb-0">
+            {canOpen && p.disease ? (
+              <Link
+                href={diseaseDetailHref(p.disease.id)}
+                className="-mx-2 grid gap-2.5 rounded-sm px-2 py-1 transition-colors duration-[var(--dur-fast)] ease-standard outline-none hover:bg-item-hover focus-visible:ring-focus-brand"
+              >
+                {inner}
+              </Link>
+            ) : (
+              <div className="grid gap-2.5">{inner}</div>
+            )}
           </li>
         )
       })}

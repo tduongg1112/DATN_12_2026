@@ -64,7 +64,7 @@ export function InfoRow({
         className={cn("grid min-h-11 content-center gap-0.5 py-2.5", className)}
       >
         <dt className="type-body text-fg-subtlest">{label}</dt>
-        <dd className="m-0 min-w-0 type-body font-medium break-words text-fg">
+        <dd className="m-0 min-w-0 type-body font-medium [overflow-wrap:anywhere] text-fg">
           {children}
         </dd>
       </div>
@@ -84,7 +84,7 @@ export function InfoRow({
       <dt className="min-w-0 type-body text-fg-subtlest">{label}</dt>
       <dd
         className={cn(
-          "m-0 flex max-w-[60%] min-w-0 justify-end text-right type-body font-medium break-words text-fg",
+          "m-0 flex max-w-[60%] min-w-0 justify-end text-right type-body font-medium [overflow-wrap:anywhere] text-fg",
           !spread && "md:max-w-none md:justify-start md:text-left"
         )}
       >

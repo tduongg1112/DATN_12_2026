@@ -39,10 +39,35 @@ export function Segmented<T extends string | number>({
   className?: string
 }) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
+  const scrollerRef = React.useRef<HTMLDivElement>(null)
+  const [fade, setFade] = React.useState<{ left: boolean; right: boolean }>({
+    left: false,
+    right: false,
+  })
   const index = Math.max(
     0,
     options.findIndex((o) => o.value === value)
   )
+
+  const syncFade = React.useCallback(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const maxScroll = el.scrollWidth - el.clientWidth
+    const left = el.scrollLeft > 4
+    const right = maxScroll - el.scrollLeft > 4
+    setFade((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    )
+  }, [])
+
+  React.useEffect(() => {
+    syncFade()
+    const el = scrollerRef.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(syncFade)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [syncFade, options])
 
   function move(delta: number) {
     if (disabled) return
@@ -51,11 +76,27 @@ export function Segmented<T extends string | number>({
     refs.current[next]?.focus()
   }
 
+  const maskImage =
+    fade.left && fade.right
+      ? "linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent)"
+      : fade.left
+        ? "linear-gradient(to right, transparent, black 20px, black)"
+        : fade.right
+          ? "linear-gradient(to right, black, black calc(100% - 20px), transparent)"
+          : undefined
+
   return (
     <div
+      ref={scrollerRef}
       role="radiogroup"
       aria-label={label}
       aria-disabled={disabled || undefined}
+      onScroll={syncFade}
+      style={
+        maskImage
+          ? { WebkitMaskImage: maskImage, maskImage }
+          : undefined
+      }
       className={cn(
         "inline-flex w-fit max-w-full [scrollbar-width:none] items-center gap-1 justify-self-start overflow-x-auto rounded-full p-1",
         variant === "glass"
@@ -90,7 +131,7 @@ export function Segmented<T extends string | number>({
               if (!disabled) onChange(option.value)
             }}
             className={cn(
-              "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 type-body-sm whitespace-nowrap text-fg-subtle outline-none max-md:h-(--size-m-control-sm)",
+              "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 type-body-sm whitespace-nowrap text-fg-subtle outline-none max-md:h-(--size-m-control-sm) max-md:px-3",
               "transition-[background-color,color,box-shadow] duration-[var(--dur-fast)] ease-standard hover:text-fg focus-visible:ring-focus-brand",
               "aria-checked:bg-surface-inverse aria-checked:font-medium aria-checked:text-fg-inverse",
               disabled && "cursor-not-allowed opacity-60 hover:text-fg-subtle"

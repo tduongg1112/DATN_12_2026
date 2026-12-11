@@ -37,7 +37,7 @@ export const NAV_GROUPS: Localized<Record<AppArea, NavGroup[]>> = {
 export function AdminTag() {
   const ui = useText(UI_TEXT)
   return (
-    <span className="shrink-0 rounded-full bg-brand-subtle px-2.5 py-1 type-badge tracking-wider text-fg uppercase">
+    <span className="shrink-0 rounded-full bg-brand-subtle px-2.5 py-1 type-label text-fg">
       {ui.SIDEBAR.ADMIN_TAG}
     </span>
   )

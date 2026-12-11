@@ -252,7 +252,12 @@ function DetailContent({
        * dòng thời gian). Mobile chừa chỗ cho nút "Chẩn đoán lại" dính đáy (cao 52 + cách 12). */}
       <div className="grid grid-cols-1 gap-5 max-md:pb-16 md:gap-6 lg:grid-cols-12">
         <div className="contents lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <Card className="gap-0 p-3 max-lg:order-1 md:p-3 lg:last:flex-1">
+          <Card
+            className={cn(
+              "gap-0 p-3 md:p-3 lg:last:flex-1",
+              disease ? "max-lg:order-2" : "max-lg:order-1"
+            )}
+          >
             <div className="grid gap-4 md:max-lg:grid-cols-2 md:max-lg:items-start md:max-lg:gap-6">
               <CoverImage
                 src={plant.avatarUrl}
@@ -357,7 +362,7 @@ function DetailContent({
         <div className="contents lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
           {disease && (
             <DiseaseCard
-              className="max-lg:order-2"
+              className="max-lg:order-1"
               disease={disease}
               treatment={treatment}
               dark={wide}
@@ -396,11 +401,10 @@ function DetailContent({
         </div>
       </div>
 
-      {/* Dưới 768: "Chẩn đoán lại" (cao 52, lề 20) dính đáy, cách dock nổi 12 (giữ hành vi của
-       * code; khung M6 không vẽ phần này). */}
-      <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+      {/* Dưới 768: "Chẩn đoán lại" dính đáy trên dock kèm nền chuyển mờ tránh đè cắt nút/chữ. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pt-6 pb-[calc(94px+env(safe-area-inset-bottom,0px))] md:hidden">
         <Button
-          className="w-full"
+          className="pointer-events-auto w-full"
           nativeButton={false}
           render={<Link href={diagnosePlantHref(plant.id)} />}
         >

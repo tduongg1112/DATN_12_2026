@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
+import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import {
   DateTextField,
   FormError,
@@ -12,7 +13,7 @@ import {
 import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { ImagePicker } from "@/components/ds/image-picker"
 import { notify } from "@/components/ds/toast"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup } from "@/components/ui/field"
 import { Label } from "@/components/ui/label"
@@ -22,7 +23,7 @@ import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { diagnosesApi } from "@/lib/api/diagnoses"
 import { libraryApi } from "@/lib/api/library"
 import { plantsApi } from "@/lib/api/plants"
-import { useText } from "@/lib/i18n"
+import { UI_TEXT, useText } from "@/lib/i18n"
 import { useBackNavigation } from "@/lib/navigation-history"
 import { plantDetailHref, ROUTES } from "@/lib/navigation"
 import { rememberSuggestions } from "@/lib/plants/follow-ups"
@@ -79,26 +80,49 @@ const FORM_CARD_CLASS = "gap-6 md:rounded-2xl md:p-7"
  */
 export function PlantForm({ mode }: { mode: Mode }) {
   const T = useText(PLANTS_TEXT)
+  const ui = useText(UI_TEXT)
   const clientErrors = useText(CLIENT_ERRORS)
   const router = useRouter()
   const goBack = useBackNavigation(ROUTES.plants)
   const crops = useApiRequest("crops", (signal) => libraryApi.crops(signal))
   const initial = mode.kind === "edit" ? mode.plant : null
-  const [values, setValues] = React.useState<PlantFormValues>(() => ({
-    name: initial?.name ?? "",
-    cropId:
-      initial?.crop.id ?? (mode.kind === "fromDiagnosis" ? mode.cropId : null),
-    plantedDate: initial?.plantedDate ?? "",
-    note: initial?.note ?? "",
-    avatar: null,
-  }))
+  const initialValues = React.useMemo<PlantFormValues>(
+    () => ({
+      name: initial?.name ?? "",
+      cropId:
+        initial?.crop.id ??
+        (mode.kind === "fromDiagnosis" ? mode.cropId : null),
+      plantedDate: initial?.plantedDate ?? "",
+      note: initial?.note ?? "",
+      avatar: null,
+    }),
+    [initial, mode]
+  )
+  const [values, setValues] = React.useState<PlantFormValues>(initialValues)
   const [errors, setErrors] = React.useState<
     Partial<Record<FieldName, string>>
   >({})
   const [formError, setFormError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
+  const [confirmLeave, setConfirmLeave] = React.useState(false)
   const [today] = React.useState(() => todayInput())
   const split = useMediaQuery(MEDIA.split)
+  const isDirty =
+    !saving &&
+    (values.name !== initialValues.name ||
+      values.cropId !== initialValues.cropId ||
+      values.plantedDate !== initialValues.plantedDate ||
+      values.note !== initialValues.note ||
+      values.avatar !== null)
+
+  React.useEffect(() => {
+    if (!isDirty) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [isDirty])
 
   function set<K extends keyof PlantFormValues>(
     key: K,
@@ -117,6 +141,17 @@ export function PlantForm({ mode }: { mode: Mode }) {
     }
     setErrors(next)
     setFormError(next.name || next.cropId ? T.REQUIRED : null)
+    if (next.name) {
+      document.getElementById("plant-name")?.focus()
+    } else if (next.cropId) {
+      document
+        .querySelector<HTMLButtonElement>(
+          '#plant-crop-group [data-slot="filter-chip"]'
+        )
+        ?.focus()
+    } else if (next.plantedDate) {
+      document.getElementById("plant-date")?.focus()
+    }
     return Object.keys(next).length === 0
   }
 
@@ -182,6 +217,7 @@ export function PlantForm({ mode }: { mode: Mode }) {
       </Label>
       {crops.data ? (
         <div
+          id="plant-crop-group"
           aria-labelledby="plant-crop-label"
           aria-describedby={
             fieldMessage("cropId") ? "plant-crop-help" : undefined
@@ -198,6 +234,24 @@ export function PlantForm({ mode }: { mode: Mode }) {
             // U5b, M5b: chip xuống dòng ở mọi bề rộng, như bước "Loại cây" của chẩn đoán.
             className="flex-wrap overflow-visible py-0"
           />
+        </div>
+      ) : crops.error ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-subtlest px-4 py-3"
+        >
+          <p className="m-0 min-w-0 flex-1 type-body-sm text-fg-danger">
+            {crops.error.message}
+          </p>
+          <Button
+            type="button"
+            variant="secondary-gray"
+            size="sm"
+            className={BUTTON_TOUCH_CLASS}
+            onClick={crops.reload}
+          >
+            {ui.RETRY}
+          </Button>
         </div>
       ) : (
         <div className="flex gap-2" aria-hidden>
@@ -249,7 +303,7 @@ export function PlantForm({ mode }: { mode: Mode }) {
           type="button"
           variant="secondary-gray"
           className="max-md:w-full"
-          onClick={goBack}
+          onClick={() => (isDirty ? setConfirmLeave(true) : goBack())}
           disabled={saving}
         >
           {T.CANCEL}
@@ -258,6 +312,19 @@ export function PlantForm({ mode }: { mode: Mode }) {
           {T.SAVE}
         </Button>
       </div>
+      <ConfirmDialog
+        open={confirmLeave}
+        onOpenChange={setConfirmLeave}
+        title={ui.UNSAVED.TITLE}
+        description={ui.UNSAVED.BODY}
+        cancelLabel={ui.UNSAVED.STAY}
+        confirmLabel={ui.UNSAVED.LEAVE}
+        confirmVariant="negative"
+        onConfirm={() => {
+          setConfirmLeave(false)
+          goBack()
+        }}
+      />
     </>
   )
 

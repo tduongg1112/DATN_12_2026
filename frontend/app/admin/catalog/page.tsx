@@ -1,6 +1,8 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import { DiseaseListView } from "@/components/catalog/disease-list-view"
+import { PageSkeleton } from "@/components/ds/states"
 import { AdminPageShell } from "@/components/layout/page-shells"
 import { CATALOG_TEXT } from "@/lib/catalog/text"
 
@@ -13,7 +15,9 @@ export const metadata: Metadata = { title: CATALOG_TEXT.vi.DISEASES }
 export default function Page() {
   return (
     <AdminPageShell>
-      <DiseaseListView />
+      <Suspense fallback={<PageSkeleton />}>
+        <DiseaseListView />
+      </Suspense>
     </AdminPageShell>
   )
 }

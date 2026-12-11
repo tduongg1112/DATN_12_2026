@@ -21,7 +21,7 @@ import { NotificationButton } from "./notification-bell"
 import { PageBreadcrumbProvider } from "./page-breadcrumb"
 import { AppSidebar, type AppArea } from "./sidebar"
 import { useSidebarCollapsed } from "./sidebar-state"
-import { useText } from "@/lib/i18n"
+import { UI_TEXT, useText } from "@/lib/i18n"
 
 interface ShellProps {
   title?: string
@@ -63,6 +63,7 @@ function AppFrame({
   breadcrumb?: BreadcrumbItem[]
   children: React.ReactNode
 }) {
+  const ui = useText(UI_TEXT)
   const userNav = useText(USER_NAV)
   const { user } = useAuth()
   const unreadCount = useUnreadCount(user !== null && user !== undefined)
@@ -89,15 +90,23 @@ function AppFrame({
     <PageBreadcrumbProvider items={breadcrumb}>
       <PageHeaderSlotContext.Provider value={slot}>
         <div data-area={area} className="app-canvas flex min-h-dvh">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[var(--z-tooltip)] focus:rounded-full focus:bg-surface-inverse focus:px-4 focus:py-2 focus:type-body-sm focus:font-medium focus:text-fg-inverse focus:ring-focus-brand"
+          >
+            {ui.SKIP_TO_CONTENT}
+          </a>
           <AppSidebar area={area} collapsed={collapsed} onToggle={toggle} />
           <div className="flex min-w-0 flex-1 flex-col">
             <MobileBar area={area} unreadCount={unreadCount} />
             <main
+              id="main-content"
+              tabIndex={-1}
               className={cn(
-                "w-full min-w-0 flex-1 px-5 pt-2.5 md:pt-8 md:pr-10 md:pb-10 md:pl-6",
+                "w-full min-w-0 flex-1 px-5 pt-2.5 outline-none md:pt-8 md:pr-10 md:pb-10 md:pl-6",
                 area === "user"
                   ? "pb-[calc(112px+env(safe-area-inset-bottom,0px))]"
-                  : "pb-12"
+                  : "pb-[calc(48px+env(safe-area-inset-bottom,0px))]"
               )}
             >
               <div

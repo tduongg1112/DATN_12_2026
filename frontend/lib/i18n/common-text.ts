@@ -62,6 +62,15 @@ const uiVi = {
   BACK: "Quay lại",
   RETRY: "Thử lại",
   LOADING: "Đang tải",
+  SKIP_TO_CONTENT: "Chuyển tới nội dung chính",
+  CLEAR_FILTERS: "Xoá bộ lọc",
+  RESET: "Đặt lại",
+  UNSAVED: {
+    TITLE: "Bỏ các thay đổi chưa lưu?",
+    BODY: "Bạn đang có thay đổi chưa lưu. Rời khỏi màn hình này sẽ mất các nội dung vừa chỉnh sửa.",
+    LEAVE: "Bỏ thay đổi",
+    STAY: "Ở lại",
+  },
   /** DS 7.12, OQ-30. */
   OFFLINE: "Đang ngoại tuyến.",
   /** ✎ `DateField` (R1 v2.1), Dương duyệt 30/11. */
@@ -116,6 +125,15 @@ const uiEn: typeof uiVi = {
   BACK: "Back",
   RETRY: "Try again",
   LOADING: "Loading",
+  SKIP_TO_CONTENT: "Skip to main content",
+  CLEAR_FILTERS: "Clear filters",
+  RESET: "Reset",
+  UNSAVED: {
+    TITLE: "Discard unsaved changes?",
+    BODY: "You have unsaved changes. Leaving this screen will discard your edits.",
+    LEAVE: "Discard changes",
+    STAY: "Stay",
+  },
   OFFLINE: "You're offline.",
   DATE: {
     PICK: "Pick a date",

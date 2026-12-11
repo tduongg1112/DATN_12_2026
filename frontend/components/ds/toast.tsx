@@ -133,7 +133,7 @@ function ToastList() {
             render={
               <Toast.Close
                 aria-label={ui.CLOSE}
-                className="-my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-fg-inverse-subtle outline-none hover:bg-white/12 hover:text-fg-inverse focus-visible:ring-focus-inverse"
+                className="relative -my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-fg-inverse-subtle outline-none after:absolute after:top-1/2 after:left-1/2 after:min-h-11 after:min-w-11 after:-translate-1/2 hover:bg-white/12 hover:text-fg-inverse focus-visible:ring-focus-inverse md:after:hidden"
               />
             }
           >

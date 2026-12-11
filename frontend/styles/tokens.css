@@ -10,7 +10,7 @@
   --leaf:#3E7B4F; --leaf-700:#356A44;
   --sprout:#B8D64B; --sprout-300:#C6DF6B; --sprout-600:#A7C63B;
   --oat:#F6F1E7; --mist:#DCE1D9; --mist-600:#C7CFC3;
-  --clay:#B5532D; --clay-400:#C4673F; --clay-700:#9A4423;
+  --clay:#B5532D; --clay-400:#C4673F; --clay-700:#9A4423; --clay-800:#82381C;
   --paper:#FBF9F3; /* nền thẻ */
   --tint:#E7EEC3; --tint-200:#DDE7AE; --tint-300:#D2DF98; --tint-50:#F2F5DE;
   --clay-tint:#F3E2D8; --clay-tint-200:#EDD3C4; --clay-tint-300:#E5C3B0; --clay-tint-50:#F8EEE7;
@@ -21,11 +21,11 @@
   /* ── 2. SEMANTIC ── */
   /* Chữ phụ: Moss 78% / 70% (đạt 4.5:1 trên nền Oat và trên thẻ). */
   --text-default:var(--moss); --text-strong:var(--moss); --text-control:var(--moss);
-  --text-subtle:rgb(var(--moss-rgb) / 0.78); --text-subtlest:rgb(var(--moss-rgb) / 0.7); --text-placeholder:rgb(var(--moss-rgb) / 0.66);
+  --text-subtle:rgb(var(--moss-rgb) / 0.78); --text-subtlest:rgb(var(--moss-rgb) / 0.7); --text-placeholder:rgb(var(--moss-rgb) / 0.7);
   --text-disabled:rgb(var(--moss-rgb) / 0.38); --text-inverse:var(--white); --text-inverse-subtle:rgb(255 255 255 / 0.74); --text-inverse-danger:#F0B49B;
-  --text-brand:var(--leaf); --text-brand-hover:var(--moss); --text-selected:var(--moss);
+  --text-brand:var(--leaf-700); --text-brand-hover:var(--moss); --text-selected:var(--moss);
   --text-on-accent:var(--moss); /* chữ trên nền Sprout */
-  --text-danger:var(--clay-700); --text-success:var(--leaf); --text-warning:var(--clay-700); --text-info:var(--moss);
+  --text-danger:var(--clay-700); --text-success:var(--leaf-700); --text-warning:var(--clay-700); --text-info:var(--moss);
 
   --icon-default:var(--moss); --icon-subtle:rgb(var(--moss-rgb) / 0.6); --icon-disabled:rgb(var(--moss-rgb) / 0.38); --icon-inverse:var(--white);
   --icon-brand:var(--leaf); --icon-success:var(--leaf); --icon-warning:var(--clay);
@@ -43,11 +43,11 @@
   --bg-chip-selected:var(--moss); --bg-chip-selected-hover:var(--moss-600);
   --bg-neutral:#E8EBE3; --bg-neutral-hover:var(--mist); --bg-neutral-pressed:var(--mist-600);
   --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:rgb(var(--moss-rgb) / 0.06); --bg-neutral-subtle-pressed:rgb(var(--moss-rgb) / 0.1);
-  --bg-danger-bold:var(--clay); --bg-danger-bold-hover:var(--clay-400); --bg-danger-bold-pressed:var(--clay-700);
+  --bg-danger-bold:var(--clay); --bg-danger-bold-hover:var(--clay-700); --bg-danger-bold-pressed:var(--clay-800);
   --bg-danger-subtle:var(--clay-tint); --bg-danger-subtle-hover:var(--clay-tint-200); --bg-danger-subtle-pressed:var(--clay-tint-300);
   --bg-disabled:#E9EAE2; --bg-field:rgb(255 255 255 / 0.9); --bg-field-disabled:#ECEEE7;
   --bg-item-hover:rgb(var(--moss-rgb) / 0.06); --bg-item-selected:var(--tint); --bg-item-selected-hover:var(--tint-200);
-  --bg-control-off:var(--mist-600); --bg-control-off-hover:#B7C1B3;
+  --bg-control-off:#8E9B8C; --bg-control-off-hover:#7A8878;
   --bg-control-on:var(--moss); --bg-control-on-hover:var(--moss-600);
 
   --bg-success-subtlest:var(--tint); --bg-warning-subtlest:var(--clay-tint); --bg-danger-subtlest:var(--clay-tint);
@@ -72,7 +72,7 @@
 
   /* Kính mờ (DS4-06): sáng cho sidebar, thanh lọc, dock; tối cho bảng chữ đặt trên ảnh. */
   --glass-bg:rgb(255 255 255 / 0.64); --glass-border:rgb(255 255 255 / 0.8); --glass-blur:28px;
-  --glass-dark-bg:rgb(var(--moss-rgb) / 0.74); --glass-dark-border:rgb(255 255 255 / 0.14); --glass-dark-blur:22px;
+  --glass-dark-bg:rgb(var(--moss-rgb) / 0.82); --glass-dark-border:rgb(255 255 255 / 0.14); --glass-dark-blur:22px;
   /* Quầng sáng của nền trang (DS4-02). */
   --glow-sprout:rgb(var(--sprout-rgb) / 0.42); --glow-mist:rgb(220 225 217 / 0.95);
 
