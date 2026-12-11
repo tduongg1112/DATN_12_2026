@@ -8,7 +8,7 @@ import { FilterChipGroup } from "@/components/ds/filter-chip"
 import { ImagePicker } from "@/components/ds/image-picker"
 import { Sheet } from "@/components/ds/sheet"
 import { notify } from "@/components/ds/toast"
-import { Button } from "@/components/ui/button"
+import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
 import { pickText, useText } from "@/lib/i18n"
@@ -39,11 +39,21 @@ export function StatusSheet({
 }) {
   const T = useText(PLANTS_TEXT)
   const statusLabel = useText(MANUAL_STATUS_LABEL)
+  const formId = React.useId()
   const [status, setStatus] = React.useState<ManualStatus | null>(null)
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
 
-  async function save() {
+  function handleOpenChange(next: boolean) {
+    if (!next) {
+      setStatus(null)
+      setError(null)
+    }
+    onOpenChange(next)
+  }
+
+  async function save(e?: React.FormEvent) {
+    e?.preventDefault()
     if (!status) return
     setSaving(true)
     setError(null)
@@ -51,8 +61,7 @@ export function StatusSheet({
       const updated = await plantsApi.changeStatus(plant.id, status)
       notify(T.STATUS_SAVED, { tone: "success" })
       onSaved(updated)
-      onOpenChange(false)
-      setStatus(null)
+      handleOpenChange(false)
     } catch (e) {
       setError(messageOf(e))
     } finally {
@@ -63,7 +72,7 @@ export function StatusSheet({
   return (
     <Sheet
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title={T.UPDATE_STATUS}
       busy={saving}
       footer={
@@ -71,29 +80,36 @@ export function StatusSheet({
           <Button
             variant="secondary-gray"
             disabled={saving}
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
           >
             {T.CANCEL}
           </Button>
-          <Button disabled={!status} loading={saving} onClick={save}>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={!status}
+            loading={saving}
+          >
             {T.SAVE}
           </Button>
         </>
       }
     >
-      <FilterChipGroup<ManualStatus | null>
-        label={T.UPDATE_STATUS}
-        options={plant.allowedStatusChanges.map((s) => ({
-          value: s,
-          label: statusLabel[s],
-        }))}
-        value={status}
-        onChange={setStatus}
-        // Lựa chọn bắt buộc trong form: chip cỡ 40 (DS 7.7; v4 Figma O1, MS1).
-        size="choice"
-        className="flex-wrap overflow-visible py-0"
-      />
-      <FormError message={error} />
+      <form id={formId} noValidate onSubmit={save} className="grid gap-4">
+        <FilterChipGroup<ManualStatus | null>
+          label={T.UPDATE_STATUS}
+          options={plant.allowedStatusChanges.map((s) => ({
+            value: s,
+            label: statusLabel[s],
+          }))}
+          value={status}
+          onChange={setStatus}
+          // Lựa chọn bắt buộc trong form: chip cỡ 40 (DS 7.7; v4 Figma O1, MS1).
+          size="choice"
+          className="flex-wrap overflow-visible py-0"
+        />
+        <FormError message={error} />
+      </form>
     </Sheet>
   )
 }
@@ -114,6 +130,7 @@ export function CareNoteSheet({
   onSaved: () => void
 }) {
   const T = useText(PLANTS_TEXT)
+  const formId = React.useId()
   const [today] = React.useState(() => todayInput())
   const [content, setContent] = React.useState(log?.content ?? "")
   const [actionDate, setActionDate] = React.useState(log?.actionDate ?? today)
@@ -133,12 +150,17 @@ export function CareNoteSheet({
     setFormError(null)
   }
 
-  async function save() {
+  async function save(e?: React.FormEvent) {
+    e?.preventDefault()
     const next: Record<string, string> = {}
     if (!content.trim()) next.content = T.NOTE_REQUIRED
     if (actionDate && actionDate > today) next.actionDate = T.NOTE_DATE_FUTURE
     setErrors(next)
-    if (Object.keys(next).length > 0) return
+    if (Object.keys(next).length > 0) {
+      if (next.content) document.getElementById("note-content")?.focus()
+      else if (next.actionDate) document.getElementById("note-date")?.focus()
+      return
+    }
     setSaving(true)
     setFormError(null)
     try {
@@ -180,57 +202,62 @@ export function CareNoteSheet({
           >
             {T.CANCEL}
           </Button>
-          <Button loading={saving} onClick={save}>
+          <Button type="submit" form={formId} loading={saving}>
             {T.SAVE}
           </Button>
         </>
       }
     >
-      <TextareaField
-        id="note-content"
-        label={T.NOTE_CONTENT}
-        rows={4}
-        maxLength={1000}
-        value={content}
-        placeholder={T.NOTE_PLACEHOLDER}
-        error={errors.content || undefined}
-        onChange={(e) => {
-          setContent(e.target.value)
-          setErrors((x) => ({ ...x, content: "" }))
-        }}
-      />
-      <DateTextField
-        id="note-date"
-        label={T.NOTE_DATE}
-        value={actionDate}
-        max={today}
-        error={errors.actionDate || undefined}
-        onValueChange={setActionDate}
-        className="md:max-w-50"
-      />
-      <div className="grid gap-2">
-        <ImagePicker
-          label={T.NOTE_IMAGE}
-          value={image}
-          currentUrl={currentUrl}
-          removeLabel={T.REMOVE_IMAGE}
-          onChange={setImage}
-          disabled={saving}
+      <form id={formId} noValidate onSubmit={save} className="grid gap-4">
+        <TextareaField
+          id="note-content"
+          label={T.NOTE_CONTENT}
+          rows={4}
+          maxLength={1000}
+          value={content}
+          placeholder={T.NOTE_PLACEHOLDER}
+          error={errors.content || undefined}
+          onChange={(e) => {
+            setContent(e.target.value)
+            setErrors((x) => ({ ...x, content: "" }))
+          }}
         />
-        {currentUrl && !image && (
-          <Button
-            type="button"
-            variant="text"
-            size="sm"
-            className="justify-self-start"
+        <DateTextField
+          id="note-date"
+          label={T.NOTE_DATE}
+          value={actionDate}
+          max={today}
+          error={errors.actionDate || undefined}
+          onValueChange={(val) => {
+            setActionDate(val)
+            setErrors((x) => ({ ...x, actionDate: "" }))
+          }}
+          className="md:max-w-50"
+        />
+        <div className="grid gap-2">
+          <ImagePicker
+            label={T.NOTE_IMAGE}
+            value={image}
+            currentUrl={currentUrl}
+            removeLabel={T.REMOVE_IMAGE}
+            onChange={setImage}
             disabled={saving}
-            onClick={() => setRemoveImage(true)}
-          >
-            {T.REMOVE_CURRENT_IMAGE}
-          </Button>
-        )}
-      </div>
-      <FormError message={formError} />
+          />
+          {currentUrl && !image && (
+            <Button
+              type="button"
+              variant="text"
+              size="sm"
+              className={`justify-self-start ${BUTTON_TOUCH_CLASS}`}
+              disabled={saving}
+              onClick={() => setRemoveImage(true)}
+            >
+              {T.REMOVE_CURRENT_IMAGE}
+            </Button>
+          )}
+        </div>
+        <FormError message={formError} />
+      </form>
     </Sheet>
   )
 }

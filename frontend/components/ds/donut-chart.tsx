@@ -1,5 +1,6 @@
 import * as React from "react"
 import Link from "next/link"
+import { ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -124,6 +125,12 @@ export function DonutChart({
               <span className="w-14 text-right type-num type-body text-fg-subtle">
                 {formatShare(share)}
               </span>
+              {s.href && (
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 shrink-0 text-icon-subtle"
+                />
+              )}
             </>
           )
           const rowClass = "flex h-11 items-center gap-2 rounded-md px-2 md:h-8"

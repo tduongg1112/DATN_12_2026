@@ -129,7 +129,8 @@ export function ImagePicker({
           <Button
             type="button"
             variant="tertiary-gray"
-            disabled={disabled || busy}
+            disabled={disabled}
+            loading={busy}
             aria-describedby={error ? `${labelId} ${errorId}` : labelId}
             onClick={() => inputRef.current?.click()}
           >

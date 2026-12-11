@@ -2,8 +2,16 @@
 
 import * as React from "react"
 import { Dialog } from "@base-ui/react/dialog"
+import { X } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { OVERLAY_CLASS, popupClass, SheetHandle } from "@/components/ui/dialog"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { UI_TEXT, useText } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 interface SheetProps {
@@ -43,6 +51,7 @@ export function Sheet({
   busy = false,
   className,
 }: SheetProps) {
+  const ui = useText(UI_TEXT)
   const alert = role === "alertdialog"
   return (
     <Dialog.Root
@@ -59,7 +68,7 @@ export function Sheet({
           className={cn(popupClass(alert ? "alert" : "form"), className)}
         >
           <SheetHandle />
-          <div className="grid gap-2">
+          <div className={cn("grid gap-2", !alert && "pr-10")}>
             <Dialog.Title
               className={cn(
                 "m-0 type-section",
@@ -77,6 +86,29 @@ export function Sheet({
               </Dialog.Description>
             )}
           </div>
+          {!alert && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Dialog.Close
+                    disabled={busy}
+                    render={
+                      <Button
+                        variant="text"
+                        size="icon"
+                        disabled={busy}
+                        className="absolute top-3 right-3 md:top-5.5 md:right-5.5"
+                      />
+                    }
+                    aria-label={ui.CLOSE}
+                  />
+                }
+              >
+                <X aria-hidden />
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{ui.CLOSE}</TooltipContent>
+            </Tooltip>
+          )}
           {children && <div className="grid min-w-0 gap-4">{children}</div>}
           {footer && (
             <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">

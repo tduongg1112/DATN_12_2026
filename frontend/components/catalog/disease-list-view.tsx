@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Eye, EyeOff, Pencil, Plus } from "lucide-react"
 
 import { FilterChipSelect } from "@/components/ds/filter-chip"
@@ -37,8 +38,13 @@ import {
   formatDate,
   type CatalogText,
 } from "@/lib/catalog/text"
-import { useDocumentTitle, useText, type Localized } from "@/lib/i18n"
-import { diseaseEditHref, diseaseNewHref } from "@/lib/navigation"
+import { UI_TEXT, useDocumentTitle, useText, type Localized } from "@/lib/i18n"
+import {
+  diseaseEditHref,
+  diseaseNewHref,
+  parsePositiveId,
+  ROUTES,
+} from "@/lib/navigation"
 import type { AdminDiseaseItem, PublishStatus } from "@/lib/types/catalog"
 import { cn } from "@/lib/utils"
 
@@ -93,24 +99,87 @@ const COL = COLUMNS.vi.byKey
  * OQ-60); dưới 1024 hàng lọc, các thẻ bệnh và phân trang nằm thẳng trên nền trang. Nút "Ẩn" /
  * "Hiện" theo từng dòng (C4 3c). Trang tự vẽ page header vì nút "Thêm bệnh" ẩn khi danh mục rỗng.
  */
+function catalogHref(filter: {
+  q?: string
+  cropId?: number | null
+  status?: PublishStatus | null
+  page?: number
+}): string {
+  const params = new URLSearchParams()
+  if (filter.q) params.set("q", filter.q)
+  if (filter.cropId) params.set("crop", String(filter.cropId))
+  if (filter.status) params.set("status", filter.status)
+  if (filter.page && filter.page > 1) params.set("page", String(filter.page))
+  const query = params.toString()
+  return query ? `${ROUTES.catalog}?${query}` : ROUTES.catalog
+}
+
 export function DiseaseListView() {
   const T = useText(CATALOG_TEXT)
+  const ui = useText(UI_TEXT)
   const publishStatus = useText(PUBLISH_STATUS_DISPLAY)
   const errorText = useText(CLIENT_ERRORS)
   const columns = useText(COLUMNS)
+  const router = useRouter()
+  const searchParams = useSearchParams()
   useDocumentTitle(T.DISEASES)
   const statusOptions: SegmentOption<StatusOption>[] = [
     { value: ALL, label: T.ALL },
     ...STATUSES.map((s) => ({ value: s, label: publishStatus[s].label })),
   ]
-  const [text, setText] = React.useState("")
-  const [q, setQ] = React.useState("")
-  const [cropId, setCropId] = React.useState<number | null>(null)
-  const [status, setStatus] = React.useState<PublishStatus | null>(null)
-  const [page, setPage] = React.useState(1)
+  const q = (searchParams.get("q") ?? "").trim().slice(0, 100)
+  const cropId = parsePositiveId(searchParams.get("crop"))
+  const rawStatus = searchParams.get("status")
+  const status: PublishStatus | null = STATUSES.includes(
+    rawStatus as PublishStatus
+  )
+    ? (rawStatus as PublishStatus)
+    : null
+  const page = parsePositiveId(searchParams.get("page")) ?? 1
+
+  const [text, setText] = React.useState(q)
+  const [pushedQ, setPushedQ] = React.useState<string | null>(null)
+  const [seenQ, setSeenQ] = React.useState(q)
+  if (q !== seenQ) {
+    setSeenQ(q)
+    setPushedQ(null)
+    if (q !== pushedQ) setText(q)
+  }
+
   const [busyId, setBusyId] = React.useState<number | null>(null)
   const timer = React.useRef<number | undefined>(undefined)
   React.useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  const applyFilter = React.useCallback(
+    (next: {
+      q?: string
+      cropId?: number | null
+      status?: PublishStatus | null
+      page?: number
+    }) => {
+      window.clearTimeout(timer.current)
+      const nextQ = (next.q ?? q).trim().slice(0, 100)
+      const nextCrop = next.cropId === undefined ? cropId : next.cropId
+      const nextStatus = next.status === undefined ? status : next.status
+      const nextPage = next.page ?? 1
+      if (nextQ !== q) setPushedQ(nextQ)
+      router.replace(
+        catalogHref({
+          q: nextQ,
+          cropId: nextCrop,
+          status: nextStatus,
+          page: nextPage,
+        }),
+        { scroll: false }
+      )
+    },
+    [router, q, cropId, status]
+  )
+
+  function clearFilters() {
+    setText("")
+    applyFilter({ q: "", cropId: null, status: null, page: 1 })
+  }
 
   const crops = useApiRequest("admin-crops", (signal) =>
     catalogApi.crops(signal)
@@ -126,10 +195,7 @@ export function DiseaseListView() {
   function handleText(value: string) {
     setText(value)
     window.clearTimeout(timer.current)
-    const apply = () => {
-      setQ(value.trim())
-      setPage(1)
-    }
+    const apply = () => applyFilter({ q: value, page: 1 })
     if (value === "") apply()
     else timer.current = window.setTimeout(apply, SEARCH_DEBOUNCE_MS)
   }
@@ -169,30 +235,27 @@ export function DiseaseListView() {
       className="md:flex-none"
     />
   )
-  const cropFilter = crops.data ? (
-    <FilterChipSelect<number>
-      label={T.CROP_FILTER}
-      allLabel={T.ALL}
-      placeholder={T.CHOOSE_CROP}
-      options={crops.data.map((c) => ({ value: c.id, label: c.name }))}
-      value={cropId}
-      onChange={(id) => {
-        setCropId(id)
-        setPage(1)
-      }}
-    />
-  ) : (
-    <Skeleton className="h-9 w-56 rounded-full" />
-  )
+  const cropFilter =
+    crops.data || crops.error ? (
+      <FilterChipSelect<number>
+        label={T.CROP_FILTER}
+        allLabel={T.ALL}
+        placeholder={T.CHOOSE_CROP}
+        options={(crops.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+        value={cropId}
+        onChange={(id) => applyFilter({ cropId: id, page: 1 })}
+      />
+    ) : (
+      <Skeleton className="h-9 w-56 rounded-full" />
+    )
   const statusFilter = (className: string) => (
     <Segmented<StatusOption>
       label={T.STATUS_FILTER}
       options={statusOptions}
       value={status ?? ALL}
-      onChange={(s) => {
-        setStatus(s === ALL ? null : s)
-        setPage(1)
-      }}
+      onChange={(s) =>
+        applyFilter({ status: s === ALL ? null : s, page: 1 })
+      }
       className={className}
     />
   )
@@ -212,7 +275,16 @@ export function DiseaseListView() {
     cards = <CardListSkeleton until="lg" />
   } else if (data.total === 0) {
     const state = (
-      <EmptyState size="sm" illustration="search-empty" message={T.NO_MATCH} />
+      <EmptyState
+        size="sm"
+        illustration="search-empty"
+        message={T.NO_MATCH}
+        action={
+          filtered
+            ? { label: ui.CLEAR_FILTERS, onClick: clearFilters }
+            : undefined
+        }
+      />
     )
     table = state
     cards = <Card>{state}</Card>
@@ -230,7 +302,7 @@ export function DiseaseListView() {
           page={data.page}
           pageSize={data.pageSize}
           total={data.total}
-          onChange={setPage}
+          onChange={(nextPage) => applyFilter({ page: nextPage })}
           summary={T.SHOWING(from, to, data.total)}
           labels={{
             nav: T.PAGINATION,

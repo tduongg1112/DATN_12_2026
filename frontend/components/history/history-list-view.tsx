@@ -327,7 +327,18 @@ export function HistoryListView() {
       />
     )
   } else if (!page) {
-    content = rangeValid ? <HistoryRowsSkeleton /> : null
+    content = rangeValid ? (
+      <HistoryRowsSkeleton />
+    ) : (
+      <Card>
+        <EmptyState
+          illustration="search-empty"
+          icon={SearchX}
+          message={T.DATE_RANGE_INVALID}
+          action={{ label: T.CLEAR_FILTERS, onClick: clearFilters }}
+        />
+      </Card>
+    )
   } else if (total === 0 && !firstPage.loading) {
     content = (
       <Card>
@@ -448,7 +459,7 @@ export function HistoryListView() {
       <div
         className={cn(
           "grid grid-cols-1 gap-5 md:gap-6",
-          selecting && "max-md:pb-24"
+          selecting && "max-md:pb-32"
         )}
       >
         <div className={FILTER_PANEL_CLASS}>
@@ -465,6 +476,8 @@ export function HistoryListView() {
             toDate={dates.toDate}
             onDateChange={handleDateChange}
             dateError={rangeValid ? null : T.DATE_RANGE_INVALID}
+            hasFilter={hasFilter}
+            onClearFilters={clearFilters}
           />
         </div>
         {/*

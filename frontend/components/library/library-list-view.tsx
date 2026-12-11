@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { libraryApi } from "@/lib/api/library"
-import { pickText, useLocale, useText } from "@/lib/i18n"
+import { pickText, UI_TEXT, useLocale, useText } from "@/lib/i18n"
 import { LIBRARY_PAGE_SIZE, LIBRARY_TEXT } from "@/lib/library/text"
 import { libraryHref, parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { DiseaseCard as DiseaseCardData } from "@/lib/types/library"
@@ -46,6 +46,7 @@ const GRID_CLASS =
  */
 export function LibraryListView() {
   const T = useText(LIBRARY_TEXT)
+  const ui = useText(UI_TEXT)
   const locale = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -180,6 +181,7 @@ export function LibraryListView() {
   } else if (!firstPage.data) {
     content = <LibraryListSkeleton />
   } else if (total === 0 && !firstPage.loading) {
+    const hasFilter = cropId !== null || query !== ""
     content = (
       <Card>
         <EmptyState
@@ -190,6 +192,17 @@ export function LibraryListView() {
             label: T.DIAGNOSE_BY_IMAGE,
             href: ROUTES.diagnose,
           }}
+          secondaryAction={
+            hasFilter
+              ? {
+                  label: ui.CLEAR_FILTERS,
+                  onClick: () => {
+                    setText("")
+                    applyFilter({ cropId: null, q: "" })
+                  },
+                }
+              : undefined
+          }
         />
       </Card>
     )
@@ -206,7 +219,7 @@ export function LibraryListView() {
         >
           {items.map((disease) => (
             <li key={disease.id} className="min-w-0">
-              <DiseaseCard disease={disease} variant="tile" />
+              <DiseaseCard disease={disease} variant="tile" headingAs="h2" />
             </li>
           ))}
         </ul>

@@ -46,11 +46,11 @@ Primitive (mã màu, chỉ khai báo trong `tokens.css`) → Semantic (vai trò:
 | Tên | Mã | Vai trò chính |
 |---|---|---|
 | Moss | `#1F3B2D` (600 `#2B4A3A`, 800 `#16291F`) | Chữ, nền tối, nút cấp 2, mục đang chọn |
-| Leaf | `#3E7B4F` | Liên kết, icon nhấn, chấm "khoẻ mạnh" |
+| Leaf | `#3E7B4F` (700 `#356A44`) | Icon nhấn, chấm "khoẻ mạnh"; chữ liên kết & thành công dùng 700 (đạt AA trên mọi nền sáng & tint) |
 | Sprout | `#B8D64B` (300 nhạt hơn, 600 đậm hơn) | Nút cấp 1, số và icon trên nền Moss, quầng sáng |
 | Oat | `#F6F1E7` | Nền trang |
 | Mist | `#DCE1D9` | Nền trung tính, skeleton |
-| Clay | `#B5532D` (400 `#C4673F`, 700 `#9A4423`) | Nguy hại, lỗi, xoá |
+| Clay | `#B5532D` (400 `#C4673F`, 700 `#9A4423`, 800 `#82381C`) | Nguy hại, lỗi, xoá (hover tối hơn 700, nhấn 800 giữ chữ trắng ≥ 4,5:1) |
 | Paper | `#FBF9F3` | Nền thẻ |
 | Tint | `#E7EEC3` (50, 200, 300) | Nền nhấn nhạt: tag, ô icon, mục đang chọn |
 | Clay tint | `#F3E2D8` (50, 200, 300) | Nền cảnh báo nhạt |
@@ -60,7 +60,7 @@ Primitive (mã màu, chỉ khai báo trong `tokens.css`) → Semantic (vai trò:
 
 | Nhóm | Class |
 |---|---|
-| Chữ | `text-fg-strong`, `text-fg` (Moss) · `text-fg-subtle` (78%) · `text-fg-subtlest` (70%) · `text-fg-placeholder` (66%) · `text-fg-disabled` · `text-fg-brand` (Leaf) · `text-fg-danger`, `text-fg-warning` (Clay 700) · `text-fg-success` (Leaf) · `text-fg-on-accent` (Moss trên Sprout) |
+| Chữ | `text-fg-strong`, `text-fg` (Moss) · `text-fg-subtle` (78%) · `text-fg-subtlest` (70%) · `text-fg-placeholder` (70%) · `text-fg-disabled` · `text-fg-brand` (Leaf 700) · `text-fg-danger`, `text-fg-warning` (Clay 700) · `text-fg-success` (Leaf 700) · `text-fg-on-accent` (Moss trên Sprout) |
 | Chữ trên nền tối | `text-fg-inverse` · `text-fg-inverse-subtle` (trắng 74%) · `text-highlight` (Sprout: số, icon nhấn) · `text-fg-inverse-danger` |
 | Icon | `text-icon` · `text-icon-subtle` · `text-icon-brand` · `text-icon-danger` · `text-icon-inverse` |
 | Nền bề mặt | `bg-canvas` (Oat) · `bg-surface` (thẻ) · `bg-surface-sunken` (khối lồng) · `bg-surface-overlay` (menu, hộp thoại) · `bg-surface-inverse` (Moss) |
@@ -100,12 +100,12 @@ Tag mức nguy hại không có chấm.
 | Moss trên Sprout (nút cấp 1) | 7,4 |
 | Trắng trên Moss / trắng 74% trên Moss | 12,2 / 7,5 |
 | Sprout trên Moss (số, icon) | 7,4 |
-| Trắng trên Clay (tag nguy hại cao, nút xoá) | 5,0 |
+| Trắng trên Clay / Clay 700 (nút xoá thường / hover) | 5,0 / 6,6 |
 | Clay 700 trên clay nhạt / trên thẻ | 5,2 / 6,2 |
-| Leaf trên thẻ / trên Oat (liên kết) | 4,8 / 4,5 |
+| Leaf 700 trên thẻ / trên Oat / trên tint (liên kết, thành công) | 6,1 / 5,7 / 5,3 |
 | Moss trên tint / trên Mist | 10,1 / 9,2 |
 
-**Không** đặt chữ trắng lên Sprout, không đặt chữ Leaf lên tint (4,2), không dùng Moss dưới 70% cho chữ cần đọc.
+**Không** đặt chữ trắng lên Sprout, không dùng Moss dưới 70% cho chữ cần đọc hoặc placeholder, không làm nhạt nút xoá khi hover (dùng Clay 700).
 
 ## 3. Chữ
 
@@ -199,7 +199,7 @@ Vùng chạm tối thiểu 44 × 44 trên mobile (nút nhỏ mở rộng bằng 
 | `shadow-overlay` | Menu, hộp thoại, toast, dock |
 | `shadow-btn-primary` | Nút cấp 1 |
 | `glass` | Kính sáng: trắng 64%, mờ nền 28, viền trắng 80% |
-| `glass-dark` | Kính tối: Moss 74%, mờ nền 22, viền trắng 14%, chữ trắng |
+| `glass-dark` | Kính tối: Moss 82%, mờ nền 22, viền trắng 14%, chữ trắng |
 | `wash-sprout` / `wash-leaf` | Quầng màu phủ lên thẻ hero / thẻ Moss |
 | `app-canvas` | Nền trang: Oat + quầng Sprout + ba vòng tròn mảnh (khung trang đã gắn) |
 

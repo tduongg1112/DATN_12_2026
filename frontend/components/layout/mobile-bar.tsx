@@ -6,7 +6,9 @@ import { Menu } from "lucide-react"
 
 import { IconButton } from "@/components/ds/icon-button"
 import { Logo } from "@/components/ds/logo"
+import { CANVAS_CONTROL_CLASS } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/auth"
 import { PRODUCT_NAME } from "@/lib/brand"
 import { AREA_SWITCH } from "@/lib/navigation"
@@ -55,19 +57,15 @@ export function MobileBar({
           <IconButton
             label={ui.OPEN_MENU}
             variant="secondary-gray"
-            className="text-icon"
+            className={cn("text-icon", CANVAS_CONTROL_CLASS)}
             tooltipSide="bottom"
             onClick={() => setMenuOpen(true)}
           >
             <Menu aria-hidden />
           </IconButton>
-          <SheetContent
-            side="left"
-            className="gap-0 p-0"
-            showCloseButton={false}
-          >
+          <SheetContent side="left" className="gap-0 p-0">
             <SheetTitle className="sr-only">{PRODUCT_NAME}</SheetTitle>
-            <div className="flex h-18 shrink-0 items-center gap-2.5 px-5">
+            <div className="flex h-18 shrink-0 items-center gap-2.5 py-0 pr-12 pl-5">
               <Logo />
               <AdminTag />
             </div>
@@ -87,7 +85,7 @@ export function MobileBar({
           label={areas.toAdmin.label}
           href={areas.toAdmin.href}
           variant="secondary-gray"
-          className="text-icon"
+          className={cn("text-icon", CANVAS_CONTROL_CLASS)}
           tooltipSide="bottom"
         >
           <areas.toAdmin.icon aria-hidden />

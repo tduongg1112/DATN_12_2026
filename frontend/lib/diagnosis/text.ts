@@ -69,6 +69,8 @@ const vi = {
   CONTRAST: "Độ tương phản",
   /** BR-03 */
   RETAKE: "Chụp lại",
+  /** ✎ Đổi ảnh khi người dùng tải ảnh từ thiết bị (không phải từ máy ảnh). */
+  CHANGE_PHOTO: "Đổi ảnh",
   CROP_TITLE: "Loại cây",
   /** ✎ OQ-05 */
   CROP_REQUIRED: "Vui lòng chọn loại cây",
@@ -165,6 +167,7 @@ const en: typeof vi = {
   BRIGHTNESS: "Brightness",
   CONTRAST: "Contrast",
   RETAKE: "Retake",
+  CHANGE_PHOTO: "Change photo",
   CROP_TITLE: "Crop",
   CROP_REQUIRED: "Please select a crop",
   CONTINUE: "Continue",

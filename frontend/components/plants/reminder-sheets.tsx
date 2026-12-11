@@ -88,6 +88,7 @@ export function ReminderSheet({
 }) {
   const T = useText(PLANTS_TEXT)
   const typeLabel = useText(REMINDER_TYPE_LABEL)
+  const formId = React.useId()
   const [initial] = React.useState(() =>
     reminder ? localParts(reminder.nextRemindAt) : nextWholeHour()
   )
@@ -113,7 +114,8 @@ export function ReminderSheet({
     setFormError(null)
   }
 
-  async function save() {
+  async function save(e?: React.FormEvent) {
+    e?.preventDefault()
     const found: Partial<Record<ReminderField, string>> = {}
     const at = date && time ? new Date(`${date}T${time}:00`) : null
     if (!date) found.date = T.REMIND_AT_REQUIRED
@@ -123,7 +125,11 @@ export function ReminderSheet({
     else if (at.getTime() <= Date.now()) found.time = T.REMIND_AT_PAST
     setErrors(found)
     setFormError(null)
-    if (Object.keys(found).length > 0 || !at) return
+    if (Object.keys(found).length > 0 || !at) {
+      if (found.date) document.getElementById("reminder-date")?.focus()
+      else if (found.time) document.getElementById("reminder-time")?.focus()
+      return
+    }
 
     setSaving(true)
     try {
@@ -166,13 +172,14 @@ export function ReminderSheet({
           >
             {T.CANCEL}
           </Button>
-          <Button loading={saving} onClick={save}>
+          <Button type="submit" form={formId} loading={saving}>
             {T.SAVE}
           </Button>
         </>
       }
     >
-      <SelectField
+      <form id={formId} noValidate onSubmit={save} className="grid gap-4">
+        <SelectField
         id="reminder-type"
         label={T.REMINDER_TYPE}
         value={type}
@@ -224,7 +231,8 @@ export function ReminderSheet({
           setErrors((x) => ({ ...x, note: undefined }))
         }}
       />
-      <FormError message={formError} />
+        <FormError message={formError} />
+      </form>
     </Sheet>
   )
 }

@@ -202,6 +202,8 @@ export function DateField({
           {/* Ô ngày gốc ẩn, chỉ để mở lịch của trình duyệt; đặt dưới nút để lịch hiện đúng chỗ. */}
           <input
             ref={pickerRef}
+            id={`${inputId}-picker`}
+            name={name ? `${name}-picker` : `${inputId}-picker`}
             type="date"
             tabIndex={-1}
             aria-hidden
@@ -220,7 +222,11 @@ export function DateField({
         </div>
       </div>
       {showError && (
-        <p id={errorId} className="m-0 type-footnote text-fg-danger">
+        <p
+          id={errorId}
+          aria-live="polite"
+          className="m-0 type-footnote text-fg-danger"
+        >
           {errorMessage}
         </p>
       )}

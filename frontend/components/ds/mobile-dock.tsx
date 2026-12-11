@@ -26,7 +26,7 @@ export function MobileDock({
   return (
     <nav
       aria-label={label ?? ui.MAIN_NAV}
-      className="glass fixed bottom-[calc(22px+env(safe-area-inset-bottom,0px))] left-1/2 z-[var(--z-dock)] flex w-[calc(100vw-40px)] max-w-105 -translate-x-1/2 items-center justify-between gap-0.5 rounded-full p-1.5 shadow-overlay md:hidden"
+      className="glass fixed bottom-[calc(22px+env(safe-area-inset-bottom,0px))] left-1/2 z-[var(--z-dock)] flex w-[calc(100vw-40px)] max-w-105 -translate-x-1/2 items-center justify-between gap-0.5 rounded-full p-1.5 shadow-overlay max-[25rem]:w-[calc(100vw-24px)] md:hidden"
     >
       {items.map((item) => {
         const active = isNavActive(item, pathname)
@@ -38,9 +38,9 @@ export function MobileDock({
             aria-label={item.label}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group/dock flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full text-fg-subtle outline-none",
+              "group/dock flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full text-fg-subtle outline-none max-[25rem]:min-w-11 max-[25rem]:gap-1.5",
               "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover focus-visible:ring-focus-brand",
-              "aria-[current=page]:bg-surface-inverse aria-[current=page]:px-4.5 aria-[current=page]:text-fg-inverse aria-[current=page]:hover:bg-surface-inverse-hover"
+              "aria-[current=page]:bg-surface-inverse aria-[current=page]:px-4.5 aria-[current=page]:text-fg-inverse aria-[current=page]:hover:bg-surface-inverse-hover max-[25rem]:aria-[current=page]:px-3"
             )}
           >
             <Icon

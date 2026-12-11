@@ -127,10 +127,10 @@ export function DiseaseDetailContent({
         !preview && "pb-16 md:pb-0"
       )}
     >
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:items-start">
         {/* Một khối cho cả hai bố cục: dưới 1280 là thẻ có ảnh trên, chữ dưới; từ 1280 ảnh phủ
          * kín thẻ (`absolute`, nằm sau chữ nhờ `isolate`) và khối chữ thành bảng kính tối ở đáy. */}
-        <Card className="relative isolate min-w-0 gap-4 p-3 md:p-3 xl:min-h-120 xl:justify-end xl:overflow-hidden xl:rounded-2xl xl:p-5">
+        <Card className="relative isolate min-w-0 gap-4 p-3 md:p-3 xl:min-h-120 xl:max-h-140 xl:justify-end xl:overflow-hidden xl:rounded-2xl xl:p-5">
           <Gallery disease={disease} />
           <div className="grid gap-4 px-2 pb-2 xl:gap-3 xl:rounded-xl xl:p-6 xl:glass-dark">
             <div className="grid gap-2">
@@ -156,7 +156,7 @@ export function DiseaseDetailContent({
               </p>
             )}
             <div className="grid gap-4 border-t border-line-subtlest pt-2 xl:hidden">
-              <DiseaseInfo disease={disease} />
+              <DiseaseInfo disease={disease} hideSeverity />
               <DiagnoseButton
                 disease={disease}
                 preview={preview}
@@ -212,10 +212,12 @@ export function DiseaseDetailContent({
         />
       )}
 
-      {/* BR-09. Dưới 768: dính đáy ngay trên dock (dock cao 62, cách đáy 22), cách dock 12. */}
+      {/* BR-09. Dưới 768: dính đáy ngay trên dock (dock cao 62, cách đáy 22), có nền chuyển mờ tránh đè cắt chữ. */}
       {!preview && (
-        <div className="fixed inset-x-5 bottom-[calc(96px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
-          <DiagnoseButton disease={disease} />
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pt-6 pb-[calc(96px+env(safe-area-inset-bottom,0px))] md:hidden">
+          <div className="pointer-events-auto">
+            <DiagnoseButton disease={disease} />
+          </div>
         </div>
       )}
     </div>
@@ -333,7 +335,7 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
                 // Bo ngoài = bo ảnh nhỏ (md 16) + viền 2, để viền chọn ôm sát ảnh.
                 "shrink-0 cursor-pointer rounded-[calc(var(--radius-md-v)+2px)] border-2 border-transparent outline-none",
                 "transition-colors duration-[var(--dur-fast)] ease-standard focus-visible:ring-focus-brand",
-                "aria-pressed:border-line-selected xl:aria-pressed:border-white"
+                "aria-pressed:border-line-selected"
               )}
             >
               <CoverImage
@@ -357,9 +359,11 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
 function DiseaseInfo({
   disease,
   spread = false,
+  hideSeverity = false,
 }: {
   disease: DiseaseDetail
   spread?: boolean
+  hideSeverity?: boolean
 }) {
   const S = useText(DETAIL_SECTIONS)
   const pathogenGroups = useText(PATHOGEN_GROUP_LABEL)
@@ -371,9 +375,11 @@ function DiseaseInfo({
       <InfoRow label={S.PATHOGEN_GROUP} spread={spread}>
         {pathogenGroups[disease.pathogenGroup]}
       </InfoRow>
-      <InfoRow label={S.SEVERITY} spread={spread}>
-        <SeverityPill severity={disease.severity} />
-      </InfoRow>
+      {!hideSeverity && (
+        <InfoRow label={S.SEVERITY} spread={spread}>
+          <SeverityPill severity={disease.severity} />
+        </InfoRow>
+      )}
     </InfoList>
   )
 }

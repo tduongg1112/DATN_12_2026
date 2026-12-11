@@ -12,7 +12,7 @@ function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
-      className={cn("grid gap-4", className)}
+      className={cn("grid grid-cols-1 gap-4", className)}
       {...props}
     />
   )
@@ -23,7 +23,7 @@ function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "flex gap-6 overflow-x-auto border-b border-line-subtlest [scrollbar-width:none]",
+        "-m-1 flex gap-6 overflow-x-auto border-b border-line-subtlest p-1 [scrollbar-width:none]",
         className
       )}
       {...props}
@@ -38,7 +38,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       className={cn(
         "relative inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 type-body font-medium whitespace-nowrap text-fg-subtle outline-none",
         "transition-colors duration-[var(--dur-base)] ease-standard hover:text-fg focus-visible:ring-focus-neutral",
-        "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-brand-bold after:opacity-0 after:transition-opacity after:duration-[var(--dur-base)]",
+        "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-brand-bold after:opacity-0 after:transition-opacity after:duration-[var(--dur-base)] after:ease-standard",
         "data-active:text-fg-strong data-active:after:opacity-100",
         "data-disabled:cursor-not-allowed data-disabled:text-fg-disabled [&_svg]:size-4",
         className

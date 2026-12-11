@@ -9,7 +9,7 @@ import { CoverImage } from "@/components/ds/cover-image"
 import { IconButton } from "@/components/ds/icon-button"
 import { PageHeader } from "@/components/ds/page-header"
 import { CropStatusTag } from "@/components/ds/publish-status"
-import { ErrorState } from "@/components/ds/states"
+import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -127,6 +127,16 @@ export function CropListView() {
   } else if (!list.data) {
     table = <RowsSkeleton rows={5} variant="media" />
     cards = <CardListSkeleton until="lg" rows={5} media />
+  } else if (list.data.length === 0) {
+    const empty = (
+      <EmptyState
+        illustration="plants-empty"
+        message={T.NO_MATCH}
+        action={{ label: T.ADD_CROP, href: cropNewHref() }}
+      />
+    )
+    table = empty
+    cards = <Card>{empty}</Card>
   } else {
     const itemProps = (crop: AdminCropItem) => ({
       crop,

@@ -110,13 +110,14 @@ export function CropForm({ crop }: { crop: AdminCrop | null }) {
     return Object.keys(next).length === 0
   }
 
-  /** Cuộn tới trường lỗi đầu tiên, như S2 (screens/catalog.md S5 "Kiểm tra… như S2"). */
+  /** Cuộn và chuyển focus tới trường lỗi đầu tiên, như S2 (screens/catalog.md S5 "Kiểm tra… như S2"). */
   function scrollToFirst(errs: Errors) {
     const first = FIELD_ORDER.find((key) => errs[key])
     if (!first) return
-    document
-      .getElementById(FIELD_IDS[first])
-      ?.scrollIntoView({ behavior: "smooth", block: "center" })
+    const el = document.getElementById(FIELD_IDS[first])
+    if (!el) return
+    el.scrollIntoView({ behavior: "smooth", block: "center" })
+    el.focus({ preventScroll: true })
   }
 
   async function submit(e: React.FormEvent) {

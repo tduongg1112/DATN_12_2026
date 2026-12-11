@@ -41,6 +41,7 @@ import {
 import { UI_TEXT, useText } from "@/lib/i18n"
 import { PATHOGEN_GROUP_LABEL } from "@/lib/library/text"
 import { diseaseEditHref, ROUTES } from "@/lib/navigation"
+import { useBackNavigation } from "@/lib/navigation-history"
 import type {
   AdminDisease,
   DiseaseFormValues,
@@ -118,11 +119,13 @@ function revokeNew(images: GalleryImage[]) {
  */
 export function DiseaseForm({ mode }: { mode: Mode }) {
   const T = useText(CATALOG_TEXT)
+  const ui = useText(UI_TEXT)
   const errorText = useText(CLIENT_ERRORS)
   const publishStatus = useText(PUBLISH_STATUS_DISPLAY)
   const severityChoice = useText(SEVERITY_CHOICE)
   const pathogenGroupLabel = useText(PATHOGEN_GROUP_LABEL)
   const router = useRouter()
+  const goBack = useBackNavigation(ROUTES.catalog)
   const crops = useApiRequest("admin-crops", (signal) =>
     catalogApi.crops(signal)
   )
@@ -142,6 +145,50 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
   const [previewOpen, setPreviewOpen] = React.useState(false)
   const [deleteOpen, setDeleteOpen] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
+  const [confirmLeave, setConfirmLeave] = React.useState(false)
+
+  const baseline = React.useMemo(
+    () =>
+      valuesFrom(
+        disease,
+        disease === null && mode.kind === "create"
+          ? (mode.classCode ?? "")
+          : ""
+      ),
+    [disease, mode]
+  )
+  const isDirty =
+    !saving &&
+    !deleting &&
+    (values.cropId !== baseline.cropId ||
+      values.name !== baseline.name ||
+      values.pathogen !== baseline.pathogen ||
+      values.pathogenGroup !== baseline.pathogenGroup ||
+      values.severity !== baseline.severity ||
+      values.classCode !== baseline.classCode ||
+      values.summary !== baseline.summary ||
+      values.symptoms !== baseline.symptoms ||
+      values.causes !== baseline.causes ||
+      values.prevention !== baseline.prevention ||
+      values.treatment !== baseline.treatment ||
+      values.recheckDays !== baseline.recheckDays ||
+      values.isFeatured !== baseline.isFeatured ||
+      values.status !== baseline.status ||
+      values.images.length !== baseline.images.length ||
+      values.images.some(
+        (img, i) =>
+          img.key !== baseline.images[i]?.key ||
+          img.caption !== baseline.images[i]?.caption
+      ))
+
+  React.useEffect(() => {
+    if (!isDirty) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [isDirty])
 
   // Thu hồi URL tạm của ảnh mới khi rời form.
   const imagesRef = React.useRef(values.images)
@@ -183,9 +230,15 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
   }
 
   function scrollToField(name: string) {
-    document
-      .getElementById(`disease-${name}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" })
+    const target = document.getElementById(`disease-${name}`)
+    if (!target) return
+    target.scrollIntoView({ behavior: "smooth", block: "center" })
+    const focusable = target.matches("input, textarea, select, button")
+      ? target
+      : target.querySelector<HTMLElement>(
+          '[data-slot="filter-chip"], input, textarea, select, button'
+        )
+    focusable?.focus({ preventScroll: true })
   }
 
   function validate(): boolean {
@@ -360,6 +413,24 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 size="choice"
                 className={WRAP_CHIPS}
               />
+            ) : crops.error ? (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-subtlest px-4 py-3"
+              >
+                <p className="m-0 min-w-0 flex-1 type-body-sm text-fg-danger">
+                  {crops.error.message}
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary-gray"
+                  size="sm"
+                  className={BUTTON_TOUCH_CLASS}
+                  onClick={crops.reload}
+                >
+                  {ui.RETRY}
+                </Button>
+              </div>
             ) : (
               <div className="flex gap-2" aria-hidden>
                 {[0, 1, 2].map((i) => (
@@ -577,7 +648,7 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
                 variant="secondary-gray"
                 className="flex-1"
                 disabled={busy}
-                onClick={() => router.push(ROUTES.catalog)}
+                onClick={() => (isDirty ? setConfirmLeave(true) : goBack())}
               >
                 {T.CANCEL}
               </Button>
@@ -607,18 +678,32 @@ export function DiseaseForm({ mode }: { mode: Mode }) {
         </Card>
       </aside>
 
-      {/* Dưới 768: "Lưu" dính đáy (khu quản trị không có dock). */}
-      <div className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+      {/* Dưới 768: "Lưu" dính đáy kèm nền chuyển mờ tránh đè cắt nội dung (khu quản trị không có dock). */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-4 pt-6 pb-[calc(16px+env(safe-area-inset-bottom,0px))] md:hidden">
         <Button
           type="submit"
           size="lg"
-          className="w-full"
+          className="pointer-events-auto w-full"
           loading={saving}
           disabled={statusBusy || deleting}
         >
           {T.SAVE}
         </Button>
       </div>
+
+      <ConfirmDialog
+        open={confirmLeave}
+        onOpenChange={setConfirmLeave}
+        title={ui.UNSAVED.TITLE}
+        description={ui.UNSAVED.BODY}
+        cancelLabel={ui.UNSAVED.STAY}
+        confirmLabel={ui.UNSAVED.LEAVE}
+        confirmVariant="negative"
+        onConfirm={() => {
+          setConfirmLeave(false)
+          goBack()
+        }}
+      />
 
       {preview && (
         <DiseasePreview

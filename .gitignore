@@ -52,3 +52,7 @@ yarn-error.log*
 
 # ---- Bản thử giao diện, ảnh tham khảo của người khác (Behance), không đưa vào git ----
 design_system/Design Mock/
+.impeccable/
+
+# ---- Ghi chú tạm, handoff giữa các trợ lý; không đưa vào git ----
+Temp/

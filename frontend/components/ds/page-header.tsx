@@ -129,7 +129,7 @@ export function PageHeader({
         )}
         <div className="grid min-w-0 gap-1">
           {title && (
-            <h1 className="m-0 min-w-0 type-page-title break-words text-fg-strong">
+            <h1 className="m-0 min-w-0 type-page-title [overflow-wrap:anywhere] text-fg-strong">
               {title}
             </h1>
           )}

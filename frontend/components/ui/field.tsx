@@ -59,6 +59,7 @@ function FieldError({
   return (
     <p
       data-slot="field-error"
+      aria-live="polite"
       className={cn("m-0 type-footnote text-fg-danger", className)}
       {...props}
     >

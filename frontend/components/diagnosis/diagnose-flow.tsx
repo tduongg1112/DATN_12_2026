@@ -43,6 +43,7 @@ interface Photo {
   /** Ảnh đã chọn hoặc chụp, đã nén (TD-17). Gửi lên làm ảnh gốc. */
   original: Blob
   bitmap: ImageBitmap
+  source: "camera" | "upload"
 }
 
 type Submission =
@@ -155,7 +156,7 @@ export function DiagnoseFlow() {
     input.click()
   }
 
-  async function loadPhoto(image: Blob) {
+  async function loadPhoto(image: Blob, source: "camera" | "upload") {
     setPreparing(true)
     setPickError(null)
     try {
@@ -164,7 +165,7 @@ export function DiagnoseFlow() {
       const bitmap = await createImageBitmap(original, {
         imageOrientation: "from-image",
       })
-      setPhoto({ original, bitmap })
+      setPhoto({ original, bitmap, source })
       setEdit(INITIAL_EDIT)
       setSubmission({ status: "idle" })
     } catch {
@@ -206,7 +207,7 @@ export function DiagnoseFlow() {
       setPickError(invalid)
       return
     }
-    void loadPhoto(file)
+    void loadPhoto(file, "upload")
   }
 
   function retake() {
@@ -302,7 +303,7 @@ export function DiagnoseFlow() {
         <CameraView
           onCapture={(image) => {
             setCameraOpen(false)
-            void loadPhoto(image)
+            void loadPhoto(image, "camera")
           }}
           onUpload={() => {
             setCameraOpen(false)
@@ -362,6 +363,7 @@ export function DiagnoseFlow() {
                   onChange={setEdit}
                   image={photo.bitmap}
                   onRetake={retake}
+                  source={photo.source}
                   disabled={!idle}
                 />
               </div>
@@ -389,10 +391,14 @@ export function DiagnoseFlow() {
         <CaptureGuide className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch" />
       </div>
 
-      {/* Mobile: "Tiếp tục" dính đáy, cách dock nổi 12 (dock cách đáy 22, cao 60), lề 20. */}
+      {/* Mobile: "Tiếp tục" dính đáy trên dock kèm nền chuyển mờ tránh đè cắt nội dung. */}
       {idle && photo && (
-        <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
-          <Button className="w-full" loading={exporting} onClick={submit}>
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pt-6 pb-[calc(94px+env(safe-area-inset-bottom,0px))] md:hidden">
+          <Button
+            className="pointer-events-auto w-full"
+            loading={exporting}
+            onClick={submit}
+          >
             {T.CONTINUE}
           </Button>
         </div>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Dialog } from "@base-ui/react/dialog"
-import { Bell } from "lucide-react"
+import { Bell, X } from "lucide-react"
 
 import { IconButton } from "@/components/ds/icon-button"
 import { CountBadge } from "@/components/ds/status-tag"
@@ -20,7 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useText } from "@/lib/i18n"
+import { UI_TEXT, useText } from "@/lib/i18n"
 import { NOTIFICATIONS_TEXT } from "@/lib/notifications"
 import { cn } from "@/lib/utils"
 
@@ -46,6 +46,7 @@ export function NotificationButton({
   count: number
   placement?: "header" | "bar"
 }) {
+  const ui = useText(UI_TEXT)
   const T = useText(NOTIFICATIONS_TEXT)
   const [open, setOpen] = React.useState(false)
   const label = T.BELL(count)
@@ -76,10 +77,36 @@ export function NotificationButton({
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Portal>
             <Dialog.Backdrop className={OVERLAY_CLASS} />
-            <Dialog.Popup className={cn(popupClass("form"), "gap-4")}>
+            <Dialog.Popup
+              className={cn(
+                popupClass("form"),
+                "flex flex-col gap-4 overflow-hidden"
+              )}
+            >
               <SheetHandle />
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Dialog.Close
+                      render={
+                        <Button
+                          variant="text"
+                          size="icon"
+                          className="absolute top-3 right-3 md:top-5.5 md:right-5.5"
+                        />
+                      }
+                      aria-label={ui.CLOSE}
+                    />
+                  }
+                >
+                  <X aria-hidden />
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{ui.CLOSE}</TooltipContent>
+              </Tooltip>
               <NotificationsList
                 onNavigate={close}
+                headerClassName="pr-10"
+                className="min-h-0 flex-1 overflow-y-auto"
                 renderTitle={(title) => (
                   <Dialog.Title className="m-0 type-section text-fg">
                     {title}

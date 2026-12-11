@@ -26,6 +26,7 @@ interface ImageDropzoneProps {
   /** Câu lỗi hiện ngay dưới vùng (vd sai định dạng), đúng câu trong specs. */
   error?: string | null
   disabled?: boolean
+  loading?: boolean
   className?: string
 }
 
@@ -48,10 +49,12 @@ export function ImageDropzone({
   hint,
   error,
   disabled = false,
+  loading = false,
   className,
 }: ImageDropzoneProps) {
   const [dragging, setDragging] = React.useState(false)
   const errorId = React.useId()
+  const locked = disabled || loading
 
   return (
     <div className={cn("grid gap-1", className)}>
@@ -61,19 +64,23 @@ export function ImageDropzone({
           "transition-colors duration-[var(--dur-fast)] ease-standard",
           dragging && "border-line-brand bg-brand-subtle",
           error && !dragging && "border-line-danger",
-          disabled && "pointer-events-none opacity-60"
+          locked && "pointer-events-none opacity-80"
         )}
-        onClick={onBrowse}
+        onClick={locked ? undefined : onBrowse}
         onDragOver={(e) => {
           e.preventDefault()
-          if (!dragging) setDragging(true)
+          if (!locked && !dragging) setDragging(true)
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setDragging(false)
+          }
+        }}
         onDrop={(e) => {
           e.preventDefault()
           setDragging(false)
           const file = e.dataTransfer.files[0]
-          if (file && !disabled) onDropFile(file)
+          if (file && !locked) onDropFile(file)
         }}
       >
         <span
@@ -88,6 +95,7 @@ export function ImageDropzone({
             type="button"
             size="lg"
             disabled={disabled}
+            loading={loading}
             aria-describedby={error ? errorId : undefined}
           >
             {browseIcon}
@@ -98,7 +106,7 @@ export function ImageDropzone({
               type="button"
               size="lg"
               variant="tertiary-gray"
-              disabled={disabled}
+              disabled={locked}
               onClick={(e) => {
                 // Không mở hộp chọn tệp của khung.
                 e.stopPropagation()

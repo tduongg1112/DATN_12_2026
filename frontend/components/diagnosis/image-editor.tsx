@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Camera, RotateCw } from "lucide-react"
+import { Camera, ImagePlus, RotateCcw, RotateCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -9,13 +9,14 @@ import {
   cssFilter,
   drawRotated,
   EDIT_LIMITS,
+  INITIAL_EDIT,
   normalizeEdit,
   panEdit,
   rotateEdit,
   type EditState,
 } from "@/lib/diagnosis/image-edit"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
-import { formatDecimal, useLocale, useText } from "@/lib/i18n"
+import { formatDecimal, UI_TEXT, useLocale, useText } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type SetEdit = React.Dispatch<React.SetStateAction<EditState>>
@@ -152,16 +153,26 @@ export function EditTools({
   onChange,
   image,
   onRetake,
+  source = "camera",
   disabled = false,
 }: {
   edit: EditState
   onChange: SetEdit
   image: ImageBitmap
   onRetake: () => void
+  source?: "camera" | "upload"
   disabled?: boolean
 }) {
   const T = useText(DIAGNOSIS_TEXT)
+  const ui = useText(UI_TEXT)
   const locale = useLocale()
+  const isModified =
+    edit.rotation !== INITIAL_EDIT.rotation ||
+    edit.zoom !== INITIAL_EDIT.zoom ||
+    edit.centerX !== INITIAL_EDIT.centerX ||
+    edit.centerY !== INITIAL_EDIT.centerY ||
+    edit.brightness !== INITIAL_EDIT.brightness ||
+    edit.contrast !== INITIAL_EDIT.contrast
   return (
     <div className={cn("grid gap-5", disabled && "opacity-50")}>
       <div
@@ -170,16 +181,30 @@ export function EditTools({
         className="mx-auto flex w-full max-w-112 flex-wrap items-center justify-between gap-2"
       >
         {/* Nút `link` có padding 8: lùi 8 để chữ thẳng mép ảnh. */}
-        <Button
-          variant="link"
-          size="sm"
-          className={cn(TOOL_BUTTON, "-ml-2")}
-          disabled={disabled}
-          onClick={() => onChange(rotateEdit)}
-        >
-          <RotateCw aria-hidden />
-          {T.ROTATE}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="link"
+            size="sm"
+            className={cn(TOOL_BUTTON, "-ml-2")}
+            disabled={disabled}
+            onClick={() => onChange(rotateEdit)}
+          >
+            <RotateCw aria-hidden />
+            {T.ROTATE}
+          </Button>
+          {isModified && (
+            <Button
+              variant="link"
+              size="sm"
+              className={TOOL_BUTTON}
+              disabled={disabled}
+              onClick={() => onChange(INITIAL_EDIT)}
+            >
+              <RotateCcw aria-hidden />
+              {ui.RESET}
+            </Button>
+          )}
+        </div>
         <Button
           variant="link"
           size="sm"
@@ -187,8 +212,12 @@ export function EditTools({
           disabled={disabled}
           onClick={onRetake}
         >
-          <Camera aria-hidden />
-          {T.RETAKE}
+          {source === "upload" ? (
+            <ImagePlus aria-hidden />
+          ) : (
+            <Camera aria-hidden />
+          )}
+          {source === "upload" ? T.CHANGE_PHOTO : T.RETAKE}
         </Button>
       </div>
       <div className="grid gap-6 md:grid-cols-3">

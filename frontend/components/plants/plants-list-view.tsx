@@ -146,11 +146,11 @@ export function PlantsListView() {
         }
       />
       {content}
-      {/* Dưới 768: "Thêm cây" (cao 52, lề 20 như lề trang) dính đáy, cách dock nổi 12 (DS4-10). */}
+      {/* Dưới 768: "Thêm cây" dính đáy trên dock kèm nền chuyển mờ tránh đè cắt nội dung. */}
       {hasList && (
-        <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pt-6 pb-[calc(94px+env(safe-area-inset-bottom,0px))] md:hidden">
           <Button
-            className="w-full"
+            className="pointer-events-auto w-full"
             nativeButton={false}
             render={<Link href={plantNewHref()} />}
           >

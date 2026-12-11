@@ -84,7 +84,7 @@ const navEn: typeof navVi = {
   HISTORY_SHORT: "History",
   PLANTS: "My plants",
   PLANTS_SHORT: "Plants",
-  LIBRARY: "Common plant diseases",
+  LIBRARY: "Common diseases",
   LIBRARY_SHORT: "Diseases",
   DASHBOARD: "Dashboard",
   CATALOG_GROUP: "Catalog",

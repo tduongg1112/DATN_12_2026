@@ -41,6 +41,7 @@ export function CatalogFormShell({
     <AdminPageShell
       title={title}
       backHref={parentHref}
+      backBehavior="history"
       breadcrumb={[
         { label: crops ? T.CROPS : T.DISEASES, href: parentHref },
         { label: title },

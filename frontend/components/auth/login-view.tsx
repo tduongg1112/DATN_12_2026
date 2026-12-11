@@ -76,7 +76,11 @@ function LoginForm({ initialError }: { initialError: string | null }) {
     })
     setErrors(found)
     setFormError(null)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      const first = (["email", "password"] as const).find((k) => found[k])
+      if (first) document.getElementById(first)?.focus()
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -113,7 +117,11 @@ function LoginForm({ initialError }: { initialError: string | null }) {
         inputMode="email"
         autoComplete="email"
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        onChange={(e) => {
+          setEmail(e.target.value)
+          setErrors((prev) => (prev.email ? { ...prev, email: undefined } : prev))
+          if (formError) setFormError(null)
+        }}
         error={errors.email}
       />
       <PasswordField
@@ -122,7 +130,13 @@ function LoginForm({ initialError }: { initialError: string | null }) {
         size="lg"
         autoComplete="current-password"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={(e) => {
+          setPassword(e.target.value)
+          setErrors((prev) =>
+            prev.password ? { ...prev, password: undefined } : prev
+          )
+          if (formError) setFormError(null)
+        }}
         error={errors.password}
       />
       <FormError message={formError} />
