@@ -213,7 +213,7 @@ Lucide, nét 2 (đặt chung trong `globals.css`, không truyền `strokeWidth`)
 
 ### 5.2 Trạng thái rỗng
 
-Icon trong **ô tròn tint 72**, icon 30 màu Leaf (lỗi, mất mạng: nền clay nhạt, icon Clay). Mỗi tên minh hoạ của bản cũ ứng với một icon (`components/ds/states/empty-state.tsx`). Bộ minh hoạ xám `public/empty-states/` không còn dùng.
+Dùng lại bộ **14 ảnh minh hoạ PNG** ở `frontend/public/empty-states/` (`USE_ILLUSTRATIONS = true` trong `components/ds/states/illustrations.ts`) cho các trạng thái rỗng, lỗi tải, kéo thả ảnh (`upload.png`) và ảnh thiếu (`image-missing.png` khi `iconSize >= 48`) theo quyết định Dương chốt lại 11/12. Khi tắt `USE_ILLUSTRATIONS` hoặc không truyền `illustration`, rơi về icon Lucide trong ô tròn tint 72 (lỗi: clay nhạt).
 
 ### 5.3 Ảnh
 

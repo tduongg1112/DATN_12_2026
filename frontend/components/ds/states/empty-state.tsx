@@ -19,7 +19,11 @@ import {
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import { type Illustration } from "./illustrations"
+import {
+  illustrationSrc,
+  USE_ILLUSTRATIONS,
+  type Illustration,
+} from "./illustrations"
 
 type EmptyAction =
   { label: string; href: string } | { label: string; onClick: () => void }
@@ -65,10 +69,10 @@ const ILLUSTRATION_ICON: Record<Illustration, LucideIcon> = {
   maintenance: Wrench,
 }
 
-const SIZE: Record<EmptySize, { box: string }> = {
-  sm: { box: "p-6" },
-  md: { box: "px-4 py-12" },
-  page: { box: "px-4 py-16" },
+const SIZE: Record<EmptySize, { box: string; img: string }> = {
+  sm: { box: "p-6", img: "w-20" },
+  md: { box: "px-4 py-12", img: "w-30" },
+  page: { box: "px-4 py-16", img: "w-40" },
 }
 
 function ActionButton({
@@ -110,6 +114,7 @@ export function EmptyState({
   size = "md",
   className,
 }: EmptyStateProps) {
+  const showImage = USE_ILLUSTRATIONS && illustration !== undefined
   const Icon =
     icon ?? (illustration ? ILLUSTRATION_ICON[illustration] : undefined)
   const danger = illustration === "error" || illustration === "offline"
@@ -121,21 +126,30 @@ export function EmptyState({
         className
       )}
     >
-      {Icon && (
-        <span
-          aria-hidden
-          className={cn(
-            "grid shrink-0 place-items-center rounded-full",
-            size === "sm"
-              ? "size-14 [&_svg]:size-6"
-              : "size-18 [&_svg]:size-7.5",
-            danger
-              ? "bg-danger-subtle text-icon-danger"
-              : "bg-brand-subtle text-icon-brand"
-          )}
-        >
-          <Icon />
-        </span>
+      {showImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={illustrationSrc(illustration)}
+          alt=""
+          className={cn("h-auto max-w-full select-none", SIZE[size].img)}
+        />
+      ) : (
+        Icon && (
+          <span
+            aria-hidden
+            className={cn(
+              "grid shrink-0 place-items-center rounded-full",
+              size === "sm"
+                ? "size-14 [&_svg]:size-6"
+                : "size-18 [&_svg]:size-7.5",
+              danger
+                ? "bg-danger-subtle text-icon-danger"
+                : "bg-brand-subtle text-icon-brand"
+            )}
+          >
+            <Icon />
+          </span>
+        )
       )}
       <p className="m-0 mt-4 max-w-90 type-subsection text-fg-strong">
         {message}

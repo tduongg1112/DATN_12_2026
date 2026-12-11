@@ -11,6 +11,10 @@ import {
 } from "lucide-react"
 
 import { ImageDropzone } from "@/components/ds/image-dropzone"
+import {
+  illustrationSrc,
+  USE_ILLUSTRATIONS,
+} from "@/components/ds/states/illustrations"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { CAPTURE_GUIDE, DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
@@ -75,12 +79,23 @@ export function PhotoSource({
               error && "border-line-danger"
             )}
           >
-            <span
-              aria-hidden
-              className="mb-1 grid size-14 place-items-center rounded-full bg-white text-icon-brand shadow-card"
-            >
-              <ImageUp className="size-6" />
-            </span>
+            {USE_ILLUSTRATIONS ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={illustrationSrc("upload")}
+                alt=""
+                width={64}
+                height={64}
+                className="mb-1 h-auto w-16 select-none"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="mb-1 grid size-14 place-items-center rounded-full bg-white text-icon-brand shadow-card"
+              >
+                <ImageUp className="size-6" />
+              </span>
+            )}
             <Button className="w-full" onClick={onOpenCamera} loading={busy}>
               <Camera aria-hidden />
               {T.TAKE_PHOTO}

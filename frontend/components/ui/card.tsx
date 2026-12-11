@@ -24,7 +24,7 @@ function Card({
 }: React.ComponentProps<"div"> & {
   interactive?: boolean
   selected?: boolean
-  highlight?: "ring"
+  highlight?: "ring" | "brand"
   tone?: "inverse"
 }) {
   return (
@@ -46,6 +46,8 @@ function Card({
         selected && "border-line-selected bg-brand-subtlest",
         highlight === "ring" &&
           "border-[1.5px] border-line-highlight shadow-card-highlight",
+        highlight === "brand" &&
+          "border-[1.5px] border-line-brand bg-brand-subtlest card-shimmer",
         className
       )}
       {...props}
