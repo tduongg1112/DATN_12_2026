@@ -6,6 +6,8 @@ import { ImageUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+import { illustrationSrc, USE_ILLUSTRATIONS } from "./states/illustrations"
+
 interface ImageDropzoneProps {
   /** Mở hộp chọn tệp (input file do nơi dùng giữ). */
   onBrowse: () => void
@@ -83,12 +85,23 @@ export function ImageDropzone({
           if (file && !locked) onDropFile(file)
         }}
       >
-        <span
-          aria-hidden
-          className="mb-1 grid size-18 place-items-center rounded-full bg-brand-subtle text-icon-brand"
-        >
-          <ImageUp className="size-7.5" />
-        </span>
+        {USE_ILLUSTRATIONS ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={illustrationSrc("upload")}
+            alt=""
+            width={80}
+            height={80}
+            className="mb-1 h-auto w-20 select-none"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className="mb-1 grid size-18 place-items-center rounded-full bg-brand-subtle text-icon-brand"
+          >
+            <ImageUp className="size-7.5" />
+          </span>
+        )}
         <p className="m-0 type-body text-fg-subtle">{title}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button

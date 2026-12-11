@@ -304,11 +304,7 @@ function KpiRow({ data }: { data: DashboardOverview }) {
         label={T.NEW_USERS}
         value={formatCount(newUsers.current, locale)}
         trend={
-          newUsers.changePercent === null ? (
-            <span className="type-footnote text-fg-subtlest">
-              {T.PREVIOUS(newUsers.previous)}
-            </span>
-          ) : (
+          newUsers.changePercent === null ? undefined : (
             <Trend percent={newUsers.changePercent} />
           )
         }
@@ -318,6 +314,7 @@ function KpiRow({ data }: { data: DashboardOverview }) {
         value={formatCount(activeUsers, locale)}
       />
       <KpiCard
+        featured
         label={T.AVG_CONFIDENCE}
         value={avg === null ? T.NO_VALUE : formatDecimal(avg * 100, 1, locale)}
         unit={avg === null ? undefined : "%"}
@@ -338,47 +335,60 @@ function KpiCard({
   unit,
   trend,
   inverse = false,
+  featured = false,
 }: {
   label: string
   value: string
   unit?: string
   trend?: React.ReactNode
   inverse?: boolean
+  featured?: boolean
 }) {
   return (
     <Card
       tone={inverse ? "inverse" : undefined}
-      className={cn("min-w-0 justify-start gap-2.5", inverse && "wash-leaf")}
+      highlight={featured ? "brand" : undefined}
+      className={cn("min-w-0 justify-between gap-4", inverse && "wash-leaf")}
     >
       <p
         className={cn(
-          "m-0 type-label",
-          inverse ? "text-fg-inverse-subtle" : "text-fg-subtle"
+          "relative z-10 m-0 type-body-sm font-medium",
+          inverse
+            ? "text-fg-inverse-subtle"
+            : featured
+              ? "text-fg-brand"
+              : "text-fg-subtle"
         )}
       >
         {label}
       </p>
-      <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-        <span
-          className={cn(
-            "min-w-0 type-kpi [overflow-wrap:anywhere] max-[24rem]:type-h2 max-[24rem]:font-normal",
-            inverse ? "text-highlight" : "text-fg-strong"
-          )}
-        >
-          {value}
-        </span>
-        {unit && (
+      <div className="relative z-10 grid gap-2">
+        <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2">
           <span
             className={cn(
-              "type-body-sm",
-              inverse ? "text-fg-inverse-subtle" : "text-fg-subtlest"
+              "min-w-0 type-kpi [overflow-wrap:anywhere] max-[24rem]:type-h2 max-[24rem]:font-normal md:type-figure",
+              inverse ? "text-highlight" : "text-fg-strong"
             )}
           >
-            {unit}
+            {value}
           </span>
-        )}
-      </p>
-      {trend && <div className="min-w-0">{trend}</div>}
+          {unit && (
+            <span
+              className={cn(
+                "type-body md:type-subsection md:font-normal",
+                inverse
+                  ? "text-fg-inverse-subtle"
+                  : featured
+                    ? "text-fg-brand"
+                    : "text-fg-subtlest"
+              )}
+            >
+              {unit}
+            </span>
+          )}
+        </p>
+        {trend && <div className="min-w-0">{trend}</div>}
+      </div>
     </Card>
   )
 }

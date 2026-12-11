@@ -118,6 +118,10 @@
     from { transform: translateX(-100%); }
     to { transform: translateX(340%); }
   }
+  @keyframes ds-card-shimmer {
+    0% { transform: translateX(-130%) skewX(-18deg); }
+    45%, 100% { transform: translateX(160%) skewX(-18deg); }
+  }
 }
 
 :root {
@@ -225,4 +229,28 @@
 }
 @utility wash-leaf {
   background-image: radial-gradient(80% 150% at 100% 0%, rgb(62 123 79 / 0.6) 0, transparent 62%);
+}
+/* Hiệu ứng dải sáng chạy chéo nhẹ cho thẻ KPI nổi bật (vd "Độ tin cậy trung bình"). */
+@utility card-shimmer {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgb(var(--sprout-rgb) / 0.22) 45%,
+      rgb(255 255 255 / 0.55) 52%,
+      rgb(var(--sprout-rgb) / 0.16) 60%,
+      transparent 82%
+    );
+    animation: ds-card-shimmer 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0;
+    }
+  }
 }
