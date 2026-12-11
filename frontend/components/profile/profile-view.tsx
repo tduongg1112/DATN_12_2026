@@ -27,8 +27,10 @@ import { useText } from "@/lib/i18n"
 const IMAGE_ERROR_CODES = new Set(["INVALID_IMAGE_TYPE", "IMAGE_TOO_LARGE"])
 
 /**
- * S4 Hồ sơ (design_system/screens/auth.md; US-05; BR-16, BR-17). Khuôn Biểu mẫu (DS2-14):
- * một cột tối đa 720, hai card xếp dọc cách nhau 24.
+ * S4 Hồ sơ (design_system/screens/auth.md; US-05; BR-16, BR-17), bản v4 (Figma U10, M12): hai thẻ
+ * form "Thông tin cá nhân" và "Đổi mật khẩu". Từ 1280 hai thẻ nằm cạnh nhau, cách 24, bằng đáy
+ * (hàng nút của mỗi thẻ nằm ở đáy thẻ); dưới 1280 xếp dọc trong một cột tối đa 720 (mobile cách
+ * 20).
  */
 export function ProfileView() {
   const T = useText(AUTH_TEXT)
@@ -46,13 +48,22 @@ export function ProfileView() {
   if (!profile) return <PageSkeleton label={T.PROFILE_LOADING} />
 
   return (
-    <div className="grid w-full max-w-(--size-form) gap-6">
+    <div className="grid w-full max-w-(--size-form) grid-cols-1 gap-5 md:gap-6 xl:max-w-none xl:grid-cols-2">
       <ProfileInfoCard key={`info-${profile.id}`} profile={profile} />
       {/* BR-17, OQ-27: tài khoản chỉ dùng Google thì không có mục đổi mật khẩu. */}
       {profile.hasPassword && <ChangePasswordCard key={`pw-${profile.id}`} />}
     </div>
   )
 }
+
+/**
+ * Thẻ form v4 (DS4-09, Figma U10): bo 28, padding 28 từ 768 (mobile theo thẻ, 20), các nhóm cách
+ * 20; form giãn hết chiều cao thẻ để hàng nút căn phải nằm ở đáy (hai thẻ cạnh nhau bằng đáy).
+ */
+const FORM_CARD_CLASS = "gap-5 rounded-2xl md:p-7"
+const FORM_CLASS = "flex flex-1 flex-col gap-5"
+/** Hàng nút cuối form: căn phải từ 768, dưới 768 nút rộng hết (DS4-04). */
+const FORM_FOOTER_CLASS = "mt-auto pt-1"
 
 function ProfileInfoCard({ profile }: { profile: UserProfile }) {
   const T = useText(AUTH_TEXT)
@@ -124,21 +135,23 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
   }
 
   return (
-    <Card>
+    <Card className={FORM_CARD_CLASS}>
       <CardHeader>
         <CardTitle level="section">{T.PERSONAL_INFO}</CardTitle>
       </CardHeader>
-      <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
-        <div className="grid gap-1">
+      <form className={FORM_CLASS} noValidate onSubmit={handleSubmit}>
+        <div className="grid gap-2">
           <div className="flex items-center gap-4">
             <Avatar
               src={preview ?? profile.avatarUrl}
               name={profile.fullName}
-              size={48}
+              size={56}
             />
+            {/* Nút viền nhỏ cạnh ảnh đại diện (Figma U10, M12): cao 40, mobile 44 cho vùng chạm. */}
             <Button
               type="button"
               variant="tertiary-gray"
+              className="h-11 px-5 md:h-10"
               onClick={() => fileInput.current?.click()}
             >
               {T.CHANGE_AVATAR}
@@ -177,7 +190,7 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
           readOnly
         />
         <FormError message={formError} />
-        <CardFooter className="mt-1">
+        <CardFooter className={FORM_FOOTER_CLASS}>
           <Button
             type="submit"
             className="w-full md:w-auto"
@@ -248,11 +261,11 @@ function ChangePasswordCard() {
   }
 
   return (
-    <Card>
+    <Card className={FORM_CARD_CLASS}>
       <CardHeader>
         <CardTitle level="section">{T.CHANGE_PASSWORD}</CardTitle>
       </CardHeader>
-      <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
+      <form className={FORM_CLASS} noValidate onSubmit={handleSubmit}>
         <PasswordField
           id="currentPassword"
           label={T.CURRENT_PASSWORD}
@@ -273,8 +286,8 @@ function ChangePasswordCard() {
           {...bind("confirmNewPassword")}
         />
         <FormError message={formError} />
-        {/* Một màn chỉ một Primary (DS mục 1): nút của card thứ hai là Tertiary Gray (nút viền, Figma U10). */}
-        <CardFooter className="mt-1">
+        {/* Một màn chỉ một nút chính (DS4-04): nút của thẻ thứ hai là nút viền (Figma U10, M12). */}
+        <CardFooter className={FORM_FOOTER_CLASS}>
           <Button
             type="submit"
             variant="tertiary-gray"

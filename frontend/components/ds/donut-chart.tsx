@@ -28,10 +28,10 @@ const RADIUS = (SIZE - THICKNESS) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 /**
- * Biểu đồ tròn (DS 7.19 bản 2.1, TD-34; design_system/screens/dashboard.md): vành dày 18 (v3,
+ * Biểu đồ tròn (DS 7.19 bản 2.1, TD-34; design_system/screens/dashboard.md): vành dày 18 (
  * Figma D1; bản 2.1 dày 28), các phần cách nhau khe 3 (lộ nền `surface` của card). Giữa vành là
- * tổng `type-h2 type-num font-semibold` và đơn vị. Chú giải là các hàng bấm được (cao 32, dưới 768
- * cao 44): chấm tròn 10, nhãn, số và phần trăm (Geist Mono).
+ * tổng `type-h2 type-num font-medium` và đơn vị. Chú giải là các hàng bấm được (cao 32, dưới 768
+ * cao 44): chấm tròn 10, nhãn, số và phần trăm (`type-num`).
  * Không bấm vào từng lát. Vành `aria-hidden`; số liệu đọc qua bảng `sr-only` và chú giải.
  */
 export function DonutChart({
@@ -96,7 +96,7 @@ export function DonutChart({
           aria-hidden
           className="absolute inset-0 grid place-content-center justify-items-center"
         >
-          <span className="type-num type-h2 font-semibold text-fg">
+          <span className="type-num type-h2 font-medium text-fg">
             {formatCount(total)}
           </span>
           <span className="type-footnote text-fg-subtlest">{unit}</span>
@@ -118,7 +118,7 @@ export function DonutChart({
               <span className="min-w-0 flex-1 truncate type-body text-fg">
                 {s.label}
               </span>
-              <span className="type-num type-body font-semibold text-fg">
+              <span className="type-num type-body font-medium text-fg">
                 {formatCount(s.value)}
               </span>
               <span className="w-14 text-right type-num type-body text-fg-subtle">

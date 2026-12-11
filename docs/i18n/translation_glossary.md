@@ -45,7 +45,7 @@
 | Không tìm thấy dữ liệu | Not found (trùng câu backend) |
 | Từ ngày / Đến ngày; Khoảng thời gian; Tuỳ chọn | From / To; Date range; Custom |
 
-Tên sản phẩm "Mambotanic" giữ nguyên. Tiêu đề tab: "{trang} · Sức khoẻ cây trồng" ↔ "{page} · Plant health".
+Tên sản phẩm "Leafy" (từ 11/12, trước là "Mambotanic") giữ nguyên ở cả hai ngôn ngữ. Tiêu đề tab: "{trang} · Sức khoẻ cây trồng" ↔ "{page} · Plant health".
 
 ## 2. Lựa chọn dịch đáng chú ý theo feature
 

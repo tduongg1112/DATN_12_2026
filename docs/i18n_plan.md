@@ -133,7 +133,7 @@ Không dùng `next-intl` hay thư viện tương tự, vì các thư viện này
 
 - Grep chữ tiếng Việt có dấu trong `frontend/components` và `frontend/app` (bỏ chú thích và `/dev`) phải ra 0 dòng. Đưa lệnh grep này thành script `npm run check:i18n` (chỉ thêm script, không thêm thư viện).
 - Backend: thêm test kiểm mỗi file messages có đủ khoá ở cả hai bản; thêm test e2e gửi `Accept-Language: en` cho vài API chính (thư viện bệnh, chi tiết bệnh, lỗi đăng nhập, lỗi validation).
-- Chạy kiểm trên trình duyệt như đợt R3 (`docs/ui_v2_migration.md` 21.11) với mọi route × 2 ngôn ngữ ở 3 bề rộng 1440, 768, 390 để bắt chữ tràn.
+- Chạy kiểm trên trình duyệt như đợt R3 của bản v2.1 (hồ sơ đợt đó đã xoá khỏi repo 11/12, còn trong lịch sử git; mã quyết định tra ở `docs/ui_v4_migration.md` mục 6) với mọi route × 2 ngôn ngữ ở 3 bề rộng 1440, 768, 390 để bắt chữ tràn.
 
 ## 5. Lộ trình
 

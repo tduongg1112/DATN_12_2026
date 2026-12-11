@@ -36,7 +36,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "grid w-80 max-w-[calc(100vw-32px)] origin-(--transform-origin) gap-2 rounded-md border border-line-subtlest bg-surface-overlay p-4 text-fg shadow-overlay outline-none",
+            "grid w-80 max-w-[calc(100vw-32px)] origin-(--transform-origin) gap-2 rounded-lg border border-line-subtlest bg-surface-overlay p-5 text-fg shadow-overlay outline-none",
             "transition-[opacity,transform] duration-[var(--dur-base)] ease-standard data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0",
             className
           )}

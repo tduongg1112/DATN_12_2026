@@ -1,7 +1,8 @@
 "use client"
 
 import { FlagGB, FlagVN } from "@/components/ds/flags"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { Button, CANVAS_CONTROL_CLASS } from "@/components/ui/button"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
@@ -29,7 +30,7 @@ export function LanguageToggle({ className }: { className?: string }) {
   const button = (
     <Button
       variant="secondary-gray"
-      className={className}
+      className={cn(CANVAS_CONTROL_CLASS, className)}
       aria-label={`${LANGUAGE.code}, ${LANGUAGE.hint}`}
       onClick={() => setLocale(LANGUAGE.target)}
     />

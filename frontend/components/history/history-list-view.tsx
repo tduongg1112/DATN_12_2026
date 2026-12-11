@@ -78,11 +78,12 @@ function errorMessage(error: unknown): string {
 
 /**
  * S1 Lịch sử tra cứu (US-01, 02, 06; BR-01 → 03, 08 → 11). Đọc `useSearchParams` nên trang
- * phải bọc `<Suspense>`. Tự dựng khung trang để nút "Chọn" nằm trên page header.
+ * phải bọc `<Suspense>`. Tự dựng khung trang để nút "Chọn" nằm ở hàng tiêu đề trang.
  *
- * Bố cục (v3, Figma U4, M4; design_system/screens/history.md): card hàng công cụ, rồi thanh
- * chọn nhiều (từ 768) và bảng dòng dạng thẻ (từ 1024) hoặc danh sách thẻ (dưới 1024) nằm thẳng
- * trên nền trang. Dưới 768 thanh chọn nhiều dính đáy ngay trên dock (DS2-18).
+ * Bố cục v4 (Figma U4, M4; design_system/screens/history.md): hàng tiêu đề có nút "Chọn"/"Xong"
+ * (viền); thanh lọc là tấm kính (`glass`) bo 28; dưới là thẻ bảng bo 28 (từ 1280) hoặc danh sách
+ * thẻ (dưới 1280; từ 768 hai cột); "Xem thêm" căn giữa phía dưới. Thanh chọn nhiều là tấm kính: từ 768 dính đầu
+ * vùng nội dung, dưới 768 dính đáy ngay trên dock (DS2-18).
  */
 export function HistoryListView() {
   const T = useText(HISTORY_TEXT)
@@ -318,13 +319,12 @@ export function HistoryListView() {
   const [now] = React.useState(() => new Date())
   let content: React.ReactNode
   if (firstPage.error) {
+    // `ErrorState` tự là một thẻ (không bọc thêm `<Card>` để khỏi thành khối lồng).
     content = (
-      <Card>
-        <ErrorState
-          message={firstPage.error.message}
-          onRetry={firstPage.reload}
-        />
-      </Card>
+      <ErrorState
+        message={firstPage.error.message}
+        onRetry={firstPage.reload}
+      />
     )
   } else if (!page) {
     content = rangeValid ? <HistoryRowsSkeleton /> : null
@@ -372,17 +372,17 @@ export function HistoryListView() {
         <HistoryTable groups={groups} selecting={selecting}>
           {(item) => <HistoryTableRow key={item.id} {...rowProps(item)} />}
         </HistoryTable>
-        <div className="grid grid-cols-1 gap-4 lg:hidden">
+        <div className="grid grid-cols-1 gap-5 xl:hidden">
           {groups.map(({ group, items: groupItems }) => (
             <section
               key={group}
               aria-labelledby={`history-group-${group}`}
-              className="grid grid-cols-1 gap-2"
+              className="grid grid-cols-1 gap-3"
             >
               <h2 id={`history-group-${group}`} className={GROUP_LABEL_CLASS}>
                 {groupLabel[group]}
               </h2>
-              <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0">
+              <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2">
                 {groupItems.map((item) => (
                   <HistoryListItem key={item.id} {...rowProps(item)} />
                 ))}
@@ -391,7 +391,7 @@ export function HistoryListView() {
           ))}
         </div>
         {hasMore && (
-          // Nút Secondary Gray nằm thẳng trên nền trang: nền trắng nhờ `data-on="canvas"`.
+          // "Xem thêm" (OQ-37) căn giữa dưới danh sách, nút viền nằm thẳng trên nền trang.
           <div data-on="canvas" className="grid justify-items-center pt-6">
             <Button
               variant="secondary-gray"
@@ -423,12 +423,13 @@ export function HistoryListView() {
     page && !firstPage.error && total > 0
       ? T.TOTAL(formatCount(total, locale))
       : undefined
-  // Nút "Chọn" nằm cuối hàng 1 của hàng công cụ (v2.1, DS 6.5), không ở page header.
+  // v4 (Figma U4, M4): nút "Chọn" nằm ở hàng tiêu đề trang, kiểu viền; dưới 768 cao 40 như M4.
   const selectButton =
     canSelect || selecting ? (
       <Button
         variant="tertiary-gray"
         aria-pressed={selecting}
+        className="max-md:h-10 max-md:px-5"
         onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
       >
         <ListChecks aria-hidden />
@@ -437,14 +438,21 @@ export function HistoryListView() {
     ) : null
 
   return (
-    <UserPageShell title={T.PAGE_TITLE} description={description}>
+    <UserPageShell
+      title={T.PAGE_TITLE}
+      description={description}
+      actions={selectButton}
+      actionsInline
+    >
       {/* `grid-cols-1`: hàng chip, segmented không xuống dòng không được nới rộng trang. */}
       <div
-        className={cn("grid grid-cols-1 gap-4", selecting && "max-md:pb-24")}
+        className={cn(
+          "grid grid-cols-1 gap-5 md:gap-6",
+          selecting && "max-md:pb-24"
+        )}
       >
-        <Card className="min-w-0 p-4 md:px-6 md:py-5">
+        <div className={FILTER_PANEL_CLASS}>
           <HistoryFilters
-            selectButton={selectButton}
             text={text}
             onTextChange={handleTextChange}
             // Lỗi tải loại cây: vẫn hiện bộ lọc (chỉ còn "Tất cả").
@@ -458,13 +466,13 @@ export function HistoryListView() {
             onDateChange={handleDateChange}
             dateError={rangeValid ? null : T.DATE_RANGE_INVALID}
           />
-        </Card>
+        </div>
         {/*
          * Từ 768: thanh chọn nhiều ngay trên danh sách, dính đầu vùng nội dung khi cuộn (DS 7.10,
-         * DS2-18; v3 không còn thanh trên nên dính ở `top-6`).
+         * DS2-18; không có thanh trên nên dính ở `top-6`). Tấm kính bo 28 như thanh lọc.
          */}
         {selecting && (
-          <div className="sticky top-6 z-20 hidden rounded-xl bg-item-selected px-6 py-3 md:block">
+          <div className="sticky top-6 z-20 hidden rounded-2xl glass px-6 py-3 md:block">
             {selectBar}
           </div>
         )}
@@ -473,7 +481,7 @@ export function HistoryListView() {
 
       {/* Dưới 768: thanh chọn nhiều dính đáy ngay trên dock, không bị dock che (DS2-18). */}
       {selecting && (
-        <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 rounded-xl border border-line-card bg-surface p-3 shadow-overlay md:hidden">
+        <div className="fixed inset-x-5 bottom-[calc(96px+env(safe-area-inset-bottom,0px))] z-10 rounded-2xl glass p-3 md:hidden">
           {selectBar}
         </div>
       )}
@@ -502,19 +510,22 @@ export function HistoryListView() {
 }
 
 /**
- * Nhãn nhóm thời gian (v3, Figma U4, M4): chữ 14 weight 500 `text-fg-subtle` nằm thẳng trên nền
- * trang, thẳng mép chữ với nội dung dòng (lề 16).
+ * Thanh lọc v4 (Figma U4, M4; DS4-07): tấm kính bo 28 nằm trên nền trang, padding 12 (dưới 768
+ * là 16); ô tìm, chip lọc, segmented và ô ngày bên trong.
  */
-const GROUP_LABEL_CLASS =
-  "m-0 px-4 pt-2 type-body font-medium text-fg-subtle"
-/** Cùng kiểu cho ô `th` của bảng (giữ `display: table-cell`, không dùng `flex`). */
-const GROUP_CELL_CLASS =
-  "h-8 px-4 text-left align-bottom type-body font-medium text-fg-subtle"
+const FILTER_PANEL_CLASS = "glass min-w-0 rounded-2xl p-4 md:p-3"
 
 /**
- * Bảng S1 (từ 1024; DS 7.10, v3 Figma U4): nằm thẳng trên nền trang, mỗi dòng là một khối trắng
- * (`rows="cards"`); cột khai báo một lần ở `useHistoryColumns` (cột chọn chỉ khi đang chọn, cột
- * thao tác ẩn khi đang chọn). Mỗi nhóm thời gian là một `tbody` mở đầu bằng hàng nhóm.
+ * Nhãn nhóm thời gian ở danh sách thẻ (dưới 1280; v4 Figma M4): nhãn viết hoa 12 `type-label`
+ * nằm thẳng trên nền trang, lùi 4 cho thẳng mép bo của thẻ.
+ */
+const GROUP_LABEL_CLASS = "m-0 px-1 type-label text-fg-subtle"
+
+/**
+ * Bảng S1 (từ 1280; DS 7.10, v4 Figma U4): thẻ bảng bo 28 padding 8 (`<Card>`), header trong
+ * suốt với nhãn viết hoa; mỗi nhóm thời gian là một `tbody` mở đầu bằng dải nhóm (nền Moss 6%,
+ * bo 12, nhãn viết hoa); dòng kẻ mảnh giữa các dòng, dòng đầu của nhóm không kẻ. Cột khai báo
+ * một lần ở `useHistoryColumns` (cột chọn chỉ khi đang chọn, cột thao tác ẩn khi đang chọn).
  */
 function HistoryTable({
   groups,
@@ -531,28 +542,26 @@ function HistoryTable({
     c.key === "select" ? selecting : c.key === "actions" ? !selecting : true
   )
   return (
-    <div className="hidden lg:block">
-      <Table rows="cards">
+    <Card className="hidden gap-0 rounded-2xl p-2 xl:flex">
+      <Table framed={false}>
         <TableCaption>{T.PAGE_TITLE}</TableCaption>
-        <TableHeader>
+        <TableHeader className="bg-transparent!">
           <TableColumnHeads columns={columns} />
         </TableHeader>
         {groups.map(({ group, items }) => (
-          <TableBody key={group}>
+          <TableBody key={group} className="[&>tr:nth-child(2)]:border-t-0">
             <tr>
-              <th
-                colSpan={columns.length}
-                scope="colgroup"
-                className={GROUP_CELL_CLASS}
-              >
-                {groupLabel[group]}
+              <th colSpan={columns.length} scope="colgroup" className="p-0">
+                <span className="flex h-8 items-center rounded-sm bg-item-hover px-4 text-left type-label text-fg-subtle">
+                  {groupLabel[group]}
+                </span>
               </th>
             </tr>
             {items.map(children)}
           </TableBody>
         ))}
       </Table>
-    </div>
+    </Card>
   )
 }
 
@@ -610,46 +619,45 @@ function SelectBar({
 }
 
 /**
- * Khung chờ đúng hình (DS 7.15): từ 1024 là header bảng và 5 dòng trắng; dưới 1024 là 4 thẻ.
+ * Khung chờ đúng hình (DS 7.15, v4): từ 1280 là thẻ bảng với header và 5 dòng cao 80 (ảnh 56,
+ * tên, hai tag, thời gian, độ tin cậy); dưới 1280 là 4 thẻ (từ 768 hai cột).
  */
 function HistoryRowsSkeleton() {
   const T = useText(HISTORY_TEXT)
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">{T.LOADING}</span>
-      <div className="hidden gap-2 lg:grid" aria-hidden>
-        {/*
-         * Đúng hình bảng v3: header 44 trên nền trang, dòng trắng cao 72 bo 16 có ảnh 48, các cột
-         * Dạng kết quả, Mức độ nguy hại, Độ tin cậy, Thời gian tra cứu.
-         */}
+      <Card className="hidden gap-0 rounded-2xl p-2 xl:flex" aria-hidden>
         <div className="h-11" />
         {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="flex h-18 items-center gap-6 rounded-md bg-surface px-4"
+            className="flex h-20 items-center gap-6 border-t border-line-subtlest px-4 nth-2:border-t-0"
           >
-            <Skeleton className="size-12 shrink-0 rounded-md" />
+            <Skeleton className="size-14 shrink-0 rounded-md" />
             <div className="grid flex-1 gap-2">
               <Skeleton className="h-5 w-1/3" />
               <Skeleton className="h-4 w-1/5" />
             </div>
-            <Skeleton className="h-6 w-28 rounded-full" />
-            <Skeleton className="h-6 w-32 rounded-full" />
-            <Skeleton className="h-5 w-10" />
+            <Skeleton className="h-7 w-28 rounded-full" />
+            <Skeleton className="h-7 w-32 rounded-full" />
             <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-6 w-12" />
           </div>
         ))}
-      </div>
-      <div className="grid gap-2 lg:hidden" aria-hidden>
+      </Card>
+      <div className="grid gap-3 md:grid-cols-2 xl:hidden" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex gap-3 rounded-lg bg-surface p-3 md:p-4">
-            <Skeleton className="size-14 shrink-0 rounded-md" />
-            <div className="grid flex-1 content-start gap-2">
-              <Skeleton className="h-5 w-2/3" />
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-6 w-28 rounded-full" />
+          <Card key={i} className="gap-3">
+            <div className="flex gap-3">
+              <Skeleton className="size-14 shrink-0 rounded-md" />
+              <div className="grid flex-1 content-start gap-2">
+                <Skeleton className="h-5 w-2/3" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
             </div>
-          </div>
+            <Skeleton className="h-7 w-28 rounded-full" />
+          </Card>
         ))}
       </div>
     </div>
@@ -669,14 +677,14 @@ export function HistoryListFallback() {
   )
 }
 
-/** Khung chờ cả trang (Suspense của `/history`): card toolbar giả rồi các dòng chờ. */
+/** Khung chờ cả trang (Suspense của `/history`): thanh lọc kính giả rồi các dòng chờ. */
 function HistoryListSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4">
-      <Card className="p-4 md:px-6 md:py-5" aria-hidden>
-        <Skeleton className="h-12 w-full md:h-10 lg:w-80" />
-        <Skeleton className="h-10 w-full max-w-md" />
-      </Card>
+    <div className="grid grid-cols-1 gap-5 md:gap-6">
+      <div className={cn(FILTER_PANEL_CLASS, "grid gap-3")} aria-hidden>
+        <Skeleton className="h-12 w-full rounded-full" />
+        <Skeleton className="h-11 w-full max-w-md rounded-full" />
+      </div>
       <HistoryRowsSkeleton />
     </div>
   )

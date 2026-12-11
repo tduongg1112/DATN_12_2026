@@ -3,7 +3,15 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowRight, Camera, Pencil, Plus, Sprout, Trash2 } from "lucide-react"
+import {
+  ArrowRight,
+  Camera,
+  Pencil,
+  Plus,
+  Repeat,
+  Sprout,
+  Trash2,
+} from "lucide-react"
 
 import { ConfirmDialog } from "@/components/ds/confirm-dialog"
 import { CoverImage } from "@/components/ds/cover-image"
@@ -14,8 +22,7 @@ import { SeverityPill } from "@/components/ds/severity-pill"
 import { Tag } from "@/components/ds/status-tag"
 import { EmptyState, ErrorState } from "@/components/ds/states"
 import { notify } from "@/components/ds/toast"
-import { NumberedList } from "@/components/diagnosis/result-cards"
-import { Button, BUTTON_TOUCH_CLASS } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -26,7 +33,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { usePageBreadcrumb } from "@/components/layout/page-breadcrumb"
 import { useApiRequest } from "@/hooks/use-api-request"
-import { useFitsViewport } from "@/hooks/use-fits-viewport"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
 import {
@@ -45,6 +51,7 @@ import {
 import { clearSuggestions, pendingSuggestions } from "@/lib/plants/follow-ups"
 import { formatDate, PLANTS_TEXT } from "@/lib/plants/text"
 import type {
+  CurrentDisease,
   PlantDetail,
   PlantLogView,
   ReminderView,
@@ -56,6 +63,13 @@ import { CareNoteSheet, StatusSheet } from "./plant-sheets"
 import { PlantFollowUps, ReminderSheet } from "./reminder-sheets"
 import { IconTile, PlantTimeline } from "./plant-timeline"
 import { REMINDER_ICONS } from "./reminder-icons"
+import { MEDIA, useMediaQuery } from "./use-media-query"
+
+/**
+ * Tiêu đề thẻ của chi tiết cây: từ 768 là nhãn viết hoa 12 mờ (v4 U6), dưới 768 giữ tiêu đề khối
+ * `type-section` (M6).
+ */
+const CARD_LABEL_CLASS = "md:type-label md:text-fg-subtlest"
 
 /** Mục đang sửa hoặc sắp xoá: một lịch nhắc hoặc một ghi chú chăm sóc (OQ-117). */
 type ItemTarget =
@@ -63,8 +77,9 @@ type ItemTarget =
   | { kind: "note"; item: PlantLogView }
 
 /**
- * S3 Chi tiết cây `/plants/detail?id=` (US-03 → 08; BR-05 → 09, 11). Đọc `useSearchParams`
- * nên trang phải bọc `<Suspense>`. Page header vẽ trong nội dung vì tiêu đề là tên cây.
+ * S3 Chi tiết cây `/plants/detail?id=` (US-03 → 08; BR-05 → 09, 11; v4 Figma U6, M6). Đọc
+ * `useSearchParams` nên trang phải bọc `<Suspense>`. Page header vẽ trong nội dung vì tiêu đề là
+ * tên cây.
  */
 export function PlantDetailView() {
   const T = useText(PLANTS_TEXT)
@@ -221,7 +236,7 @@ function DetailContent({
   const disease = plant.currentDisease
   const treatment = textLines(disease?.treatment ?? null)
   const canChangeStatus = plant.allowedStatusChanges.length > 0
-  const [asideRef, sticky] = useFitsViewport<HTMLDivElement>()
+  const wide = useMediaQuery(MEDIA.wide)
   usePageBreadcrumb([
     { label: T.PAGE_TITLE, href: ROUTES.plants },
     { label: plant.name },
@@ -231,50 +246,53 @@ function DetailContent({
     <>
       <PlantDetailHeader plant={plant} />
 
-      {/* Mobile: chừa chỗ cho nút "Chẩn đoán lại" dính đáy (cao 40 + cách 24, `pb-16` theo thang DS 4.1). */}
-      <div className="grid grid-cols-1 gap-4 max-md:pb-16 lg:grid-cols-12 lg:items-start lg:gap-6">
-        {/* Card thông tin: cột phải 4 (≥ 1024), đầu trang dưới 1024. Cột phải chỉ dính khi cả
-         * card vừa khung nhìn (DS 6.5 bản 2.1). */}
-        <div
-          ref={asideRef}
-          className={cn(
-            "min-w-0 lg:col-span-4 lg:col-start-9 lg:row-start-1",
-            sticky && "lg:sticky lg:top-6"
-          )}
-        >
-          <Card>
-            <div className="grid gap-4 md:max-lg:grid-cols-2 md:max-lg:gap-6">
+      {/* Lưới hai cột từ 1024 (v4 U6): trái 8/12 (bệnh đang mắc, dòng thời gian), phải 4/12 (thông
+       * tin cây, lịch nhắc). Hai cột bằng đáy: thẻ cuối mỗi cột giãn hết phần còn lại. Dưới 1024
+       * hai cột thành `contents`, các thẻ xếp một cột theo thứ tự M6 (thông tin, bệnh, lịch nhắc,
+       * dòng thời gian). Mobile chừa chỗ cho nút "Chẩn đoán lại" dính đáy (cao 52 + cách 12). */}
+      <div className="grid grid-cols-1 gap-5 max-md:pb-16 md:gap-6 lg:grid-cols-12">
+        <div className="contents lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+          <Card className="gap-0 p-3 max-lg:order-1 md:p-3 lg:last:flex-1">
+            <div className="grid gap-4 md:max-lg:grid-cols-2 md:max-lg:items-start md:max-lg:gap-6">
               <CoverImage
                 src={plant.avatarUrl}
                 alt={T.PLANT_PHOTO(plant.name)}
                 iconSize={48}
                 className="aspect-[4/3] rounded-md"
               />
-              {/* Dưới 768 tình trạng nằm dưới ảnh (M6) thay vì cạnh tên cây ở page header. */}
-              <HealthStatus
-                status={plant.healthStatus}
-                className="justify-self-start md:hidden"
-              />
-              {/* Dưới 768 thông tin chia hai cột, không kẻ dòng (M6). */}
-              <InfoList className="max-md:-mt-2 max-md:grid-cols-2 max-md:gap-x-4 max-md:divide-y-0">
-                {info.map((row) => (
-                  <InfoRow
-                    key={row.term}
-                    label={row.term}
-                    stacked
-                    className="max-md:content-start"
-                  >
-                    {row.value}
-                  </InfoRow>
-                ))}
-              </InfoList>
+              <div className="grid min-w-0 content-start gap-4 px-2 md:px-3 md:max-lg:px-0">
+                {/* Dưới 768 tình trạng nằm dưới ảnh (M6) thay vì cạnh tên cây ở page header. */}
+                <HealthStatus
+                  status={plant.healthStatus}
+                  className="justify-self-start md:hidden"
+                />
+                {/* Từ 768: nhãn trái, giá trị phải, kẻ dòng (U6). Dưới 768: hai cột, nhãn trên giá
+                 * trị, không kẻ dòng (M6). */}
+                <InfoList
+                  className={cn(
+                    wide
+                      ? "[&_dt]:shrink-0"
+                      : "-mt-2 grid-cols-2 gap-x-4 divide-y-0 [&>div]:content-start"
+                  )}
+                >
+                  {info.map((row) => (
+                    <InfoRow
+                      key={row.term}
+                      label={row.term}
+                      stacked={!wide}
+                      spread={wide}
+                    >
+                      {row.value}
+                    </InfoRow>
+                  ))}
+                </InfoList>
+              </div>
             </div>
-            {/* Hàng nút (DS2-24): Primary L rộng hết, hai nút Secondary Gray chia đôi khi card đủ
-             * rộng (`@container`, từ 448; hẹp hơn thì xếp dọc để chữ không tràn), đường chia,
-             * rồi "Chỉnh sửa" và "Xoá cây" chia đôi. Dưới 768 nút chính dính đáy, không lặp ở đây. */}
-            <div className="@container grid gap-2">
+            {/* Hàng nút (U6, M6): "Chẩn đoán lại" (nút Sprout duy nhất của màn; dưới 768 dính đáy
+             * nên không lặp ở đây), hai nút viền xếp dọc, đường chia, rồi "Chỉnh sửa" (chữ Leaf) và
+             * "Xoá cây" (chữ Clay) chia đôi. */}
+            <div className="grid gap-3 px-2 pt-5 pb-2 md:px-3 md:pb-3">
               <Button
-                size="lg"
                 className="w-full max-md:hidden"
                 nativeButton={false}
                 render={<Link href={diagnosePlantHref(plant.id)} />}
@@ -282,33 +300,28 @@ function DetailContent({
                 <Camera aria-hidden />
                 {T.DIAGNOSE_AGAIN}
               </Button>
-              <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
-                {canChangeStatus && (
-                  <Button
-                    variant="secondary-gray"
-                    size="lg"
-                    className="w-full"
-                    onClick={() => setSheet("status")}
-                  >
-                    {T.UPDATE_STATUS}
-                  </Button>
-                )}
+              {canChangeStatus && (
                 <Button
                   variant="secondary-gray"
-                  size="lg"
-                  className={cn("w-full", !canChangeStatus && "@md:col-span-2")}
-                  onClick={() => {
-                    setReminderForm((n) => n + 1)
-                    setSheet("reminder")
-                  }}
+                  className="w-full"
+                  onClick={() => setSheet("status")}
                 >
-                  {T.REMIND_ME}
+                  {T.UPDATE_STATUS}
                 </Button>
-              </div>
-              <div className="mt-2 grid grid-cols-1 gap-2 border-t border-line-subtlest pt-4 @3xs:grid-cols-2">
+              )}
+              <Button
+                variant="secondary-gray"
+                className="w-full"
+                onClick={() => {
+                  setReminderForm((n) => n + 1)
+                  setSheet("reminder")
+                }}
+              >
+                {T.REMIND_ME}
+              </Button>
+              <div className="mt-1 grid grid-cols-2 gap-3 border-t border-line-subtlest pt-3">
                 <Button
-                  variant="tertiary-gray"
-                  size="lg"
+                  variant="link"
                   className="w-full"
                   nativeButton={false}
                   render={<Link href={plantEditHref(plant.id)} />}
@@ -317,9 +330,8 @@ function DetailContent({
                   {T.EDIT}
                 </Button>
                 <Button
-                  variant="tertiary-negative"
-                  size="lg"
-                  className="w-full"
+                  variant="text"
+                  className="w-full text-fg-danger"
                   onClick={() => setSheet("delete")}
                 >
                   <Trash2 aria-hidden />
@@ -328,54 +340,9 @@ function DetailContent({
               </div>
             </div>
           </Card>
-        </div>
-
-        <div className="grid min-w-0 gap-4 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:gap-6">
-          {disease && (
-            <Card>
-              {/* Dưới 768 (M6): link "Xem chi tiết bệnh" nhỏ (cao 32, chữ 13, không mũi tên; vùng
-               * chạm vẫn 44 nhờ lớp `after` của Button) để cùng hàng với tiêu đề. Dưới 640 vẫn
-               * không đủ chỗ (bản tiếng Anh ở 360) thì link xuống dòng, không bóp tiêu đề. */}
-              <CardHeader className="max-md:items-center max-sm:flex-wrap">
-                {/* Tiêu đề không co (không bẻ hai dòng); thiếu chỗ thì link xuống dòng. */}
-                <CardHeading className="max-sm:min-w-fit">
-                  <CardTitle level="section">{T.CURRENT_DISEASE}</CardTitle>
-                </CardHeading>
-                {disease.detailAvailable && (
-                  <CardAction>
-                    <Button
-                      variant="link"
-                      nativeButton={false}
-                      render={<Link href={diseaseDetailHref(disease.id)} />}
-                      className="max-md:h-8 max-md:type-footnote max-md:font-medium"
-                    >
-                      {T.VIEW_DISEASE}
-                      <ArrowRight className="size-4 max-md:hidden" aria-hidden />
-                    </Button>
-                  </CardAction>
-                )}
-              </CardHeader>
-              {/* Tag mức độ nguy hại cùng dòng với tên bệnh (Dương yêu cầu 01/12); tên dài thì tag
-               * xuống dòng dưới tên. v3 (U6): tên bệnh là tên kết quả `type-h2 font-semibold` từ 768. */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h3 className="m-0 min-w-0 type-section font-semibold [overflow-wrap:anywhere] text-fg md:type-h2 md:font-semibold">
-                  {disease.name}
-                </h3>
-                <SeverityPill severity={disease.severity} />
-              </div>
-              {treatment.length > 0 && (
-                // Dưới 768 có đường chia trên "Hướng xử lý" (M6); từ 768 các bước là khối chìm (U6).
-                <section className="grid gap-3 max-md:border-t max-md:border-line-subtlest max-md:pt-4">
-                  <h4 className="m-0 type-body font-medium text-fg-subtle">
-                    {T.TREATMENT}
-                  </h4>
-                  <NumberedList items={treatment} boxed />
-                </section>
-              )}
-            </Card>
-          )}
           {plant.reminders.length > 0 && (
             <RemindersCard
+              className="max-lg:order-3 lg:flex-1"
               reminders={plant.reminders}
               onEdit={(item) =>
                 openItem({ kind: "reminder", item }, "edit-item")
@@ -385,16 +352,30 @@ function DetailContent({
               }
             />
           )}
-          <Card>
-            <CardHeader className="max-sm:flex-wrap">
+        </div>
+
+        <div className="contents lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+          {disease && (
+            <DiseaseCard
+              className="max-lg:order-2"
+              disease={disease}
+              treatment={treatment}
+              dark={wide}
+            />
+          )}
+          <Card className="max-lg:order-4 lg:flex-1">
+            <CardHeader className="items-center max-sm:flex-wrap">
               <CardHeading className="max-sm:min-w-fit">
-                <CardTitle level="section">{T.TIMELINE}</CardTitle>
+                <CardTitle level="section" className={CARD_LABEL_CLASS}>
+                  {T.TIMELINE}
+                </CardTitle>
               </CardHeading>
               <CardAction>
+                {/* Từ 768 là nút chữ Leaf (U6); dưới 768 nút viền cỡ S (M6), vùng chạm vẫn 44
+                 * nhờ `::after` của `Button`. */}
                 <Button
-                  variant="tertiary-gray"
+                  variant={wide ? "link" : "tertiary-gray"}
                   size="sm"
-                  className={BUTTON_TOUCH_CLASS}
                   onClick={() => setSheet("note")}
                 >
                   <Plus aria-hidden />
@@ -415,10 +396,10 @@ function DetailContent({
         </div>
       </div>
 
-      {/* Dưới 768: "Chẩn đoán lại" dính đáy ngay trên dock, không bị dock che (DS 6.2). */}
-      <div className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
+      {/* Dưới 768: "Chẩn đoán lại" (cao 52, lề 20) dính đáy, cách dock nổi 12 (giữ hành vi của
+       * code; khung M6 không vẽ phần này). */}
+      <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom,0px))] z-10 md:hidden">
         <Button
-          size="lg"
           className="w-full"
           nativeButton={false}
           render={<Link href={diagnosePlantHref(plant.id)} />}
@@ -510,8 +491,8 @@ function DetailContent({
 
 /**
  * Page header của S3: nút quay lại (về trang trước trong app; mở thẳng thì về `/plants`),
- * tiêu đề là tên cây kèm tình trạng (DS 8; dưới 768 tình trạng chuyển vào card thông tin, M6).
- * Không có nút (DS3-07): nút nằm trong card thông tin ở cột phải.
+ * tiêu đề là tên cây kèm tình trạng (v4 U6; dưới 768 tình trạng chuyển vào thẻ thông tin, M6).
+ * Không có nút (DS3-07): nút nằm trong thẻ thông tin ở cột phải.
  */
 export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
   return (
@@ -520,9 +501,10 @@ export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
         plant ? (
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             {plant.name}
+            {/* Tag nằm trong `h1` viết hoa, giãn chữ âm: trả về chữ thường, giãn chữ 0. */}
             <HealthStatus
               status={plant.healthStatus}
-              className="max-md:hidden"
+              className="tracking-normal normal-case max-md:hidden"
             />
           </span>
         ) : undefined
@@ -534,45 +516,174 @@ export function PlantDetailHeader({ plant }: { plant?: PlantDetail }) {
 }
 
 /**
- * Card "Lịch nhắc" (OQ-49): nhắc đang bật, gồm cả lịch nhắc mặc định "Kiểm tra lại" (BR-20).
- * Mỗi hàng là icon trong ô tròn 40, tiêu đề L3, dòng meta "Lần tới" và ghi chú người dùng nhập
- * (OQ-83) nếu có; nhắc lặp có tag "mỗi {n} ngày" (v3, U6, M6). Cuối hàng là nút "⋯" Sửa / Xoá
- * (BR-14a, OQ-117; trước 10/12 card chỉ xem).
+ * Thẻ "Bệnh đang mắc" (BR-06; v4 Figma U6, M6). Tên bệnh cùng dòng với tag mức độ nguy hại (Dương
+ * yêu cầu 01/12); tên dài thì tag xuống dòng.
+ * - `dark` (từ 768, U6): thẻ nền Moss, khối quan trọng nhất của màn (DS4-05). Nhãn viết hoa mờ,
+ *   nút viền trắng "Xem chi tiết bệnh", tên bệnh `type-h2` chữ trắng; "Hướng xử lý" là các khối
+ *   trắng mờ bo 20, số trong ô tròn Sprout.
+ * - Dưới 768 (M6): thẻ sáng, tiêu đề `type-section` và liên kết "Xem chi tiết bệnh" cùng hàng (hẹp
+ *   thì liên kết xuống dòng), tên bệnh 18; các bước là khối tint, số trong ô tròn Moss.
+ */
+function DiseaseCard({
+  disease,
+  treatment,
+  dark,
+  className,
+}: {
+  disease: CurrentDisease
+  treatment: string[]
+  dark: boolean
+  className?: string
+}) {
+  const T = useText(PLANTS_TEXT)
+  const detailLink = disease.detailAvailable && (
+    <Button
+      variant={dark ? "inverse" : "link"}
+      size="sm"
+      nativeButton={false}
+      render={<Link href={diseaseDetailHref(disease.id)} />}
+    >
+      {T.VIEW_DISEASE}
+      {dark && <ArrowRight aria-hidden />}
+    </Button>
+  )
+  return (
+    <Card
+      tone={dark ? "inverse" : undefined}
+      className={cn("gap-5", dark && "wash-leaf p-7", className)}
+    >
+      <CardHeader className="items-center max-sm:flex-wrap">
+        <CardHeading className="max-sm:min-w-fit">
+          {dark ? (
+            <h2 className="m-0 type-label text-fg-inverse-subtle">
+              {T.CURRENT_DISEASE}
+            </h2>
+          ) : (
+            <CardTitle level="section">{T.CURRENT_DISEASE}</CardTitle>
+          )}
+        </CardHeading>
+        {detailLink && <CardAction>{detailLink}</CardAction>}
+      </CardHeader>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h3
+          className={cn(
+            "m-0 min-w-0 [overflow-wrap:anywhere]",
+            dark ? "type-h2 text-fg-inverse" : "type-subsection text-fg"
+          )}
+        >
+          {disease.name}
+        </h3>
+        <SeverityPill severity={disease.severity} />
+      </div>
+      {treatment.length > 0 && (
+        <section
+          className={cn(
+            "grid gap-3 border-t pt-5",
+            dark ? "border-white/15" : "border-line-subtlest"
+          )}
+        >
+          <h4
+            className={cn(
+              "m-0",
+              dark
+                ? "type-label text-fg-inverse-subtle"
+                : "type-body-sm text-fg-subtle"
+            )}
+          >
+            {T.TREATMENT}
+          </h4>
+          <ol className="m-0 grid list-none gap-3 p-0">
+            {treatment.map((line, i) => (
+              <li
+                key={i}
+                className={cn(
+                  "flex items-start gap-3 rounded-lg px-4 py-3",
+                  dark ? "bg-white/8" : "bg-brand-subtle"
+                )}
+              >
+                <span
+                  className={cn(
+                    "grid size-7 shrink-0 place-items-center rounded-full type-footnote font-medium type-num",
+                    dark
+                      ? "bg-highlight text-fg-on-accent"
+                      : "bg-surface-inverse text-fg-inverse"
+                  )}
+                >
+                  {i + 1}
+                </span>
+                <span
+                  className={cn(
+                    "min-w-0 pt-0.5 type-body-lg",
+                    dark ? "text-fg-inverse" : "text-fg"
+                  )}
+                >
+                  {line}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </Card>
+  )
+}
+
+/**
+ * Thẻ "Lịch nhắc" (OQ-49; v4 Figma U6, M6): nhắc đang bật, gồm cả lịch nhắc mặc định "Kiểm tra
+ * lại" (BR-20). Mỗi hàng là icon trong ô tròn tint 40, tên 16 medium, dòng "Lần tới" và ghi chú
+ * người dùng nhập (OQ-83) nếu có. Nhắc lặp có tag tint "mỗi {n} ngày": từ 768 nằm dưới dòng "Lần
+ * tới" kèm icon lặp (U6), dưới 768 cạnh tên (M6). Cuối hàng là nút "⋯" Sửa / Xoá (BR-14a, OQ-117).
  */
 function RemindersCard({
   reminders,
   onEdit,
   onDelete,
+  className,
 }: {
   reminders: ReminderView[]
   onEdit: (reminder: ReminderView) => void
   onDelete: (reminder: ReminderView) => void
+  className?: string
 }) {
   const T = useText(PLANTS_TEXT)
   return (
-    <Card>
-      <CardTitle level="section">{T.REMINDERS}</CardTitle>
-      <ul className="m-0 grid list-none divide-y divide-line-subtlest p-0">
+    <Card className={className}>
+      <CardTitle level="section" className={CARD_LABEL_CLASS}>
+        {T.REMINDERS}
+      </CardTitle>
+      <ul className="m-0 grid list-none content-start divide-y divide-line-subtlest p-0">
         {reminders.map((r) => (
           <li
             key={r.id}
-            className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+            className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
           >
-            <IconTile icon={REMINDER_ICONS[r.type]} />
-            <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="type-subsection text-fg">{r.title}</span>
-              <span className="type-body text-fg-subtlest">
+            <IconTile icon={REMINDER_ICONS[r.type]} tone="tint" />
+            <span className="grid min-w-0 flex-1 justify-items-start gap-0.5">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="type-title [overflow-wrap:anywhere] text-fg">
+                  {r.title}
+                </span>
+                {r.repeatDays ? (
+                  <Tag className="md:hidden">{T.EVERY(r.repeatDays)}</Tag>
+                ) : null}
+              </span>
+              <span className="type-body-sm text-fg-subtlest">
                 {T.NEXT_AT(formatDiagnosisTime(r.nextRemindAt))}
               </span>
               {r.note && (
-                <span className="type-body [overflow-wrap:anywhere] whitespace-pre-line text-fg-subtle">
+                <span className="type-body-sm [overflow-wrap:anywhere] whitespace-pre-line text-fg-subtle">
                   {r.note}
                 </span>
               )}
+              {r.repeatDays ? (
+                <Tag className="mt-1.5 max-md:hidden">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Repeat aria-hidden className="size-3.5 shrink-0" />
+                    {T.EVERY(r.repeatDays)}
+                  </span>
+                </Tag>
+              ) : null}
             </span>
-            {r.repeatDays ? (
-              <Tag className="shrink-0 self-start">{T.EVERY(r.repeatDays)}</Tag>
-            ) : null}
             <ItemActions
               label={r.title}
               onEdit={() => onEdit(r)}
@@ -586,7 +697,8 @@ function RemindersCard({
 }
 
 /**
- * Khung chờ đúng hình (DS 7.15): cột trái 2 card, cột phải card ảnh, thông tin và hàng nút.
+ * Khung chờ đúng hình (DS 7.15): cột phải thẻ ảnh, thông tin và hàng nút; cột trái thẻ bệnh và
+ * thẻ dòng thời gian (dưới 1024 xếp một cột, thẻ thông tin trước).
  */
 export function PlantDetailSkeleton() {
   const T = useText(PLANTS_TEXT)
@@ -594,26 +706,28 @@ export function PlantDetailSkeleton() {
     <div
       role="status"
       aria-live="polite"
-      className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6"
+      className="grid grid-cols-1 gap-5 md:gap-6 lg:grid-cols-12 lg:items-start"
     >
       <span className="sr-only">{T.LOADING}</span>
-      <Card className="lg:col-span-4 lg:col-start-9 lg:row-start-1" aria-hidden>
+      <Card
+        className="gap-0 p-3 md:p-3 lg:col-span-4 lg:col-start-9 lg:row-start-1"
+        aria-hidden
+      >
         <div className="grid gap-4 md:max-lg:grid-cols-2 md:max-lg:gap-6">
           <Skeleton className="aspect-[4/3] rounded-md" />
-          <div className="grid content-start gap-2">
-            <Skeleton className="h-4 w-1/3" />
+          <div className="grid content-start gap-2 px-2 md:px-3 md:max-lg:px-0">
             <Skeleton className="h-5 w-2/3" />
-            <Skeleton className="mt-2 h-4 w-1/3" />
             <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-5 w-3/5" />
           </div>
         </div>
-        <div className="grid gap-2">
-          <Skeleton className="h-10 w-full max-md:hidden" />
-          <Skeleton className="h-10 w-full" />
+        <div className="grid gap-3 px-2 pt-5 pb-2 md:px-3 md:pb-3">
+          <Skeleton className="h-12 w-full rounded-full max-md:hidden" />
+          <Skeleton className="h-12 w-full rounded-full" />
         </div>
       </Card>
       <div
-        className="grid gap-4 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:gap-6"
+        className="grid gap-5 md:gap-6 lg:col-span-8 lg:col-start-1 lg:row-start-1"
         aria-hidden
       >
         <Card className="gap-3">

@@ -1,13 +1,13 @@
-/* Design system Web v3 "Mầm" — globals.css (DS 10.2), Tailwind v4 + shadcn.
+/* Design system Web v4 "Leafy" — globals.css (DS 10.2), Tailwind v4 + shadcn.
    Bảng màu mặc định của Tailwind đã tắt (U3, 28/11), chỉ còn màu qua token.
-   v3 (V1, 10/12): Geist Mono cho chữ số, bo góc và bóng theo tokens.css. Chữ giao diện là Google
-   Sans Flex, độ đậm 400/500/600 (DS3-13, 10/12, thay Plus Jakarta Sans); quyết định ở
-   docs/ui_v3_migration.md. */
+   v4 (11/12, docs/ui_v4_migration.md): chữ giao diện Hanken Grotesk, độ đậm chỉ 400 / 500
+   (DS4-03); tiêu đề trang và câu chính viết hoa; thêm lớp kính mờ (`glass`, `glass-dark`) và nền
+   trang có quầng sáng (`app-canvas`). Bo góc và bóng theo tokens.css. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/tokens.css";
-/* Phần dưới 768 của v3 (DS3-10): nạp sau tokens.css để ghi đè được token. */
+/* Phần dưới 768 (DS3-10, DS4-10): nạp sau tokens.css để ghi đè được token. */
 @import "../styles/mobile.css";
 
 @custom-variant dark (&:is(.dark *));   /* chỉ để class dark: của shadcn biên dịch được; v2 chỉ có light */
@@ -23,13 +23,15 @@
 @theme inline {
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
-  /* DS3-13: chỉ 3 độ đậm. Không dùng `font-bold`, `font-extrabold` (Tailwind vẫn sinh CSS cho hai lớp này). */
-  --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600;
+  --font-brand: var(--font-family-brand);
+  /* DS4-03: chỉ 2 độ đậm, 400 và 500. `font-semibold` còn trong code cũ được hạ về 500 ở đây.
+     Không dùng `font-bold`, `font-extrabold` (Tailwind vẫn sinh CSS cho hai lớp này). */
+  --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 500;
 
   /* Chữ → text-fg-* */
   --color-fg: var(--text-default); --color-fg-strong: var(--text-strong); --color-fg-control: var(--text-control);
   --color-fg-subtle: var(--text-subtle); --color-fg-subtlest: var(--text-subtlest); --color-fg-placeholder: var(--text-placeholder);
-  --color-fg-disabled: var(--text-disabled); --color-fg-inverse: var(--text-inverse); --color-fg-inverse-subtle: var(--text-inverse-subtle);
+  --color-fg-disabled: var(--text-disabled); --color-fg-inverse: var(--text-inverse); --color-fg-inverse-subtle: var(--text-inverse-subtle); --color-fg-inverse-danger: var(--text-inverse-danger);
   --color-fg-brand: var(--text-brand); --color-fg-brand-hover: var(--text-brand-hover); --color-fg-selected: var(--text-selected);
   --color-fg-on-accent: var(--text-on-accent);
   --color-fg-danger: var(--text-danger); --color-fg-success: var(--text-success); --color-fg-warning: var(--text-warning); --color-fg-info: var(--text-info);
@@ -46,7 +48,7 @@
   --color-brand-bold-pressed: var(--bg-brand-bold-pressed); --color-brand-bold-disabled: var(--bg-brand-bold-disabled);
   --color-brand-subtle: var(--bg-brand-subtle); --color-brand-subtle-hover: var(--bg-brand-subtle-hover);
   --color-brand-subtle-pressed: var(--bg-brand-subtle-pressed); --color-brand-subtlest: var(--bg-brand-subtlest);
-  --color-highlight: var(--bg-highlight);
+  --color-highlight: var(--bg-highlight); --color-logo: var(--logo);
   /* v3: nền accent cho nút trên nền tối và mục dock đang chọn (`bg-accent` đã là biến của shadcn) */
   --color-accent-bold: var(--bg-accent-bold); --color-accent-bold-hover: var(--bg-accent-bold-hover); --color-accent-bold-pressed: var(--bg-accent-bold-pressed);
   --color-chip-selected: var(--bg-chip-selected); --color-chip-selected-hover: var(--bg-chip-selected-hover); /* v2.1 */
@@ -85,8 +87,8 @@
   --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
 
-  /* Bo góc v3: rounded-xs 6 / sm 10 / md 16 / lg 20 (khối lồng trong card) / xl 28 (card) /
-     2xl 28 (modal, sheet). 3xl, 4xl chỉ để component shadcn biên dịch được */
+  /* Bo góc v4 (DS4-07): rounded-xs 6 / sm 12 / md 16 (ảnh nhỏ) / lg 20 (khối lồng trong thẻ) /
+     xl 24 (thẻ) / 2xl 28 (khối lớn, hộp thoại, sheet). 3xl, 4xl chỉ để component shadcn biên dịch được */
   --radius-xs: var(--radius-xs-v); --radius-sm: var(--radius-sm-v); --radius-md: var(--radius-md-v);
   --radius-lg: var(--radius-inner-v); --radius-xl: var(--radius-xl-v); --radius-2xl: var(--radius-xxl-v);
   --radius-3xl: var(--radius-xxl-v); --radius-4xl: var(--radius-xxl-v);
@@ -138,29 +140,39 @@
   /* Hành vi kiểu app trên mobile, giữ từ bản homai (Dương chốt 28/11, U3): không tô sáng khi
      chạm, không kéo nảy trang. */
   body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
-  svg.lucide { stroke-width: 1.5; }
+  /* v4: nét icon 2 (mặc định của Lucide), trùng bản vẽ Figma. */
+  svg.lucide { stroke-width: 2; }
   :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 }
 
-/* Thang chữ v3 (DS 3.3, DS3-02; độ đậm theo DS3-13): tiêu đề 600, nhãn và tên trong dòng 500, chữ
-   thường 400; không giãn chữ âm. `type-title` giữ 16 px vì ô nhập dưới 768 dùng nó để iOS không
-   tự phóng to. */
-@utility type-h1 { font-size: 36px; line-height: 44px; font-weight: 600; text-wrap: balance; }
-@utility type-h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
-@utility type-h3 { font-size: 22px; line-height: 30px; font-weight: 600; text-wrap: balance; }
+/* Thang chữ v4 (DS 3.3, DS4-03): tiêu đề 500, chữ thường 400. Tiêu đề trang và câu chính viết
+   hoa, giãn chữ −3%. `type-title` giữ 16 px vì ô nhập dưới 768 dùng nó để iOS không tự phóng to. */
+@utility type-display { font-size: 50px; line-height: 54px; font-weight: 500; letter-spacing: -0.03em; text-transform: uppercase; text-wrap: balance; }
+@utility type-h1 { font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -0.03em; text-transform: uppercase; text-wrap: balance; }
+@utility type-h2 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+@utility type-h3 { font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+@utility type-page-title {
+  font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.03em; text-transform: uppercase; text-wrap: balance;
+  @media (width >= 48rem) { font-size: 32px; line-height: 38px; }
+}
+@utility type-section { font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+@utility type-subsection { font-size: 18px; line-height: 24px; font-weight: 500; }
 @utility type-title { font-size: 16px; line-height: 24px; font-weight: 500; }
-@utility type-body { font-size: 14px; line-height: 22px; font-weight: 400; }
+@utility type-body-lg { font-size: 16px; line-height: 25px; font-weight: 400; }
+@utility type-body { font-size: 15px; line-height: 22px; font-weight: 400; }
+@utility type-body-sm { font-size: 14px; line-height: 21px; font-weight: 400; }
 @utility type-footnote { font-size: 13px; line-height: 18px; font-weight: 400; }
 @utility type-code { font-family: var(--font-family-mono); font-size: 14px; line-height: 22px; }
 @utility type-badge { font-size: 11px; line-height: 14px; font-weight: 500; }
-/* 4 cấp tiêu đề và đoạn đọc. `type-display`: câu chính trang chủ, mỗi trang tối đa 1. */
-@utility type-display { font-size: 44px; line-height: 52px; font-weight: 600; text-wrap: balance; }
-@utility type-page-title { font-size: 28px; line-height: 36px; font-weight: 600; text-wrap: balance; }
-@utility type-section { font-size: 18px; line-height: 26px; font-weight: 600; text-wrap: balance; }
-@utility type-subsection { font-size: 16px; line-height: 24px; font-weight: 600; }
-@utility type-body-lg { font-size: 16px; line-height: 26px; font-weight: 400; }
-/* v3: chữ số (KPI, %, số đếm trong bảng) dùng Geist Mono, số cùng bề rộng (DS3-01). */
-@utility type-num { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
+/* Chữ logo (Montserrat Medium, DS4-01): 24 cạnh dấu 30, 29 cạnh dấu 36. */
+@utility type-brand { font-family: var(--font-family-brand); font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.01em; }
+@utility type-brand-lg { font-family: var(--font-family-brand); font-size: 29px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; }
+/* Nhãn viết hoa (tên nhóm trong thẻ, tiêu đề cột, nhãn chỉ số). */
+@utility type-label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+/* Chữ số: cùng font, số cùng bề rộng. `type-kpi`, `type-figure`: số lớn nét thường (DS4-03). */
+@utility type-num { font-variant-numeric: tabular-nums; }
+@utility type-kpi { font-size: 44px; line-height: 46px; font-weight: 400; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+@utility type-figure { font-size: 60px; line-height: 62px; font-weight: 400; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
 /* Vòng focus và hoạ tiết */
 @utility ring-focus-brand { box-shadow: var(--focus-brand); }
@@ -168,3 +180,49 @@
 @utility ring-focus-neutral { box-shadow: var(--focus-neutral); }
 @utility ring-focus-inverse { box-shadow: var(--focus-inverse); }
 @utility bg-stripe-brand { background: var(--stripe-brand); }
+
+/* Kính mờ (DS4-06). `glass`: sidebar, thanh lọc, dock, nhãn nổi trên ảnh. `glass-dark`: bảng chữ
+   đặt trên ảnh, thông báo nổi. Trình duyệt không có backdrop-filter thì nền đục hơn. */
+@utility glass {
+  background-color: var(--glass-bg); border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--elevation-raised);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { background-color: rgb(251 249 243 / 0.94); }
+}
+@utility glass-dark {
+  background-color: var(--glass-dark-bg); border: 1px solid var(--glass-dark-border); color: var(--text-inverse);
+  -webkit-backdrop-filter: blur(var(--glass-dark-blur)); backdrop-filter: blur(var(--glass-dark-blur));
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { background-color: rgb(31 59 45 / 0.92); }
+}
+
+/* Nền trang v4 (DS4-02): Oat, quầng Sprout góc trên phải, quầng Mist bên trái, ba vòng tròn
+   mảnh. Lớp nền đứng yên khi cuộn (pseudo `fixed`, không dùng background-attachment vì iOS). */
+@utility app-canvas {
+  position: relative; isolation: isolate; background-color: var(--surface-canvas);
+  &::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at calc(100% - 20px) 20px, var(--glow-sprout) 0, transparent 300px),
+      radial-gradient(circle at -10px 590px, var(--glow-mist) 0, transparent 300px);
+  }
+  @media (width >= 48rem) {
+    &::before {
+      background:
+        radial-gradient(circle at calc(100% - 120px) 120px, transparent 219px, rgb(255 255 255 / 0.55) 220px, transparent 221.5px),
+        radial-gradient(circle at calc(100% - 120px) 120px, transparent 339px, rgb(255 255 255 / 0.55) 340px, transparent 341.5px),
+        radial-gradient(circle at calc(100% - 120px) 120px, transparent 469px, rgb(255 255 255 / 0.55) 470px, transparent 471.5px),
+        radial-gradient(circle at calc(100% - 50px) 110px, var(--glow-sprout) 0, rgb(184 214 75 / 0.2) 320px, transparent 640px),
+        radial-gradient(circle at 20px 920px, var(--glow-mist) 0, transparent 560px);
+    }
+  }
+}
+
+/* Lớp phủ màu của thẻ lớn (DS4-05). `wash-sprout`: quầng Sprout toả từ góc dưới trái, phủ lên thẻ
+   sáng của hero. `wash-leaf`: quầng Leaf ở góc trên phải của thẻ nền Moss. Chỉ là background-image,
+   màu nền do thẻ quyết định. */
+@utility wash-sprout {
+  background-image: radial-gradient(120% 130% at 0% 100%, rgb(var(--sprout-rgb) / 0.62) 0, rgb(var(--sprout-rgb) / 0.2) 36%, transparent 68%);
+}
+@utility wash-leaf {
+  background-image: radial-gradient(80% 150% at 100% 0%, rgb(62 123 79 / 0.6) 0, transparent 62%);
+}

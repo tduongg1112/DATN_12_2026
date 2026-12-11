@@ -79,7 +79,7 @@ R = trực tiếp làm · A = chịu trách nhiệm/duyệt · C = được hỏ
 
 Thứ tự gợi ý ban đầu (cột #) dựa trên phụ thuộc dữ liệu: Function List ghi rằng UC chẩn đoán, thư viện và nhắc việc đều cần dữ liệu bệnh và mã lớp từ danh mục.
 
-**Chuyển giao diện sang design system web v2 (26/11 → 28/11, đã xong):** chỉ đổi giao diện, không đổi nghiệp vụ; hồ sơ, quyết định và kết quả kiểm tra ở [`ui_v2_migration.md`](ui_v2_migration.md).
+**Giao diện v4 "Leafy" (11/12, bản chốt cuối):** chỉ đổi giao diện, không đổi nghiệp vụ; tên sản phẩm là Leafy, điều hướng bằng sidebar. Quyết định, bản đồ route → khung Figma, kết quả kiểm tra và sổ quyết định của các đợt trước (v2 28/11, v2.1 01/12, v3 10/12; hồ sơ đã xoá khỏi repo, còn trong lịch sử git) ở [`ui_v4_migration.md`](ui_v4_migration.md).
 
 **Nghiệm thu phần web (từ 04/12):** Dương chốt thứ tự: xong web (7 feature + `i18n`, bước 9 → 11) → bản mobile → deploy → viết quyển. **07/12:** bản mobile (PR #5) và CI/CD (PR #6) đã vào `main` và chạy trên production `https://mambatonic.site` (TD-07); `main` đã merge vào `tduong-dev` cùng ngày nên test web chạy trên đúng bản production, nhánh `mobile-pwa` không dùng nữa. Mọi commit vào `main` tự deploy (`deploy/README.md`). Kế hoạch W0 → W5, quy ước viết test, điểm cần chú ý và tiến độ ở [`web_test_plan.md`](web_test_plan.md); công cụ test UI: Playwright Test (TD-10).
 

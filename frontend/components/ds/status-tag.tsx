@@ -6,44 +6,73 @@ import { cn } from "@/lib/utils"
 export type Tone = "success" | "warning" | "danger" | "info" | "neutral"
 
 const TONE_CLASS: Record<Tone, { box: string; dot: string }> = {
-  success: { box: "bg-success-subtlest text-fg-success", dot: "bg-indicator-success" },
-  warning: { box: "bg-warning-subtlest text-fg-warning", dot: "bg-indicator-warning" },
-  danger: { box: "bg-danger-subtlest text-fg-danger", dot: "bg-indicator-danger" },
-  info: { box: "bg-info-subtlest text-fg-info", dot: "bg-indicator-info" },
-  neutral: { box: "bg-neutral-subtlest text-fg-subtle", dot: "bg-indicator-neutral" },
+  success: { box: "bg-success-subtlest text-fg", dot: "bg-indicator-success" },
+  warning: {
+    box: "bg-warning-subtlest text-fg-warning",
+    dot: "bg-indicator-warning",
+  },
+  danger: { box: "bg-danger-bold text-fg-inverse", dot: "bg-indicator-danger" },
+  info: { box: "bg-info-subtlest text-fg", dot: "bg-indicator-info" },
+  neutral: {
+    box: "bg-neutral-subtlest text-fg-subtle",
+    dot: "bg-indicator-neutral",
+  },
 }
 
 /**
- * Status tag (DS 7.6 bản v3): viên thuốc cao 26, padding 0 10, chấm 6 + chữ `type-footnote
- * font-medium`, nền bậc 100 theo tone. Luôn có chữ, không chỉ dùng màu.
+ * Tag trạng thái (DS 7.6 bản v4, DS4-06): viên thuốc cao 26, chữ `type-footnote font-medium`, luôn
+ * có chữ đi cùng màu.
+ * - `success` nền tint, chấm Leaf. `warning` nền clay nhạt, chữ Clay. `info`, `neutral` nền Mist.
+ * - `danger` là viên **Clay đặc, chữ trắng, không chấm** (mức nặng nhất phải nổi nhất).
+ * - `look="outline"`: viền mảnh nền trắng mờ + chấm màu tone, cho nhãn lặp nhiều lần trong bảng
+ *   ("Phát hiện bệnh" ở lịch sử) để cột không thành một dải Clay.
+ * - `dot={false}` bỏ chấm (tag mức độ nguy hại).
+ * - `icon`: icon Lucide 14 thay cho chấm (mũi tên xu hướng ở dashboard, Figma D1); cùng màu chữ.
  */
 export function StatusTag({
   tone,
+  look = "soft",
+  dot,
+  icon,
   children,
   className,
 }: {
   tone: Tone
+  look?: "soft" | "outline"
+  dot?: boolean
+  /** Icon thay cho chấm. */
+  icon?: React.ReactNode
   children: React.ReactNode
   className?: string
 }) {
-  const { box, dot } = TONE_CLASS[tone]
+  const { box, dot: dotClass } = TONE_CLASS[tone]
+  const showDot = !icon && (dot ?? (look === "outline" || tone !== "danger"))
   return (
     <span
       data-slot="status-tag"
+      data-tone={tone}
       className={cn(
-        "inline-flex h-6.5 max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 type-footnote font-medium whitespace-nowrap",
-        box,
+        "inline-flex h-6.5 max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 type-footnote font-medium whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0",
+        look === "outline"
+          ? "border border-line-subtle bg-white/60 text-fg"
+          : box,
         className
       )}
     >
-      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dot)} />
+      {icon}
+      {showDot && (
+        <span
+          aria-hidden
+          className={cn("size-1.5 shrink-0 rounded-full", dotClass)}
+        />
+      )}
       <span className="truncate">{children}</span>
     </span>
   )
 }
 
 /**
- * Tag (DS 7.6 bản v3): viên thuốc cao 26, padding 0 10, chữ `type-footnote font-medium`.
+ * Tag (DS 7.6): viên thuốc cao 26, padding 0 10, chữ `type-footnote font-medium`.
  * - `neutral`: nền `bg-neutral`, chữ `text-fg-subtle` (loại cây, nhãn phụ).
  * - `highlight`: nền `bg-highlight`, chữ `text-fg-on-accent` ("Đang phổ biến"). Tối đa 1 loại tag
  *   nổi bật trên mỗi màn. Không viết hoa toàn bộ.
@@ -53,7 +82,7 @@ export function Tag({
   children,
   className,
 }: {
-  variant?: "neutral" | "highlight"
+  variant?: "neutral" | "highlight" | "plain"
   children: React.ReactNode
   className?: string
 }) {
@@ -62,7 +91,9 @@ export function Tag({
       data-slot="tag"
       className={cn(
         "inline-flex h-6.5 max-w-full shrink-0 items-center rounded-full px-2.5 type-footnote font-medium whitespace-nowrap",
-        variant === "neutral" ? "bg-neutral text-fg-subtle" : "bg-highlight text-fg-on-accent",
+        variant === "neutral" && "bg-brand-subtle text-fg",
+        variant === "highlight" && "bg-highlight text-fg-on-accent",
+        variant === "plain" && "gap-1.5 bg-white/85 text-fg [&_svg]:size-3.5",
         className
       )}
     >
@@ -109,7 +140,11 @@ export function Dot({
   return (
     <span
       aria-hidden
-      className={cn("inline-block size-2 shrink-0 rounded-full", TONE_CLASS[tone].dot, className)}
+      className={cn(
+        "inline-block size-2 shrink-0 rounded-full",
+        TONE_CLASS[tone].dot,
+        className
+      )}
     />
   )
 }

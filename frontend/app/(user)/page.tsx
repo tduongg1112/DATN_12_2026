@@ -7,10 +7,9 @@ import { HOME_TEXT } from "@/lib/library/text"
 export const metadata: Metadata = { title: HOME_TEXT.vi.PAGE_TITLE }
 
 /**
- * Trang chủ tổng hợp, khuôn "Tổng quan" (DS 8 bản 2.1, hướng C, DS2-21; feature
- * disease_library, design_system/screens/disease_library.md S1). Không có page header: thẻ
- * `h1` là câu chính của hero. `metadata` giữ bản tiếng Việt cho HTML tĩnh, `HomeView` đặt lại
- * tiêu đề tab theo ngôn ngữ đang dùng. Dưới 768 nền sage (khuôn "Trung tâm" của bộ mobile, DS2-33).
+ * Trang chủ (feature disease_library, design_system/screens/disease_library.md S1; bố cục v4
+ * theo Figma U1, M1). `HomeView` tự vẽ hàng tiêu đề trang "Trang chủ" (DS4-08) theo ngôn ngữ đang
+ * dùng và đặt lại tiêu đề tab; `metadata` giữ bản tiếng Việt cho HTML tĩnh.
  */
 export default function Page() {
   return (

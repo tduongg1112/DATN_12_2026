@@ -2,16 +2,16 @@ import * as React from "react"
 import { cn } from "cn"
 
 /**
- * Card (DS 7.8 bản v3, DS3-04): nền `surface` trên nền trang `canvas`, **không viền, không
- * bóng**, bo 28, padding 28 (dưới 768 là 20) qua token `--space-card`. Khu quản trị (DS3-09) tự
- * đổi sang bo 20, padding 24, viền mảnh nhờ token ghi đè ở `[data-area="admin"]`
- * (`styles/tokens.css`). Vẫn giữ lớp `border border-line-card` để hai khu dùng chung component.
+ * Card (DS 7.8 bản v4, DS4-05): nền `surface` (giấy) trên nền trang Oat, **viền trắng mảnh và
+ * bóng nhẹ**, bo 24, padding 24 (dưới 768 là 20) qua token `--space-card`. Hai khu dùng chung.
+ * - `tone="inverse"`: thẻ nền Moss, chữ trắng, bo 28, cho **khối quan trọng nhất** của màn (kết
+ *   quả, chỉ số chính, hướng dẫn); mỗi màn tối đa 1–2 thẻ. Nút bên trong dùng `accent`, `inverse`.
  * Card lồng trong card tự thành khối chìm (`surface-sunken`, bo 20) để còn tách lớp.
  * Header cách thân 16, footer cách thân 24 (căn phải, không kẻ viền).
  * - `interactive`: cả card là link hoặc nút; hover đổi sang `shadow-raised`, viền `border-line-strong`.
  * - `selected`: viền `border-line-selected`, nền `bg-brand-subtlest`.
  * - `highlight="ring"`: card nổi bật kiểu B (bước đang cần làm): viền 1.5 px
- *   `border-line-highlight` (olive-400) cộng vòng `shadow-card-highlight`. Kiểu A (dải đầu theo tone)
+ *   `border-line-highlight` (Sprout) cộng vòng `shadow-card-highlight`. Kiểu A (dải đầu theo tone)
  *   dùng `CardBand` làm phần tử đầu tiên của card. Mỗi màn tối đa một card nổi bật.
  */
 function Card({
@@ -19,11 +19,13 @@ function Card({
   interactive = false,
   selected = false,
   highlight,
+  tone,
   ...props
 }: React.ComponentProps<"div"> & {
   interactive?: boolean
   selected?: boolean
   highlight?: "ring"
+  tone?: "inverse"
 }) {
   return (
     <div
@@ -31,10 +33,14 @@ function Card({
       data-interactive={interactive || undefined}
       data-selected={selected || undefined}
       data-highlight={highlight}
+      data-tone={tone}
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-line-card bg-surface p-(--space-card) text-fg shadow-card",
-        // Card lồng trong card: khối chìm bo 20 (DS 7.8 bản v3), vì card không còn viền để tách.
-        "in-data-[slot=card]:rounded-lg in-data-[slot=card]:border-transparent in-data-[slot=card]:bg-surface-sunken",
+        "flex flex-col gap-4 p-(--space-card)",
+        tone === "inverse"
+          ? "relative overflow-hidden rounded-2xl bg-surface-inverse text-fg-inverse"
+          : "rounded-xl border border-line-card bg-surface text-fg shadow-card",
+        // Card lồng trong card: khối chìm bo 20 (DS 7.8), vì card không còn viền để tách.
+        "in-data-[slot=card]:rounded-lg in-data-[slot=card]:border-transparent in-data-[slot=card]:bg-surface-sunken in-data-[slot=card]:shadow-none",
         interactive &&
           "cursor-pointer transition-[box-shadow,border-color] duration-[var(--dur-fast)] ease-standard outline-none hover:border-line-strong hover:shadow-raised focus-visible:ring-focus-brand",
         selected && "border-line-selected bg-brand-subtlest",
@@ -87,7 +93,7 @@ function CardBand({
       {...props}
     >
       {icon}
-      <span className="min-w-0 flex-1 truncate type-body font-semibold">
+      <span className="min-w-0 flex-1 truncate type-body font-medium">
         {children}
       </span>
       {aside && (
@@ -126,7 +132,7 @@ function CardTitle({
       data-slot="card-title"
       data-level={level}
       className={cn(
-        "m-0 text-fg",
+        "m-0",
         level === "section" ? "type-section" : "type-subsection",
         className
       )}

@@ -56,7 +56,7 @@ export const ROUTES = {
 
 /*
  * Nhãn điều hướng, hai bản vi/en (P4 song ngữ). Bản tiếng Việt giữ nguyên chữ cũ: tên mục theo
- * dock và C4; nhãn ngắn `*_SHORT` (v3, DS3-10) là phần đầu của tên mục, chỉ hiện trên dock; nhóm "Danh mục" và ba mục con theo DS2-12 (trùng `CATALOG_TEXT`, giữ riêng ở đây để
+ * dock và C4; nhãn ngắn `*_SHORT` (DS3-10) là phần đầu của tên mục, chỉ hiện trên dock; nhóm "Danh mục" và ba mục con theo DS2-12 (trùng `CATALOG_TEXT`, giữ riêng ở đây để
  * điều hướng không phụ thuộc file chữ của feature `catalog`).
  */
 const navVi = {

@@ -20,7 +20,14 @@ export function ResultStatus({
 }) {
   const { label, tone } = useText(RESULT_STATUS_DISPLAY)[resultType]
   return (
-    <StatusTag tone={tone} className={className}>
+    <StatusTag
+      // v4 (Figma U4, DS4-06): "Phát hiện bệnh" là viên viền + chấm Clay, "Chưa xác định" là
+      // viên Mist không chấm; ánh xạ tone trong RESULT_STATUS_DISPLAY giữ nguyên cho chỗ khác.
+      tone={resultType === "UNCERTAIN" ? "info" : tone}
+      look={resultType === "DISEASE" ? "outline" : "soft"}
+      dot={resultType === "UNCERTAIN" ? false : undefined}
+      className={className}
+    >
       {label}
     </StatusTag>
   )

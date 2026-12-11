@@ -4,7 +4,7 @@ import * as React from "react"
 import { usePathname } from "next/navigation"
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
-import { LogoMark } from "@/components/ds/logo"
+import { Logo, LogoMark } from "@/components/ds/logo"
 import {
   Tooltip,
   TooltipContent,
@@ -33,30 +33,36 @@ export const NAV_GROUPS: Localized<Record<AppArea, NavGroup[]>> = {
   en: { user: [{ items: USER_NAV.en }], admin: ADMIN_NAV.en },
 }
 
-/** Đầu sidebar: ô logo tròn + tên sản phẩm; khu quản trị thêm dòng "Quản trị" dưới tên. */
-function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
+/** Tag "Quản trị" cạnh logo ở khu quản trị (sidebar và drawer mobile, Figma MA5). */
+export function AdminTag() {
   const ui = useText(UI_TEXT)
+  return (
+    <span className="shrink-0 rounded-full bg-brand-subtle px-2.5 py-1 type-badge tracking-wider text-fg uppercase">
+      {ui.SIDEBAR.ADMIN_TAG}
+    </span>
+  )
+}
+
+/** Đầu sidebar: logo Leafy (dấu + chữ); khu quản trị thêm tag "Quản trị" cạnh logo. */
+function Brand({ area, collapsed }: { area: AppArea; collapsed: boolean }) {
   return (
     <div
       className={cn(
-        "flex h-18 shrink-0 items-center gap-2.5",
-        collapsed ? "justify-center px-0" : "px-5"
+        "flex h-17 shrink-0 items-center gap-2.5",
+        collapsed ? "justify-center px-0" : "px-5.5"
       )}
     >
-      <LogoMark />
-      {!collapsed && (
-        <span className="grid min-w-0">
-          <span className="truncate type-subsection text-fg-strong">
-            {PRODUCT_NAME}
-          </span>
-          {area === "admin" && (
-            <span className="truncate type-footnote font-medium text-fg-brand">
-              {ui.SIDEBAR.ADMIN_TAG}
-            </span>
-          )}
-        </span>
+      {collapsed ? (
+        <>
+          <LogoMark />
+          <span className="sr-only">{PRODUCT_NAME}</span>
+        </>
+      ) : (
+        <>
+          <Logo />
+          {area === "admin" && <AdminTag />}
+        </>
       )}
-      {collapsed && <span className="sr-only">{PRODUCT_NAME}</span>}
     </div>
   )
 }
@@ -88,14 +94,11 @@ export function NavGroups({
         >
           {group.label &&
             (collapsed ? (
-              <div
-                aria-hidden
-                className="mx-2 my-2 h-px bg-line-subtlest"
-              />
+              <div aria-hidden className="mx-2 my-2 h-px bg-line-subtlest" />
             ) : (
               <p
                 aria-hidden
-                className="m-0 px-3.5 pt-4 pb-1 type-footnote font-medium text-fg-subtlest"
+                className="m-0 px-4 pt-4 pb-1 type-label text-fg-subtlest"
               >
                 {group.label}
               </p>
@@ -141,9 +144,8 @@ export function AreaSwitchLink({
 }
 
 /**
- * Sidebar trái của v3 (DS 6.4, DS3-05; thay sidebar nền tối của DS2-02): tấm trắng **nổi** trên
- * nền trang, cách mép 16, bo như card (28; khu quản trị 20), dính và cao hết màn. Rộng 248 khi
- * mở, 72 khi thu (DS3-06 giữ nút thu/mở). Từ trên xuống: logo, điều hướng, lối chuyển khu
+ * Sidebar trái của v4 (DS 6.4, DS4-08): tấm **kính mờ nổi** trên nền trang, cách mép 24, bo 28,
+ * dính và cao hết màn. Rộng 248 khi mở, 76 khi thu (giữ nút thu/mở của DS3-06). Từ trên xuống: logo, điều hướng, lối chuyển khu
  * (ADMIN), nút thu/mở, rồi **menu tài khoản ở đáy** (thay cho thanh trên 64 của bản 2.1). Chỉ
  * hiện từ 768; dưới 768 dùng thanh trên + dock.
  */
@@ -159,7 +161,7 @@ export function AppSidebar({
   const ui = useText(UI_TEXT)
   const toggleLabel = collapsed ? ui.SIDEBAR.EXPAND : ui.SIDEBAR.COLLAPSE
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
-  // Cột giữ chỗ kéo hết chiều cao trang; tấm trắng bên trong mới dính (`sticky top-0 h-dvh`).
+  // Cột giữ chỗ kéo hết chiều cao trang; tấm kính bên trong mới dính (`sticky top-0 h-dvh`).
   return (
     <aside
       data-collapsed={collapsed || undefined}
@@ -172,7 +174,7 @@ export function AppSidebar({
       )}
     >
       <div className="sticky top-0 h-dvh py-(--size-shell-gap) pl-(--size-shell-gap)">
-        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-line-card bg-surface">
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl glass">
           <Brand area={area} collapsed={collapsed} />
           <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3.5 py-2">
             <NavGroups area={area} collapsed={collapsed} />

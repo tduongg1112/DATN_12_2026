@@ -25,8 +25,9 @@ import { parsePositiveId, ROUTES } from "@/lib/navigation"
 import type { DiagnosisResult } from "@/lib/types/diagnosis"
 
 /**
- * Khung trang S2 (client, để đổi theo ngôn ngữ): breadcrumb "Lịch sử tra cứu › Chi tiết tra cứu"
- * ở thanh trên (DS 6.5 bản 2.1) và tiêu đề tab trình duyệt (`useDocumentTitle`).
+ * Khung trang S2 (client, để đổi theo ngôn ngữ): tiêu đề tab trình duyệt (`useDocumentTitle`) và
+ * dữ liệu breadcrumb "Lịch sử tra cứu › Chi tiết tra cứu" (khung v4 không vẽ breadcrumb, DS4-08;
+ * màn dùng nút quay lại ở hàng tiêu đề).
  */
 export function HistoryDetailShell({
   children,
@@ -48,9 +49,9 @@ export function HistoryDetailShell({
 }
 
 /**
- * Page header của S2 (DS 6.5 bản 2.1, DS2-24): nút quay lại (về trang trước trong app, giữ bộ
+ * Hàng tiêu đề của S2 (v4 Figma U4b; DS3-07): nút quay lại tròn (về trang trước trong app, giữ bộ
  * lọc; mở thẳng thì về `/history`), tiêu đề "Chi tiết tra cứu", mô tả "Tra cứu lúc {thời gian}"
- * khi đã có dữ liệu. Không có nút: hàng nút nằm cuối card kết quả.
+ * khi đã có dữ liệu; bên phải là "Chẩn đoán lại" (nút viền) khi dạng kết quả có nút này.
  */
 export function HistoryDetailHeader({
   description,
@@ -128,9 +129,10 @@ export function HistoryDetailView() {
 }
 
 /**
- * S2 bản 2.1 (design_system/screens/history.md S2; DS2-24, P1 → P5): bố cục dùng chung
- * `ResultDetail` với màn kết quả chẩn đoán. Khác S5: card ảnh có `Segmented` đổi ảnh đã chỉnh /
- * ảnh gốc; nút chính của lượt `UNCERTAIN` là "Chẩn đoán lại" (C4 7c); lưu ý chỉ có câu tham khảo.
+ * S2 bản v4 (design_system/screens/history.md S2; Figma U4b; P1 → P5): bố cục dùng chung
+ * `ResultDetail` với màn kết quả chẩn đoán (thẻ Moss cho khối kết quả, thẻ sáng cho phần còn lại;
+ * do nhóm `diagnosis` dựng). Khác S5: thẻ ảnh có `Segmented` đổi ảnh đã chỉnh / ảnh gốc; nút
+ * chính của lượt `UNCERTAIN` là "Chẩn đoán lại" (C4 7c); lưu ý chỉ có câu tham khảo.
  */
 function DetailContent({ result }: { result: DiagnosisResult }) {
   const D = useText(DIAGNOSIS_TEXT)
@@ -139,7 +141,10 @@ function DetailContent({ result }: { result: DiagnosisResult }) {
       <HistoryDetailHeader
         description={D.LOOKUP_AT(formatDiagnosisTime(result.createdAt))}
         actions={
-          <ResultAgainAction result={result} uncertainLabel={D.DIAGNOSE_AGAIN} />
+          <ResultAgainAction
+            result={result}
+            uncertainLabel={D.DIAGNOSE_AGAIN}
+          />
         }
       />
       <ResultDetail
@@ -155,8 +160,9 @@ function DetailContent({ result }: { result: DiagnosisResult }) {
 type PhotoKind = "processed" | "original"
 
 /**
- * Card ảnh (P1, P3): ảnh đã chỉnh (mặc định) và ảnh gốc (Bảng 4.6: ảnh gốc chỉ ở CT), vuông
- * bo 8, đổi bằng `Segmented` (DS 7.7) dưới ảnh. Không đặt tag dạng kết quả trên ảnh.
+ * Thẻ ảnh (P1, P3; v4 Figma U4b): ảnh đã chỉnh (mặc định) và ảnh gốc (Bảng 4.6: ảnh gốc chỉ ở
+ * CT), bo 20; dưới 1024 vuông, từ 1024 dọc 4:5 như U4b. Đổi ảnh bằng `Segmented` (DS 7.7) căn
+ * trái dưới ảnh, cách 12. Không đặt tag dạng kết quả trên ảnh. Khung thẻ do `ResultPhotoCard`.
  */
 function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
   const T = useText(HISTORY_TEXT)
@@ -173,7 +179,7 @@ function PhotoSwitcher({ result }: { result: DiagnosisResult }) {
         src={photo.url}
         alt={photo.label}
         iconSize={56}
-        className="aspect-square rounded-lg"
+        className="aspect-square rounded-lg lg:aspect-[4/5]"
       />
       <Segmented<PhotoKind>
         options={[

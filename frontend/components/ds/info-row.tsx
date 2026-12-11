@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
  * chia nhau bằng đường `border-line-subtlest`. Nhãn `type-body text-fg-subtlest` rộng 150; dưới
  * 768 nhãn trái, giá trị phải; `stacked`: nhãn nằm trên giá trị. Giá trị `type-body font-medium`.
  * `metric`: số liệu dạng info row (vd "Chất lượng mô hình" ở dashboard): nhãn trái co giãn,
- * số phải `font-semibold tabular-nums`, ở mọi bề rộng.
+ * số phải `font-medium tabular-nums`, ở mọi bề rộng.
  */
 export function InfoList({ className, ...props }: React.ComponentProps<"dl">) {
   return (
@@ -33,11 +33,11 @@ export function InfoRow({
    * chi tiết), nơi nhãn rộng 160 làm giá trị bị chật. Thêm ở U2 `disease_library`.
    */
   stacked?: boolean
-  /** Số liệu: nhãn trái, số phải `font-semibold` (DS 7.9 bản 2.1). Thêm ở R2e `dashboard`. */
+  /** Số liệu: nhãn trái, số phải `font-medium` (DS 7.9 bản 2.1). Thêm ở R2e `dashboard`. */
   metric?: boolean
   /**
    * Nhãn trái, giá trị phải ở mọi bề rộng (kiểu dưới 768 của bản thường). Dùng trong cột hẹp
-   * của hộp thoại, vd "Ảnh đã gửi chẩn đoán" (v3, Figma D8b). Thêm ở V2 `dashboard`.
+   * của hộp thoại, vd "Ảnh đã gửi chẩn đoán" (Figma D8b). Thêm ở V2 `dashboard`.
    */
   spread?: boolean
   className?: string
@@ -52,7 +52,7 @@ export function InfoRow({
       >
         {/* Nhãn dài thì xuống dòng; giá trị (vd tag phiên bản mô hình) tối đa 60% hàng. */}
         <dt className="min-w-0 flex-1 type-body text-fg-subtlest">{label}</dt>
-        <dd className="m-0 flex max-w-[60%] min-w-0 justify-end text-right type-body font-semibold text-fg tabular-nums">
+        <dd className="m-0 flex max-w-[60%] min-w-0 justify-end text-right type-body font-medium text-fg tabular-nums">
           {children}
         </dd>
       </div>
@@ -70,7 +70,7 @@ export function InfoRow({
       </div>
     )
   }
-  // Dưới 768 (v3, Figma M6, M8): nhãn trái, giá trị phải (tối đa 60% hàng, căn phải); từ 768 nhãn
+  // Dưới 768 (Figma M6, M8): nhãn trái, giá trị phải (tối đa 60% hàng, căn phải); từ 768 nhãn
   // rộng 150 rồi tới giá trị. `spread`: giữ kiểu nhãn trái, giá trị phải ở mọi bề rộng.
   return (
     <div

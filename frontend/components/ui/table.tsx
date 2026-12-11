@@ -2,14 +2,14 @@ import * as React from "react"
 import { cn } from "cn"
 
 /**
- * Bảng (DS 7.10 bản v3): khung như card (bo 28, không viền; khu quản trị bo 20, viền mảnh);
- * header cao 44 nền `surface-sunken`, chữ 13 weight 500 `text-fg-subtle`; dòng cao 56 (khu quản
- * trị 48) hoặc 72 (`media`, ảnh 48), viền trên 1px `border-line-subtlest`; hover `bg-item-hover`, đang chọn
- * (`data-state="selected"`) `bg-item-selected`. Bảng rộng hơn khung thì cuộn ngang trong khung.
+ * Bảng (DS 7.10, v4): khung như thẻ (bo 28, viền trắng mảnh, bóng nhẹ); header cao 44 trong suốt,
+ * chữ `type-label` (viết hoa 12) `text-fg-subtlest`; dòng cao 56 hoặc 72 (`media`, có ảnh), viền
+ * trên 1px `border-line-subtlest`; hover `bg-item-hover`, đang chọn (`data-state="selected"`)
+ * `bg-item-selected` (giữ cả khi hover). Bảng rộng hơn khung thì cuộn ngang trong khung.
  * **Căn cột (DS2-27):** mỗi cột khai báo `align` một lần, dùng chung cho `TableHead` và
- * `TableCell` (`defineTableColumns`). Chữ dài, ngày giờ: trái; tag, %, số đếm: giữa; thao tác:
- * phải. Số dùng `type-num` (Geist Mono, số cùng bề rộng).
- * **`rows="cards"`** (v3, Figma U4): bảng nằm thẳng trên nền trang, header trong suốt, mỗi dòng
+ * `TableCell` (`defineTableColumns`). Chữ dài, ngày giờ: trái; tag: giữa; %, số: phải kèm
+ * `type-num` (số cùng bề rộng); thao tác: phải.
+ * **`rows="cards"`** (Figma U4): bảng nằm thẳng trên nền trang, header trong suốt, mỗi dòng
  * là một khối trắng bo 16 cách nhau 8 (`border-separate`); hover `bg-surface-subtle`, đang chọn
  * `bg-item-selected`. Vẫn là `<table>` nên cột thẳng hàng và trình đọc màn hình đọc như bảng.
  */
@@ -37,7 +37,7 @@ function Table({
         !cards && "bg-surface",
         framed &&
           !cards &&
-          "overflow-hidden rounded-xl border border-line-card shadow-card"
+          "overflow-hidden rounded-2xl border border-line-card shadow-card"
       )}
     >
       <div className="w-full overflow-x-auto">
@@ -62,7 +62,8 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "bg-surface-sunken in-data-[rows=cards]:bg-transparent",
+        // v4 (DS 7.10): header trong suốt, chữ nhãn viết hoa ở `TableHead`.
+        "bg-transparent",
         className
       )}
       {...props}
@@ -89,7 +90,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
  * để góc bo của ô đầu và ô cuối không lộ nền dòng. Truyền vào `className` của `TableRow`.
  */
 const CARD_ROW_CLASS =
-  "[tbody_&]:hover:bg-transparent data-[state=selected]:bg-transparent"
+  "[tbody_&]:hover:bg-transparent data-[state=selected]:bg-transparent [tbody_&]:data-[state=selected]:hover:bg-transparent"
 
 function TableRow({
   className,
@@ -110,7 +111,7 @@ function TableRow({
         // Hàng tiêu đề cao 44 theo `TableHead`.
         "[thead_&]:h-11",
         "group/row border-t border-line-subtlest transition-colors duration-[var(--dur-fast)] ease-standard [thead_&]:border-t-0 in-data-[rows=cards]:border-t-0",
-        "[tbody_&]:hover:bg-item-hover data-[state=selected]:bg-item-selected",
+        "[tbody_&]:hover:bg-item-hover data-[state=selected]:bg-item-selected [tbody_&]:data-[state=selected]:hover:bg-item-selected",
         clickable && "cursor-pointer",
         className
       )}
@@ -128,7 +129,7 @@ const ALIGN_CLASS: Record<TableAlign, string> = {
 }
 
 /**
- * Khu quản trị (v3, Figma D1, D3, D8): bảng nằm sát mép card nên ô đầu và ô cuối của hàng lùi
+ * Khu quản trị (Figma D1, D3, D8): bảng nằm sát mép card nên ô đầu và ô cuối của hàng lùi
  * vào bằng padding card (24) để cột đầu thẳng với tiêu đề card và hàng công cụ.
  */
 const ADMIN_EDGE_CLASS =
@@ -143,7 +144,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-4 align-middle type-footnote font-medium whitespace-nowrap text-fg-subtle",
+        "h-11 px-4 align-middle type-label whitespace-nowrap text-fg-subtlest",
         ADMIN_EDGE_CLASS,
         ALIGN_CLASS[align],
         className

@@ -82,7 +82,7 @@ function diagnosisColumns(T: DashboardText) {
     {
       key: "confidence",
       header: T.COL_CONFIDENCE,
-      align: "center",
+      align: "right",
       className: "xl:w-[120px]",
     },
   ])
@@ -224,7 +224,7 @@ export function DashboardDiagnosesView() {
         <div className="hidden md:block">
           <Table framed={false}>
             <TableCaption>{title}</TableCaption>
-            <TableHeader>
+            <TableHeader className="bg-transparent">
               <TableColumnHeads columns={columns.list} />
             </TableHeader>
             <TableBody>
@@ -240,7 +240,7 @@ export function DashboardDiagnosesView() {
           ))}
         </ul>
         {data.total > data.pageSize && (
-          <div className="border-t border-line-subtlest px-(--space-card) py-3">
+          <div className="border-t border-line-subtlest px-(--space-card) py-4">
             <Pagination
               page={data.page}
               pageSize={data.pageSize}
@@ -265,7 +265,7 @@ export function DashboardDiagnosesView() {
         title={title}
         description={summary}
       />
-      <Card className="min-w-0 gap-0 overflow-hidden p-0 md:p-0">
+      <Card className="min-w-0 gap-0 overflow-hidden rounded-2xl p-0 md:p-0">
         {content}
       </Card>
       <ImageDialog item={open} onClose={() => setOpen(null)} />
@@ -278,7 +278,7 @@ interface RowProps {
   onOpen: (item: DashboardDiagnosisItem) => void
 }
 
-/** Ảnh 48 (bảng) hoặc 56 (thẻ), bo 8: ảnh đã chỉnh; lượt đã xoá là ô `bg-neutral-subtlest` icon `ImageOff`. */
+/** Ảnh 48 (bảng) hoặc 56 (thẻ), bo 16: ảnh đã chỉnh; lượt đã xoá là ô `bg-neutral-subtlest` icon `ImageOff`. */
 function Thumb({
   item,
   className,
@@ -336,10 +336,12 @@ function Notes({ item }: { item: DashboardDiagnosisItem }) {
   return (
     <>
       {note && (
-        <span className="truncate type-body text-fg-subtle">{note}</span>
+        <span className="truncate type-body-sm text-fg-subtle">{note}</span>
       )}
       {item.deleted && (
-        <span className="truncate type-body text-fg-subtle">{T.DELETED}</span>
+        <span className="truncate type-body-sm text-fg-subtle">
+          {T.DELETED}
+        </span>
       )}
     </>
   )
@@ -349,9 +351,9 @@ const ROW_FOCUS =
   "has-[button:focus-visible]:bg-item-hover has-[button:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-focus)]"
 
 /**
- * Một lượt ở bảng (từ 768; DS 7.10 bản 2.1, v3 Figma D8): dòng có ảnh cao 72, ảnh 48; tiêu đề
- * `type-body font-medium` + loại cây meta 14; dạng kết quả; thời gian và độ tin cậy Geist
- * Mono (độ tin cậy `font-semibold`).
+ * Một lượt ở bảng (từ 768; DS 7.10, v4 Figma D8): dòng có ảnh cao 72, ảnh 48 bo 16; tên
+ * `type-title` + loại cây `type-body-sm` mờ; dạng kết quả; thời gian và độ tin cậy số cùng bề
+ * rộng (`type-num`; độ tin cậy `font-medium`).
  */
 function DiagnosisRow({ item, onOpen }: RowProps) {
   const COL = useText(COLUMNS).byKey
@@ -368,9 +370,9 @@ function DiagnosisRow({ item, onOpen }: RowProps) {
             <Title
               item={item}
               onOpen={onOpen}
-              className="truncate type-body font-medium text-fg"
+              className="truncate type-title text-fg"
             />
-            <span className="truncate type-body text-fg-subtlest">
+            <span className="truncate type-body-sm text-fg-subtlest">
               {item.crop.name}
             </span>
             <Notes item={item} />
@@ -380,12 +382,15 @@ function DiagnosisRow({ item, onOpen }: RowProps) {
       <TableCell align={COL.resultType.align} className="whitespace-nowrap">
         <ResultStatus resultType={item.resultType} />
       </TableCell>
-      <TableCell align={COL.time.align} className="type-num whitespace-nowrap">
+      <TableCell
+        align={COL.time.align}
+        className="type-body-sm whitespace-nowrap text-fg-subtle type-num"
+      >
         {formatDiagnosisTime(item.createdAt)}
       </TableCell>
       <TableCell
         align={COL.confidence.align}
-        className="type-num font-semibold whitespace-nowrap"
+        className="type-title whitespace-nowrap type-num"
       >
         {formatPercent(item.probability)}
       </TableCell>
@@ -409,16 +414,16 @@ function DiagnosisListItem({ item, onOpen }: RowProps) {
           <Title
             item={item}
             onOpen={onOpen}
-            className="min-w-0 flex-1 truncate type-body font-medium text-fg"
+            className="min-w-0 flex-1 truncate type-title text-fg"
           />
-          <span className="shrink-0 type-body type-num font-semibold text-fg">
+          <span className="shrink-0 type-title text-fg type-num">
             {formatPercent(item.probability)}
           </span>
         </div>
         <div>
           <ResultStatus resultType={item.resultType} />
         </div>
-        <span className="truncate type-body text-fg-subtlest">
+        <span className="truncate type-body-sm text-fg-subtlest">
           {[item.crop.name, formatDiagnosisTime(item.createdAt)].join(" · ")}
         </span>
         <Notes item={item} />
@@ -428,8 +433,8 @@ function DiagnosisListItem({ item, onOpen }: RowProps) {
 }
 
 /**
- * Ảnh đã gửi chẩn đoán (modal nội dung 880, DS 7.11; dưới 768 là sheet). v3 (Figma D8b): ảnh
- * vuông bo 20 bên trái; thông tin bên phải nhãn trái, giá trị phải; độ tin cậy, thời gian mono.
+ * Ảnh đã gửi chẩn đoán (modal nội dung, DS 7.11; dưới 768 là sheet). v4 (Figma D8b): hộp rộng 760;
+ * ảnh vuông bo 20 bên trái; thông tin bên phải nhãn trái, giá trị phải; số cùng bề rộng.
  */
 function ImageDialog({
   item,
@@ -448,7 +453,10 @@ function ImageDialog({
   return (
     <Dialog open={item !== null} onOpenChange={(o) => !o && onClose()}>
       {current && (
-        <DialogContent size="content">
+        <DialogContent
+          size="content"
+          className="md:w-[min(760px,calc(100vw-48px))]"
+        >
           <DialogHeader>
             <DialogTitle>{T.IMAGE_DIALOG}</DialogTitle>
           </DialogHeader>
@@ -467,14 +475,14 @@ function ImageDialog({
                 <div className="grid justify-items-end gap-1">
                   <ResultStatus resultType={current.resultType} />
                   {predicted(current, T, D) && (
-                    <span className="type-body text-fg-subtle">
+                    <span className="type-body-sm text-fg-subtle">
                       {predicted(current, T, D)}
                     </span>
                   )}
                 </div>
               </InfoRow>
               <InfoRow label={T.COL_CONFIDENCE} spread>
-                <span className="type-num font-semibold">
+                <span className="type-title type-num">
                   {formatPercent(current.probability)}
                 </span>
               </InfoRow>
@@ -482,7 +490,7 @@ function ImageDialog({
                 {current.crop.name}
               </InfoRow>
               <InfoRow label={T.COL_TIME} spread>
-                <span className="type-num font-normal">
+                <span className="font-normal type-num">
                   {formatDiagnosisTime(current.createdAt)}
                 </span>
               </InfoRow>

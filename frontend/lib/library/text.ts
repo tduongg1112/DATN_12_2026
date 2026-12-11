@@ -1,5 +1,4 @@
 import type { Tone } from "@/components/ds/status-tag"
-import { formatCount } from "@/lib/i18n/format"
 import type { Localized } from "@/lib/i18n/locale"
 import type { PathogenGroup, Severity } from "@/lib/types/domain"
 
@@ -67,6 +66,14 @@ const libraryEn: typeof libraryVi = {
 
 export const LIBRARY_TEXT = { vi: libraryVi, en: libraryEn }
 
+/** Đơn vị đi sau một số; nhận số để bản tiếng Anh chọn số ít, số nhiều. */
+type CountUnit = (n: number) => string
+/** Đơn vị không đổi theo số (tiếng Việt). */
+const sameUnit =
+  (unit: string): CountUnit =>
+  () =>
+    unit
+
 /**
  * Chữ trang chủ hướng A (DS2-21, Dương đổi sang A ngày 1/12; hình `01-trang-chu-huong-A.png`;
  * specs US-05, BR-12, BR-13, BR-15). Câu ✎ do Claude soạn (review v2.1 mục 7, phần hướng A),
@@ -78,7 +85,7 @@ const homeVi = {
   PAGE_TITLE: "Trang chủ",
   /** ✎ tag nổi bật đầu hero */
   HERO_TAG: "Nhận diện bệnh qua ảnh lá",
-  /** ✎ câu chính, `h1` của trang */
+  /** ✎ câu chính của hero (`h2`; `h1` là tiêu đề trang "Trang chủ", v4) */
   HERO_TITLE: "Chẩn đoán bệnh cây từ một tấm ảnh lá",
   /** ✎ */
   HERO_DESCRIPTION:
@@ -87,11 +94,15 @@ const homeVi = {
   DIAGNOSE_NOW: "Chẩn đoán ngay",
   /** ✎ nút phụ (tên chuyên mục đã có) */
   SEE_LIBRARY: "Xem bệnh cây hay gặp",
-  /** ✎ dòng số liệu: số loại cây đang hiển thị (L1) */
-  STAT_CROPS: (n: number) => `${formatCount(n, "vi")} loại cây`,
-  /** ✎ dòng số liệu: số bệnh công khai (`total` của L2) */
-  STAT_DISEASES: (n: number) => `${formatCount(n, "vi")} bệnh trong thư viện`,
-  /** ✎ dòng số liệu */
+  /**
+   * ✎ dòng số liệu, tách số và đơn vị (v4, Figma U1: số lớn `type-figure`, đơn vị nhỏ bên cạnh;
+   * cùng nghĩa câu cũ "7 loại cây"): số loại cây đang hiển thị (L1). Số định dạng qua
+   * `formatCount` ở nơi dùng; đơn vị nhận số để bản tiếng Anh chọn số ít, số nhiều.
+   */
+  STAT_CROPS_UNIT: sameUnit("loại cây"),
+  /** ✎ như trên ("26 bệnh trong thư viện"): số bệnh công khai (`total` của L2) */
+  STAT_DISEASES_UNIT: sameUnit("bệnh trong thư viện"),
+  /** ✎ nhãn nổi trên ảnh hero */
   STAT_CONFIDENCE: "Kết quả kèm độ tin cậy",
   /** ✎ khối 3 bước, luôn hiện (BR-13) */
   HOW_TITLE: "Cách hoạt động",
@@ -120,11 +131,9 @@ const homeEn: typeof homeVi = {
     "Choose a crop, then take or upload a photo of a leaf with signs of disease. The system identifies the disease, shows its confidence, and suggests treatment.",
   DIAGNOSE_NOW: "Diagnose now",
   SEE_LIBRARY: "View common plant diseases",
-  STAT_CROPS: (n) => (n === 1 ? "1 crop" : `${formatCount(n, "en")} crops`),
-  STAT_DISEASES: (n) =>
-    n === 1
-      ? "1 disease in the library"
-      : `${formatCount(n, "en")} diseases in the library`,
+  STAT_CROPS_UNIT: (n) => (n === 1 ? "crop" : "crops"),
+  STAT_DISEASES_UNIT: (n) =>
+    n === 1 ? "disease in the library" : "diseases in the library",
   STAT_CONFIDENCE: "Results with confidence",
   HOW_TITLE: "How it works",
   HOW_STEPS: [

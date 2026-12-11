@@ -1,102 +1,105 @@
-/* Design system Web v3 "Mầm" — tokens.css. Primitives chỉ để alias; component dùng Semantic.
+/* Design system Web v4 "Leafy" — tokens.css. Primitives chỉ để alias; component dùng Semantic.
    Nguồn: design_system/web/DESIGN_SYSTEM_WEB.md mục 10.1. Đổi token thì sửa DS cùng lúc.
-   v3 (V1, 10/12; quyết định DS3-01 → DS3-13 ở docs/ui_v3_migration.md): giữ tên token, đổi giá
-   trị. Dải trung tính `stone` (ngả olive) thay `gray`; nền trang stone-150, card trắng không
-   viền không bóng, control viên thuốc, card bo 28; thêm token accent (nút trên nền tối) và
-   bo `inner`. Khu quản trị ghi đè vài token ở cuối file (`[data-area="admin"]`, DS3-09). */
+   v4 (11/12; quyết định DS4-01 → DS4-12 ở docs/ui_v4_migration.md): giữ tên token của v3, đổi giá
+   trị sang bộ màu Moss / Leaf / Sprout / Oat / Mist / Clay. Chữ phụ là Moss giảm độ đục (để đứng
+   được trên nền trang, thẻ và kính mờ); thẻ có viền trắng mảnh và bóng nhẹ; thêm token kính mờ
+   (`--glass-*`) và quầng sáng của nền trang (`--glow-*`). */
 :root {
   /* ── 1. PRIMITIVES ── */
-  --stone-0:#FFFFFF; --stone-50:#F7F8F2; --stone-75:#F3F4EC; --stone-90:#F0F1E8; --stone-100:#ECEEDF;
-  --stone-150:#E9EBDD; --stone-200:#E4E6D9; --stone-250:#DBDDCF; --stone-300:#D2D5C4; --stone-400:#A9AC9F;
-  --stone-500:#8B8E84; --stone-550:#666A5E; --stone-600:#5B5E55; --stone-700:#3A3A38; --stone-800:#2A2A28;
-  --stone-850:#262626; --stone-900:#1C1C1A; --stone-1000:#000000;
-
-  --olive-50:#F6F9E5; --olive-100:#EEF3D0; --olive-200:#E3EBB2; --olive-300:#D7E196; --olive-400:#CBD77E;
-  --olive-500:#ADBB5F; --olive-600:#8E9D46; --olive-700:#707E35; --olive-800:#576327; --olive-900:#3F491A; --olive-950:#29300E;
-
-  --hazel-50:#FCF6ED; --hazel-100:#F9EEDC; --hazel-200:#F4E2C6; --hazel-300:#EDD6AE; --hazel-400:#E6CA9A;
-  --hazel-500:#CFAF7E; --hazel-600:#B4905E; --hazel-700:#926E43; --hazel-800:#745332; --hazel-900:#563C24;
-
-  --crimson-50:#FEF2F2; --crimson-100:#FFE4E5; --crimson-200:#FACED1; --crimson-300:#F1B1B4; --crimson-400:#E39095;
-  --crimson-500:#D87486; --crimson-600:#C9405A; --crimson-700:#AA3C4A; --crimson-800:#88303B;
-
-  --sky-50:#EFF6FD; --sky-100:#DEEDFB; --sky-200:#C5DEF5; --sky-300:#A4C9E9; --sky-400:#83B0D7;
-  --sky-500:#6298C5; --sky-600:#4680AF; --sky-700:#326893; --sky-800:#225176;
+  --moss:#1F3B2D; --moss-600:#2A4A3A; --moss-800:#172E23;
+  --leaf:#3E7B4F; --leaf-700:#356A44;
+  --sprout:#B8D64B; --sprout-300:#C6DF6B; --sprout-600:#A7C63B;
+  --oat:#F6F1E7; --mist:#DCE1D9; --mist-600:#C7CFC3;
+  --clay:#B5532D; --clay-400:#C4673F; --clay-700:#9A4423;
+  --paper:#FBF9F3; /* nền thẻ */
+  --tint:#E7EEC3; --tint-200:#DDE7AE; --tint-300:#D2DF98; --tint-50:#F2F5DE;
+  --clay-tint:#F3E2D8; --clay-tint-200:#EDD3C4; --clay-tint-300:#E5C3B0; --clay-tint-50:#F8EEE7;
+  --white:#FFFFFF;
+  --logo:#2E6B1F; /* xanh của dấu logo Leafy (DS4-01) */
+  --moss-rgb:31 59 45; --sprout-rgb:184 214 75; --clay-rgb:181 83 45;
 
   /* ── 2. SEMANTIC ── */
-  /* subtlest là stone-550 (không phải #8B8E84 của bản vẽ) để đạt 4.5:1 trên cả card lẫn nền trang. */
-  --text-default:var(--stone-800); --text-strong:var(--stone-900); --text-control:var(--stone-700);
-  --text-subtle:var(--stone-600); --text-subtlest:var(--stone-550); --text-placeholder:var(--stone-500);
-  --text-disabled:var(--stone-400); --text-inverse:var(--stone-0); --text-inverse-subtle:var(--stone-300);
-  --text-brand:var(--olive-800); --text-brand-hover:var(--olive-900); --text-selected:var(--stone-900);
-  --text-on-accent:var(--olive-950); /* v3: chữ trên nền accent (olive-400) */
-  --text-danger:var(--crimson-700); --text-success:var(--olive-800); --text-warning:var(--hazel-800); --text-info:var(--sky-700);
+  /* Chữ phụ: Moss 78% / 70% (đạt 4.5:1 trên nền Oat và trên thẻ). */
+  --text-default:var(--moss); --text-strong:var(--moss); --text-control:var(--moss);
+  --text-subtle:rgb(var(--moss-rgb) / 0.78); --text-subtlest:rgb(var(--moss-rgb) / 0.7); --text-placeholder:rgb(var(--moss-rgb) / 0.66);
+  --text-disabled:rgb(var(--moss-rgb) / 0.38); --text-inverse:var(--white); --text-inverse-subtle:rgb(255 255 255 / 0.74); --text-inverse-danger:#F0B49B;
+  --text-brand:var(--leaf); --text-brand-hover:var(--moss); --text-selected:var(--moss);
+  --text-on-accent:var(--moss); /* chữ trên nền Sprout */
+  --text-danger:var(--clay-700); --text-success:var(--leaf); --text-warning:var(--clay-700); --text-info:var(--moss);
 
-  --icon-default:var(--stone-700); --icon-subtle:var(--stone-500); --icon-disabled:var(--stone-400); --icon-inverse:var(--stone-0);
-  --icon-brand:var(--olive-700); --icon-success:var(--olive-700); --icon-warning:var(--hazel-700);
-  --icon-danger:var(--crimson-600); --icon-info:var(--sky-600);
+  --icon-default:var(--moss); --icon-subtle:rgb(var(--moss-rgb) / 0.6); --icon-disabled:rgb(var(--moss-rgb) / 0.38); --icon-inverse:var(--white);
+  --icon-brand:var(--leaf); --icon-success:var(--leaf); --icon-warning:var(--clay);
+  --icon-danger:var(--clay); --icon-info:var(--moss);
 
-  --surface-default:var(--stone-0); --surface-subtle:var(--stone-50); --surface-sunken:var(--stone-75);
-  --surface-canvas:var(--stone-150); --surface-overlay:var(--stone-0);
-  --surface-inverse:var(--stone-850); --surface-inverse-hover:var(--stone-700);
+  --surface-default:var(--paper); --surface-subtle:#F5F4EE; --surface-sunken:#F0F0E9;
+  --surface-canvas:var(--oat); --surface-overlay:var(--paper);
+  --surface-inverse:var(--moss); --surface-inverse-hover:var(--moss-600);
 
-  --bg-brand-bold:var(--stone-850); --bg-brand-bold-hover:var(--stone-700); --bg-brand-bold-pressed:var(--stone-900); --bg-brand-bold-disabled:var(--stone-400);
-  --bg-brand-subtle:var(--olive-100); --bg-brand-subtle-hover:var(--olive-200); --bg-brand-subtle-pressed:var(--olive-300);
-  --bg-brand-subtlest:var(--olive-50); --bg-highlight:var(--olive-400);
-  --bg-accent-bold:var(--olive-400); --bg-accent-bold-hover:var(--olive-300); --bg-accent-bold-pressed:var(--olive-500); /* v3 */
-  --bg-chip-selected:var(--stone-850); --bg-chip-selected-hover:var(--stone-700);
-  --bg-neutral:var(--stone-100); --bg-neutral-hover:var(--stone-200); --bg-neutral-pressed:var(--stone-250);
-  --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:var(--stone-100); --bg-neutral-subtle-pressed:var(--stone-200);
-  --bg-danger-bold:var(--crimson-600); --bg-danger-bold-hover:var(--crimson-500); --bg-danger-bold-pressed:var(--crimson-700);
-  --bg-danger-subtle:var(--crimson-100); --bg-danger-subtle-hover:var(--crimson-200); --bg-danger-subtle-pressed:var(--crimson-300);
-  --bg-disabled:var(--stone-100); --bg-field:var(--stone-75); --bg-field-disabled:var(--stone-100);
-  --bg-item-hover:var(--stone-75); --bg-item-selected:var(--olive-100); --bg-item-selected-hover:var(--olive-200);
-  --bg-control-off:var(--stone-300); --bg-control-off-hover:var(--stone-400);
-  --bg-control-on:var(--olive-700); --bg-control-on-hover:var(--olive-800);
+  /* Nền hành động. `brand-bold` = Moss (cấp 2), `accent-bold` = Sprout (cấp 1, DS4-04). */
+  --bg-brand-bold:var(--moss); --bg-brand-bold-hover:var(--moss-600); --bg-brand-bold-pressed:var(--moss-800); --bg-brand-bold-disabled:var(--mist);
+  --bg-brand-subtle:var(--tint); --bg-brand-subtle-hover:var(--tint-200); --bg-brand-subtle-pressed:var(--tint-300);
+  --bg-brand-subtlest:var(--tint-50); --bg-highlight:var(--sprout);
+  --bg-accent-bold:var(--sprout); --bg-accent-bold-hover:var(--sprout-300); --bg-accent-bold-pressed:var(--sprout-600);
+  --bg-chip-selected:var(--moss); --bg-chip-selected-hover:var(--moss-600);
+  --bg-neutral:#E8EBE3; --bg-neutral-hover:var(--mist); --bg-neutral-pressed:var(--mist-600);
+  --bg-neutral-subtle:transparent; --bg-neutral-subtle-hover:rgb(var(--moss-rgb) / 0.06); --bg-neutral-subtle-pressed:rgb(var(--moss-rgb) / 0.1);
+  --bg-danger-bold:var(--clay); --bg-danger-bold-hover:var(--clay-400); --bg-danger-bold-pressed:var(--clay-700);
+  --bg-danger-subtle:var(--clay-tint); --bg-danger-subtle-hover:var(--clay-tint-200); --bg-danger-subtle-pressed:var(--clay-tint-300);
+  --bg-disabled:#E9EAE2; --bg-field:rgb(255 255 255 / 0.9); --bg-field-disabled:#ECEEE7;
+  --bg-item-hover:rgb(var(--moss-rgb) / 0.06); --bg-item-selected:var(--tint); --bg-item-selected-hover:var(--tint-200);
+  --bg-control-off:var(--mist-600); --bg-control-off-hover:#B7C1B3;
+  --bg-control-on:var(--moss); --bg-control-on-hover:var(--moss-600);
 
-  /* v3: nền trạng thái lên bậc 100 (tag viên thuốc có chấm màu, DS3-03). */
-  --bg-success-subtlest:var(--olive-100); --bg-warning-subtlest:var(--hazel-100); --bg-danger-subtlest:var(--crimson-100);
-  --bg-info-subtlest:var(--sky-100); --bg-neutral-subtlest:var(--stone-90);
-  --bg-indicator-success:var(--olive-600); --bg-indicator-warning:var(--hazel-600); --bg-indicator-danger:var(--crimson-600);
-  --bg-indicator-info:var(--sky-600); --bg-indicator-neutral:var(--stone-400); --bg-skeleton:var(--stone-200);
+  --bg-success-subtlest:var(--tint); --bg-warning-subtlest:var(--clay-tint); --bg-danger-subtlest:var(--clay-tint);
+  --bg-info-subtlest:#E8EBE3; --bg-neutral-subtlest:#E8EBE3;
+  --bg-indicator-success:var(--leaf); --bg-indicator-warning:var(--clay-400); --bg-indicator-danger:var(--clay);
+  --bg-indicator-info:var(--moss); --bg-indicator-neutral:rgb(var(--moss-rgb) / 0.4); --bg-skeleton:var(--mist);
 
-  --border-default:var(--stone-300); --border-subtle:var(--stone-200); --border-subtlest:var(--stone-100); --border-strong:var(--stone-400);
-  --border-brand:var(--olive-700); --border-brand-hover:var(--olive-800); --border-focus:var(--olive-600);
-  --border-selected:var(--olive-400); --border-danger:var(--crimson-600); --border-danger-hover:var(--crimson-500); --border-disabled:var(--stone-200);
-  --border-card:transparent; /* v3: card không viền (DS3-04); khu quản trị ghi đè bên dưới */
-  --border-chip-selected:var(--stone-850); --border-highlight:var(--olive-400);
+  --border-default:rgb(var(--moss-rgb) / 0.24); --border-subtle:rgb(var(--moss-rgb) / 0.14); --border-subtlest:rgb(var(--moss-rgb) / 0.08); --border-strong:rgb(var(--moss-rgb) / 0.4);
+  --border-brand:var(--leaf); --border-brand-hover:var(--moss); --border-focus:var(--leaf);
+  --border-selected:var(--moss); --border-danger:var(--clay); --border-danger-hover:var(--clay-400); --border-disabled:rgb(var(--moss-rgb) / 0.12);
+  --border-card:rgb(255 255 255 / 0.9); /* v4: viền trắng mảnh của thẻ (DS4-05) */
+  --border-chip-selected:var(--moss); --border-highlight:var(--sprout);
 
-  --overlay-backdrop:rgb(28 28 26 / 0.5);
-  --focus-brand:0 0 0 4px var(--olive-200); --focus-danger:0 0 0 4px var(--crimson-100);
-  --focus-neutral:0 0 0 4px var(--stone-200); --focus-inverse:0 0 0 2px var(--olive-400);
+  --overlay-backdrop:rgb(var(--moss-rgb) / 0.45);
+  --focus-brand:0 0 0 4px rgb(var(--sprout-rgb) / 0.5); --focus-danger:0 0 0 4px rgb(var(--clay-rgb) / 0.25);
+  --focus-neutral:0 0 0 4px rgb(var(--moss-rgb) / 0.14); --focus-inverse:0 0 0 2px var(--sprout);
 
-  --chart-1:var(--stone-850); --chart-2:var(--olive-400); --chart-3:var(--hazel-400);
-  --chart-4:var(--sky-400); --chart-5:var(--crimson-400); --chart-6:var(--stone-300);
+  --chart-1:var(--moss); --chart-2:var(--sprout); --chart-3:var(--leaf);
+  --chart-4:var(--clay); --chart-5:#8FB39A; --chart-6:var(--mist-600);
 
-  --stripe-brand:repeating-linear-gradient(135deg, var(--olive-400) 0 6px, var(--olive-300) 6px 12px);
+  --stripe-brand:repeating-linear-gradient(135deg, var(--sprout) 0 6px, var(--sprout-300) 6px 12px);
+
+  /* Kính mờ (DS4-06): sáng cho sidebar, thanh lọc, dock; tối cho bảng chữ đặt trên ảnh. */
+  --glass-bg:rgb(255 255 255 / 0.64); --glass-border:rgb(255 255 255 / 0.8); --glass-blur:28px;
+  --glass-dark-bg:rgb(var(--moss-rgb) / 0.74); --glass-dark-border:rgb(255 255 255 / 0.14); --glass-dark-blur:22px;
+  /* Quầng sáng của nền trang (DS4-02). */
+  --glow-sprout:rgb(var(--sprout-rgb) / 0.42); --glow-mist:rgb(220 225 217 / 0.95);
 
   /* ── 3. DIMENSION ── */
-  --font-family-sans:var(--font-google-sans-flex, "Google Sans Flex"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-family-mono:var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-family-sans:var(--font-hanken-grotesk, "Hanken Grotesk"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-family-brand:var(--font-montserrat, "Montserrat"), var(--font-family-sans);
+  --font-family-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --space-025:2px; --space-050:4px; --space-075:6px; --space-100:8px; --space-125:10px; --space-150:12px; --space-200:16px;
   --space-250:20px; --space-300:24px; --space-350:28px; --space-400:32px; --space-500:40px; --space-600:48px; --space-800:64px;
 
-  /* v3 (DS3-03): xs ô tích · sm mục menu, tooltip · md ảnh nhỏ, panel thả xuống · inner khối
-     lồng trong card · xl card · xxl modal, sheet. Nút, ô nhập, chip, tag là viên thuốc (999). */
-  --radius-xs-v:6px; --radius-sm-v:10px; --radius-md-v:16px; --radius-inner-v:20px; --radius-xl-v:28px; --radius-xxl-v:28px;
+  /* v4 (DS4-07): xs ô tích · sm mục menu, tooltip · md ảnh nhỏ · inner khối lồng trong thẻ,
+     textarea · xl thẻ thường · xxl khối lớn (sidebar, hero, thẻ Moss, bảng, thanh lọc, hộp
+     thoại). Nút, ô nhập, chip, tag là viên thuốc (999). */
+  --radius-xs-v:6px; --radius-sm-v:12px; --radius-md-v:16px; --radius-inner-v:20px; --radius-xl-v:24px; --radius-xxl-v:28px;
 
   --size-control-sm:32px; --size-control-md:40px; --size-control-lg:48px;
   --size-topnav:56px; /* thanh trên mobile */
-  --size-sidemenu:248px; --size-sidemenu-collapsed:72px; --size-shell-gap:16px; /* sidebar nổi cách mép 16 */
+  --size-sidemenu:248px; --size-sidemenu-collapsed:76px; --size-shell-gap:24px; /* sidebar kính nổi cách mép 24 */
   --size-container:1216px; --size-form:720px;
-  --space-card:28px; /* padding card từ 768; dưới 768 là 20 */
+  --space-card:24px; /* padding thẻ từ 768; dưới 768 là 20 */
 
-  --elevation-card:0 0 #0000; /* v3: card không bóng, chiều sâu bằng lớp tông (DS3-04) */
-  --elevation-card-highlight:0 0 0 4px var(--olive-100);
-  --elevation-raised:0 1px 2px rgb(28 28 26 / 0.04), 0 6px 16px -6px rgb(28 28 26 / 0.12);
-  --elevation-overlay:0 8px 24px -4px rgb(28 28 26 / 0.12), 0 2px 6px -2px rgb(28 28 26 / 0.08);
-  --elevation-button-primary:0 0 #0000;
+  --elevation-card:0 10px 28px rgb(var(--moss-rgb) / 0.06), 0 1px 2px rgb(var(--moss-rgb) / 0.04);
+  --elevation-card-highlight:0 0 0 4px rgb(var(--sprout-rgb) / 0.45);
+  --elevation-raised:0 12px 32px rgb(var(--moss-rgb) / 0.1);
+  --elevation-overlay:0 20px 44px rgb(var(--moss-rgb) / 0.16);
+  --elevation-button-primary:0 8px 18px rgb(var(--moss-rgb) / 0.14);
   --elevation-button-default:0 0 #0000;
 
   --dur-fast:120ms; --dur-base:200ms; --dur-slow:320ms; --easing-standard:cubic-bezier(0.2, 0, 0, 1);
@@ -108,9 +111,5 @@
   :root { --dur-fast:0ms; --dur-base:0ms; --dur-slow:0ms; }
 }
 
-/* ── Khu quản trị kiểu D1 (DS3-09): mật độ cao hơn. `AdminPageShell` gắn data-area="admin". ── */
-[data-area="admin"] {
-  --radius-xl-v:20px; --radius-inner-v:14px;
-  --border-card:var(--stone-200);
-  --space-card:24px;
-}
+/* ── Khu quản trị: cùng hệ với khu người dùng (DS4-11); chỉ bảng dày hơn, do component tự chỉnh
+   qua `in-data-[area=admin]`. `AdminPageShell` vẫn gắn data-area="admin". ── */

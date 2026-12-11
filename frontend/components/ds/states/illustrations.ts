@@ -1,13 +1,8 @@
 /**
- * Minh hoạ trạng thái (DS 5.2): 14 ảnh PNG nền trong, @2x, ở `public/empty-states/`.
- *
- * DS2-03 (bộ minh hoạ cắt từ ref của công ty có được dùng cho đồ án không) **chưa chốt**.
- * Không được dùng thì đặt `USE_ILLUSTRATIONS = false`: mọi trạng thái tự về phương án dự
- * phòng của DS 5.2 (icon Lucide 24 trong ô tròn 64, nền `bg-neutral-subtlest`), rồi xoá
- * thư mục ảnh.
+ * Tên các trạng thái có hình (DS 5.2). Từ v4 (DS4-07) mỗi tên ứng với một icon Lucide đặt trong ô
+ * tròn (`empty-state.tsx`); bộ ảnh PNG của các bản trước đã bỏ. Tên giữ nguyên để nơi dùng không
+ * phải đổi.
  */
-export const USE_ILLUSTRATIONS = true
-
 export type Illustration =
   | "history-empty"
   | "search-empty"
@@ -23,7 +18,3 @@ export type Illustration =
   | "not-found"
   | "image-missing"
   | "maintenance"
-
-export function illustrationSrc(name: Illustration): string {
-  return `/empty-states/${name}.png`
-}

@@ -1,6 +1,9 @@
 # Design — Xác thực tài khoản (`auth`)
 
 > **Trạng thái:** REVIEWED (build-first 21/11, review lại ở giai đoạn test). **Bố cục cập nhật theo design system web v2 ngày 26/11 (U2), rồi theo v3 "Mầm" ngày 10/12 (V2 của `docs/ui_v3_migration.md`; khung Figma A1, A2, U10, M9, M10, M12).** Danh sách màn, câu chữ và hành vi không đổi.
+>
+> **v4 "Leafy" (11/12, bản chốt cuối; Figma A1, A2, U10, M9, M10, M12):** bố cục, màu, chữ, bo góc và kiểu nút theo `design_system/web/DESIGN_SYSTEM_WEB.md` (mục 7, 8) và khung Figma ở `docs/ui_v4_migration.md` mục 3; **phần này thắng mọi mô tả bố cục, màu, cỡ chữ, tên lớp ở dưới, kể cả mục "Cập nhật v3"**. Câu chữ, dữ liệu, trạng thái, hành vi và quyết định nghiệp vụ trong file giữ nguyên. Tên sản phẩm nay là Leafy. Các đường dẫn `docs/ui_v3/…`, `docs/ui_v3_migration.md`, `docs/ui_v2_migration.md`, `design_system/web/review_v2.1/…` nhắc ở dưới là hồ sơ các đợt cũ, đã xoá khỏi repo 11/12 (còn trong lịch sử git; mã DS2-xx, DS3-xx tra ở `docs/ui_v4_migration.md` mục 6).
+>
 > **Theo:** `design_system/web/DESIGN_SYSTEM_WEB.md` (gọi tắt DS; quyết định ở DS mục 13 thắng các mục khác). **Nơi đặt (DS2-05):** `design_system/screens/auth.md`. Nguồn nghiệp vụ: `docs/auth/specs_auth.md`; API: `docs/auth/api_auth.md`.
 > Chữ đánh dấu ✎ là câu Claude soạn (nguồn không có), Dương đã duyệt ngày 21/11 (`open_questions.md` OQ-31 → OQ-35).
 

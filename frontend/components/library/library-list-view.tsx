@@ -33,15 +33,16 @@ interface MorePages {
   page: number
 }
 
-/** Lưới thẻ (DS 8): 1 cột (mobile), 2 (768–1023), 3 (1024–1279), 4 (≥ 1280). */
+/** Lưới thẻ (Figma U7, M7): 1 cột (mobile, cách 20), 2 (768–1023), 3 (1024–1279), 4 (≥ 1280); cách 24. */
 const GRID_CLASS =
-  "grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4"
+  "grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4"
 
 /**
- * S2 "Bệnh cây hay gặp" / Xem tất cả (US-02; BR-01, 05, 11). Khuôn Danh sách (DS 8):
- * toolbar (ô tìm + chip loại cây) trên lưới thẻ có ảnh, "Xem thêm" cuối lưới. Bộ lọc nằm
- * trên URL (`?crop=&q=`) để quay lại từ trang chi tiết vẫn giữ. Đọc `useSearchParams` nên
- * trang phải bọc `<Suspense>`.
+ * S2 "Bệnh cây hay gặp" / Xem tất cả (US-02; BR-01, 05, 11), bố cục v4 theo Figma U7, M7: thanh
+ * lọc (ô tìm + chip loại cây) trên lưới thẻ có ảnh, "Xem thêm" cuối lưới. Từ 768 thanh lọc là tấm
+ * kính bo 28 (ô tìm co giãn bên trái, chip bên phải); dưới 768 ô tìm rộng hết, hàng chip ở dưới.
+ * Bộ lọc nằm trên URL (`?crop=&q=`) để quay lại từ trang chi tiết vẫn giữ. Đọc `useSearchParams`
+ * nên trang phải bọc `<Suspense>`.
  */
 export function LibraryListView() {
   const T = useText(LIBRARY_TEXT)
@@ -225,12 +226,12 @@ export function LibraryListView() {
 
   return (
     // `grid-cols-1` (= minmax(0, 1fr)): hàng chip không xuống dòng không được nới rộng trang.
-    <div className="grid grid-cols-1 gap-4 lg:gap-6">
-      {/* Toolbar (DS 7.2, 7.7): ô tìm rộng 320 (mobile rộng hết), lọc loại cây bằng chip
-       * "Tất cả" + chip sổ "Chọn loại cây" (DS2-19). */}
+    <div className="grid grid-cols-1 gap-5 md:gap-6">
+      {/* Thanh lọc (Figma U7, M7): từ 768 là tấm kính (`glass`) bo 28 padding 12; ô tìm co giãn,
+       * lọc loại cây bằng chip "Tất cả" + chip sổ "Chọn loại cây" (DS2-19) bên phải. */}
       <div
         data-on="canvas"
-        className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4"
+        className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-2.5 md:rounded-2xl md:p-3 md:glass"
       >
         <SearchField
           value={text}
@@ -238,7 +239,7 @@ export function LibraryListView() {
           label={T.SEARCH_LABEL}
           clearLabel={T.CLEAR_SEARCH}
           maxLength={QUERY_MAX_LENGTH}
-          className="md:flex-none"
+          className="md:w-auto md:min-w-0 md:flex-1"
         />
         {/* Đang tải loại cây: khung chờ (tránh chip sổ hiện id thô khi mở link có `crop`). */}
         {crops.data || crops.error ? (
@@ -249,10 +250,10 @@ export function LibraryListView() {
             label={T.CROP_FILTER_LABEL}
             allLabel={T.ALL_CROPS}
             placeholder={T.CHOOSE_CROP}
-            className="min-w-0"
+            className="min-w-0 md:shrink-0 md:flex-nowrap"
           />
         ) : (
-          <Skeleton className="h-8 w-56 rounded-full" />
+          <Skeleton className="h-9 w-56 shrink-0 rounded-full" />
         )}
       </div>
       {content}
@@ -267,13 +268,13 @@ export function LibraryListSkeleton() {
     <div role="status" aria-live="polite" className={GRID_CLASS}>
       <span className="sr-only">{T.LOADING}</span>
       {[0, 1, 2, 3].map((i) => (
-        // Đúng hình thẻ `tile` bản 2.1: padding 12, tên, loại cây, mô tả, tag mức nguy hại.
+        // Đúng hình thẻ `tile` v4: padding 12, ảnh, tên, loại cây, mô tả, tag mức nguy hại.
         <Card key={i} className="gap-3 p-3 md:p-3">
-          <Skeleton className="aspect-video rounded-md" />
+          <Skeleton className="aspect-[9/4] rounded-md md:aspect-[3/2]" />
           <Skeleton className="mx-1 h-5 w-3/4" />
           <Skeleton className="mx-1 h-4 w-1/3" />
           <Skeleton className="mx-1 h-4 w-full" />
-          <Skeleton className="mx-1 h-6 w-28 rounded-full" />
+          <Skeleton className="mx-1 h-6.5 w-28 rounded-full" />
         </Card>
       ))}
     </div>

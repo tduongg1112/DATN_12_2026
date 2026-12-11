@@ -1,14 +1,25 @@
 import Link from "next/link"
-import type { LucideIcon } from "lucide-react"
+import {
+  AlarmClock,
+  Bell,
+  BookOpen,
+  ChartColumn,
+  CircleAlert,
+  CircleCheck,
+  History,
+  ImageOff,
+  ImageUp,
+  SearchX,
+  Sprout,
+  WifiOff,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import {
-  illustrationSrc,
-  USE_ILLUSTRATIONS,
-  type Illustration,
-} from "./illustrations"
+import { type Illustration } from "./illustrations"
 
 type EmptyAction =
   { label: string; href: string } | { label: string; onClick: () => void }
@@ -36,10 +47,28 @@ interface EmptyStateProps {
   className?: string
 }
 
-const SIZE: Record<EmptySize, { box: string; img: string }> = {
-  sm: { box: "p-6", img: "w-20" },
-  md: { box: "px-4 py-12", img: "w-30" },
-  page: { box: "px-4 py-16", img: "w-40" },
+/** v4 (DS4-07): mỗi minh hoạ của bản cũ ứng với một icon đặt trong ô tròn tint. */
+const ILLUSTRATION_ICON: Record<Illustration, LucideIcon> = {
+  "history-empty": History,
+  "search-empty": SearchX,
+  "plants-empty": Sprout,
+  "reminders-empty": AlarmClock,
+  "notifications-empty": Bell,
+  "library-empty": BookOpen,
+  "dashboard-empty": ChartColumn,
+  upload: ImageUp,
+  done: CircleCheck,
+  error: CircleAlert,
+  offline: WifiOff,
+  "not-found": SearchX,
+  "image-missing": ImageOff,
+  maintenance: Wrench,
+}
+
+const SIZE: Record<EmptySize, { box: string }> = {
+  sm: { box: "p-6" },
+  md: { box: "px-4 py-12" },
+  page: { box: "px-4 py-16" },
 }
 
 function ActionButton({
@@ -73,7 +102,7 @@ function ActionButton({
  */
 export function EmptyState({
   illustration,
-  icon: Icon,
+  icon,
   message,
   description,
   action,
@@ -81,7 +110,9 @@ export function EmptyState({
   size = "md",
   className,
 }: EmptyStateProps) {
-  const showImage = USE_ILLUSTRATIONS && illustration !== undefined
+  const Icon =
+    icon ?? (illustration ? ILLUSTRATION_ICON[illustration] : undefined)
+  const danger = illustration === "error" || illustration === "offline"
   return (
     <div
       className={cn(
@@ -90,30 +121,35 @@ export function EmptyState({
         className
       )}
     >
-      {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={illustrationSrc(illustration)}
-          alt=""
-          className={cn("h-auto max-w-full select-none", SIZE[size].img)}
-        />
-      ) : (
-        Icon && (
-          <span
-            aria-hidden
-            className="grid size-16 place-items-center rounded-full bg-neutral-subtlest text-icon-subtle"
-          >
-            <Icon className="size-6" />
-          </span>
-        )
+      {Icon && (
+        <span
+          aria-hidden
+          className={cn(
+            "grid shrink-0 place-items-center rounded-full",
+            size === "sm"
+              ? "size-14 [&_svg]:size-6"
+              : "size-18 [&_svg]:size-7.5",
+            danger
+              ? "bg-danger-subtle text-icon-danger"
+              : "bg-brand-subtle text-icon-brand"
+          )}
+        >
+          <Icon />
+        </span>
       )}
-      <p className="m-0 mt-4 max-w-90 type-title text-fg">{message}</p>
+      <p className="m-0 mt-4 max-w-90 type-subsection text-fg-strong">
+        {message}
+      </p>
       {description && (
-        <p className="m-0 mt-1 max-w-90 type-body text-fg-subtle">{description}</p>
+        <p className="m-0 mt-1.5 max-w-90 type-body text-fg-subtle">
+          {description}
+        </p>
       )}
       {(action || secondaryAction) && (
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {secondaryAction && <ActionButton action={secondaryAction} secondary />}
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          {secondaryAction && (
+            <ActionButton action={secondaryAction} secondary />
+          )}
           {action && <ActionButton action={action} />}
         </div>
       )}

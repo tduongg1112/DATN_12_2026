@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 
 import { CoverImage } from "@/components/ds/cover-image"
 import { SeverityPill } from "@/components/ds/severity-pill"
@@ -11,14 +11,16 @@ import { diseaseDetailHref } from "@/lib/navigation"
 import type { DiseaseCard as DiseaseCardData } from "@/lib/types/library"
 import { cn } from "@/lib/utils"
 
-type Variant = "row" | "tile" | "feature" | "entry" | "compact"
+type Variant = "row" | "tile" | "feature" | "entry"
 
 interface DiseaseCardProps {
   disease: DiseaseCardData
   /**
-   * tile: thẻ có ảnh trong lưới (`/library`). row: mục danh sách có ảnh 1:1 56 ("Các bệnh liên
-   * quan"). Ba kiểu của trang chủ v3 (Figma U1, M1): `feature` thẻ lớn (bệnh đầu tiên, từ 1024),
-   * `entry` dòng trong card danh sách (từ 1024), `compact` thẻ ngang có ảnh 76 (dưới 1024).
+   * Bản v4 (Figma U1, M1, U7, M7, U8, M8):
+   * - `tile`: thẻ có ảnh trong lưới `/library`.
+   * - `row`: mục "Các bệnh liên quan" của màn chi tiết.
+   * - `feature`: thẻ lớn của trang chủ (bệnh đầu tiên), ảnh phủ kín, bảng chữ kính tối ở đáy.
+   * - `entry`: thẻ ngang của trang chủ (các bệnh còn lại), ảnh nhỏ bên trái.
    */
   variant: Variant
   className?: string
@@ -30,6 +32,24 @@ interface DiseaseCardProps {
  */
 const STRETCHED_LINK =
   "outline-none after:absolute after:inset-0 after:content-['']"
+
+/**
+ * Nút tròn viền có mũi tên ở cuối thẻ (Figma U1, U7): chỉ để nhìn, cả thẻ đã là liên kết nên
+ * ẩn với trình đọc màn hình và không nhận focus.
+ */
+function ChevronMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full border border-line-subtle bg-white/40 text-icon",
+        className
+      )}
+    >
+      <ChevronRight className="size-4" />
+    </span>
+  )
+}
 
 /** Nhãn "Đang phổ biến" (BR-04): tag nổi bật (DS 7.6), không viết hoa toàn bộ. */
 function TrendingTag({ className }: { className?: string }) {
@@ -49,10 +69,13 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
   const href = diseaseDetailHref(disease.id)
 
   if (variant === "row") {
+    // Mục "Các bệnh liên quan" (Figma U8, M8): ảnh vuông bo 16 (72 dưới 1280 khi mỗi bệnh là một
+    // thẻ riêng, 56 trong thẻ cột phải từ 1280), tên 16, loại cây (từ 1280 chữ Leaf 13), mô tả 3
+    // dòng 14.
     return (
       <div
         className={cn(
-          "relative -mx-2 flex items-start gap-3 rounded-md p-2",
+          "relative -mx-2 flex items-start gap-3 rounded-lg p-2",
           "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover has-[a:focus-visible]:ring-focus-brand",
           className
         )}
@@ -61,23 +84,23 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
           src={disease.coverImageUrl}
           alt={disease.name}
           iconSize={24}
-          className="size-14 shrink-0 rounded-md"
+          className="size-18 shrink-0 rounded-md xl:size-14"
         />
-        <div className="grid min-w-0 gap-1">
-          <h3 className="m-0 line-clamp-2 type-subsection text-fg">
+        <div className="grid min-w-0 gap-1 xl:gap-0.5">
+          <h3 className="m-0 line-clamp-2 type-title text-fg-strong">
             <Link
               href={href}
-              className={cn(STRETCHED_LINK, "after:rounded-md")}
+              className={cn(STRETCHED_LINK, "after:rounded-lg")}
             >
               {disease.name}
             </Link>
           </h3>
-          <p className="m-0 flex flex-wrap items-center gap-2 type-body text-fg-subtlest">
+          <p className="m-0 flex flex-wrap items-center gap-2 type-body-sm text-fg-subtlest xl:type-footnote xl:font-medium xl:text-fg-brand">
             <span>{disease.crop.name}</span>
             {disease.trending && <TrendingTag />}
           </p>
           {disease.summary && (
-            <p className="m-0 line-clamp-2 type-body text-fg-subtle">
+            <p className="m-0 line-clamp-3 type-body-sm text-fg-subtle">
               {disease.summary}
             </p>
           )}
@@ -87,95 +110,65 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
   }
 
   if (variant === "feature") {
-    // Thẻ lớn (Figma U1): ảnh bo 20 tỉ lệ ~2.1 : 1 có tag "Đang phổ biến"; dưới ảnh là tag mức
-    // nguy hại, tên `type-h3 font-semibold`, loại cây (BR-02), mô tả 2 dòng.
+    // Thẻ lớn (Figma U1, M1): ảnh phủ kín thẻ bo 28; hàng tag ở góc trên trái ("Đang phổ biến"
+    // khi có, loại cây, mức nguy hại); bảng chữ kính tối ở đáy với tên và mô tả. Thẻ cao tối
+    // thiểu 300 (từ 768 là 340), từ 1280 cao bằng cột danh sách bên cạnh; chữ dài thì thẻ cao lên.
     return (
       <Card
         interactive
         className={cn(
-          "relative h-full gap-4 p-3 has-[a:focus-visible]:ring-focus-brand md:p-3",
+          "relative isolate h-full min-h-75 justify-between gap-6 overflow-hidden rounded-2xl p-3 has-[a:focus-visible]:ring-focus-brand md:min-h-85 md:p-4",
           className
         )}
       >
         <CoverImage
           src={disease.coverImageUrl}
           alt={disease.name}
-          iconSize={32}
-          className="aspect-[21/10] rounded-lg"
-        >
-          {disease.trending && <TrendingTag className="absolute top-3 left-3" />}
-        </CoverImage>
-        <div className="grid content-start gap-2 px-3 pb-3">
-          <SeverityPill severity={disease.severity} className="self-start justify-self-start" />
-          <h3 className="m-0 line-clamp-2 type-h3 font-semibold text-fg-strong">
-            <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
-              {disease.name}
-            </Link>
-          </h3>
-          <p className="m-0 type-body text-fg-subtlest">{disease.crop.name}</p>
-          {disease.summary && (
-            <p className="m-0 line-clamp-2 type-body text-fg-subtle">
-              {disease.summary}
-            </p>
-          )}
+          iconSize={56}
+          className="absolute inset-0 -z-10 rounded-none"
+        />
+        <div className="flex flex-wrap gap-2">
+          {disease.trending && <TrendingTag />}
+          <Tag>{disease.crop.name}</Tag>
+          <SeverityPill severity={disease.severity} />
+        </div>
+        {/* Kính tối là một lớp riêng xếp chồng bằng lưới: `backdrop-filter` biến phần tử thành khối
+         * chứa của con `absolute`, đặt thẳng lên khối chữ thì liên kết phủ thẻ chỉ phủ được bảng
+         * chữ. Khối chữ `isolate` để vẽ trên lớp kính mà không thành khối chứa. */}
+        <div className="grid">
+          <span
+            aria-hidden
+            className="col-start-1 row-start-1 rounded-lg glass-dark"
+          />
+          <div className="isolate col-start-1 row-start-1 grid gap-1.5 p-4 md:gap-2 md:p-5">
+            <h3 className="m-0 line-clamp-2 type-section text-fg-inverse">
+              <Link
+                href={href}
+                className={cn(STRETCHED_LINK, "after:rounded-2xl")}
+              >
+                {disease.name}
+              </Link>
+            </h3>
+            {disease.summary && (
+              <p className="m-0 line-clamp-2 type-body-sm text-fg-inverse-subtle">
+                {disease.summary}
+              </p>
+            )}
+          </div>
         </div>
       </Card>
     )
   }
 
   if (variant === "entry") {
-    // Dòng trong card danh sách của trang chủ (Figma U1): ảnh 88 bo 16, tên L3 + tag mức nguy hại,
-    // loại cây (+ "Đang phổ biến"), mô tả 1 dòng, mũi tên trang trí 40 nền chìm. Cả dòng bấm được.
-    return (
-      <div
-        className={cn(
-          "relative -mx-2 flex items-center gap-4 rounded-lg p-2",
-          "transition-colors duration-[var(--dur-fast)] ease-standard hover:bg-item-hover has-[a:focus-visible]:ring-focus-brand",
-          className
-        )}
-      >
-        <CoverImage
-          src={disease.coverImageUrl}
-          alt={disease.name}
-          iconSize={24}
-          className="size-22 shrink-0 rounded-md"
-        />
-        <div className="grid min-w-0 flex-1 gap-1">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 className="m-0 line-clamp-2 type-subsection text-fg-strong">
-              <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-lg")}>
-                {disease.name}
-              </Link>
-            </h3>
-            <SeverityPill severity={disease.severity} />
-          </div>
-          <p className="m-0 flex flex-wrap items-center gap-2 type-body text-fg-subtlest">
-            <span>{disease.crop.name}</span>
-            {disease.trending && <TrendingTag />}
-          </p>
-          {disease.summary && (
-            <p className="m-0 line-clamp-1 type-body text-fg-subtle">
-              {disease.summary}
-            </p>
-          )}
-        </div>
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-bold text-fg-on-accent"
-        >
-          <ArrowUpRight className="size-4" />
-        </span>
-      </div>
-    )
-  }
-
-  if (variant === "compact") {
-    // Thẻ ngang (Figma M1): ảnh 76 bo 16, tên L3, loại cây, hàng tag ("Đang phổ biến", mức nguy hại).
+    // Thẻ ngang (Figma U1, M1): ảnh 96 bo 16 (dưới 768 là 72); hàng tag ("Đang phổ biến" khi có,
+    // loại cây nền tint, mức nguy hại), tên 18, mô tả một dòng (dưới 768 hai dòng); từ 768 có nút
+    // tròn viền mũi tên ở cuối. Cả thẻ bấm được.
     return (
       <Card
         interactive
         className={cn(
-          "relative h-full flex-row items-center gap-3 p-3 has-[a:focus-visible]:ring-focus-brand md:p-3",
+          "relative h-full flex-row items-center gap-3 p-3 has-[a:focus-visible]:ring-focus-brand md:gap-4 md:p-4",
           className
         )}
       >
@@ -183,27 +176,34 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
           src={disease.coverImageUrl}
           alt={disease.name}
           iconSize={24}
-          className="size-19 shrink-0 rounded-md"
+          className="size-18 shrink-0 rounded-md md:size-24"
         />
-        <div className="grid min-w-0 flex-1 gap-1">
-          <h3 className="m-0 line-clamp-2 type-subsection text-fg-strong">
+        <div className="grid min-w-0 flex-1 gap-1.5">
+          <div className="flex flex-wrap gap-2">
+            {disease.trending && <TrendingTag />}
+            <Tag>{disease.crop.name}</Tag>
+            <SeverityPill severity={disease.severity} />
+          </div>
+          <h3 className="m-0 line-clamp-2 type-title text-fg-strong md:type-subsection">
             <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
               {disease.name}
             </Link>
           </h3>
-          <p className="m-0 type-body text-fg-subtlest">{disease.crop.name}</p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {disease.trending && <TrendingTag />}
-            <SeverityPill severity={disease.severity} />
-          </div>
+          {disease.summary && (
+            <p className="m-0 line-clamp-2 type-body-sm text-fg-subtle md:line-clamp-1">
+              {disease.summary}
+            </p>
+          )}
         </div>
+        <ChevronMark className="size-9 max-md:hidden" />
       </Card>
     )
   }
 
-  // Thẻ `tile` (DS 7.8 bản 2.1; v3 Figma U7, M7): card padding 12, ảnh 16:9 bo 8; phần chữ lùi vào 4, các dòng
-  // cách nhau 6–8; tên L3 tối đa 2 dòng; loại cây 14 `text-fg-subtlest`; mô tả 2 dòng; tag mức
-  // nguy hại ghim đáy để các thẻ cùng hàng thẳng nhau.
+  // Thẻ `tile` (Figma U7, M7): thẻ bo 24 padding 12, ảnh bo 16 (3 : 2; dưới 768 là 9 : 4); phần
+  // chữ lùi vào 4: tên, loại cây (từ 768 chữ Leaf 13), mô tả 3 dòng; đáy thẻ là tag mức nguy hại
+  // và (từ 768) nút tròn mũi tên, ghim đáy để các thẻ cùng hàng thẳng nhau. Tag "Đang phổ biến"
+  // nằm trên ảnh từ 768, dưới 768 xuống hàng tag cuối thẻ (Figma M7).
   return (
     <Card
       interactive
@@ -216,29 +216,33 @@ export function DiseaseCard({ disease, variant, className }: DiseaseCardProps) {
         src={disease.coverImageUrl}
         alt={disease.name}
         iconSize={32}
-        className="aspect-video rounded-md max-md:aspect-[9/4]"
+        className="aspect-[9/4] rounded-md md:aspect-[3/2]"
       >
-        {/* Dưới 768 tag "Đang phổ biến" xuống hàng tag cuối thẻ (Figma M7). */}
         {disease.trending && (
           <TrendingTag className="absolute top-3 left-3 max-md:hidden" />
         )}
       </CoverImage>
       <div className="grid flex-1 content-start gap-1.5 px-1">
-        <h3 className="m-0 line-clamp-2 type-subsection text-fg">
+        <h3 className="m-0 line-clamp-2 type-subsection text-fg-strong md:type-title">
           <Link href={href} className={cn(STRETCHED_LINK, "after:rounded-xl")}>
             {disease.name}
           </Link>
         </h3>
-        <p className="m-0 type-body text-fg-subtlest">{disease.crop.name}</p>
+        <p className="m-0 type-body-sm text-fg-subtlest md:type-footnote md:font-medium md:text-fg-brand">
+          {disease.crop.name}
+        </p>
         {disease.summary && (
-          <p className="m-0 line-clamp-2 type-body text-fg-subtle">
+          <p className="m-0 line-clamp-3 type-body-sm text-fg-subtle">
             {disease.summary}
           </p>
         )}
       </div>
-      <div className="mx-1 mb-1 flex flex-wrap gap-2">
-        {disease.trending && <TrendingTag className="md:hidden" />}
-        <SeverityPill severity={disease.severity} />
+      <div className="flex items-center gap-2 px-1 pb-1 md:pr-0 md:pb-0">
+        <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+          {disease.trending && <TrendingTag className="md:hidden" />}
+          <SeverityPill severity={disease.severity} />
+        </div>
+        <ChevronMark className="size-8 max-md:hidden" />
       </div>
     </Card>
   )

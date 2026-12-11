@@ -43,9 +43,10 @@ function boundDates(bounds: RangeBounds) {
 }
 
 /**
- * Khoảng thời gian của S1 (US-02, BR-01; design_system/screens/dashboard.md bản 2.1):
- * `Segmented` "7 ngày" · "30 ngày" · "90 ngày" · "Tuỳ chọn" đặt bên phải page header (P8).
- * Dưới 768 page header đưa nhóm này xuống dưới tiêu đề và `Segmented` rộng hết.
+ * Khoảng thời gian của S1 (US-02, BR-01; design_system/screens/dashboard.md):
+ * `Segmented` "7 ngày", "30 ngày", "90 ngày", "Tuỳ chọn" đặt bên phải page header (P8). v4 (Figma
+ * D1, MA1): rãnh là tấm kính (`glass`); từ 768 mục cao 32 nên cả thanh cao 40 như nút trong hàng
+ * tiêu đề. Dưới 768 page header đưa nhóm này xuống dưới tiêu đề và `Segmented` rộng hết.
  * `disabled`: đang tải lại, khoá `Segmented`.
  */
 export function RangeSegmented({
@@ -77,13 +78,15 @@ export function RangeSegmented({
       onChange={selectOption}
       label={T.RANGE_LABEL}
       disabled={disabled}
+      variant="glass"
       className="max-md:w-full max-md:[&>button]:flex-1 max-md:[&>button]:justify-center"
     />
   )
 }
 
 /**
- * Hàng hai ô ngày khi chọn "Tuỳ chọn" (P8): ngay dưới page header, căn phải từ 1024. Ô ngày là
+ * Hàng hai ô ngày khi chọn "Tuỳ chọn" (P8): ngay dưới page header, nằm thẳng trên nền trang
+ * (`data-on="canvas"`), căn phải từ 1024. Ô ngày là
  * `DateField` `dd/mm/yyyy` (DS 7.2 bản 2.1, DS2-28) như bộ lọc ngày của `history`; `max` là
  * hôm nay. Ngày bắt đầu sau ngày kết thúc hoặc quá 366 ngày thì báo lỗi một lần dưới hai ô và
  * không đổi khoảng. `disabled`: đang tải lại, ô chỉ đọc.
@@ -144,7 +147,7 @@ export function CustomRangeFields({
   }
 
   return (
-    <div className="grid min-w-0 gap-1 lg:justify-self-end">
+    <div data-on="canvas" className="grid min-w-0 gap-1 lg:justify-self-end">
       <div className="grid grid-cols-2 gap-2 lg:flex lg:gap-4">
         <LabeledDate
           label={T.FROM_DATE}

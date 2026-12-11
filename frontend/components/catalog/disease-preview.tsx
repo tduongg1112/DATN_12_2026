@@ -89,8 +89,9 @@ export function DiseasePreview({
       <Dialog.Portal>
         <Dialog.Popup className="fixed inset-0 z-[var(--z-modal)] overflow-y-auto bg-canvas outline-none">
           {/*
-           * Thanh trên riêng của màn xem trước: cao 64, nền `surface`, viền dưới. Khung trang v3
-           * không còn thanh trên (DS3-05) nên chiều cao ghi thẳng `h-16`.
+           * Thanh trên riêng của lớp phủ xem trước: cao 64, nền `surface`, viền dưới. Khung trang
+           * v4 không có thanh trên (DS4-08) nên chiều cao ghi thẳng `h-16`; v4 chưa có khung
+           * Figma cho màn này.
            */}
           <div className="sticky top-0 z-10 border-b border-line-subtlest bg-surface">
             <div className="mx-auto flex h-16 w-full max-w-(--size-container) items-center gap-3 px-4 md:px-6 lg:px-8">

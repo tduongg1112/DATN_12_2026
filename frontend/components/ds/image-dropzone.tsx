@@ -6,8 +6,6 @@ import { ImageUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import { illustrationSrc, USE_ILLUSTRATIONS } from "./states/illustrations"
-
 interface ImageDropzoneProps {
   /** Mở hộp chọn tệp (input file do nơi dùng giữ). */
   onBrowse: () => void
@@ -17,7 +15,7 @@ interface ImageDropzoneProps {
   browseLabel: string
   /** Icon đầu nút "Tải ảnh lên" (tuỳ chọn). */
   browseIcon?: React.ReactNode
-  /** Nút thứ hai trong khung (vd "Chụp ảnh"): Tertiary Gray L (v3). */
+  /** Nút thứ hai trong khung (vd "Chụp ảnh"): nút viền cỡ L. */
   secondaryAction?: {
     label: string
     icon?: React.ReactNode
@@ -32,7 +30,7 @@ interface ImageDropzoneProps {
 }
 
 /**
- * Vùng tải ảnh (DS 7.17; v3 theo Figma U2): viền nét đứt 1.5px `border-line-focus`, bo 20 (khối
+ * Vùng tải ảnh (DS 7.17; theo Figma U2): viền nét đứt 1.5px `border-line-focus`, bo 20 (khối
  * lồng trong card, v3), nền `bg-brand-subtlest`, padding 32, căn giữa. Minh hoạ `upload.png` 80
  * như bản v2 (DS 5.2; Dương chốt 1/12: giữ minh hoạ, không dùng icon trong ô tròn; tắt minh hoạ
  * thì icon `ImageUp` 24), dòng chữ `type-body text-fg-subtle`, rồi nút Primary L và nút thứ hai
@@ -59,7 +57,7 @@ export function ImageDropzone({
     <div className={cn("grid gap-1", className)}>
       <div
         className={cn(
-          "grid min-h-80 cursor-pointer content-center justify-items-center gap-3 rounded-lg border-[1.5px] border-dashed border-line-focus bg-brand-subtlest p-8 text-center",
+          "grid min-h-80 cursor-pointer content-center justify-items-center gap-3 rounded-lg border-[1.5px] border-dashed border-line-brand bg-white/45 p-8 text-center",
           "transition-colors duration-[var(--dur-fast)] ease-standard",
           dragging && "border-line-brand bg-brand-subtle",
           error && !dragging && "border-line-danger",
@@ -78,18 +76,12 @@ export function ImageDropzone({
           if (file && !disabled) onDropFile(file)
         }}
       >
-        {USE_ILLUSTRATIONS ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={illustrationSrc("upload")}
-            alt=""
-            width={80}
-            height={80}
-            className="mb-1 h-auto w-20 select-none"
-          />
-        ) : (
-          <ImageUp aria-hidden className="size-6 text-icon-subtle" />
-        )}
+        <span
+          aria-hidden
+          className="mb-1 grid size-18 place-items-center rounded-full bg-brand-subtle text-icon-brand"
+        >
+          <ImageUp className="size-7.5" />
+        </span>
         <p className="m-0 type-body text-fg-subtle">{title}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button
@@ -121,7 +113,11 @@ export function ImageDropzone({
         {hint && <p className="m-0 type-footnote text-fg-subtlest">{hint}</p>}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="m-0 type-footnote text-fg-danger">
+        <p
+          id={errorId}
+          role="alert"
+          className="m-0 type-footnote text-fg-danger"
+        >
           {error}
         </p>
       )}

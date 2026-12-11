@@ -21,9 +21,9 @@ export function LibraryListShell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * S3 Chi tiết bệnh, khuôn "Chi tiết". Nút quay lại về trang trước trong app; mở thẳng bằng
- * đường dẫn thì về "Xem tất cả". Thanh trên có breadcrumb "Bệnh cây hay gặp › Thông tin bệnh"
- * (DS 6.5 bản 2.1).
+ * S3 Chi tiết bệnh, khuôn "Chi tiết". Nút quay lại tròn ở hàng tiêu đề trang về trang trước trong
+ * app; mở thẳng bằng đường dẫn thì về "Xem tất cả". Dữ liệu breadcrumb "Bệnh cây hay gặp › Thông
+ * tin bệnh" vẫn truyền cho khung nhưng v4 không vẽ breadcrumb (DS3-06).
  */
 export function DiseaseDetailShell({
   children,
