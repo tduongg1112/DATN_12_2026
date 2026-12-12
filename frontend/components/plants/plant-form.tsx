@@ -180,12 +180,15 @@ export function PlantForm({ mode }: { mode: Mode }) {
           values
         )
         notify(T.SAVED_TO_PLANT, { tone: "success" })
-        rememberSuggestions(link.plant.id, link.suggestions)
+        rememberSuggestions(link.plant.id, {
+          suggestions: link.suggestions,
+          recheck: link.recheck,
+        })
         router.replace(plantDetailHref(link.plant.id))
       } else {
         const { plant, suggestions } = await plantsApi.create(values)
         notify(T.ADDED, { tone: "success" })
-        rememberSuggestions(plant.id, suggestions)
+        rememberSuggestions(plant.id, { suggestions, recheck: null })
         router.replace(plantDetailHref(plant.id))
       }
     } catch (error) {

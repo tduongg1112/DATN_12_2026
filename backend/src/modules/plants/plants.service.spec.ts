@@ -128,6 +128,11 @@ describe('PlantsService.applyDiagnosis (diagnosis BR-25, Bảng 4.8, OQ-48)', ()
       expect(link).toEqual({
         plant: { id: 4, name: 'Cây A', healthStatus: after },
         suggestRecovered: suggest,
+        // OQ-120: lượt bệnh được áp thì trả lịch "Kiểm tra lại cây" vừa đặt.
+        recheck:
+          result === 'DISEASE'
+            ? { days: expect.any(Number), remindAt: expect.any(Date) }
+            : null,
         suggestions: [],
       });
       if (before === after) expect(s.manager.update).not.toHaveBeenCalled();
@@ -145,6 +150,7 @@ describe('PlantsService.applyDiagnosis (diagnosis BR-25, Bảng 4.8, OQ-48)', ()
     expect(link).toMatchObject({
       plant: { healthStatus: 'DISEASED' },
       suggestRecovered: false,
+      recheck: null,
     });
     expect(s.manager.update).not.toHaveBeenCalled();
     expect(s.reminderRepo.insert).not.toHaveBeenCalled();
@@ -188,6 +194,8 @@ describe('PlantsService.applyDiagnosis (diagnosis BR-25, Bảng 4.8, OQ-48)', ()
       source: 'SYSTEM',
     });
     expect(daysFromNow(created.nextRemindAt)).toBe(5);
+    // OQ-120: trả đúng số ngày và mốc vừa ghi.
+    expect(link?.recheck).toEqual({ days: 5, remindAt: created.nextRemindAt });
   });
 
   it.each([

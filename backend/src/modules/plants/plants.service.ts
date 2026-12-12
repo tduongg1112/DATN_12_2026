@@ -18,6 +18,7 @@ import type {
   CreatePlantLogDto,
   CreateReminderDto,
   CurrentDisease,
+  DefaultRecheck,
   PlantCard,
   PlantDetail,
   PlantDiagnosisItem,
@@ -472,6 +473,7 @@ export class PlantsService {
 
     const next = healthFromResult(diagnosis.resultType);
     let suggestRecovered = false;
+    let recheck: DefaultRecheck | null = null;
     if (
       next &&
       (await this.reads.isLatestForPlant(
@@ -484,7 +486,7 @@ export class PlantsService {
       // BR-20, diagnosis BR-26 (OQ-84): lượt bệnh được áp vào cây thì luôn có lịch nhắc mặc
       // định "Kiểm tra lại" theo bệnh của lượt, không cần xác nhận.
       if (diagnosis.resultType === 'DISEASE') {
-        await this.applyDefaultRecheck(manager, plant, diagnosis.id);
+        recheck = await this.applyDefaultRecheck(manager, plant, diagnosis.id);
       }
       suggestRecovered = shouldSuggestRecovered(
         plant.healthStatus,
@@ -502,7 +504,9 @@ export class PlantsService {
         healthStatus: plant.healthStatus,
       },
       suggestRecovered,
-      // A1, D1 không gợi ý tưới, bón; "Kiểm tra lại" đã tự tạo ở trên (BR-20).
+      // "Kiểm tra lại" đã tự tạo ở trên (BR-20), trả về để hiện chỉ xem (OQ-120). A1, D1 không
+      // gợi ý tưới, bón: chỉ gợi ý khi tạo cây (BR-18).
+      recheck,
       suggestions: [],
     };
   }
@@ -510,14 +514,15 @@ export class PlantsService {
   /**
    * BR-20 (OQ-84, OQ-116): lịch nhắc mặc định "Kiểm tra lại" sau `recheck_days` của bệnh hạng 1
    * của lượt `diagnosisId` (chưa có thì theo mức độ nguy hại), trong giao dịch của bên gọi (A1,
-   * A2, D1). Dùng khi lượt bệnh được áp vào cây.
+   * A2, D1). Dùng khi lượt bệnh được áp vào cây. Trả số ngày và mốc vừa đặt để giao diện hiện
+   * chỉ xem (OQ-120).
    */
   async applyDefaultRecheck(
     manager: EntityManager,
     plant: { id: number; userId: number },
     diagnosisId: number,
-  ): Promise<void> {
-    await this.upsertDefaultRecheck(
+  ): Promise<DefaultRecheck> {
+    return this.upsertDefaultRecheck(
       manager,
       plant.id,
       recheckDaysFor(await this.reads.recheckOf(manager, diagnosisId)),
@@ -682,16 +687,17 @@ export class PlantsService {
   /**
    * BR-20 (OQ-84): cây đã có lịch nhắc mặc định (`RECHECK`, `SYSTEM`) đang bật thì dời mốc theo
    * lần mới, không thì tạo, sau `days` ngày (`recheckDaysFor`). Nhắc kiểm tra lại người dùng tự
-   * đặt (`USER`) giữ nguyên.
+   * đặt (`USER`) giữ nguyên. Trả số ngày và mốc đã đặt.
    */
   private async upsertDefaultRecheck(
     manager: EntityManager,
     plantId: number,
     days: number,
     locale: Locale,
-  ): Promise<void> {
+  ): Promise<DefaultRecheck> {
     const repo = manager.getRepository(Reminder);
     const nextRemindAt = addDays(new Date(), days);
+    const placed: DefaultRecheck = { days, remindAt: nextRemindAt };
     const title = reminderTitle('RECHECK', locale);
     const existing = await repo.findOne({
       select: { id: true },
@@ -705,7 +711,7 @@ export class PlantsService {
     });
     if (existing) {
       await repo.update(existing.id, { nextRemindAt, title });
-      return;
+      return placed;
     }
     await repo.insert({
       plantId,
@@ -715,6 +721,7 @@ export class PlantsService {
       repeatDays: null,
       source: 'SYSTEM',
     });
+    return placed;
   }
 
   private toReminderView(r: Reminder): ReminderView {

@@ -166,6 +166,21 @@ const vi = {
   /** ✎ */
   REMINDERS_CREATED: "Đã tạo lịch nhắc",
 
+  /* H5 khi lượt bệnh được áp vào cây (OQ-120, Dương yêu cầu 12/12). */
+  /** ✎ dòng chỉ xem: lịch nhắc mặc định đã tự đặt (BR-20) */
+  SUGGEST_RECHECK: (days: number) => `Kiểm tra lại cây sau ${days} ngày`,
+  /** ✎ dòng phụ của lịch kiểm tra lại */
+  RECHECK_PLACED: (time: string) => `Hệ thống đã tự đặt · ${time}`,
+  /** ✎ tiêu đề H5 khi không còn gợi ý tưới, bón (A1, D1) */
+  RECHECK_TITLE: "Lịch kiểm tra lại cây",
+  /** ✎ tiêu đề lưu ý chăm sóc khi cây bệnh */
+  DISEASE_CARE_TITLE: "Khi cây đang bệnh",
+  /** ✎ lưu ý chung cho mọi bệnh (nguồn ở docs/my_plants/care_interval_research.md) */
+  DISEASE_CARE:
+    "Tưới vào gốc, vào buổi sáng, tránh làm ướt lá. Không bón thừa phân đạm cho đến khi cây khỏi.",
+  /** ✎ nút đóng H5 khi chỉ có thông tin */
+  GOT_IT: "Đã hiểu",
+
   /* Sửa, xoá lịch nhắc và ghi chú chăm sóc (US-13, US-14; OQ-117, Dương yêu cầu 10/12). */
   /** ✎ nhãn nút "⋯" (trình đọc màn hình và tooltip) */
   ITEM_ACTIONS: (name: string) => `Tuỳ chọn cho ${name}`,
@@ -292,6 +307,15 @@ const en: typeof vi = {
   CREATE_REMINDERS: "Create reminders",
   SKIP: "Skip",
   REMINDERS_CREATED: "Reminders created",
+
+  SUGGEST_RECHECK: (n) =>
+    n === 1 ? "Recheck the plant in 1 day" : `Recheck the plant in ${n} days`,
+  RECHECK_PLACED: (time) => `Set automatically · ${time}`,
+  RECHECK_TITLE: "Plant recheck reminder",
+  DISEASE_CARE_TITLE: "While the plant is diseased",
+  DISEASE_CARE:
+    "Water at the base in the morning and keep the leaves dry. Avoid excess nitrogen fertilizer until the plant recovers.",
+  GOT_IT: "Got it",
 
   ITEM_ACTIONS: (name) => `Options for ${name}`,
   EDIT_ITEM: "Edit",

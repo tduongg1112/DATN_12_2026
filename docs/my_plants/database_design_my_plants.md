@@ -90,6 +90,7 @@ Q1 → Q3 đọc bảng của mô-đun `diagnosis` từ mô-đun `plants`: TD-29
   | Nho | Đốm lá Isariopsis | Trung bình | 4 |
   | Khoai tây | Đốm vòng sớm | Trung bình | 3 |
   | Khoai tây | Mốc sương | Cao | 1 |
+- **Chu kỳ tưới, bón dữ liệu thật (CR 12/12, OQ-120):** sheet References của `data/data_vie.xlsx`, `data_eng.xlsx` và migration `1797062400000-crop-care-intervals.ts` (ghi đè, để production có ngay khi deploy; `down` trả về giá trị trước 12/12). Tưới/bón (ngày): Lúa 5/12, Ngô 5/15, Ớt chuông 3/28, Cà chua 3/14, Khoai tây 7/21, Táo 7/30, Nho 7/30. Nguồn: `care_interval_research.md`. Không thêm cột: cây bệnh dùng cùng chu kỳ của loại cây.
 - **Seed dev (OQ-52, chốt 23/11, đợt 2):** điền mẫu khi cột đang trống (`SAMPLE_CROP_INTERVALS`, `SAMPLE_RECHECK_DAYS` trong `seeds/dev-sample-content.ts`; đã chạy `seed:dev` 24/11). Giá trị thật: `docs/_shared/real_data_needed.md`.
   - `crops.watering_interval_days`, `fertilizing_interval_days`: Lúa —/20, Ngô 3/21, Cà chua 2/14, Ớt 2/14, Khoai tây 3/14 (ngày). Lúa không gợi ý tưới vì là ruộng nước.
   - `diseases.recheck_days` của 6 bệnh mẫu: 7 ngày. (Dữ liệu thật: xem gạch đầu dòng CR 01/12 ở trên.)
@@ -116,3 +117,4 @@ Q1 → Q3 đọc bảng của mô-đun `diagnosis` từ mô-đun `plants`: TD-29
 | 01/12/2026 | 0.5 | CR (OQ-83 → OQ-85): migration sửa 2 CHECK và điền `recheck_days`; Q6, Q10 sửa; thêm Q13 (lịch nhắc mặc định) | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.6 | Bỏ email (OQ-82): Q10 không đọc `email`, `full_name`; J1 không gửi thư | Claude theo yêu cầu của Dương |
 | 10/12/2026 | 0.7 | CR 10/12: Q12 nối `plants`; Q13 số ngày theo mức độ; thêm Q14 (sửa, xoá lịch nhắc và ghi chú); dãy `recheck_days` mới (mục 4) | Claude theo yêu cầu của Dương |
+| 12/12/2026 | 0.8 | CR 12/12 (OQ-120): chu kỳ tưới, bón dữ liệu thật cho 7 loại cây (mục 4), migration dữ liệu `1797062400000-crop-care-intervals.ts` | Claude theo yêu cầu của Dương |

@@ -730,6 +730,7 @@ describe('My plants (e2e)', () => {
       expect(res.body).toEqual({
         plant: { id: plantId, name: `${P} gắn bệnh`, healthStatus: 'DISEASED' },
         suggestRecovered: false,
+        recheck: { days: expect.any(Number), remindAt: expect.any(String) },
         suggestions: [],
       });
       expect(await diagnosisPlantId(dId)).toBe(plantId);
@@ -770,6 +771,7 @@ describe('My plants (e2e)', () => {
       expect(res.body).toMatchObject({
         plant: { healthStatus: 'HEALTHY' },
         suggestRecovered: true,
+        recheck: null,
       });
       // OQ-46: cây đã khoẻ thì không còn "bệnh đang mắc".
       const detail = await get(`/plants/${plantId}`).expect(200);
@@ -796,6 +798,8 @@ describe('My plants (e2e)', () => {
         plantId,
       }).expect(200);
       expect(res.body.plant.healthStatus).toBe('HEALTHY');
+      // Lượt cũ không được áp nên không đặt lịch kiểm tra lại (OQ-48, OQ-120).
+      expect(res.body.recheck).toBeNull();
       expect((await get(`/plants/${plantId}`)).body.diagnoses).toHaveLength(2);
     });
 
@@ -880,6 +884,11 @@ describe('My plants (e2e)', () => {
             healthStatus: health,
           },
           suggestRecovered: false,
+          // Lượt bệnh: lịch "Kiểm tra lại cây" vừa tự đặt, hiện chỉ xem (OQ-120).
+          recheck:
+            type === 'DISEASE'
+              ? { days: expect.any(Number), remindAt: expect.any(String) }
+              : null,
           suggestions: [],
         });
         expect(await diagnosisPlantId(dId)).toBe(res.body.plant.id);
@@ -942,6 +951,7 @@ describe('My plants (e2e)', () => {
         plantLink: {
           plant: { id: plantId, healthStatus: 'DISEASED' },
           suggestRecovered: false,
+          recheck: { days: expect.any(Number) },
         },
       });
       expect(await diagnosisPlantId(res.body.id as number)).toBe(plantId);

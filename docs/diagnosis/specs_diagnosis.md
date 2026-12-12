@@ -65,8 +65,8 @@
 | BR-23 | Cây phải thuộc cùng người dùng. Cảnh báo nếu loại cây của cây khác loại cây của nhãn hạng 1 | ERD 6.5 |
 | BR-24 | Chẩn đoán từ hồ sơ cây: loại cây chọn sẵn theo hồ sơ, kết quả tự gắn vào cây, người dùng không phải chọn lại | C4 1b, 7b, 14b |
 | BR-25 | Kết quả gắn vào cây: `DISEASE` thì cây thành `DISEASED`, `HEALTHY` thì thành `HEALTHY`, `UNCERTAIN` thì không đổi (chi tiết ở `specs_my_plants.md` BR-04) | C4 Bảng 4.4, 4.8 |
-| BR-26 | Gắn kết quả `DISEASE` (lượt được áp vào cây, `specs_my_plants.md` OQ-48): hệ thống **tự tạo** lịch nhắc mặc định "Kiểm tra lại cây" sau `recheck_days` ngày của bệnh (số ngày theo mức độ nguy hại; chưa có số ngày thì lấy theo mức độ: cao 2, trung bình 3, thấp 5; OQ-116), `source = SYSTEM`, không cần xác nhận; cây đã có lịch mặc định đang bật thì dời mốc (`specs_my_plants.md` BR-20). *Trước 01/12: chỉ gợi ý, người dùng xác nhận mới tạo* | ERD 7.4; OQ-15, OQ-84, OQ-116 |
-| BR-27 | Tạo cây mới từ kết quả: `health_status` lấy theo kết quả (`DISEASED` hoặc `HEALTHY`). Gợi ý nhắc tưới, bón như khi tạo cây (`specs_my_plants.md` BR-18) | ERD 4.6; OQ-15 |
+| BR-26 | Gắn kết quả `DISEASE` (lượt được áp vào cây, `specs_my_plants.md` OQ-48): hệ thống **tự tạo** lịch nhắc mặc định "Kiểm tra lại cây" sau `recheck_days` ngày của bệnh (số ngày theo mức độ nguy hại; chưa có số ngày thì lấy theo mức độ: cao 2, trung bình 3, thấp 5; OQ-116), `source = SYSTEM`, không cần xác nhận; cây đã có lịch mặc định đang bật thì dời mốc (`specs_my_plants.md` BR-20). *Trước 01/12: chỉ gợi ý, người dùng xác nhận mới tạo*. Từ 12/12 (OQ-120): kết quả gắn trả số ngày và mốc của lịch vừa đặt để giao diện báo ngay (chỉ xem) | ERD 7.4; OQ-15, OQ-84, OQ-116, OQ-120 |
+| BR-27 | Tạo cây mới từ kết quả: `health_status` lấy theo kết quả (`DISEASED` hoặc `HEALTHY`). Gợi ý nhắc tưới, bón như khi tạo cây (`specs_my_plants.md` BR-18), cùng chu kỳ của loại cây kể cả khi kết quả có bệnh. Kết quả `DISEASE`: hộp gợi ý hiện thêm lịch kiểm tra lại vừa đặt (chỉ xem) và lưu ý chăm sóc khi cây bệnh (`specs_my_plants.md` BR-18, BR-20; OQ-120) | ERD 4.6; OQ-15, OQ-120 |
 
 ## 4. Data requirements
 - Ghi: `diagnoses`, `diagnosis_predictions`. Cập nhật: `plants.health_status`. Có thể tạo: `plants`, `reminders`.
@@ -123,3 +123,4 @@ Ngoài phạm vi specs này (Could): DIAG-08 heatmap (phụ thuộc phần diễ
 | 01/12/2026 | 0.5 | CR `my_plants` (OQ-84): BR-26 đổi từ gợi ý sang tự tạo lịch nhắc mặc định | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.6 | Thêm BR-28 lớp lọc ảnh (OQ-86 → OQ-88, TD-43); mục 1 ghi số đo ngưỡng | Claude theo quyết định của Dương |
 | 10/12/2026 | 0.7 | CR 10/12: BR-12 ngưỡng 0.9 → 0.7 (OQ-68); BR-26 số ngày mặc định theo mức độ nguy hại (OQ-116). Số đo 63% ở mục 1 là ở ngưỡng 0.9 | Claude theo yêu cầu của Dương |
+| 12/12/2026 | 0.8 | CR 12/12 (OQ-120): BR-26 trả lịch kiểm tra lại vừa đặt để hiện chỉ xem; BR-27 cây bệnh giữ chu kỳ tưới, bón của loại cây, hộp gợi ý thêm lưu ý khi cây bệnh | Claude theo yêu cầu của Dương |

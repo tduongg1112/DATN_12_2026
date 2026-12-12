@@ -69,3 +69,19 @@ Chạy trên cả 2 dự án `desktop` (`1440×900`) và `mobile` (`390×844`), 
 2. Chẩn đoán ảnh lá thật cho đủ 7 loại cây với AI service thật trên `https://mambatonic.site`, ghi thời gian phản hồi thực tế.
 3. Chạy bảng kiểm iPhone PWA mục 12 của [mobile_app_plan.md](mobile_app_plan.md) và xoá dữ liệu thử trên production trước ngày bảo vệ (Q10).
 4. Các hạng mục đã thống nhất chuyển sang **Hướng phát triển** (không thuộc phạm vi sửa hiện tại): giới hạn tần suất request (`OQ-107`), bổ sung endpoint `/labels/by-crop` / lớp lọc thân cây / giới hạn điểm ảnh ở `ai_service/` (`Q2`, `Q5`, `N6`), và form quản trị nhập nội dung tiếng Anh (`i18n` P5).
+
+## 6. Bổ sung 12/12 chiều: CR "Gợi ý lịch nhắc" của cây bệnh (OQ-120)
+
+Chạy trên máy cá nhân của Dương (macOS), nhánh `tduong-dev`, PostgreSQL 18 + Redis 7 qua Docker Compose, `AI_MODE=mock`. CSDL local đã chạy migration mới nhất và `npm run seed:real -- --publish` với file Excel mới (7 cây có chu kỳ tưới, bón mới; `recheck_days` khớp file).
+
+| Bộ kiểm tra | Lệnh | Kết quả |
+|---|---|---|
+| Backend lint, build | `npm run lint`, `npm run build` | 0 lỗi, 0 cảnh báo |
+| Backend unit | `npm test` | **426/426** (sửa 3 ca để kiểm `recheck`) |
+| Backend API E2E | `npm run test:e2e` | **259/259** (sửa 9 ca trong `plants`, `reminders` để kiểm `recheck`) |
+| Migration dữ liệu | `migration:run` → `migration:revert` → `migration:run`; `schema:log` | Giá trị đúng ở cả hai chiều; "Your schema is up to date" |
+| Frontend | `npm run lint`, `npm run typecheck`, `npm run check:i18n`, `next build` | 0 lỗi; 0 chữ Việt viết cứng; 27 route |
+| Playwright | `npx playwright test` | **44 đạt**, 2 bỏ qua (`live-integration.spec.ts`, chỉ chạy khi `E2E_LIVE_API=1`); thêm TC-PLANT-118, 119 × 2 khổ |
+
+Ảnh: `docs/my_plants/evidence/ui-v4/reminder-suggestions-disease-1440.png`, `-390.png` (TC-PLANT-118), `recheck-info-attach-1440.png`, `-390.png` (TC-PLANT-119); `reminder-suggestions-*.png` (TC-PLANT-020, cây khoẻ) chụp lại, không đổi bố cục.
+

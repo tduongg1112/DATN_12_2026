@@ -49,7 +49,11 @@ import {
   plantEditHref,
   ROUTES,
 } from "@/lib/navigation"
-import { clearSuggestions, pendingSuggestions } from "@/lib/plants/follow-ups"
+import {
+  clearSuggestions,
+  hasFollowUp,
+  pendingSuggestions,
+} from "@/lib/plants/follow-ups"
 import { formatDate, PLANTS_TEXT } from "@/lib/plants/text"
 import type {
   CurrentDisease,
@@ -171,8 +175,11 @@ function DetailContent({
   /** Mỗi lần mở "Đặt lịch nhắc" dựng lại form, để giờ mặc định tính theo lúc mở. */
   const [reminderForm, setReminderForm] = React.useState(0)
   const [deleting, setDeleting] = React.useState(false)
-  /** Gợi ý nhắc vừa nhận khi tạo cây (S2): mở "Gợi ý lịch nhắc" một lần. */
-  const [suggestions] = React.useState(() => pendingSuggestions(plant.id))
+  /**
+   * Gợi ý nhắc vừa nhận khi tạo cây (S2, S5), kèm lịch "Kiểm tra lại cây" khi tạo từ lượt bệnh
+   * (OQ-120): mở "Gợi ý lịch nhắc" một lần.
+   */
+  const [followUp] = React.useState(() => pendingSuggestions(plant.id))
   React.useEffect(() => clearSuggestions(plant.id), [plant.id])
 
   async function remove() {
@@ -484,9 +491,9 @@ function DetailContent({
         onConfirm={removeItem}
         busy={removingItem}
       />
-      {suggestions.length > 0 && (
+      {hasFollowUp(followUp) && (
         <PlantFollowUps
-          link={{ plant, suggestRecovered: false, suggestions }}
+          link={{ plant, suggestRecovered: false, ...followUp }}
           onDone={onReload}
         />
       )}

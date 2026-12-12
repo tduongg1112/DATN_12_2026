@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { CalendarClock } from "lucide-react"
 
+import { Alert } from "@/components/ds/alert"
 import {
   DateTextField,
   FormError,
@@ -16,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { plantsApi } from "@/lib/api/plants"
+import { formatDiagnosisTime } from "@/lib/diagnosis/text"
 import { pickText, useText } from "@/lib/i18n"
 import {
   PLANTS_TEXT,
@@ -24,6 +27,7 @@ import {
   USER_REMINDER_TYPES,
 } from "@/lib/plants/text"
 import type {
+  DefaultRecheck,
   PlantLink,
   ReminderSuggestion,
   ReminderType,
@@ -239,17 +243,21 @@ export function ReminderSheet({
 
 /**
  * H5 "Gợi ý lịch nhắc" tưới, bón (BR-18; diagnosis BR-27; v4 Figma O6): mặc định chọn hết; người dùng xác
- * nhận thì mới tạo (OQ-15). "Kiểm tra lại" không còn ở đây: hệ thống tự tạo (BR-20, OQ-84).
+ * nhận thì mới tạo (OQ-15). Lượt bệnh được áp vào cây (OQ-120): thêm dòng chỉ xem "Kiểm tra lại cây
+ * sau {n} ngày" (hệ thống đã tự tạo, BR-20) ở đầu và lưu ý chăm sóc khi cây bệnh ở cuối. Không còn
+ * gợi ý tưới, bón (A1, D1) thì chỉ có nút "Đã hiểu".
  */
 export function SuggestionsSheet({
   plantId,
   suggestions,
+  recheck = null,
   open,
   onOpenChange,
   onCreated,
 }: {
   plantId: number
   suggestions: ReminderSuggestion[]
+  recheck?: DefaultRecheck | null
   open: boolean
   onOpenChange: (open: boolean) => void
   onCreated?: () => void
@@ -276,29 +284,62 @@ export function SuggestionsSheet({
     }
   }
 
+  const choosable = suggestions.length > 0
+
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={T.SUGGEST_TITLE}
+      title={choosable ? T.SUGGEST_TITLE : T.RECHECK_TITLE}
       busy={saving}
       footer={
-        <>
-          <Button
-            variant="secondary-gray"
-            disabled={saving}
-            onClick={() => onOpenChange(false)}
-          >
-            {T.SKIP}
-          </Button>
-          <Button disabled={chosen.size === 0} loading={saving} onClick={save}>
-            {T.CREATE_REMINDERS}
-          </Button>
-        </>
+        choosable ? (
+          <>
+            <Button
+              variant="secondary-gray"
+              disabled={saving}
+              onClick={() => onOpenChange(false)}
+            >
+              {T.SKIP}
+            </Button>
+            <Button
+              disabled={chosen.size === 0}
+              loading={saving}
+              onClick={save}
+            >
+              {T.CREATE_REMINDERS}
+            </Button>
+          </>
+        ) : (
+          <Button onClick={() => onOpenChange(false)}>{T.GOT_IT}</Button>
+        )
       }
     >
-      {/* Mỗi gợi ý là checkbox 16, nhãn bên phải cách 8, cả nhãn bấm được (DS 7.3). */}
+      {/*
+       * Mỗi gợi ý là checkbox 16, nhãn bên phải cách 8, cả nhãn bấm được (DS 7.3). Lịch kiểm tra
+       * lại đã có sẵn nên không là checkbox: icon 16 cùng cột với checkbox, dòng phụ ghi mốc.
+       */}
       <ul className="m-0 grid list-none gap-3 p-0">
+        {recheck && (
+          <li
+            className="flex items-start gap-2"
+            data-testid="suggestion-recheck"
+          >
+            <CalendarClock
+              aria-hidden
+              className="mt-px size-4 shrink-0 text-icon-brand"
+            />
+            {/* Cỡ chữ như nhãn checkbox bên dưới (`Label` dùng `type-footnote`). */}
+            <div className="grid gap-0.5">
+              <span className="type-footnote text-fg">
+                {T.SUGGEST_RECHECK(recheck.days)}
+              </span>
+              <span className="type-footnote text-fg-subtle">
+                {T.RECHECK_PLACED(formatDiagnosisTime(recheck.remindAt))}
+              </span>
+            </div>
+          </li>
+        )}
         {suggestions.map((s) => (
           <li key={s.type}>
             <Label className="flex cursor-pointer items-center gap-2 type-body font-normal text-fg">
@@ -318,6 +359,11 @@ export function SuggestionsSheet({
           </li>
         ))}
       </ul>
+      {recheck && (
+        <Alert tone="info" title={T.DISEASE_CARE_TITLE} className="mt-4">
+          {T.DISEASE_CARE}
+        </Alert>
+      )}
       <FormError message={error} />
     </Sheet>
   )
@@ -331,20 +377,21 @@ export function PlantFollowUps({
   link,
   onDone,
 }: {
-  link: Pick<PlantLink, "plant" | "suggestRecovered" | "suggestions">
+  link: Pick<
+    PlantLink,
+    "plant" | "suggestRecovered" | "recheck" | "suggestions"
+  >
   onDone?: () => void
 }) {
+  /** H5 mở khi có gợi ý tưới, bón hoặc lịch kiểm tra lại vừa đặt (OQ-120). */
+  const hasSheet = link.suggestions.length > 0 || link.recheck !== null
   const [step, setStep] = React.useState<"recovered" | "suggestions" | "done">(
     () =>
-      link.suggestRecovered
-        ? "recovered"
-        : link.suggestions.length > 0
-          ? "suggestions"
-          : "done"
+      link.suggestRecovered ? "recovered" : hasSheet ? "suggestions" : "done"
   )
 
   function next(from: "recovered" | "suggestions") {
-    if (from === "recovered" && link.suggestions.length > 0) {
+    if (from === "recovered" && hasSheet) {
       setStep("suggestions")
     } else {
       setStep("done")
@@ -367,6 +414,7 @@ export function PlantFollowUps({
         <SuggestionsSheet
           plantId={link.plant.id}
           suggestions={link.suggestions}
+          recheck={link.recheck}
           open
           onOpenChange={(open) => {
             if (!open) next("suggestions")

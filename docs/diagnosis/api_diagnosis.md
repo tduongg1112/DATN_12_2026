@@ -75,7 +75,7 @@ Xác suất được làm tròn 4 chữ số thập phân (đúng cột `DECIMAL
 | `resultType` | `DISEASE` · `HEALTHY` · `UNCERTAIN` |
 | `crop.careGuide` | `crops.care_guide`, dùng khi `HEALTHY` (BR-16). Có thể `null` |
 | `plant` | `{ id, name }` của cây đã gắn, hoặc `null`. Thêm 23/11 cho "Tên cây" của `history` (Bảng 4.6) |
-| `plantLink` | **Chỉ D1.** Kết quả gắn cây khi gửi `plantId` (chẩn đoán từ hồ sơ cây, BR-24): `{ plant: { id, name, healthStatus }, suggestRecovered, suggestions }`, không có `plantId` thì `null`. Xem `docs/my_plants/api_my_plants.md` A1, D1 |
+| `plantLink` | **Chỉ D1.** Kết quả gắn cây khi gửi `plantId` (chẩn đoán từ hồ sơ cây, BR-24): `{ plant: { id, name, healthStatus }, suggestRecovered, recheck, suggestions }` (`recheck` từ 12/12, OQ-120: lịch kiểm tra lại vừa đặt khi kết quả có bệnh, còn lại `null`), không có `plantId` thì `null`. Xem `docs/my_plants/api_my_plants.md` A1, D1 |
 | `*ImageUrl` | Đổi từ khoá đối tượng qua `StorageService.resolveUrl` (TD-14). Bản S3 sau này là presigned URL ngắn hạn |
 | `predictions` | Sắp theo `rank`. Hạng 1 là kết luận (BR-19). Hạng 2–3 là "các khả năng khác" |
 | `labelType` | `DISEASE`: có `disease`. `HEALTHY`: `disease = null`, giao diện hiện "Cây khoẻ mạnh" |
@@ -199,3 +199,4 @@ Không trả `model_version`, `inference_ms` (chỉ dùng cho thống kê, Bản
 | 30/11/2026 | 0.6 | Khớp code sau `cea1a47`: bảng request D1 thêm `plantId`; số dự đoán theo OQ-69 (bỏ ví dụ dữ liệu mẫu cũ); TD-26 ghi mặc định 0.9 | Claude |
 | 02/12/2026 | 0.7 | `AI_IMAGE_REJECTED` gồm cả ảnh bị lớp lọc của AI service chặn (BR-28, OQ-87). Backend và frontend không đổi | Claude theo quyết định của Dương |
 | 10/12/2026 | 0.8 | Ngưỡng mặc định 0.9 → 0.7 (OQ-68, CR 10/12): mục "Quy ước chung" và "Cấu hình" | Claude theo yêu cầu của Dương |
+| 12/12/2026 | 0.9 | `plantLink` thêm `recheck` (OQ-120, CR 12/12) | Claude theo yêu cầu của Dương |

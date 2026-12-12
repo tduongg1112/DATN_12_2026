@@ -420,10 +420,22 @@ export interface ReminderSuggestion {
   days: number;
 }
 
+/** Lịch nhắc mặc định "Kiểm tra lại cây" vừa tạo hoặc dời mốc (BR-20), để hiện chỉ xem (OQ-120). */
+export interface DefaultRecheck {
+  /** `recheck_days` của bệnh, chưa có thì theo mức độ nguy hại (OQ-116). */
+  days: number;
+  remindAt: Date;
+}
+
 /** A1, A2, D1: kết quả gắn lượt vào cây. */
 export interface PlantLink {
   plant: { id: number; name: string; healthStatus: HealthStatus };
   /** Bảng 4.8: hỏi "Đã khỏi" (OQ-48). */
   suggestRecovered: boolean;
+  /**
+   * Lượt bệnh được áp vào cây (BR-20): lịch "Kiểm tra lại cây" hệ thống vừa đặt; còn lại `null`
+   * (OQ-120).
+   */
+  recheck: DefaultRecheck | null;
   suggestions: ReminderSuggestion[];
 }

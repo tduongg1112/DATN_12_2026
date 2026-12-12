@@ -487,6 +487,202 @@ test.describe("5. Cây của tôi (my_plants)", () => {
     await expectNoHorizontalOverflow(page)
   })
 
+  test("TC-PLANT-118 (OQ-120): tạo cây từ lượt bệnh mở Gợi ý lịch nhắc đủ kiểm tra lại (chỉ xem), tưới, bón và lưu ý", async ({
+    page,
+  }, testInfo) => {
+    await setupAuthenticatedApi(page, "USER")
+    const apple = { id: 5, code: "APPLE", name: "Táo" }
+    const createdPlant = {
+      id: 78,
+      name: "Táo 1",
+      crop: apple,
+      plantedDate: null,
+      note: null,
+      avatarUrl: null,
+      healthStatus: "DISEASED",
+      allowedStatusChanges: ["TREATING", "RECOVERED"],
+      createdAt: "2026-12-12T07:00:00Z",
+      lastDiagnosedAt: "2026-12-12T06:55:00Z",
+      currentDisease: null,
+      diagnoses: [],
+      logs: [],
+      reminders: [],
+    }
+    await page.route("**/api/v1/diagnoses/201", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: 201,
+          createdAt: "2026-12-12T06:55:00Z",
+          crop: { ...apple, careGuide: null },
+          plant: null,
+          originalImageUrl: "/empty-states/upload.png",
+          processedImageUrl: "/empty-states/upload.png",
+          resultType: "DISEASE",
+          predictions: [],
+        }),
+      })
+    )
+    let createdFrom = false
+    await page.route("**/api/v1/diagnoses/201/new-plant", (route) => {
+      createdFrom = true
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          plant: { id: 78, name: "Táo 1", healthStatus: "DISEASED" },
+          suggestRecovered: false,
+          recheck: { days: 4, remindAt: "2026-12-16T07:00:00.000Z" },
+          suggestions: [
+            { type: "WATERING", days: 7 },
+            { type: "FERTILIZING", days: 30 },
+          ],
+        }),
+      })
+    })
+    await page.route("**/api/v1/plants/78", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(createdPlant),
+      })
+    )
+
+    await page.goto("/plants/new?diagnosisId=201")
+    await page.locator("input#plant-name").fill("Táo 1")
+    await page.getByRole("button", { name: /Lưu/ }).first().click()
+    await expect(page).toHaveURL(/\/plants\/detail\?id=78/)
+    expect(createdFrom).toBe(true)
+
+    const sheet = page.getByRole("dialog")
+    await expect(
+      sheet.getByRole("heading", { name: "Gợi ý lịch nhắc" })
+    ).toBeVisible()
+    // Lịch kiểm tra lại đã tự đặt: chỉ xem, không phải checkbox.
+    const recheck = sheet.getByTestId("suggestion-recheck")
+    await expect(recheck).toContainText("Kiểm tra lại cây sau 4 ngày")
+    await expect(recheck).toContainText("Hệ thống đã tự đặt")
+    await expect(recheck.getByRole("checkbox")).toHaveCount(0)
+    await expect(sheet.getByRole("checkbox")).toHaveCount(2)
+    await expect(sheet.getByText("Tưới nước mỗi 7 ngày")).toBeVisible()
+    await expect(sheet.getByText("Bón phân mỗi 30 ngày")).toBeVisible()
+    await expect(sheet.getByText("Khi cây đang bệnh")).toBeVisible()
+    await expect(
+      sheet.getByRole("button", { name: "Tạo lịch nhắc" })
+    ).toBeEnabled()
+    await captureEvidence(
+      page,
+      testInfo,
+      "my_plants",
+      "reminder-suggestions-disease",
+      false
+    )
+    await expectNoHorizontalOverflow(page)
+  })
+
+  test("TC-PLANT-119 (OQ-120): gắn lượt bệnh vào cây đã có chỉ báo lịch kiểm tra lại và lưu ý, nút Đã hiểu", async ({
+    page,
+  }, testInfo) => {
+    await setupAuthenticatedApi(page, "USER")
+    const tomato = { id: 3, code: "TOMATO", name: "Cà chua" }
+    await page.route("**/api/v1/diagnoses/202", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: 202,
+          createdAt: "2026-12-12T06:55:00Z",
+          crop: { ...tomato, careGuide: null },
+          plant: null,
+          originalImageUrl: "/empty-states/upload.png",
+          processedImageUrl: "/empty-states/upload.png",
+          resultType: "DISEASE",
+          predictions: [
+            {
+              rank: 1,
+              probability: 0.93,
+              labelType: "DISEASE",
+              disease: {
+                id: 10,
+                name: "Mốc sương trên cà chua",
+                severity: "HIGH",
+                pathogenGroup: "OOMYCETE",
+                summary: null,
+                symptoms: null,
+                treatment: "Cắt bỏ lá bệnh.",
+                detailAvailable: true,
+              },
+            },
+          ],
+        }),
+      })
+    )
+    await page.route("**/api/v1/plants?**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            {
+              id: 5,
+              name: "Cà chua ban công",
+              crop: tomato,
+              avatarUrl: null,
+              healthStatus: "HEALTHY",
+              lastDiagnosedAt: null,
+            },
+          ],
+          page: 1,
+          pageSize: 10,
+          total: 1,
+        }),
+      })
+    )
+    await page.route("**/api/v1/diagnoses/202/plant", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          plant: { id: 5, name: "Cà chua ban công", healthStatus: "DISEASED" },
+          suggestRecovered: false,
+          recheck: { days: 1, remindAt: "2026-12-13T07:00:00.000Z" },
+          suggestions: [],
+        }),
+      })
+    )
+
+    await page.goto("/diagnose/result?id=202")
+    await page
+      .getByRole("button", { name: "Lưu vào cây trồng của tôi" })
+      .first()
+      .click()
+    await page.getByRole("radio", { name: /Cà chua ban công/ }).click()
+    await page.getByRole("button", { name: "Lưu", exact: true }).click()
+
+    const sheet = page.getByRole("dialog")
+    await expect(
+      sheet.getByRole("heading", { name: "Lịch kiểm tra lại cây" })
+    ).toBeVisible()
+    await expect(sheet.getByTestId("suggestion-recheck")).toContainText(
+      "Kiểm tra lại cây sau 1 ngày"
+    )
+    await expect(sheet.getByRole("checkbox")).toHaveCount(0)
+    await expect(sheet.getByText("Khi cây đang bệnh")).toBeVisible()
+    await expect(
+      sheet.getByRole("button", { name: "Tạo lịch nhắc" })
+    ).toHaveCount(0)
+    await captureEvidence(
+      page,
+      testInfo,
+      "my_plants",
+      "recheck-info-attach",
+      false
+    )
+    await sheet.getByRole("button", { name: "Đã hiểu" }).click()
+    await expect(sheet).toHaveCount(0)
+  })
+
   test("TC-PLANT-030 (OQ-112): chi tiết cây, bệnh đang mắc, và ẩn Chẩn đoán lại khi loại cây ẩn", async ({
     page,
   }, testInfo) => {

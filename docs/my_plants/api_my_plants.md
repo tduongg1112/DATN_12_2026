@@ -6,6 +6,7 @@
 > **Code:** DONE (build-first). Đợt 1 (23/11): `backend/src/modules/plants/`, `diagnosis/plant-link/`, test `test/plants.e2e-spec.ts`; frontend `components/plants/`. Đợt 2 (24/11): `plants/reminder.job.ts`, `reminder-rules.ts`, `notifications.controller.ts`, test `test/reminders.e2e-spec.ts`; frontend `components/plants/reminder-sheets.tsx`, `components/notifications/`, `components/layout/notification-bell.tsx`.
 > **CR 01/12 (OQ-83 → OQ-85):** R1 đổi thành `POST /plants/:id/reminders` (loại, thời điểm, ghi chú); P6 nhận thêm `DISEASED` ("Bị bệnh lại"); lượt bệnh được áp vào cây (A1, A2, D1) và "Bị bệnh lại" tự tạo lịch nhắc mặc định, `suggestions` chỉ còn tưới, bón; R2 bỏ `RECHECK`; thông báo J1 kèm ghi chú; `ReminderView` có `note`. Code: `plants/` (DTO, service, job, `reminder-rules.ts`), migration `1796176800000-reminder-schedule.ts`; test `test/reminders.e2e-spec.ts`. **02/12:** bỏ email đã làm ngày 01/12 (OQ-82, TD-42 bỏ): J1 chỉ thông báo trong ứng dụng.
 > **CR 10/12 (OQ-116 → OQ-118):** thêm R3, R4 (sửa, xoá lịch nhắc) và P8, P9 (sửa, xoá ghi chú chăm sóc); N1 trả thêm `reminderType`, `plantName` cho thẻ thông báo trong cửa sổ bật ra (giao diện bỏ trang `/notifications`); số ngày của lịch nhắc mặc định theo mức độ nguy hại khi bệnh chưa có `recheck_days`. Không đổi CSDL.
+> **CR 12/12 (OQ-120):** `PlantLink` (A1, A2, D1) thêm trường `recheck`: số ngày và mốc của lịch nhắc mặc định vừa tạo hoặc dời, để giao diện hiện chỉ xem. Gợi ý tưới, bón không đổi (A2 vẫn theo chu kỳ của loại cây, kể cả lượt bệnh; A1, D1 vẫn rỗng). Chu kỳ của 7 loại cây ghi bằng migration `1797062400000-crop-care-intervals.ts`.
 > **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
 ## Phạm vi và chia đợt (TD-30)
@@ -208,14 +209,16 @@ Chỉ áp khi lượt này **mới hơn** mọi lượt khác đang gắn với 
 - **Điều kiện:** lượt `COMPLETED`, chưa xoá, của người gọi, **chưa gắn cây** ("với lần tra cứu chưa gắn cây", C4 UC03 7a); cây của người gọi (BR-23).
 - **Khác loại cây (BR-23):** backend vẫn gắn. Giao diện cảnh báo **trước khi** gửi (OQ-50 ✎).
 - **Xử lý:** một giao dịch: đặt `diagnoses.plant_id`, áp kết quả vào cây theo bảng ở "Quy ước chung".
-- **Response 200 `PlantLink`:** `{ "plant": { "id", "name", "healthStatus" }, "suggestRecovered": false, "suggestions": [] }` (`suggestions` luôn rỗng ở A1, D1). Lượt bệnh được áp thì lịch nhắc mặc định đã có sẵn trong P3 (BR-20). Giao diện báo "Đã lưu vào hồ sơ cây" (BR-22).
+- **Response 200 `PlantLink`:** `{ "plant": { "id", "name", "healthStatus" }, "suggestRecovered": false, "recheck": { "days": 4, "remindAt": "2026-12-16T07:00:00.000Z" }, "suggestions": [] }` (`suggestions` luôn rỗng ở A1, D1). Lượt bệnh được áp thì lịch nhắc mặc định đã có sẵn trong P3 (BR-20).
+  - `recheck` (CR 12/12, OQ-120): lượt `DISEASE` được áp vào cây (lượt mới nhất, OQ-48) thì là `{ days, remindAt }` của lịch nhắc mặc định vừa tạo hoặc vừa dời (`days` = `recheck_days` của bệnh hạng 1, chưa có thì theo mức độ nguy hại; `remindAt` ISO 8601, bằng `nextRemindAt` của lịch đó trong P3). Còn lại (lượt khoẻ, chưa xác định, lượt cũ hơn) là `null`. Giao diện dùng để hiện dòng chỉ xem trong hộp "Lịch kiểm tra lại cây" / "Gợi ý lịch nhắc".
+  - Giao diện báo "Đã lưu vào hồ sơ cây" (BR-22).
 - **Lỗi:** 404 `DIAGNOSIS_NOT_FOUND`; 404 `PLANT_NOT_FOUND`; 409 `DIAGNOSIS_ALREADY_LINKED` ✎ "Lần tra cứu này đã được lưu vào hồ sơ cây".
 
 ### A2. POST `/diagnoses/:id/new-plant`
 
 - **Request:** như P2. Giao diện điền sẵn loại cây của lượt (C4 bước 14).
 - **Xử lý (BR-27):** một giao dịch: tạo cây với tình trạng theo kết quả (`DISEASE` → `DISEASED`, `HEALTHY` → `HEALTHY`, `UNCERTAIN` → `NOT_DIAGNOSED`), rồi gắn lượt; lượt bệnh thì tạo lịch nhắc mặc định (BR-20). `suggestions`: tưới, bón như P2. Điều kiện về lượt như A1.
-- **Response 201 `PlantLink`.** Lỗi: như P2 và A1.
+- **Response 201 `PlantLink`:** `recheck` như A1 (lượt `DISEASE` thì có, còn lại `null`); `suggestions` như P2, cùng chu kỳ của loại cây kể cả lượt bệnh (OQ-120). Lỗi: như P2 và A1.
 
 ### D1. POST `/diagnoses` (bổ sung)
 
@@ -364,3 +367,4 @@ Chỉ áp khi lượt này **mới hơn** mọi lượt khác đang gắn với 
 | 01/12/2026 | 0.5 | CR (OQ-82 → OQ-85, TD-42): R1 mới, P6 `DISEASED`, lịch nhắc mặc định, R2 bỏ `RECHECK`, J1 gửi email, `ReminderView.note`; mục "Ghi chú cài đặt CR 01/12". Code và test xong cùng ngày | Claude theo yêu cầu của Dương |
 | 02/12/2026 | 0.6 | Dương bỏ email (OQ-82): J1 chỉ thông báo trong ứng dụng; gỡ code email | Claude theo yêu cầu của Dương |
 | 10/12/2026 | 0.7 | CR 10/12: thêm R3, R4, P8, P9 (OQ-117); N1 thêm `reminderType`, `plantName` (OQ-118); số ngày mặc định của lịch nhắc theo mức độ nguy hại (OQ-116); mục "Ghi chú cài đặt CR 10/12" | Claude theo yêu cầu của Dương |
+| 12/12/2026 | 0.8 | CR 12/12 (OQ-120): `PlantLink` thêm `recheck` (A1, A2, D1); chu kỳ tưới, bón 7 loại cây bằng migration | Claude theo yêu cầu của Dương |

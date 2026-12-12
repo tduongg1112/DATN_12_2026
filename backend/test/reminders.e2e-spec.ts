@@ -295,6 +295,11 @@ describe('Reminders & notifications (e2e)', () => {
       const res = await post(`/diagnoses/${d}/plant`, { plantId }).expect(200);
       expect(res.body.suggestions).toEqual([]);
       const reminders = await remindersOf(plantId);
+      // OQ-120: trả đúng số ngày và mốc của lịch vừa đặt để giao diện hiện chỉ xem.
+      expect(res.body.recheck).toEqual({
+        days: 7,
+        remindAt: reminders[0].nextRemindAt,
+      });
       expect(reminders).toMatchObject([
         {
           type: 'RECHECK',
@@ -310,7 +315,8 @@ describe('Reminders & notifications (e2e)', () => {
     it('A1: bệnh chưa có recheck_days thì nhắc theo mức độ nguy hại (cao: 2 ngày; OQ-116)', async () => {
       const plantId = await insertPlant('bệnh không hẹn');
       const d = await insertDiagnosis(label.noRecheck, 'DISEASE');
-      await post(`/diagnoses/${d}/plant`, { plantId }).expect(200);
+      const res = await post(`/diagnoses/${d}/plant`, { plantId }).expect(200);
+      expect(res.body.recheck.days).toBe(2);
       const reminders = await remindersOf(plantId);
       expect(reminders.map((r) => [r.type, r.source])).toEqual([
         ['RECHECK', 'SYSTEM'],
@@ -335,8 +341,15 @@ describe('Reminders & notifications (e2e)', () => {
       );
 
       const second = await insertDiagnosis(label.mold, 'DISEASE');
-      await post(`/diagnoses/${second}/plant`, { plantId }).expect(200);
+      const moved = await post(`/diagnoses/${second}/plant`, {
+        plantId,
+      }).expect(200);
       const after = await remindersOf(plantId);
+      // Dời mốc thì vẫn trả mốc mới (OQ-120).
+      expect(moved.body.recheck).toEqual({
+        days: 7,
+        remindAt: after.find((r) => r.id === system.id)!.nextRemindAt,
+      });
       expect(after.map((r) => [r.id, r.source]).sort()).toEqual(
         [
           [mine, 'USER'],
@@ -351,7 +364,10 @@ describe('Reminders & notifications (e2e)', () => {
     it('lượt khoẻ hoặc gắn lượt bệnh cũ (không phải mới nhất): không đặt nhắc', async () => {
       const healthy = await insertPlant('gắn khoẻ');
       const d = await insertDiagnosis(label.healthyA, 'HEALTHY');
-      await post(`/diagnoses/${d}/plant`, { plantId: healthy }).expect(200);
+      const res = await post(`/diagnoses/${d}/plant`, {
+        plantId: healthy,
+      }).expect(200);
+      expect(res.body.recheck).toBeNull();
       expect(await remindersOf(healthy)).toEqual([]);
 
       const plantId = await insertPlant('gắn lượt cũ');
@@ -361,7 +377,7 @@ describe('Reminders & notifications (e2e)', () => {
       expect(await remindersOf(plantId)).toEqual([]);
     });
 
-    it('A2: tạo cây từ lượt bệnh thì gợi ý tưới, bón và có sẵn lịch nhắc mặc định', async () => {
+    it('A2: tạo cây từ lượt bệnh thì gợi ý tưới, bón kèm lịch nhắc mặc định chỉ xem (OQ-120)', async () => {
       const d = await insertDiagnosis(label.mold, 'DISEASE');
       const res = await auth(
         request(http).post(api(`/diagnoses/${d}/new-plant`)),
@@ -373,12 +389,14 @@ describe('Reminders & notifications (e2e)', () => {
         { type: 'WATERING', days: 2 },
         { type: 'FERTILIZING', days: 14 },
       ]);
-      expect(
-        (await remindersOf(res.body.plant.id as number)).map((r) => [
-          r.type,
-          r.source,
-        ]),
-      ).toEqual([['RECHECK', 'SYSTEM']]);
+      const reminders = await remindersOf(res.body.plant.id as number);
+      expect(reminders.map((r) => [r.type, r.source])).toEqual([
+        ['RECHECK', 'SYSTEM'],
+      ]);
+      expect(res.body.recheck).toEqual({
+        days: 7,
+        remindAt: reminders[0].nextRemindAt,
+      });
     });
 
     it('D1 chẩn đoán từ hồ sơ cây ra bệnh: có lịch nhắc mặc định, plantLink không gợi ý', async () => {
@@ -397,6 +415,7 @@ describe('Reminders & notifications (e2e)', () => {
         })
         .expect(201);
       expect(res.body.plantLink.suggestions).toEqual([]);
+      expect(res.body.plantLink.recheck.days).toBe(7);
       expect(
         (await remindersOf(plantId)).map((r) => [r.type, r.source]),
       ).toEqual([['RECHECK', 'SYSTEM']]);
