@@ -75,7 +75,7 @@ Ghi chú: Function List v0.2 còn có: gửi đẩy qua FCM trong khung 6:00–2
 
 ## 6. Technical requirements
 - Job nhắc việc dùng `@nestjs/schedule`. Tần suất: TD-28 (mặc định mỗi 1 phút từ 01/12, vì lịch nhắc đặt theo giờ phút).
-- Kênh gửi thông báo: chỉ trong ứng dụng (OQ-09, OQ-82). Lưu ảnh đại diện cây và ảnh ghi chú: AWS S3 qua `StorageService` (TD-01).
+- Kênh gửi thông báo: chỉ trong ứng dụng (OQ-09, OQ-82). Lưu ảnh đại diện cây và ảnh ghi chú: qua `StorageService` (TD-01; dev và production hiện dùng đĩa local, AWS S3 là hướng phát triển).
 - Giao dịch: BR-08, BR-11.
 
 ## 7. Điểm chưa chốt và quyết định (build-first 20/11)
@@ -91,7 +91,7 @@ Ghi chú: Function List v0.2 còn có: gửi đẩy qua FCM trong khung 6:00–2
 | OQ-22 | Đã chốt: ADMIN dùng được "Cây trồng của tôi" | Mục 1 |
 | OQ-24 | Đã chốt: xoá mềm lượt chẩn đoán không đổi tình trạng cây | BR-04 |
 | DC-07 → DC-10 | Đã chốt, xem mục 4 | Mục 4 |
-| TD-01 | Đã chốt: AWS S3 | US-02, US-06 |
+| TD-01 | Đã chốt: `StorageService` (đĩa local cho dev & production; AWS S3 là hướng phát triển) | US-02, US-06 |
 
 Còn mở: câu chữ ✎ của CR 01/12 và CR 10/12 chờ Dương duyệt. Số ngày `recheck_days` của 26 bệnh: Dương giao dãy mới 10/12 (OQ-116), thay đề xuất cũ của Claude.
 

@@ -4,15 +4,17 @@ import type { UsersService } from '../accounts/users.service.js';
 import type { Notification } from './entities/notification.entity.js';
 import { NotificationsService } from './notifications.service.js';
 
-function setup(adminIds: number[], alreadySent = false) {
+function setup(adminIds: number[], alreadyNotifiedIds: number[] = []) {
   const tx = {
     query: vi.fn().mockResolvedValue([]),
-    existsBy: vi.fn().mockResolvedValue(alreadySent),
+    find: vi
+      .fn()
+      .mockResolvedValue(alreadyNotifiedIds.map((userId) => ({ userId }))),
     insert: vi.fn().mockResolvedValue({}),
   };
   const manager = {
     query: tx.query,
-    getRepository: () => ({ existsBy: tx.existsBy, insert: tx.insert }),
+    getRepository: () => ({ find: tx.find, insert: tx.insert }),
   };
   const repo = {
     manager: {
@@ -40,7 +42,7 @@ const notice = (locale: 'vi' | 'en') =>
     ? { title: 'Title', content: 'Content' }
     : { title: 'Tiêu đề', content: 'Nội dung' };
 
-describe('NotificationsService.notifyAdminsOnce (diagnosis BR-11, OQ-26, TD-25)', () => {
+describe('NotificationsService.notifyAdminsOnce (diagnosis BR-11, OQ-26, TD-25, OQ-114)', () => {
   it('tạo một thông báo cho mỗi ADMIN, reminder_id để trống', async () => {
     const { service, tx } = setup([1, 7]);
     await expect(service.notifyAdminsOnce(notice, 'k')).resolves.toBe(2);
@@ -58,22 +60,34 @@ describe('NotificationsService.notifyAdminsOnce (diagnosis BR-11, OQ-26, TD-25)'
       ['notifications:unknown-label:X'],
     );
     expect(tx.query.mock.invocationCallOrder[0]).toBeLessThan(
-      tx.existsBy.mock.invocationCallOrder[0],
+      tx.find.mock.invocationCallOrder[0],
     );
   });
 
   it('kiểm tra trùng theo cả hai bản nội dung (specs_i18n BR-11)', async () => {
     const { service, tx } = setup([1, 7]);
     await service.notifyAdminsOnce(notice, 'k');
-    expect(tx.existsBy).toHaveBeenCalledWith(
-      expect.objectContaining({ content: In(['Nội dung', 'Content']) }),
+    expect(tx.find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          content: In(['Nội dung', 'Content']),
+        }),
+      }),
     );
   });
 
-  it('ADMIN đã nhận cùng nội dung thì không tạo nữa', async () => {
-    const { service, tx } = setup([1, 7], true);
+  it('mọi ADMIN đã nhận cùng nội dung thì không tạo nữa', async () => {
+    const { service, tx } = setup([1, 7], [1, 7]);
     await expect(service.notifyAdminsOnce(notice, 'k')).resolves.toBe(0);
     expect(tx.insert).not.toHaveBeenCalled();
+  });
+
+  it('chỉ gửi cho ADMIN chưa nhận khi có ADMIN mới (OQ-114)', async () => {
+    const { service, tx } = setup([1, 7], [1]);
+    await expect(service.notifyAdminsOnce(notice, 'k')).resolves.toBe(1);
+    expect(tx.insert).toHaveBeenCalledWith([
+      { userId: 7, title: 'Title', content: 'Content' },
+    ]);
   });
 
   it('chưa có ADMIN nào: không mở giao dịch, trả 0', async () => {

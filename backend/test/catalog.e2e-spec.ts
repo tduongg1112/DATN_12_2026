@@ -844,8 +844,8 @@ describe('Catalog (e2e)', () => {
     });
   });
 
-  describe('C5 ẩn, hiện loại cây (BR-12, OQ-56)', () => {
-    it('ẩn kèm bệnh công khai, nháp giữ nguyên; hiện lại không tự hiện bệnh', async () => {
+  describe('C5 ẩn, hiện loại cây (BR-12)', () => {
+    it('ẩn kèm bệnh công khai, nháp giữ nguyên; bật lại cây thì bật lại các bệnh đã từng công khai', async () => {
       const [row] = await db.query<{ id: number }[]>(
         `INSERT INTO crops (code, name) VALUES ($1, $2) RETURNING id`,
         [`${CODE}H`, `${P} cây H`],
@@ -857,16 +857,21 @@ describe('Catalog (e2e)', () => {
         ...content,
       });
       const draft = await createDisease('Bệnh nháp H', { cropId });
+      const hiddenDraft = await createDisease('Bệnh nháp ẩn H', { cropId });
+      await postJson(`/admin/diseases/${hiddenDraft.id}/status`, {
+        status: 'HIDDEN',
+      }).expect(200);
 
       const hidden = await postJson(`/admin/crops/${cropId}/status`, {
         status: 'HIDDEN',
       }).expect(200);
       expect(hidden.body).toMatchObject({
         hiddenDiseases: 1,
-        crop: { status: 'HIDDEN', publishedDiseaseCount: 0, diseaseCount: 2 },
+        crop: { status: 'HIDDEN', publishedDiseaseCount: 0, diseaseCount: 3 },
       });
       expect((await diseaseRow(pub.id)).status).toBe('HIDDEN');
       expect((await diseaseRow(draft.id)).status).toBe('DRAFT');
+      expect((await diseaseRow(hiddenDraft.id)).status).toBe('HIDDEN');
 
       const again = await postJson(`/admin/crops/${cropId}/status`, {
         status: 'HIDDEN',
@@ -876,8 +881,13 @@ describe('Catalog (e2e)', () => {
       const shown = await postJson(`/admin/crops/${cropId}/status`, {
         status: 'ACTIVE',
       }).expect(200);
-      expect(shown.body.crop.status).toBe('ACTIVE');
-      expect((await diseaseRow(pub.id)).status).toBe('HIDDEN');
+      expect(shown.body.crop).toMatchObject({
+        status: 'ACTIVE',
+        publishedDiseaseCount: 1,
+      });
+      expect((await diseaseRow(pub.id)).status).toBe('PUBLISHED');
+      expect((await diseaseRow(draft.id)).status).toBe('DRAFT');
+      expect((await diseaseRow(hiddenDraft.id)).status).toBe('HIDDEN');
     });
   });
 

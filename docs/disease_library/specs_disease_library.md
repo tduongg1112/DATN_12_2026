@@ -45,7 +45,7 @@
 - Đã chốt 20/11: giữ `summary` làm mô tả ngắn trên thẻ tin (DC-03); bỏ `source_refs` (DC-04).
 
 ## 5. UI/UX requirements
-- Trang chủ: khuôn "Tổng quan", hướng C (DS2-21; design system web 2.1 mục 8, `design_system/screens/disease_library.md` S1). "Xem tất cả": khuôn "Danh sách". Chi tiết bệnh: khuôn "Chi tiết". *(Trước 30/11: design/06, khuôn "Trung tâm" nền sage; DS2-09 giữ bố cục theo DS)*
+- Trang chủ: khuôn "Tổng quan", hướng A (DS2-21; DS v4 mục 8, `design_system/screens/disease_library.md` S1). "Xem tất cả": khuôn "Danh sách". Chi tiết bệnh: khuôn "Chi tiết". *(Trước 30/11: design/06, khuôn "Trung tâm" nền sage; DS2-09 giữ bố cục theo DS)*
 - Mức độ nguy hại thể hiện bằng cả màu lẫn chữ.
 
 ## 6. Technical requirements

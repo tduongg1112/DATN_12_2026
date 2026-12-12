@@ -88,7 +88,7 @@
   2. Xác nhận → gọi H2 → các mục biến khỏi danh sách, `total` giảm; tắt chế độ chọn.
   3. Toast ✎ "Đã xoá {n} lần tra cứu" kèm nút "Hoàn tác" trong **5 giây** (C4 8d, DS 7.13).
   4. Bấm "Hoàn tác" → gọi H3 → tải lại danh sách từ trang 1 với bộ lọc hiện tại, toast ✎ "Đã khôi phục {n} lần tra cứu" (tone `success`).
-  5. H2, H3 hoặc "Xem thêm" lỗi: toast tone `danger` bằng `message` của lỗi; danh sách giữ nguyên.
+  5. H2, H3 hoặc "Xem thêm" lỗi: toast tone `danger` bằng `message` của lỗi; nếu H2 gặp 404 `DIAGNOSIS_NOT_FOUND` (lượt đã xoá ở tab khác, OQ-111) thì tự bỏ chọn và tải lại danh sách, các lỗi khác giữ nguyên danh sách.
 - **Trạng thái** (đều nằm trong card, dưới toolbar):
 
   | Trạng thái | Thể hiện | Câu |

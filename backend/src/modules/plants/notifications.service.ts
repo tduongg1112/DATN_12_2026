@@ -81,16 +81,22 @@ export class NotificationsService {
         `notifications:${dedupeKey}`,
       ]);
       const repo = manager.getRepository(Notification);
-      const sent = await repo.existsBy({
-        userId: In(admins.map((a) => a.id)),
-        reminderId: IsNull(),
-        content: In(contents),
+      // OQ-114: chống trùng theo từng người nhận để ADMIN thêm sau vẫn nhận được cảnh báo.
+      const existing = await repo.find({
+        select: { userId: true },
+        where: {
+          userId: In(admins.map((a) => a.id)),
+          reminderId: IsNull(),
+          content: In(contents),
+        },
       });
-      if (sent) return 0;
+      const notified = new Set(existing.map((r) => r.userId));
+      const targets = admins.filter((a) => !notified.has(a.id));
+      if (targets.length === 0) return 0;
       await repo.insert(
-        admins.map((admin) => ({ userId: admin.id, ...notice(admin.locale) })),
+        targets.map((admin) => ({ userId: admin.id, ...notice(admin.locale) })),
       );
-      return admins.length;
+      return targets.length;
     });
   }
 

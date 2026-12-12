@@ -13,7 +13,7 @@
 ## 2. User stories
 | Mã | User story | Nguồn | Ưu tiên |
 |---|---|---|---|
-| US-01 | Là quản trị viên, tôi muốn xem dashboard 30 ngày gần nhất gồm ba nhóm chỉ số: người dùng, hoạt động chẩn đoán, chất lượng mô hình | C4 bước 1–2 | ADM-03 Must, ADM-04 Should |
+| US-01 | Là quản trị viên, tôi muốn xem dashboard 30 ngày gần nhất gồm bốn nhóm chỉ số: người dùng, hoạt động chẩn đoán, chất lượng mô hình, nội dung | C4 bước 1–2, Bảng 4.12 | ADM-03 Must, ADM-04 Should |
 | US-02 | Là quản trị viên, tôi muốn chọn khoảng thời gian 7 ngày, 30 ngày, 90 ngày hoặc tuỳ chọn | C4 bước 3–4 | ADM-03 Must |
 | US-03 | Là quản trị viên, tôi muốn xem chi tiết một chỉ số, ví dụ danh sách lượt "Chưa xác định" | C4 bước 5–6; OQ-14 | ADM-04 Should |
 | US-04 | Là quản trị viên, tôi muốn xuất báo cáo | C4 5a–6a | **Hoãn** (OQ-11) |
@@ -43,9 +43,9 @@
 | Hoạt động chẩn đoán | Bệnh phát hiện nhiều nhất | 5 bệnh có số lượt "Phát hiện bệnh" cao nhất | Bảng xếp hạng | |
 | Hoạt động chẩn đoán | Tỷ lệ dạng kết quả | Phát hiện bệnh / Cây khoẻ mạnh / Chưa xác định | Biểu đồ tròn | |
 | Chất lượng mô hình [AI] | Độ tin cậy trung bình | Trung bình độ tin cậy các lượt trong kỳ | Thẻ số | |
-| Chất lượng mô hình [AI] | Tỷ lệ "Chưa xác định" | Tỷ lệ lượt dưới ngưỡng; tăng bất thường cho thấy ảnh thực tế khác dữ liệu huấn luyện | Thẻ số | |
+| Chất lượng mô hình [AI] | Tỷ lệ "Chưa xác định" | Tỷ lệ lượt dưới ngưỡng; tăng bất thường cho thấy ảnh thực tế khác dữ liệu huấn luyện | Dòng trong thẻ "Chất lượng mô hình" | |
 | Chất lượng mô hình [AI] | Tỷ lệ đánh giá đúng | Số "Đúng" / tổng số (Đúng + Sai), theo từng loại cây | Thẻ số, biểu đồ cột | **Bỏ** ở bản build này (OQ-14) |
-| Chất lượng mô hình [AI] | Thời gian phản hồi trung bình | Từ khi gửi ảnh tới khi có kết quả (BR-04) | Thẻ số | |
+| Chất lượng mô hình [AI] | Thời gian phản hồi trung bình | Từ khi gửi ảnh tới khi có kết quả (BR-04) | Dòng trong thẻ "Chất lượng mô hình" | |
 | Chất lượng mô hình [AI] | Phiên bản mô hình | Phiên bản mô hình AI đang sử dụng | Nhãn | |
 | Nội dung | Số bệnh đang công khai | Số bệnh `PUBLISHED` theo từng loại cây | Bảng nhỏ | |
 
@@ -57,8 +57,8 @@
 - Chỉ đếm lượt `COMPLETED` (BR-08, OQ-23).
 
 ## 5. UI/UX requirements
-- Khuôn "Quản trị": dock dọc, bento số liệu, bảng. Thiết kế cho desktop trước. *(design/06)*
-- Biểu đồ cột có sẵn trong design/05. Biểu đồ đường và biểu đồ tròn chưa có trong `05-components.md`, phải tạo thành phần mới theo 6 câu hỏi ở `design/00`.
+- Khuôn "Tổng quan" khu quản trị (DS v4 mục 6.6, 8; `design_system/screens/dashboard.md`): sidebar kính nổi (dưới 768 là thanh trên + drawer quản trị), hàng 4 thẻ KPI (thẻ "Độ tin cậy trung bình" nổi bật với `highlight="brand"`), lưới biểu đồ và bảng. Thiết kế cho desktop trước, không vỡ ở 390 và 360.
+- Biểu đồ đường, biểu đồ cột và biểu đồ tròn tự vẽ bằng SVG theo DS 7.19 (TD-34).
 - Trạng thái rỗng theo BR-06.
 
 ## 6. Technical requirements

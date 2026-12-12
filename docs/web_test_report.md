@@ -7,8 +7,8 @@
 | Tầng / Bộ kiểm tra | Tổng | PASS | FAIL | SKIPPED / MANUAL | Ghi chú |
 |---|---:|---:|---:|---:|---|
 | **Backend · Lint & TypeScript** (`oxlint`, `tsc --noEmit`, `nest build`) | 177 file | 177 | 0 | 0 | 0 lỗi, 0 cảnh báo |
-| **Backend · Unit test** (`vitest run`) | 425 | **425** | 0 | 0 | 40 file `*.spec.ts` (đã thêm 16 ca mới cho OQ-91/96/98/100/103/106 & NFC/NUL) |
-| **Backend · API E2E** (`vitest run --config vitest.config.e2e.ts`) | 258 | **258** | 0 | 0 | 10 file `*.e2e-spec.ts` trên PostgreSQL 18 + Redis 7 thật (+5 ca mới) |
+| **Backend · Unit test** (`vitest run`) | 426 | **426** | 0 | 0 | 40 file `*.spec.ts` (đã thêm 17 ca mới cho OQ-91/96/98/100/103/106/114 & NFC/NUL) |
+| **Backend · API E2E** (`vitest run --config vitest.config.e2e.ts`) | 259 | **259** | 0 | 0 | 10 file `*.e2e-spec.ts` trên PostgreSQL 18 + Redis 7 thật (+6 ca mới, gồm OQ-56 & OQ-113) |
 | **AI Service · Pytest** (`pytest -q`) | 29 | **25** | 0 | 4 | 4 ca golden test bỏ qua có chủ đích (TD-39) |
 | **Frontend · Static & Build** (`eslint`, `tsc`, `check:i18n`, `impeccable`, `next build`) | 27 route | **27** | 0 | 0 | 0 chữ Việt viết cứng, `impeccable detect` trả `[]` |
 | **Frontend · Playwright E2E** (`smoke.spec.ts` + `core-flows.spec.ts`) | 40 | **40** | 0 | 0 | 20 kịch bản × 2 khổ (`desktop 1440` & `mobile 390`), 0 tràn ngang |
@@ -29,9 +29,9 @@
 |---|---|---:|---|---|
 | `app.e2e-spec.ts` | Hạ tầng chung | 4 | **PASS** | `/health`, prefix `/api/v1`, cấu trúc lỗi TD-05 |
 | `auth.e2e-spec.ts` | Tài khoản & phân quyền | 24 | **PASS** | Đăng ký, đăng nhập, khoá 15 phút sau 5 lần sai (BR-08), xoay vòng refresh token, đổi mật khẩu, phân quyền USER/ADMIN |
-| `catalog.e2e-spec.ts` | Quản trị danh mục | 46 | **PASS** | CRUD loại cây & bệnh, `status` mặc định `DRAFT` (OQ-91), `DRAFT → HIDDEN` (OQ-109), chặn `q=%00`, chặn xoá bệnh có chẩn đoán (409), M1/M2 giả lập |
+| `catalog.e2e-spec.ts` | Quản trị danh mục | 46 | **PASS** | CRUD loại cây & bệnh, ẩn/hiện cây tự khôi phục bệnh đã công khai (OQ-56 sửa 12/12), `status` mặc định `DRAFT` (OQ-91), `DRAFT → HIDDEN` (OQ-109), chặn `q=%00`, chặn xoá bệnh có chẩn đoán (409), M1/M2 giả lập |
 | `library.e2e-spec.ts` | Thư viện bệnh | 23 | **PASS** | Thứ tự BR-03/BR-08 (`is_featured` không bị `trending` đảo), tìm kiếm không phân biệt hoa thường + chuẩn hoá NFC + chặn `q=%00`, bệnh liên quan BR-07 |
-| `diagnosis.e2e-spec.ts` | Chẩn đoán bệnh | 34 | **PASS** | Biên ngưỡng `0.59996 → UNCERTAIN` lưu `0.6` (OQ-98), cắt tối đa `AI_TOP_K=3` (OQ-100), phân biệt `image_rejected` 422 vs `bad_request` 503 (OQ-96), ảnh 10 MB, nhãn lạ báo ADMIN |
+| `diagnosis.e2e-spec.ts` | Chẩn đoán bệnh | 35 | **PASS** | Biên ngưỡng `0.59996 → UNCERTAIN` lưu `0.6` (OQ-98), cắt tối đa `AI_TOP_K=3` (OQ-100), phân biệt `image_rejected` 422 vs `bad_request` 503 (OQ-96), ảnh 10 MB, nhãn lạ báo ADMIN (OQ-114), dọn lượt kẹt `PROCESSING` khi khởi động (OQ-113) |
 | `history.e2e-spec.ts` | Lịch sử tra cứu | 32 | **PASS** | Phân quyền theo `user_id` kể cả ADMIN, lọc nhiều tiêu chí, xoá mềm lô 1–100 mục & hoàn tác (TD-27) |
 | `plants.e2e-spec.ts` | Cây trồng của tôi | 30 | **PASS** | CRUD cây, đổi tình trạng `TREATING`/`RECOVERED`/`DISEASED` ghi `action_date` giờ VN (OQ-103), nhật ký chăm sóc, tách biệt sở hữu |
 | `reminders.e2e-spec.ts` | Nhắc việc & thông báo | 26 | **PASS** | Gợi ý tưới/bón, lịch `RECHECK` mặc định, lịch người dùng (OQ-83), job gửi thông báo song song an toàn |

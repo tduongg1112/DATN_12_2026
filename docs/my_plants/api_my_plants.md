@@ -13,7 +13,7 @@
 | Đợt | Gồm | US / BR |
 |---|---|---|
 | **1. Hồ sơ cây** | Danh sách, thêm, chi tiết kèm dòng thời gian, sửa, xoá cây; cập nhật tình trạng; ghi chú chăm sóc; "Lưu vào cây trồng của tôi" từ kết quả chẩn đoán và lịch sử; chẩn đoán từ hồ sơ cây | my_plants US-01 → 08; BR-01 → 13 · diagnosis US-06, 07; BR-22 → 25, 27 (phần tình trạng) · history US-04, BR-06 |
-| **2. Nhắc việc và thông báo** | Nhắc kiểm tra lại 3/7/14 ngày; gợi ý nhắc tưới, bón, kiểm tra lại; job gửi nhắc; chuông và trang thông báo | my_plants US-09 → 11; BR-14 → 19 · diagnosis BR-26, 27 (phần gợi ý nhắc) |
+| **2. Nhắc việc và thông báo** | "Đặt lịch nhắc" (loại, ngày giờ, ghi chú, OQ-83); lịch kiểm tra lại mặc định theo `recheck_days` / mức độ nguy hại (OQ-84, OQ-116); gợi ý nhắc tưới, bón (`R2`, không còn gợi ý `RECHECK`); sửa/xoá lịch nhắc và ghi chú (CR 10/12, OQ-117); job gửi nhắc; chuông và cửa sổ thông báo dạng thẻ (CR 10/12, OQ-118) | my_plants US-09 → 15; BR-09a, 14 → 20 · diagnosis BR-26, 27 |
 
 Mỗi đợt duyệt kế hoạch code riêng. Tài liệu này mô tả đủ cả hai đợt.
 

@@ -206,8 +206,10 @@ export class AdminCropsService {
   }
 
   /**
-   * C5. Ẩn (BR-12, C4 3d1): ẩn kèm các bệnh đang công khai, bệnh nháp giữ nguyên. Hiện: không
-   * tự hiện lại bệnh (OQ-56). Đã ở trạng thái đích thì không đổi gì.
+   * C5. Ẩn (BR-12, C4 3d1): ẩn kèm các bệnh đang công khai, bệnh nháp giữ nguyên.
+   * Hiện lại (`ACTIVE`): công khai lại các bệnh đang `HIDDEN` đã từng công khai (`published_at IS NOT NULL`)
+   * và đủ nội dung bắt buộc (BR-06); bệnh nháp (`DRAFT`) và nháp đã ẩn (`published_at IS NULL`) giữ nguyên.
+   * Đã ở trạng thái đích thì không đổi gì.
    */
   async changeStatus(
     id: number,
@@ -224,11 +226,24 @@ export class AdminCropsService {
         if (!crop) throw cropNotFound();
         if (crop.status === status) return 0;
         await manager.update(Crop, id, { status });
-        if (status === 'ACTIVE') return 0;
+        if (status === 'ACTIVE') {
+          await manager
+            .createQueryBuilder()
+            .update(Disease)
+            .set({ status: 'PUBLISHED', updatedAt: new Date() })
+            .where('crop_id = :cropId', { cropId: id })
+            .andWhere('status = :hidden', { hidden: 'HIDDEN' })
+            .andWhere('published_at IS NOT NULL')
+            .andWhere("summary IS NOT NULL AND btrim(summary) <> ''")
+            .andWhere("symptoms IS NOT NULL AND btrim(symptoms) <> ''")
+            .andWhere("treatment IS NOT NULL AND btrim(treatment) <> ''")
+            .execute();
+          return 0;
+        }
         const result = await manager.update(
           Disease,
           { cropId: id, status: 'PUBLISHED' },
-          { status: 'HIDDEN' },
+          { status: 'HIDDEN', updatedAt: new Date() },
         );
         return result.affected ?? 0;
       },

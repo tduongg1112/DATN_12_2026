@@ -22,6 +22,7 @@ import {
   type AiPredictInput,
   type AiPredictResult,
 } from '../src/modules/diagnosis/ai/ai-client.js';
+import { DiagnosisService } from '../src/modules/diagnosis/diagnosis.service.js';
 
 /**
  * E2E feature diagnosis (UC02, docs/diagnosis/api_diagnosis.md D1, D2).
@@ -696,6 +697,36 @@ describe('Diagnosis (e2e)', () => {
         code: 'VALIDATION_ERROR',
         errors: [{ field: 'id', message: MSG.INVALID }],
       });
+    });
+  });
+
+  describe('Dọn lượt kẹt PROCESSING khi khởi động (OQ-113)', () => {
+    it('chuyển lượt PROCESSING quá AI_TIMEOUT_MS + 1 phút sang FAILED, giữ nguyên lượt mới tạo', async () => {
+      const [stale] = await db.query<{ id: number }[]>(
+        `INSERT INTO diagnoses (user_id, crop_id, original_image_url, processed_image_url, status, created_at)
+         VALUES ($1, $2, 'e2e/s1.jpg', 'e2e/s2.jpg', 'PROCESSING', now() - interval '5 minutes') RETURNING id`,
+        [user.id, crop.t],
+      );
+      const [fresh] = await db.query<{ id: number }[]>(
+        `INSERT INTO diagnoses (user_id, crop_id, original_image_url, processed_image_url, status)
+         VALUES ($1, $2, 'e2e/f1.jpg', 'e2e/f2.jpg', 'PROCESSING') RETURNING id`,
+        [user.id, crop.t],
+      );
+
+      const service = app.get(DiagnosisService);
+      const cleaned = await service.cleanupStaleProcessing();
+      expect(cleaned).toBeGreaterThanOrEqual(1);
+
+      const rows = await db.query<
+        { id: number; status: string; completed_at: Date | null }[]
+      >(
+        `SELECT id, status, completed_at FROM diagnoses WHERE id IN ($1, $2)`,
+        [Number(stale.id), Number(fresh.id)],
+      );
+      const byId = new Map(rows.map((r) => [Number(r.id), r]));
+      expect(byId.get(Number(stale.id))?.status).toBe('FAILED');
+      expect(byId.get(Number(stale.id))?.completed_at).not.toBeNull();
+      expect(byId.get(Number(fresh.id))?.status).toBe('PROCESSING');
     });
   });
 });

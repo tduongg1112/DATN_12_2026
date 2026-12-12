@@ -3,7 +3,7 @@ import {
   pickLocalized,
   type Locale,
 } from '../../common/i18n/locale.js';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -54,11 +54,12 @@ import { Diagnosis } from './entities/diagnosis.entity.js';
  * database_design_diagnosis.md mục 2, 3).
  */
 @Injectable()
-export class DiagnosisService {
+export class DiagnosisService implements OnApplicationBootstrap {
   private readonly logger = new Logger(DiagnosisService.name);
   private readonly maxImageBytes: number;
   private readonly threshold: number;
   private readonly topK: number;
+  private readonly aiTimeoutMs: number;
 
   constructor(
     @InjectRepository(Diagnosis)
@@ -76,6 +77,42 @@ export class DiagnosisService {
     this.maxImageBytes = config.get('STORAGE_MAX_BYTES', { infer: true });
     this.threshold = config.get('AI_CONFIDENCE_THRESHOLD', { infer: true });
     this.topK = config.get('AI_TOP_K', { infer: true });
+    this.aiTimeoutMs = config.get('AI_TIMEOUT_MS', { infer: true });
+  }
+
+  /**
+   * OQ-113: khi backend khởi động lại, dọn các lượt chẩn đoán bị kẹt ở `PROCESSING` quá
+   * `AI_TIMEOUT_MS + 1 phút` (do tiến trình tắt đột ngột hoặc `markFailed` lỗi).
+   */
+  async onApplicationBootstrap(): Promise<void> {
+    await this.cleanupStaleProcessing();
+  }
+
+  async cleanupStaleProcessing(now = new Date()): Promise<number> {
+    const cutoff = new Date(now.getTime() - (this.aiTimeoutMs + 60_000));
+    try {
+      const result = await this.diagnoses
+        .createQueryBuilder()
+        .update(Diagnosis)
+        .set({ status: 'FAILED', completedAt: () => 'now()' })
+        .where('status = :processing AND created_at < :cutoff', {
+          processing: 'PROCESSING',
+          cutoff,
+        })
+        .execute();
+      const count = result.affected ?? 0;
+      if (count > 0) {
+        this.logger.warn(
+          `Đã chuyển ${count} lượt chẩn đoán kẹt PROCESSING sang FAILED khi khởi động`,
+        );
+      }
+      return count;
+    } catch (error) {
+      this.logger.error(
+        `Không dọn được lượt chẩn đoán kẹt PROCESSING khi khởi động: ${String(error)}`,
+      );
+      return 0;
+    }
   }
 
   /**

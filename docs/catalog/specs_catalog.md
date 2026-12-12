@@ -40,7 +40,7 @@
 | Mã | Quy tắc | Nguồn |
 |---|---|---|
 | BR-11 | Danh sách loại cây: tên, ảnh, số bệnh, trạng thái. Thêm, sửa hoặc ẩn loại cây (tên, ảnh, mô tả, chu kỳ tưới và chu kỳ bón tính bằng ngày, **mã lớp khoẻ mạnh**) rồi lưu | C4 1d–3d; DC-02, OQ-15, OQ-17 |
-| BR-12 | Ẩn loại cây còn bệnh đang công khai: yêu cầu xác nhận, rồi ẩn kèm các bệnh thuộc loại cây đó | C4 3d1 |
+| BR-12 | Ẩn loại cây còn bệnh đang công khai: yêu cầu xác nhận, rồi ẩn kèm các bệnh đang công khai thuộc loại cây đó (bệnh nháp giữ nguyên). Khi bật lại loại cây (`ACTIVE`), tự công khai lại các bệnh đang ẩn đã từng công khai (`published_at IS NOT NULL`) và đủ nội dung bắt buộc (BR-06); bệnh nháp và nháp đã ẩn giữ nguyên *(đổi 12/12, OQ-56)* | C4 3d1; OQ-56 |
 | BR-13 | Loại cây đã có bệnh, nhãn, cây trồng hoặc lượt chẩn đoán tham chiếu thì không xoá được, chỉ ẩn | ERD 4.2 |
 | BR-14 | Seed 7 loại cây: `RICE` Lúa, `CORN` Ngô, `TOMATO` Cà chua, `CHILI` Ớt chuông, `POTATO` Khoai tây, `APPLE` Táo, `GRAPE` Nho. *Đổi 26/11 (OQ-66, OQ-67): trước đó 5 cây, `CHILI` là "Ớt"* | ERD 4.2, 7.2; OQ-66, OQ-67 |
 
@@ -50,7 +50,7 @@
 | BR-15 | **Mỗi lớp đầu ra của mô hình, kể cả lớp "khoẻ mạnh" của từng loại cây, phải được gán cho đúng một mục trong danh mục trước khi mô hình được đưa vào dùng.** Danh sách nhãn do nhóm AI cung cấp | C4 sau Bảng 4.10 |
 | BR-16 | Nhãn `HEALTHY` trỏ tới một loại cây, không trỏ tới bệnh. Nhãn `DISEASE` trỏ tới một loại cây và một bệnh **cùng loại cây đó**. `class_code` là duy nhất | ERD 4.5, 6.2 |
 | BR-17 | Mỗi bệnh có tối đa một nhãn đang dùng. Mỗi loại cây có tối đa một nhãn khoẻ mạnh đang dùng | ERD 6.2 |
-| BR-18 | Nhãn được tạo khi import danh sách nhãn (`GET /labels`) lúc nhóm AI giao mô hình, hoặc khi chọn mã lớp trong form bệnh (nhãn `DISEASE`) hay form loại cây (nhãn `HEALTHY`, OQ-17) | ERD 4.5 |
+| BR-18 | Nhãn được tạo khi quản trị viên chọn mã lớp trong form bệnh (nhãn `DISEASE`), form loại cây (nhãn `HEALTHY`, OQ-17), hoặc khi nạp dữ liệu bằng `seed:real`. Endpoint M1 (`GET /admin/labels/model`) chỉ đối chiếu danh sách nhãn của mô hình AI với bảng `model_labels`, không tự tạo dòng nhãn | ERD 4.5 |
 | BR-19 | Mô hình mới không còn nhãn nào đó: đặt `is_active = false`. Nhãn đã có dự đoán tham chiếu thì không xoá được | ERD 4.5 |
 
 ## 4. Data requirements
@@ -66,7 +66,7 @@
 ## 6. Technical requirements
 - Mọi route ghi chỉ dành cho `ADMIN`.
 - Import nhãn từ AI service: `GET /labels` (`technical_overview.md` mục 5).
-- Upload ảnh minh hoạ bệnh và ảnh loại cây: AWS S3 qua `StorageService` (TD-01).
+- Upload ảnh minh hoạ bệnh và ảnh loại cây: qua `StorageService` (TD-01; dev và production hiện dùng đĩa local, AWS S3 là hướng phát triển).
 
 ## 7. Điểm chưa chốt và quyết định (build-first 20/11)
 | Mã | Quyết định / trạng thái | Ảnh hưởng |
@@ -75,7 +75,7 @@
 | OQ-15 | Đã chốt: hệ thống gợi ý nhắc theo `recheck_days` và chu kỳ tưới, bón, nên hai form có các trường này | BR-02, BR-11 |
 | DC-02 → DC-05 | Đã chốt, xem mục 4 | BR-02, BR-06, mục 4 |
 | OQ-05 [AI] | Đã chốt 22/11: người dùng bắt buộc chọn loại cây, AI service luôn nhận `crop_code`. Cách ánh xạ nhãn không đổi | BR-15 → BR-19 |
-| TD-01 | Đã chốt: AWS S3 | BR-02, BR-11 |
+| TD-01 | Đã chốt: `StorageService` (đĩa local cho dev & production; AWS S3 là hướng phát triển) | BR-02, BR-11 |
 | OQ-19 | **Chưa chốt**: nguồn nội dung phòng trị. Không chặn code | Dữ liệu nhập |
 
 Ghi chú:
@@ -95,3 +95,4 @@ Ghi chú:
 | 20/11/2026 | 0.1 | Tách từ C4 v0.2, ERD-doc, FL v0.2 khi dựng workflow | Claude (chờ Dương duyệt) |
 | 20/11/2026 | 0.2 | Build-first: áp DC-02 → DC-05, OQ-05, OQ-15, OQ-17, TD-01. Form bệnh thêm `summary`, `recheck_days`, bỏ nguồn tham khảo; form loại cây thêm chu kỳ tưới/bón, mã lớp khoẻ mạnh. Chuyển VERIFIED | Claude theo quyết định của Dương |
 | 30/11/2026 | 0.3 | 26/11 (`cea1a47`): BR-14 đổi sang 7 loại cây (OQ-66, OQ-67), thêm nhóm tác nhân `OOMYCETE`, `NEMATODE` (OQ-71). 30/11: BR-06 ghi ngoại lệ tạo thẳng bệnh Công khai (OQ-54); mục giao diện trỏ `design_system/` | Claude theo quyết định của Dương |
+| 12/12/2026 | 0.4 | BR-12: cập nhật hành vi bật lại loại cây tự công khai lại các bệnh đã từng công khai và đủ nội dung bắt buộc (đổi OQ-56) | Antigravity theo quyết định của Dương |

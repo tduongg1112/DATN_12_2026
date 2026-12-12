@@ -21,7 +21,7 @@ API của feature không ghi bảng nào.
 
 | # | Mục đích | Truy vấn | Chỉ mục |
 |---|---|---|---|
-| Q1 | L1: loại cây đang hiển thị (BR-05) | `SELECT id, code, name FROM crops WHERE status = 'ACTIVE' ORDER BY id` | `pk_crops` (bảng 5 dòng) |
+| Q1 | L1: loại cây đang hiển thị (BR-05) | `SELECT id, code, name, name_en FROM crops WHERE status = 'ACTIVE' ORDER BY id` | `pk_crops` (bảng 7 dòng) |
 | Q2 | BR-04: id các bệnh "Đang phổ biến" | Xem khối SQL dưới bảng | `ix_diagnoses_created`, `ix_predictions_label` |
 | Q3 | L2: một trang thẻ tin (BR-01, 03, 05, 08) | Xem khối SQL dưới bảng | `ix_diseases_crop_status` |
 | Q4 | L2: tổng số cho phân trang | `COUNT(*)` với cùng `FROM … WHERE` của Q3 | `ix_diseases_crop_status` |
@@ -42,7 +42,7 @@ WHERE dg.status = 'COMPLETED'
   AND dg.result_type = 'DISEASE'
   AND dg.created_at >= :now - make_interval(days => :days)
   AND dg.created_at <= :now
-  AND p.probability >= :threshold          -- ngưỡng luôn có giá trị (mặc định 0.9, TD-26, OQ-68)
+  AND p.probability >= :threshold          -- ngưỡng luôn có giá trị (mặc định 0.7 từ 10/12, TD-26, OQ-68)
 GROUP BY ml.disease_id
 ORDER BY COUNT(*) DESC, ml.disease_id
 LIMIT :limit;
@@ -66,7 +66,7 @@ LEFT JOIN LATERAL (
 ) cover ON true
 WHERE d.status = 'PUBLISHED'
   AND (:cropId IS NULL OR d.crop_id = :cropId)
-  AND (:q IS NULL OR d.name ILIKE '%' || :q || '%' ESCAPE '\')
+  AND (:q IS NULL OR d.name ILIKE '%' || :q || '%' ESCAPE '\' OR d.name_en ILIKE '%' || :q || '%' ESCAPE '\')
 ORDER BY d.is_featured DESC, (d.id = ANY(:trending)) DESC,
          d.published_at DESC NULLS LAST, d.id DESC
 LIMIT :pageSize OFFSET (:page - 1) * :pageSize;

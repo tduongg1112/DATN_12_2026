@@ -53,7 +53,7 @@
 | BR-15 | **Phát hiện bệnh** (`DISEASE`): ảnh đã chụp, tên bệnh, độ tin cậy (%), mức độ nguy hại, hai khả năng tiếp theo, tóm tắt triệu chứng và hướng xử lý | C4 bước 12, Bảng 4.4 |
 | BR-16 | **Cây khoẻ mạnh** (`HEALTHY`): hiển thị "Cây khoẻ mạnh" kèm gợi ý chăm sóc phòng bệnh (`crops.care_guide`) | C4 12c; ERD 4.2 |
 | BR-17 | **Chưa xác định** (`UNCERTAIN`): hiển thị "Chưa đủ chắc chắn để kết luận", hướng dẫn chụp lại (gần hơn, đủ sáng, một lá) và nút "Chụp lại". Các khả năng chỉ hiển thị **ở dạng tham khảo**, không đưa tên bệnh ra như kết luận | C4 12d; FL DIAG-04 |
-| BR-18 | "Mức độ nguy hại" là thuộc tính của bệnh trong danh mục (Thấp, Trung bình, Cao), **không phải** mức độ nhiễm trên lá (OQ-07) | C4 sau Bảng 4.4 |
+| BR-18 | "Mức độ nguy hại" là thuộc tính của bệnh trong danh mục (nhãn giao diện: Nguy hại thấp, Nguy hại trung bình, Nguy hại cao — OQ-38), **không phải** mức độ nhiễm trên lá (OQ-07) | C4 sau Bảng 4.4; OQ-38 |
 | BR-19 | Bệnh kết luận và độ tin cậy lấy từ dự đoán `rank_no = 1`. Hai khả năng tiếp theo là `rank_no` 2 và 3 | ERD L5, D2 |
 | BR-20 | Luôn kèm lưu ý rằng kết quả chỉ mang tính tham khảo. Câu chữ dùng "có khả năng", không khẳng định tuyệt đối | FL DIAG-05; design/00 |
 | BR-21 | "Xem chi tiết bệnh" mở trang thông tin bệnh dùng chung với UC05 | C4 12e; UC-png «extend» |
@@ -61,7 +61,7 @@
 **Lưu vào cây trồng («extend» trên UC-png)**
 | Mã | Quy tắc | Nguồn |
 |---|---|---|
-| BR-22 | "Lưu vào cây trồng của tôi": chọn một cây đã có, hoặc tạo cây mới với loại cây điền sẵn từ kết quả. Hệ thống gắn kết quả vào hồ sơ cây, cập nhật tình trạng sức khoẻ của cây và thông báo "Đã lưu vào hồ sơ cây" | C4 bước 14–15 |
+| BR-22 | "Lưu vào cây trồng" (màn kết quả/lịch sử): chọn một cây đã có, hoặc tạo cây mới với loại cây điền sẵn từ kết quả. Hệ thống gắn kết quả vào hồ sơ cây, cập nhật tình trạng sức khoẻ của cây và thông báo "Đã lưu vào hồ sơ cây" | C4 bước 14–15 |
 | BR-23 | Cây phải thuộc cùng người dùng. Cảnh báo nếu loại cây của cây khác loại cây của nhãn hạng 1 | ERD 6.5 |
 | BR-24 | Chẩn đoán từ hồ sơ cây: loại cây chọn sẵn theo hồ sơ, kết quả tự gắn vào cây, người dùng không phải chọn lại | C4 1b, 7b, 14b |
 | BR-25 | Kết quả gắn vào cây: `DISEASE` thì cây thành `DISEASED`, `HEALTHY` thì thành `HEALTHY`, `UNCERTAIN` thì không đổi (chi tiết ở `specs_my_plants.md` BR-04) | C4 Bảng 4.4, 4.8 |
@@ -84,7 +84,7 @@
 ## 6. Technical requirements
 - Hợp đồng AI service: `technical_overview.md` mục 5. Backend gọi qua một lớp client duy nhất. Tiền xử lý (resize, chuẩn hoá) do AI service làm. *(FL)*
 - Ngưỡng tin cậy, thời gian chờ, `top_k` đều để trong cấu hình.
-- Ảnh gốc và ảnh đã chỉnh lưu trên AWS S3 qua `StorageService`, đọc qua presigned URL (TD-01).
+- Ảnh gốc và ảnh đã chỉnh lưu qua `StorageService` (TD-01; dev và production hiện dùng đĩa local `STORAGE_DRIVER=local`, AWS S3 + presigned URL là hướng phát triển).
 - Chưa có AI service thật thì dùng mock trong backend, `AI_MODE=mock|http`. Mock trả top-3 từ `model_labels` đã seed, ép được lỗi và timeout (TD-04). **Từ 26/11 có AI service thật** ở `ai_service/` (TD-36): mỗi loại cây một mô hình PlantXMamba, `top_k` mặc định 3, cây có ít hơn 3 lớp (ớt chuông 2 lớp) thì trả hết số lớp (OQ-69).
 - Phi chức năng gợi ý (chưa chốt): từ lúc gửi ảnh tới khi có kết quả không quá 3 giây trên 4G; suy luận không quá 1 giây/ảnh trên CPU. *(FL NFR)*
 
@@ -101,7 +101,7 @@
 | OQ-86 → OQ-88 [AI] | Đã chốt 02/12: lớp lọc CLIP chạy cục bộ, không dùng Gemini; ảnh bị chặn dùng câu `AI_IMAGE_REJECTED` có sẵn; chặn cả quả, thân, hoa | BR-28 |
 | OQ-12 | Đã chốt: bỏ đồng ý chia sẻ ảnh | Không ảnh hưởng luồng chẩn đoán |
 | DC-05, DC-06 | Đã chốt theo `data_model.md` | Mục 4 |
-| TD-01, TD-04 | Đã chốt: AWS S3; AI mock trong backend (vị trí mã AI service hoãn) | Mục 6 |
+| TD-01, TD-04 | Đã chốt: `StorageService` (hiện đĩa local cho dev & production; AWS S3 là hướng phát triển); AI service thật tại `ai_service/` (TD-36), `AI_MODE=mock` cho test | Mục 6 |
 | OQ-18 [AI] | Đã chốt 22/11: mô hình chạy trên server, cả máy tính lẫn điện thoại đều gửi ảnh lên backend. Chạy trên điện thoại (DIAG-09) ngoài phạm vi | Mục 6 |
 
 Ngoài phạm vi specs này (Could): DIAG-08 heatmap (phụ thuộc phần diễn giải của nhóm AI), DIAG-09 chẩn đoán ngoại tuyến. DIAG-07 đánh giá kết quả (Should) bị bỏ ở bản build này (OQ-14).
