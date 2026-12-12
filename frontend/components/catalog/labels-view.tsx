@@ -407,6 +407,8 @@ function LabelAction({
 }) {
   const T = useText(CATALOG_TEXT)
   if (!item.assigned) {
+    // OQ-115: mã khoẻ mạnh gán ở form loại cây (BR-16), không hiện nút "Thêm bệnh với mã này".
+    if (/healthy/i.test(item.classCode)) return null
     return (
       <Button
         variant="tertiary-gray"

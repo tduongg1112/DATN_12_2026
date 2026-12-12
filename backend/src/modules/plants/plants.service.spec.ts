@@ -329,6 +329,7 @@ describe('PlantsService.changeStatus (BR-08, BR-16, OQ-47, OQ-85)', () => {
       plantId: 4,
       logType: 'STATUS_CHANGE',
       statusAfter: 'DISEASED',
+      actionDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     });
     const [created] = s.reminderRepo.insert.mock.calls[0] as [
       { reminderType: string; source: string; nextRemindAt: Date },
@@ -338,6 +339,26 @@ describe('PlantsService.changeStatus (BR-08, BR-16, OQ-47, OQ-85)', () => {
       source: 'SYSTEM',
     });
     expect(daysFromNow(created.nextRemindAt)).toBe(5);
+  });
+
+  it('OQ-103: P6 ghi action_date theo hôm nay giờ Việt Nam (00:30 VN = 17:30Z)', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-05T17:30:00Z'));
+      const s = setup({ plant: { healthStatus: 'DISEASED' } });
+      vi.spyOn(s.service, 'getDetail').mockResolvedValue({} as PlantDetail);
+
+      await s.service.changeStatus(7, 4, 'TREATING');
+
+      expect(s.manager.insert).toHaveBeenCalledWith(expect.anything(), {
+        plantId: 4,
+        logType: 'STATUS_CHANGE',
+        statusAfter: 'TREATING',
+        actionDate: '2026-12-06',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

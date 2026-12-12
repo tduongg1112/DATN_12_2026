@@ -45,6 +45,25 @@ interface AuthContextValue {
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null)
+/** Cờ (không phải token) ghi khi đăng xuất lúc mất mạng để lần mở sau huỷ phiên trước khi refresh (BR-12). */
+const PENDING_LOGOUT = "auth:pendingLogout"
+
+function readPendingLogout(): boolean {
+  try {
+    return window.localStorage.getItem(PENDING_LOGOUT) === "1"
+  } catch {
+    return false
+  }
+}
+
+function writePendingLogout(pending: boolean) {
+  try {
+    if (pending) window.localStorage.setItem(PENDING_LOGOUT, "1")
+    else window.localStorage.removeItem(PENDING_LOGOUT)
+  } catch {
+    // Trình duyệt chặn storage: bỏ qua.
+  }
+}
 
 /**
  * Giữ phiên đăng nhập phía client (TD-12). Khi mở app, thử refresh để khôi phục phiên
@@ -97,10 +116,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     let cancelled = false
+    const unsubscribe = onSessionExpired(() => applyToken(null))
+    if (readPendingLogout()) {
+      api
+        .post(AUTH_ENDPOINTS.logout, undefined, { auth: false })
+        .then(
+          () => writePendingLogout(false),
+          () => undefined
+        )
+        .finally(() => {
+          if (!cancelled) applyToken(null)
+        })
+      return () => {
+        cancelled = true
+        unsubscribe()
+      }
+    }
     refreshAccessToken().then((token) => {
       if (!cancelled) applyToken(token)
     })
-    const unsubscribe = onSessionExpired(() => applyToken(null))
     return () => {
       cancelled = true
       unsubscribe()
@@ -109,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = React.useCallback(
     (accessToken: string) => {
+      writePendingLogout(false)
       setSignedOut(false)
       return applyToken(accessToken)
     },
@@ -118,8 +153,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = React.useCallback(async () => {
     try {
       await api.post(AUTH_ENDPOINTS.logout, undefined, { auth: false })
+      writePendingLogout(false)
     } catch {
-      // Đăng xuất phía client vẫn tiếp tục dù backend không phản hồi.
+      // Đăng xuất lúc mất mạng: nhớ cờ để lần khởi động sau gọi logout trước khi refresh (BR-12).
+      writePendingLogout(true)
     }
     setSignedOut(true)
     applyToken(null)

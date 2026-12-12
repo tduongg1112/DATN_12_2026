@@ -146,13 +146,17 @@ export class DashboardService {
     };
   }
 
-  /** S2 (Q9): lượt trong khoảng, mới nhất trước; lọc dạng kết quả, loại cây, bệnh hạng 1. */
+  /**
+   * S2 (Q9): lượt trong khoảng, mới nhất trước; lọc dạng kết quả, loại cây, bệnh hạng 1.
+   * Link từ bảng "Bệnh phát hiện nhiều nhất" gửi kèm `resultType=DISEASE` (OQ-105); `diseaseId`
+   * một mình gồm cả lượt "Chưa xác định" có hạng 1 là bệnh đó.
+   */
   async diagnoses(
     query: DashboardDiagnosesQuery,
     now: Date = new Date(),
     locale: Locale = DEFAULT_LOCALE,
   ): Promise<DashboardDiagnosisPage> {
-    const range = resolveRange(query.from, query.to, now);
+    const range = resolveRange(query.from, query.to, now, query.tz);
     const params: unknown[] = [range.from, range.to];
     const filters: string[] = [];
     if (query.resultType) {
@@ -322,7 +326,10 @@ export class DashboardService {
     );
   }
 
-  /** Q6: tối đa 5 bệnh theo số lượt `DISEASE` (bệnh của nhãn hạng 1); bằng nhau theo tên. */
+  /**
+   * Q6: tối đa 5 bệnh theo số lượt `DISEASE` (bệnh của nhãn hạng 1); bằng nhau phá hoà theo
+   * tên tiếng Việt (`ds.name`) rồi `ds.id` để tập 5 bệnh giống nhau giữa VI và EN (OQ-110).
+   */
   private async topDiseases(
     r: DashboardRange,
     locale: Locale,
@@ -339,7 +346,7 @@ export class DashboardService {
          JOIN crops c ON c.id = ds.crop_id
         WHERE ${COUNTED} AND d.result_type = 'DISEASE'
         GROUP BY ds.id, c.id
-        ORDER BY count DESC, ${diseaseName}, ds.id
+        ORDER BY count DESC, ds.name, ds.id
         LIMIT 5`,
       [r.from, r.to],
     );

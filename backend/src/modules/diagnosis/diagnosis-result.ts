@@ -4,8 +4,8 @@ import type { ResultType } from './entities/diagnosis.entity.js';
 
 /**
  * Làm tròn xác suất về 4 chữ số thập phân, đúng độ chính xác của cột
- * `diagnosis_predictions.probability` (DECIMAL(5,4)). Dạng kết quả tính trên giá trị đã
- * làm tròn, để giá trị lưu và dạng kết quả luôn khớp nhau.
+ * `diagnosis_predictions.probability` (DECIMAL(5,4)). Chỉ làm tròn khi lưu và hiển thị;
+ * dạng kết quả so ngưỡng trên giá trị gốc AI trả (OQ-98).
  */
 export function roundProbability(probability: number): number {
   return Math.round(probability * 10000) / 10000;

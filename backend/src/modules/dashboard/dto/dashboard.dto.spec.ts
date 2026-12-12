@@ -73,12 +73,19 @@ describe('DashboardDiagnosesQuery (S2)', () => {
     });
   });
 
+  it('nhận tz IANA ở S2 (OQ-106)', async () => {
+    await expect(
+      run(DashboardDiagnosesQuery, { from: FROM, to: TO, tz: 'UTC' }),
+    ).resolves.toMatchObject({ tz: 'UTC' });
+  });
+
   it.each([
     [{ resultType: 'FAILED' }, 'resultType'],
     [{ cropId: '0' }, 'cropId'],
     [{ diseaseId: 'abc' }, 'diseaseId'],
     [{ page: '0' }, 'page'],
     [{ pageSize: '51' }, 'pageSize'],
+    [{ tz: 'Mars/Olympus' }, 'tz'],
   ])('%o → lỗi trường %s', async (value, field) => {
     expect(
       await invalidFields(DashboardDiagnosesQuery, {

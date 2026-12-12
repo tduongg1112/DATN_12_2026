@@ -26,7 +26,7 @@
 | BR-02 | Màn đăng nhập gồm nút "Tiếp tục với Google", form đăng nhập bằng email + mật khẩu, và liên kết "Tạo tài khoản" | C4 UC01 bước 2 |
 | BR-03 | Đăng nhập thành công: tạo phiên. `USER` được đưa tới trang đã truy cập trước khi bị chuyển sang màn đăng nhập (mặc định là trang chủ). `ADMIN` được đưa tới trang Dashboard | C4 UC01 Post-condition, 5a |
 | BR-04 | Google: người dùng chọn tài khoản và đồng ý chia sẻ họ tên, email, ảnh đại diện. Email chưa có trong hệ thống thì tự tạo tài khoản vai trò `USER`. Email đã có thì đăng nhập vào tài khoản đó và gắn `google_id` vào tài khoản | C4 UC01 bước 5–6; ERD 4.1 |
-| BR-05 | Đăng ký: form gồm họ tên, email, mật khẩu, xác nhận mật khẩu. Kiểm tra email chưa được dùng; mật khẩu **ít nhất 8 ký tự, có cả chữ và số**; hai mật khẩu trùng khớp | C4 UC01 4b–6b |
+| BR-05 | Đăng ký: form gồm họ tên, email, mật khẩu, xác nhận mật khẩu. Kiểm tra email chưa được dùng; mật khẩu **từ 8 đến 72 ký tự, có cả chữ và số** (giới hạn 72 ký tự của bcrypt, OQ-32); hai mật khẩu trùng khớp | C4 UC01 4b–6b; OQ-32 |
 | BR-06 | Đăng ký thành công: tạo tài khoản vai trò `USER`, tự đăng nhập, thông báo "Tạo tài khoản thành công". **Không xác minh email** | C4 UC01 7b; OQ-02 |
 | BR-07 | Sai email hoặc mật khẩu: thông báo "Email hoặc mật khẩu không đúng", không chỉ rõ trường nào sai | C4 UC01 4a1 |
 | BR-08 | Sai mật khẩu 5 lần liên tiếp thì tạm khoá đăng nhập bằng mật khẩu 15 phút. Đăng nhập đúng thì `failed_login_count` về 0. Hai giá trị này để trong cấu hình | C4 4a1 ("define sau"); ERD 4.1, 6.5; OQ-02 |
@@ -47,16 +47,16 @@
 - Không có chức năng xoá tài khoản. *(ERD 4.1)*
 
 ## 5. UI/UX requirements
-- Màn **Đăng nhập** và **Đăng ký** dùng khuôn "Biểu mẫu" (nền trắng, một cột; trên desktop là card rộng 440 giữa trang). *(design/06)*
+- Màn **Đăng nhập** và **Đăng ký** dùng khuôn "Xác thực" (nền `canvas`; trên desktop form bên trái, ảnh bo 28 bên phải; dưới 1024 một cột). *(DS v4 mục 6.6)*
 - Menu ảnh đại diện có mục "Đăng xuất". *(C4 1c)*
 - Lỗi hiển thị dưới từng trường. Không xoá dữ liệu đã nhập khi có lỗi. *(C4 6b2)* Ngoại lệ: đăng nhập sai email hoặc mật khẩu thì xoá ô mật khẩu, giữ email *(OQ-90)*.
 
 ## 6. Technical requirements
 - JWT access + refresh token. *(FL AUTH-02)* Refresh token: lưu bản băm trong Redis, xoay vòng mỗi lần refresh, xoá khi đăng xuất (TD-03). Phía trình duyệt: access token trong bộ nhớ, refresh token trong cookie httpOnly, SameSite=Lax, path `/api/v1/auth` (TD-12).
 - API theo TD-05: tiền tố `/api/v1`, lỗi dạng `{statusCode, code, message, errors?}`, `message` là câu tiếng Việt đúng specs.
-- Ảnh đại diện lưu trên AWS S3 qua `StorageService` (TD-01).
-- bcrypt cho mật khẩu. Đăng nhập Google qua OAuth, **làm ngay** trong feature này (TD-13). `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` để trống trong `.env.example`. Thư viện Google và client Redis chưa có trong `package.json`, phải hỏi trước khi thêm.
-- Guard JWT áp mặc định cho mọi route, trừ đăng ký, đăng nhập và callback Google. Role guard `USER`/`ADMIN`.
+- Ảnh đại diện lưu qua `StorageService` (TD-01): bản dev và production hiện dùng đĩa local (`STORAGE_DRIVER=local`), AWS S3 là hướng phát triển.
+- bcrypt cho mật khẩu. Đăng nhập Google qua OAuth, **làm ngay** trong feature này (TD-13). `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` để trống trong `.env.example`.
+- Guard JWT áp mặc định cho mọi route, trừ các route công khai: `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/google`, `/auth/google/callback`. Role guard `USER`/`ADMIN`.
 - Seed `ADMIN` đọc `ADMIN_EMAIL`, `ADMIN_PASSWORD` từ `.env`. *(ERD 7.1)*
 
 ## 7. Điểm chưa chốt và quyết định (build-first 20/11)
@@ -69,7 +69,7 @@
 | OQ-22 | Đã chốt: ADMIN kế thừa chức năng USER | BR-15 |
 | OQ-27 | Đã chốt: ẩn đổi mật khẩu với tài khoản chỉ dùng Google; mật khẩu mới theo BR-05 | BR-17 |
 | TD-03, TD-05, TD-12, TD-13 | Đã chốt: Redis cho refresh token; chuẩn API; nơi giữ token; Google làm ngay | Mục 6 |
-| TD-01 | Đã chốt: AWS S3 sau `StorageService` | Ảnh đại diện |
+| TD-01 | Đã chốt: `StorageService` (hiện đĩa local cho dev & production; AWS S3 là hướng phát triển) | Ảnh đại diện |
 
 Còn mở: câu thông báo thành công và lỗi cho AUTH-04 chưa có trong C4 hay FL. Soạn ở bước 6 (`/gen-docs auth`), Dương duyệt.
 

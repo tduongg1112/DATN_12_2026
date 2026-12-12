@@ -53,7 +53,7 @@ class IanaTimeZone implements ValidatorConstraintInterface {
   }
 }
 
-/** Khoảng `[from, to)` dùng chung cho S1, S2. */
+/** Khoảng `[from, to)` và `tz` dùng chung cho S1, S2 (OQ-65, OQ-106). */
 export class DashboardRangeQuery {
   @Matches(ISO_WITH_ZONE, INVALID)
   @IsISO8601({ strict: true }, INVALID)
@@ -62,17 +62,17 @@ export class DashboardRangeQuery {
   @Matches(ISO_WITH_ZONE, INVALID)
   @IsISO8601({ strict: true }, INVALID)
   to: string;
-}
 
-/** S1. GET /admin/dashboard. */
-export class DashboardQuery extends DashboardRangeQuery {
-  /** Múi giờ để chia số lượt theo ngày; mặc định `Asia/Ho_Chi_Minh` (OQ-65). */
+  /** Múi giờ để chia ngày (S1) và kiểm "không sau hôm nay" (S1, S2; mặc định `Asia/Ho_Chi_Minh`). */
   @IsOptional()
   @Validate(IanaTimeZone, INVALID)
   @MaxLength(64, INVALID)
   @IsString(INVALID)
   tz?: string;
 }
+
+/** S1. GET /admin/dashboard. */
+export class DashboardQuery extends DashboardRangeQuery {}
 
 /** S2. GET /admin/dashboard/diagnoses (US-03, OQ-64). */
 export class DashboardDiagnosesQuery extends DashboardRangeQuery {

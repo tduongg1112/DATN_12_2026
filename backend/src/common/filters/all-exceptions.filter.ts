@@ -7,8 +7,12 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { QueryFailedError } from 'typeorm';
 import { AppException, type ErrorBody } from '../exceptions/app.exception.js';
-import { defaultErrorFor } from '../exceptions/default-errors.js';
+import {
+  defaultErrorFor,
+  VALIDATION_ERROR,
+} from '../exceptions/default-errors.js';
 import { DEFAULT_LOCALE, resolveLocale, type Locale } from '../i18n/locale.js';
 import { hasEnglish, translate } from '../i18n/messages.js';
 
@@ -42,6 +46,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
   toBody(exception: unknown, locale: Locale = DEFAULT_LOCALE): ErrorBody {
     if (exception instanceof AppException) {
       return exception.toBody(locale);
+    }
+    if (
+      exception instanceof QueryFailedError &&
+      (exception.driverError as { code?: string } | undefined)?.code === '22021'
+    ) {
+      return {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: VALIDATION_ERROR.code,
+        message: translate(VALIDATION_ERROR.message, locale),
+      };
     }
     const status =
       exception instanceof HttpException

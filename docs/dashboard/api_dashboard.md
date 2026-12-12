@@ -53,7 +53,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend mới `dashboard` (`backend/src/m
 
   | Tham số | Bắt buộc | Validation |
   |---|---|---|
-  | `from`, `to` | Có | Ngày giờ ISO 8601 có múi giờ; `from < to`; `to − from` ≤ 366 ngày ✎; `from` không sau hiện tại |
+  | `from`, `to` | Có | Ngày giờ ISO 8601 có múi giờ; `from < to`; `to − from` ≤ 366 ngày (cho phép dung sai 1 giờ qua ngày đổi giờ mùa hè DST) ✎; `from` không sau hiện tại và `to` không sau 00:00 ngày mai theo `tz` (OQ-106) |
   | `tz` | Không | Tên múi giờ IANA hợp lệ (vd `Asia/Ho_Chi_Minh`); mặc định `Asia/Ho_Chi_Minh` ✎ |
 
 - **Response 200:**
@@ -96,7 +96,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend mới `dashboard` (`backend/src/m
   | `diagnoses.total`, `daily` | Số lượt chẩn đoán | Tổng lượt được đếm; `daily` có **đủ mọi ngày** của khoảng theo `tz` (ngày không có lượt là 0), sắp tăng dần |
   | `diagnoses.byResult` | Tỷ lệ dạng kết quả | Số lượt theo `result_type`. Giao diện tự tính phần trăm |
   | `diagnoses.byCrop` | Phân bố theo loại cây | Số lượt theo `diagnoses.crop_id`. Gồm mọi loại cây đang hiện (kể cả 0 lượt) và loại cây đang ẩn nếu có lượt ✎. Sắp theo `crops.id` |
-  | `diagnoses.topDiseases` | Bệnh phát hiện nhiều nhất | Tối đa 5 bệnh theo số lượt `DISEASE` (bệnh của nhãn hạng 1), nhiều trước; bằng nhau thì theo tên ✎. Mọi trạng thái bệnh |
+  | `diagnoses.topDiseases` | Bệnh phát hiện nhiều nhất | Tối đa 5 bệnh theo số lượt `DISEASE` (bệnh của nhãn hạng 1), nhiều trước; bằng nhau thì phá hoà cố định theo tên tiếng Việt rồi `id` (OQ-110) ✎. Mọi trạng thái bệnh |
   | `model.avgConfidence` | Độ tin cậy trung bình | Trung bình `probability` hạng 1 của mọi lượt được đếm (cả 3 dạng kết quả) ✎. Không có lượt: `null` |
   | `model.uncertainRate` | Tỷ lệ "Chưa xác định" | `UNCERTAIN / total`. `total = 0`: `null` |
   | `model.avgResponseMs` | Thời gian phản hồi trung bình | Trung bình `completed_at − created_at` (BR-04), mili giây, làm tròn. Không có lượt: `null` |
@@ -109,13 +109,13 @@ Tiền tố chung: `/api/v1`. Mô-đun backend mới `dashboard` (`backend/src/m
   | HTTP | `code` | Khi nào | Câu |
   |---|---|---|---|
   | 400 | `VALIDATION_ERROR` | Thiếu hoặc sai `from`, `to`, `tz` | "Dữ liệu không hợp lệ" |
-  | 400 | `DASHBOARD_RANGE_INVALID` | `from ≥ to`, `from` sau hiện tại, hoặc quá 366 ngày | ✎ "Khoảng thời gian không hợp lệ (tối đa 366 ngày)" |
+  | 400 | `DASHBOARD_RANGE_INVALID` | `from ≥ to`, `from` sau hiện tại, `to` sau 00:00 ngày mai theo `tz` (OQ-106), hoặc quá 366 ngày | ✎ "Khoảng thời gian không hợp lệ (tối đa 366 ngày)" |
 
 ## S2. GET `/admin/dashboard/diagnoses`
 
-"Chi tiết chỉ số" (C4 bước 5–6, US-03). Mở từ (OQ-64 ✎): thẻ "Số lượt chẩn đoán" (tất cả), từng phần của biểu đồ tỷ lệ dạng kết quả và thẻ tỷ lệ "Chưa xác định" (`resultType`), từng cột loại cây (`cropId`), từng hàng bệnh (`diseaseId`). Chỉ số người dùng không có chi tiết.
+"Chi tiết chỉ số" (C4 bước 5–6, US-03). Mở từ (OQ-64 ✎): thẻ "Số lượt chẩn đoán" (tất cả), từng phần của biểu đồ tỷ lệ dạng kết quả và thẻ tỷ lệ "Chưa xác định" (`resultType`), từng cột loại cây (`cropId`), từng hàng bệnh (`diseaseId` kèm `resultType=DISEASE`, OQ-105). Chỉ số người dùng không có chi tiết.
 
-- **Query:** `from`, `to` như S1 (không cần `tz`); tuỳ chọn `resultType` (`DISEASE` · `HEALTHY` · `UNCERTAIN`), `cropId`, `diseaseId` (bệnh của nhãn hạng 1); `page` (≥ 1, mặc định 1), `pageSize` (1–50, mặc định 20 ✎).
+- **Query:** `from`, `to`, `tz` như S1 (OQ-106); tuỳ chọn `resultType` (`DISEASE` · `HEALTHY` · `UNCERTAIN`), `cropId`, `diseaseId` (bệnh của nhãn hạng 1); `page` (≥ 1, mặc định 1), `pageSize` (1–50, mặc định 20 ✎).
 - **Response 200:** `{ items, page, pageSize, total }`, mới nhất trước:
 
   ```json

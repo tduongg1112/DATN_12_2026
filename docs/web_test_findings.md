@@ -1,6 +1,6 @@
 # Kết quả W1: chỗ lệch, chỗ mơ hồ và nghi vấn cho W2
 
-> **Trạng thái:** Dương chốt 05/12/2026: OQ-90 → OQ-106 theo đề xuất, OQ-29 và OQ-30 giữ như đang có. Mục 2.2 (sửa tài liệu một lượt) chờ Dương cho phép. Nguồn: 7 file `docs/<f>/test_case_<f>.md` viết ở W1 (`docs/web_test_plan.md`). Cột "Truy vết" của test case ghi `LỆCH-n` theo số **riêng của từng file**; tra bảng mục 2 để biết `LỆCH-n` đó thành OQ nào hoặc được xử lý thế nào.
+> **Trạng thái:** Dương chốt 05/12/2026: OQ-90 → OQ-106 theo đề xuất, OQ-29 và OQ-30 giữ như đang có. **12/12/2026:** đã áp dụng trọn bộ mục 2.2 (đồng bộ tài liệu cũ khớp với code & quyết định hiện tại) theo duyệt của Dương. Nguồn: 7 file `docs/<f>/test_case_<f>.md` viết ở W1 (`docs/web_test_plan.md`). Cột "Truy vết" của test case ghi `LỆCH-n` theo số **riêng của từng file**; tra bảng mục 2 để biết `LỆCH-n` đó thành OQ nào hoặc được xử lý thế nào.
 > Sau khi Dương chốt: đổi `LỆCH-n` trong test case thành mã OQ, sửa ca theo quyết định, rồi `/cross-check <f> docs`.
 
 ## 1. Số ca

@@ -9,7 +9,7 @@ import { Tag } from "@/components/ds/status-tag"
 import { Button } from "@/components/ui/button"
 import { FIELD_CONTROL_CLASS, FIELD_SIZE_CLASS } from "@/components/ui/input"
 import { CATALOG_TEXT, LIMITS, MAX_DISEASE_IMAGES } from "@/lib/catalog/text"
-import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
+import { checkImageFile, device, IMAGE_RULES } from "@/lib/device"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
 import { useText } from "@/lib/i18n"
 import type { GalleryImage } from "@/lib/types/catalog"
@@ -54,13 +54,13 @@ export function ImageGallery({
     let problem: string | null = files.length > room ? T.MAX_IMAGES : null
     setBusy(true)
     for (const file of files.slice(0, Math.max(room, 0))) {
-      const invalid = validateImageFile(file)
-      if (invalid) {
-        problem = invalid
+      const check = await checkImageFile(file)
+      if (!check.ok) {
+        problem = check.message
         continue
       }
       try {
-        const blob = await device.images.compress(file)
+        const blob = await device.images.compress(check.image)
         accepted.push({
           key: nextKey(),
           kind: "new",
@@ -206,7 +206,7 @@ export function ImageGallery({
       <input
         ref={inputRef}
         type="file"
-        accept={IMAGE_RULES.types.join(",")}
+        accept={IMAGE_RULES.accept}
         multiple
         hidden
         onChange={(e) => {

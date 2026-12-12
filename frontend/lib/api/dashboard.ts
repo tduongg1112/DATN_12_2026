@@ -22,17 +22,19 @@ export const dashboardApi = {
       signal,
     }),
 
-  /** S2: chi tiết chỉ số. */
+  /** S2: chi tiết chỉ số; gửi kèm `tz` để kiểm biên "không sau hôm nay" (OQ-106). */
   diagnoses: (
     range: DashboardRangeQuery,
     filter: DashboardDiagnosesFilter,
     page: { page: number; pageSize: number },
+    tz: string,
     signal?: AbortSignal
   ) =>
     api.get<Paginated<DashboardDiagnosisItem>>("/admin/dashboard/diagnoses", {
       query: {
         from: range.from,
         to: range.to,
+        tz,
         resultType: filter.resultType ?? undefined,
         cropId: filter.cropId ?? undefined,
         diseaseId: filter.diseaseId ?? undefined,

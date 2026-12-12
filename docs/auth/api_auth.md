@@ -122,7 +122,7 @@ Tiền tố chung: `/api/v1`. Mô-đun backend: `accounts` (`backend/src/modules
 
 - **Quyền:** công khai (access token có thể đã hết hạn lúc đăng xuất); đọc cookie `refresh_token`.
 - **Request:** không có body.
-- **Response 204:** luôn trả 204, kèm xoá cookie (`Expires` về quá khứ qua `res.clearCookie`, cùng `Path`). Token hợp lệ thì xoá `auth:rt:<sid>` khỏi Redis (BR-12, FL AUTH-03).
+- **Response 204:** luôn trả 204, kèm xoá cookie (`Expires` về quá khứ qua `res.clearCookie`, cùng `Path`). Chỉ xoá `auth:rt:<sid>` khỏi Redis khi token trong cookie khớp bản băm hiện hành của phiên (tránh token cũ bị lộ hoặc tab cũ làm mất phiên mới vừa xoay; BR-12, FL AUTH-03).
 - **Lỗi:** không có. Gọi lại nhiều lần vẫn 204.
 - **Ghi dữ liệu:** chỉ Redis.
 

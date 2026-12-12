@@ -201,7 +201,7 @@ BR-01: tên bệnh, loại cây, mã lớp, trạng thái, nổi bật, ngày c�
 
 - **Body:** `{ "status": "HIDDEN" | "ACTIVE" }`.
 - **Ẩn (BR-12, C4 3d1):** một giao dịch: `crops.status = 'HIDDEN'`; mọi bệnh `PUBLISHED` của loại cây chuyển `HIDDEN`. Bệnh `DRAFT` giữ nguyên. Hộp thoại xác nhận do giao diện hiện **trước** khi gọi, khi `publishedDiseaseCount > 0`.
-- **Hiện:** `crops.status = 'ACTIVE'`. **Không** tự hiện lại các bệnh đã bị ẩn kèm, vì CSDL không lưu bệnh nào bị ẩn do loại cây (OQ-56 ✎). Quản trị viên hiện từng bệnh ở B5.
+- **Hiện (đổi 12/12, OQ-56):** một giao dịch: `crops.status = 'ACTIVE'`; mọi bệnh đang `HIDDEN` thuộc loại cây đó **đã từng công khai** (`published_at IS NOT NULL`) và đủ 3 trường bắt buộc khi công khai (`summary`, `symptoms`, `treatment` không rỗng theo BR-06) tự chuyển lại `PUBLISHED`. Bệnh `DRAFT` và bệnh nháp đã ẩn (`DRAFT → HIDDEN`, `published_at IS NULL`) giữ nguyên. *(Lưu ý: vì CSDL không tách cột đánh dấu nguồn ẩn, bệnh từng công khai rồi bị ẩn tay riêng trước khi ẩn cây cũng được bật lại cùng loại cây).*
 - Đã ở trạng thái đích thì không lỗi, không đổi gì.
 - **Response 200:** `{ "crop": AdminCrop, "hiddenDiseases": 1 }`. Giao diện báo ✎ "Đã ẩn loại cây" / ✎ "Đã hiện loại cây".
 
@@ -340,7 +340,7 @@ BR-01: tên bệnh, loại cây, mã lớp, trạng thái, nổi bật, ngày c�
 | OQ-53 | C4 6.1 chỉ nói "trường bắt buộc", không nói trường nào. Form loại cây (C4 3d) thiếu mã loại cây (`crops.code` NOT NULL) và hướng dẫn chăm sóc (ERD-doc 4.2, OQ-41) | **Bệnh:** luôn bắt buộc loại cây, tên bệnh, nhóm tác nhân, mức độ nguy hại (cột NOT NULL); khi chọn "Công khai" thêm mô tả ngắn, triệu chứng, biện pháp xử lý (BR-06); mã lớp không bắt buộc (bệnh nhập trước khi có nhãn). **Loại cây:** bắt buộc mã và tên; form có thêm "Mã loại cây" và "Hướng dẫn chăm sóc" |
 | OQ-54 | Bệnh chuyển trạng thái thế nào; form sửa có trường trạng thái không | Bảng "Trạng thái bệnh" ở trên: form có "Nháp/Công khai" khi thêm và khi bệnh còn Nháp; đã công khai thì chỉ "Ẩn"/"Hiện"; không quay về Nháp |
 | OQ-55 | Gán, đổi, bỏ mã lớp khi mã đã có dòng trong CSDL; đổi loại cây của bệnh đã gán mã | Bảng "Gán mã lớp" ở trên: đổi hoặc bỏ mã thì tắt nhãn cũ, không xoá; mã đã tắt gán lại được trong cùng loại cây; khoá đổi loại cây khi bệnh đã có nhãn |
-| OQ-56 | Hiện lại loại cây có tự hiện lại các bệnh đã bị ẩn kèm không (BR-12) | Không. Ẩn loại cây chỉ chuyển bệnh `PUBLISHED` sang `HIDDEN`; hiện lại loại cây thì quản trị viên hiện từng bệnh |
+| OQ-56 | Hiện lại loại cây có tự hiện lại các bệnh đã bị ẩn kèm không (BR-12) | 25/11: không. **Đổi 12/12 (Dương yêu cầu):** bật lại loại cây (`ACTIVE`) thì tự công khai lại các bệnh `HIDDEN` đã từng công khai (`published_at IS NOT NULL`) và đủ nội dung bắt buộc (BR-06); bệnh `DRAFT` và nháp đã ẩn (`published_at IS NULL`) giữ nguyên |
 | OQ-57 | C4 chỉ có ngoại lệ 3c1 ("không cho xoá vĩnh viễn"), không có luồng xoá | Có nút "Xoá bệnh" ở form sửa, hộp thoại xác nhận; xoá kèm ảnh và nhãn; bệnh đã có dữ liệu chẩn đoán thì báo không xoá được, gợi ý ẩn. Không có xoá loại cây |
 | OQ-58 | "Xem trước" (C4 5b) xem nội dung đang nhập hay bản đã lưu | Nội dung **đang nhập**, dựng bằng đúng thành phần trang chi tiết bệnh của người dùng, "Các bệnh liên quan" lấy từ B7 |
 | OQ-59 | C4 không có màn nào để xem mọi mã lớp của mô hình đã được gán chưa (BR-15) | Thêm màn "Nhãn mô hình" trong khu Danh mục: bảng mã lớp và tình trạng gán, lọc "Chưa gán", nút "Cập nhật theo mô hình" (M2) khi có nhãn không còn trong mô hình |

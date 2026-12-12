@@ -145,8 +145,10 @@ export class EnvironmentVariables extends DatabaseEnvironment {
   @Min(1)
   AI_TIMEOUT_MS: number = 15000;
 
+  /** BR-13, OQ-100: 1–3 dự đoán cao nhất. */
   @IsInt()
   @Min(1)
+  @Max(3)
   AI_TOP_K: number = 3;
 
   /**

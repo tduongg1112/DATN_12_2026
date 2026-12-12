@@ -90,9 +90,9 @@ describe('MockAiClient (TD-04)', () => {
     expect(Date.now() - start).toBeGreaterThanOrEqual(35);
   });
 
-  it('kịch bản invalid_image: bad_request 422', async () => {
+  it('kịch bản invalid_image: image_rejected 422 (OQ-96)', async () => {
     const e = await errorOf(client().predict(input, 'invalid_image'));
-    expect(e).toMatchObject({ kind: 'bad_request', status: 422 });
+    expect(e).toMatchObject({ kind: 'image_rejected', status: 422 });
   });
 
   it('kịch bản unknown_label: hạng 1 là class_code không có trong danh mục (OQ-26)', async () => {

@@ -18,6 +18,10 @@ import {
   type ValidatorConstraintInterface,
 } from 'class-validator';
 import { VALIDATION_ERROR } from '../../../../common/exceptions/default-errors.js';
+import {
+  NO_NUL_REGEX,
+  toSearchText,
+} from '../../../../common/sql/search-text.js';
 import type { Severity } from '../../../catalog/entities/disease.entity.js';
 import {
   RESULT_TYPES,
@@ -41,9 +45,6 @@ export const HISTORY_IDS_MAX = 100;
 const ISO_WITH_ZONE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
-const trimString = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim() : value;
-
 /** `to` không được trước `from` (bằng nhau thì hợp lệ, cho kết quả rỗng). */
 @ValidatorConstraint({ name: 'notBeforeFrom' })
 class NotBeforeFrom implements ValidatorConstraintInterface {
@@ -60,9 +61,10 @@ class NotBeforeFrom implements ValidatorConstraintInterface {
 export class ListHistoryQuery {
   /** Tìm trong tên bệnh hạng 1 của lượt `DISEASE` (OQ-43). Rỗng sau khi trim thì bỏ qua. */
   @IsOptional()
+  @Matches(NO_NUL_REGEX, INVALID)
   @MaxLength(HISTORY_QUERY_MAX_LENGTH, INVALID)
   @IsString(INVALID)
-  @Transform(trimString)
+  @Transform(toSearchText)
   q?: string;
 
   @IsOptional()

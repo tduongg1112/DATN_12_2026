@@ -22,6 +22,7 @@ import {
   type AiPredictInput,
   type AiPredictResult,
 } from '../src/modules/diagnosis/ai/ai-client.js';
+import { DiagnosisService } from '../src/modules/diagnosis/diagnosis.service.js';
 
 /**
  * E2E feature diagnosis (UC02, docs/diagnosis/api_diagnosis.md D1, D2).
@@ -465,8 +466,9 @@ describe('Diagnosis (e2e)', () => {
       [label.pub, 0.6001, 'DISEASE', 0.6001],
       [label.healthy, 0.5999, 'UNCERTAIN', 0.5999],
       [label.healthy, 0.6, 'HEALTHY', 0.6],
-      // Làm tròn 4 chữ số (DECIMAL(5,4)) trước khi so ngưỡng.
-      [label.pub, 0.59996, 'DISEASE', 0.6],
+      // OQ-98: so ngưỡng trên xác suất gốc, chỉ làm tròn 4 chữ số (DECIMAL(5,4)) khi lưu.
+      [label.pub, 0.59996, 'UNCERTAIN', 0.6],
+      [label.healthy, 0.59996, 'UNCERTAIN', 0.6],
     ])(
       'biên ngưỡng 0.6: %s xác suất %s → %s (lưu %s)',
       async (code, probability, resultType, stored) => {
@@ -479,6 +481,22 @@ describe('Diagnosis (e2e)', () => {
         expect((await diagnosisRow(res.body.id)).result_type).toBe(resultType);
       },
     );
+
+    it('OQ-100: AI trả quá AI_TOP_K (4 dự đoán) thì chỉ giữ 3 dự đoán cao nhất', async () => {
+      ai.returns([
+        [label.pub, 0.75],
+        [label.healthy, 0.15],
+        [label.hidden, 0.06],
+        [`${LP}_unknown_4th`, 0.04],
+      ]);
+      const res = await postDiagnosis().expect(201);
+      expect(res.body.predictions).toHaveLength(3);
+      expect(await predictionRows(res.body.id)).toEqual([
+        { class_code: label.pub, probability: 0.75, rank_no: 1 },
+        { class_code: label.healthy, probability: 0.15, rank_no: 2 },
+        { class_code: label.hidden, probability: 0.06, rank_no: 3 },
+      ]);
+    });
 
     it('ảnh đúng 10 MB được nhận (biên BR-04)', async () => {
       ai.returns([[label.healthy, 0.9]]);
@@ -493,7 +511,8 @@ describe('Diagnosis (e2e)', () => {
       ['timeout', 503, 'AI_UNAVAILABLE', MSG.BUSY],
       ['unavailable', 503, 'AI_UNAVAILABLE', MSG.BUSY],
       ['invalid_response', 503, 'AI_UNAVAILABLE', MSG.BUSY],
-      ['bad_request', 422, 'AI_IMAGE_REJECTED', MSG.REJECTED],
+      ['bad_request', 503, 'AI_UNAVAILABLE', MSG.BUSY],
+      ['image_rejected', 422, 'AI_IMAGE_REJECTED', MSG.REJECTED],
     ] as const)(
       'AI %s → %i %s; lượt chuyển FAILED, không có dự đoán, D2 không xem được',
       async (kind, status, code, message) => {
@@ -678,6 +697,36 @@ describe('Diagnosis (e2e)', () => {
         code: 'VALIDATION_ERROR',
         errors: [{ field: 'id', message: MSG.INVALID }],
       });
+    });
+  });
+
+  describe('Dọn lượt kẹt PROCESSING khi khởi động (OQ-113)', () => {
+    it('chuyển lượt PROCESSING quá AI_TIMEOUT_MS + 1 phút sang FAILED, giữ nguyên lượt mới tạo', async () => {
+      const [stale] = await db.query<{ id: number }[]>(
+        `INSERT INTO diagnoses (user_id, crop_id, original_image_url, processed_image_url, status, created_at)
+         VALUES ($1, $2, 'e2e/s1.jpg', 'e2e/s2.jpg', 'PROCESSING', now() - interval '5 minutes') RETURNING id`,
+        [user.id, crop.t],
+      );
+      const [fresh] = await db.query<{ id: number }[]>(
+        `INSERT INTO diagnoses (user_id, crop_id, original_image_url, processed_image_url, status)
+         VALUES ($1, $2, 'e2e/f1.jpg', 'e2e/f2.jpg', 'PROCESSING') RETURNING id`,
+        [user.id, crop.t],
+      );
+
+      const service = app.get(DiagnosisService);
+      const cleaned = await service.cleanupStaleProcessing();
+      expect(cleaned).toBeGreaterThanOrEqual(1);
+
+      const rows = await db.query<
+        { id: number; status: string; completed_at: Date | null }[]
+      >(
+        `SELECT id, status, completed_at FROM diagnoses WHERE id IN ($1, $2)`,
+        [Number(stale.id), Number(fresh.id)],
+      );
+      const byId = new Map(rows.map((r) => [Number(r.id), r]));
+      expect(byId.get(Number(stale.id))?.status).toBe('FAILED');
+      expect(byId.get(Number(stale.id))?.completed_at).not.toBeNull();
+      expect(byId.get(Number(fresh.id))?.status).toBe('PROCESSING');
     });
   });
 });

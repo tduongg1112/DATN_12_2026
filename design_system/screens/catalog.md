@@ -175,7 +175,7 @@
 - **Ẩn loại cây (BR-12, C4 3d1):**
   - Còn bệnh đang công khai: `ConfirmDialog` tiêu đề ✎ "Ẩn loại cây {tên}?"; nội dung ✎ "{n} bệnh đang công khai của loại cây này cũng sẽ bị ẩn. Người dùng sẽ không chọn được loại cây này khi chẩn đoán hoặc thêm cây."; Secondary Gray "Huỷ" + Primary ✎ "Ẩn loại cây" (không phải thao tác xoá nên không dùng Negative).
   - Không còn bệnh công khai: ẩn ngay.
-  - Xong: toast ✎ "Đã ẩn loại cây". Hiện lại: toast ✎ "Đã hiện loại cây" (bệnh đã bị ẩn kèm vẫn ẩn, OQ-56 ✎).
+  - Xong: toast ✎ "Đã ẩn loại cây". Hiện lại: toast ✎ "Đã hiện loại cây" (tự công khai lại các bệnh từng công khai và đủ nội dung bắt buộc; bệnh nháp và nháp đã ẩn giữ nguyên, OQ-56 sửa 12/12).
 - **Trạng thái:** đang tải `Skeleton` 5 dòng trong card; lỗi `ErrorState` trong card; mất mạng `OfflineBanner`. Luôn có loại cây seed (BR-14) nên không có trạng thái rỗng riêng.
 
 ## S5. Thêm loại cây · Sửa loại cây

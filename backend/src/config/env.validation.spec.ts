@@ -28,9 +28,14 @@ describe('validateEnv', () => {
       ...base,
       PORT: '4100',
       REDIS_PORT: '6380',
-      AI_TOP_K: '5',
+      AI_TOP_K: '2',
     });
-    expect(env).toMatchObject({ PORT: 4100, REDIS_PORT: 6380, AI_TOP_K: 5 });
+    expect(env).toMatchObject({ PORT: 4100, REDIS_PORT: 6380, AI_TOP_K: 2 });
+  });
+
+  it('từ chối AI_TOP_K ngoài khoảng 1–3 (BR-13, OQ-100)', () => {
+    expect(() => validateEnv({ ...base, AI_TOP_K: '4' })).toThrow(/AI_TOP_K/);
+    expect(() => validateEnv({ ...base, AI_TOP_K: '0' })).toThrow(/AI_TOP_K/);
   });
 
   it('ngưỡng độ tin cậy để trống thì lấy mặc định 0.7 (OQ-06, OQ-68 đổi 10/12, TD-26)', () => {

@@ -4,6 +4,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -13,6 +14,10 @@ import {
   type ValidatorConstraintInterface,
 } from 'class-validator';
 import { VALIDATION_ERROR } from '../../../../common/exceptions/default-errors.js';
+import {
+  NO_NUL_REGEX,
+  toSearchText,
+} from '../../../../common/sql/search-text.js';
 import type { CropStatus } from '../../entities/crop.entity.js';
 import {
   PATHOGEN_GROUPS,
@@ -125,9 +130,10 @@ export class CropCode implements ValidatorConstraintInterface {
 /** B1. GET /admin/diseases */
 export class ListAdminDiseasesQuery {
   @IsOptional()
+  @Matches(NO_NUL_REGEX, INVALID)
   @MaxLength(SEARCH_MAX, INVALID)
   @IsString(INVALID)
-  @Transform(trim)
+  @Transform(toSearchText)
   q?: string;
 
   @IsOptional()
@@ -225,10 +231,13 @@ abstract class DiseaseFields {
   abstract status?: 'DRAFT' | 'PUBLISHED';
 }
 
-/** B3: trạng thái "Nháp" hoặc "Công khai" (C4 bước 4). */
+/** B3: trạng thái "Nháp" hoặc "Công khai" (C4 bước 4); không gửi thì Nháp (OQ-91). */
 export class CreateDiseaseDto extends DiseaseFields {
   @IsIn(['DRAFT', 'PUBLISHED'], REQUIRED)
-  status: 'DRAFT' | 'PUBLISHED';
+  @Transform(({ value }: { value: unknown }) =>
+    value === '' || value === null ? 'DRAFT' : value,
+  )
+  status: 'DRAFT' | 'PUBLISHED' = 'DRAFT';
 }
 
 /** B4: chỉ gửi `status` khi bệnh đang `DRAFT` (OQ-54); service kiểm tra. */

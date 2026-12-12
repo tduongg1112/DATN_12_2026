@@ -482,6 +482,13 @@ describe('Dashboard (e2e)', () => {
         'from sau hiện tại',
         { from: '2999-01-01T00:00:00Z', to: '2999-01-02T00:00:00Z' },
       ],
+      [
+        'to sau 00:00 ngày mai (OQ-106)',
+        {
+          from: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+          to: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+        },
+      ],
     ])('%s: 400 DASHBOARD_RANGE_INVALID', async (_name, query) => {
       for (const path of ['/admin/dashboard', '/admin/dashboard/diagnoses']) {
         const res = await get(path, query).expect(400);
@@ -546,7 +553,7 @@ describe('Dashboard (e2e)', () => {
       expect(res.body.items[0].imageUrl).toMatch(/e2e\/k7\.jpg$/);
     });
 
-    it('lọc bệnh: lượt đã xoá vẫn có, không có ảnh (BR-05, history BR-09)', async () => {
+    it('lọc bệnh: lượt đã xoá vẫn có, không có ảnh (BR-05, history BR-09); kèm resultType=DISEASE bỏ UNCERTAIN (OQ-105)', async () => {
       const res = await list({ diseaseId: disease.a }).expect(200);
       expect(ids(res)).toEqual([dg.k2, dg.k1]);
       expect(res.body.items[0]).toMatchObject({
@@ -554,6 +561,14 @@ describe('Dashboard (e2e)', () => {
         deleted: true,
       });
       expect(res.body.items[1].imageUrl).toMatch(/e2e\/k1\.jpg$/);
+
+      const cAll = await list({ diseaseId: disease.c }).expect(200);
+      expect(cAll.body.total).toBe(1);
+      const cDiseaseOnly = await list({
+        diseaseId: disease.c,
+        resultType: 'DISEASE',
+      }).expect(200);
+      expect(cDiseaseOnly.body.total).toBe(0);
     });
 
     it('lọc loại cây, lượt khoẻ mạnh không có bệnh, phân trang', async () => {
@@ -570,14 +585,16 @@ describe('Dashboard (e2e)', () => {
       expect(ids(page2)).toEqual([dg.k5, dg.k4]);
     });
 
-    it('tham số sai: 400 VALIDATION_ERROR', async () => {
-      const res = await list({ resultType: 'FAILED', pageSize: 51 }).expect(
-        400,
-      );
+    it('tham số sai: 400 VALIDATION_ERROR (gồm tz ở S2, OQ-106)', async () => {
+      const res = await list({
+        resultType: 'FAILED',
+        pageSize: 51,
+        tz: 'Mars/Olympus',
+      }).expect(400);
       expect(res.body.code).toBe('VALIDATION_ERROR');
       expect(
         (res.body.errors as { field: string }[]).map((e) => e.field).sort(),
-      ).toEqual(['pageSize', 'resultType']);
+      ).toEqual(['pageSize', 'resultType', 'tz']);
     });
   });
 });

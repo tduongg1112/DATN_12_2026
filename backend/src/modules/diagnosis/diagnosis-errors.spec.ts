@@ -11,8 +11,8 @@ const MSG = {
   REJECTED: 'Ảnh chưa phân tích được. Hãy chụp lại một lá rõ nét, đủ sáng.',
 };
 
-describe('aiErrorToException (BR-10, api_diagnosis "Tích hợp AI service")', () => {
-  it.each(['timeout', 'unavailable', 'invalid_response'] as const)(
+describe('aiErrorToException (BR-10, OQ-96, api_diagnosis "Tích hợp AI service")', () => {
+  it.each(['timeout', 'unavailable', 'invalid_response', 'bad_request'] as const)(
     'AI lỗi %s → 503 AI_UNAVAILABLE',
     (kind) => {
       const e = aiErrorToException(new AiServiceError(kind, 'x'));
@@ -25,8 +25,10 @@ describe('aiErrorToException (BR-10, api_diagnosis "Tích hợp AI service")', (
     },
   );
 
-  it('AI từ chối ảnh (bad_request) → 422 AI_IMAGE_REJECTED', () => {
-    const e = aiErrorToException(new AiServiceError('bad_request', 'x', 422));
+  it('lớp lọc chặn ảnh (image_rejected) → 422 AI_IMAGE_REJECTED', () => {
+    const e = aiErrorToException(
+      new AiServiceError('image_rejected', 'x', 422),
+    );
     expect(e.getResponse()).toEqual({
       statusCode: 422,
       code: 'AI_IMAGE_REJECTED',

@@ -1,6 +1,6 @@
 # API — Xem bệnh cây hay gặp (`disease_library`)
 
-> **Trạng thái:** REVIEWED (build-first 22/11, review lại ở giai đoạn test) · Sinh từ `specs_disease_library.md` v0.2 · Định dạng response và lỗi theo TD-05 (đã chốt)
+> **Trạng thái:** REVIEWED (cập nhật 12/12 theo `specs_disease_library.md` v0.6 và song ngữ `specs_i18n`) · Định dạng response và lỗi theo TD-05 (đã chốt)
 > Câu có trong specs được chép nguyên văn. Câu và giá trị **Claude soạn** (nguồn không có) đánh dấu ✎, Dương đã duyệt ngày 22/11 (OQ-37, OQ-38). Vị trí truy vấn "Đang phổ biến": TD-24 (chốt 22/11).
 > **Song ngữ (01/12, feature `i18n`):** mọi endpoint đọc header `Accept-Language` (`vi` mặc định, `en`). `message` và `errors[].message` của lỗi theo ngôn ngữ đó; bản tiếng Anh nằm cạnh câu tiếng Việt trong file messages ở backend. Trường lấy từ cột có bản `*_en` (tên loại cây, tên và nội dung bệnh, chú thích ảnh) trả theo ngôn ngữ, chưa có bản tiếng Anh thì trả bản tiếng Việt. Chi tiết: `docs/i18n/api_i18n.md`.
 
@@ -35,7 +35,7 @@ Specs chỉ nói thứ tự cho trang chủ. Trang "Xem tất cả" dùng **cùn
 - dự đoán hạng 1 có `probability >= AI_CONFIDENCE_THRESHOLD`
 - bệnh của nhãn hạng 1 đang hiển thị được
 
-Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lượt đã xoá vẫn tính trong thống kê tổng hợp. `AI_CONFIDENCE_THRESHOLD` luôn có giá trị (mặc định 0.9, OQ-68, TD-26), nên điều kiện xác suất luôn được áp. Chỉ bệnh có ít nhất 1 lượt mới được gắn nhãn. API chỉ trả cờ `trending` cho từng bệnh, không trả số lượt hay dữ liệu người dùng.
+Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lượt đã xoá vẫn tính trong thống kê tổng hợp. `AI_CONFIDENCE_THRESHOLD` luôn có giá trị (mặc định 0.7 từ 10/12, OQ-68, TD-26), nên điều kiện xác suất luôn được áp. Chỉ bệnh có ít nhất 1 lượt mới được gắn nhãn. API chỉ trả cờ `trending` cho từng bệnh, không trả số lượt hay dữ liệu người dùng.
 
 **Ảnh bìa (BR-08):** ảnh `disease_images` có `sort_order` nhỏ nhất (cùng `sort_order` thì `id` nhỏ hơn). Không có ảnh thì `coverImageUrl = null`, giao diện dùng ảnh thay thế. URL đổi từ khoá đối tượng qua `StorageService.resolveUrl` (TD-14).
 
@@ -87,11 +87,11 @@ Lượt đã xoá mềm **vẫn được đếm**: specs `history` BR-09 ghi lư
   | Tham số | Kiểu | Bắt buộc | Validation | BR |
   |---|---|---|---|---|
   | `cropId` | số nguyên | Không | ≥ 1. Không có thì lấy mọi loại cây ("Tất cả") | BR-05 |
-  | `q` | chuỗi | Không | Trim; rỗng thì bỏ qua; tối đa 100 ký tự ✎. Tìm trong `name`, không phân biệt hoa thường, phải gõ đúng dấu (N1) | BR-05 |
+  | `q` | chuỗi | Không | Trim; rỗng thì bỏ qua; tối đa 100 ký tự ✎; chuẩn hoá NFC và chặn ký tự NUL (`\u0000`). Tìm trong cả `name` và `name_en` (`specs_i18n` BR-12), không phân biệt hoa thường, phải gõ đúng dấu (N1) | BR-05 |
   | `page` | số nguyên | Không | ≥ 1, mặc định 1 | TD-05 |
   | `pageSize` | số nguyên | Không | 1 → 50, mặc định 20 ✎ (OQ-37) | TD-05 |
 
-- **Response 200:** `{ "items": DiseaseCard[], "page": 1, "pageSize": 20, "total": 6 }`, thứ tự theo quy ước trên.
+- **Response 200:** `{ "items": DiseaseCard[], "page": 1, "pageSize": 20, "total": 26 }`, thứ tự theo quy ước trên.
   - **Trang chủ** gọi `?page=1&pageSize=4` (BR-15, P6 ngày 30/11; trước là 6 theo OQ-37). `total = 0` thì ẩn chuyên mục (BR-10).
   - **"Xem tất cả"** gọi với `cropId`, `q` theo bộ lọc. `total = 0` thì giao diện hiện "Không tìm thấy bệnh phù hợp" (BR-11).
 - **Ghi chú:**

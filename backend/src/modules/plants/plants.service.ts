@@ -11,6 +11,7 @@ import {
   pickLocalized,
   type Locale,
 } from '../../common/i18n/locale.js';
+import { todayInAppTz } from '../../common/time/app-date.js';
 import { CropService, type ActiveCrop } from '../catalog/crop.service.js';
 import type {
   CreatePlantDto,
@@ -298,6 +299,7 @@ export class PlantsService {
         plantId: plant.id,
         logType: 'STATUS_CHANGE',
         statusAfter: status,
+        actionDate: todayInAppTz(),
       });
       if (status === 'RECOVERED') {
         await manager.update(
@@ -344,8 +346,8 @@ export class PlantsService {
         logType: 'CARE_NOTE',
         content: dto.content,
         imageUrl: saved?.key ?? null,
-        // Không gửi ngày thì CSDL đặt CURRENT_DATE (giao diện luôn gửi ngày theo giờ máy).
-        ...(dto.actionDate ? { actionDate: dto.actionDate } : {}),
+        // OQ-103: không gửi ngày thì lấy hôm nay theo giờ Việt Nam (không dùng CURRENT_DATE UTC).
+        actionDate: dto.actionDate ?? todayInAppTz(),
       });
       const id = Number(result.identifiers[0].id);
       return this.toLogView(await this.logs.findOneByOrFail({ id }));

@@ -5,7 +5,7 @@ import { ImageIcon, Upload, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { DIAGNOSIS_TEXT } from "@/lib/diagnosis/text"
-import { device, IMAGE_RULES, validateImageFile } from "@/lib/device"
+import { checkImageFile, device, IMAGE_RULES } from "@/lib/device"
 import { cn } from "@/lib/utils"
 
 import { IconButton } from "./icon-button"
@@ -65,15 +65,15 @@ export function ImagePicker({
   const shown = previewUrl ?? currentUrl ?? null
 
   async function handleFile(file: File) {
-    const invalid = validateImageFile(file)
-    if (invalid) {
-      setError(invalid)
-      return
-    }
     setBusy(true)
     setError(null)
     try {
-      onChange(await device.images.compress(file))
+      const check = await checkImageFile(file)
+      if (!check.ok) {
+        setError(check.message)
+        return
+      }
+      onChange(await device.images.compress(check.image))
     } catch {
       setError(IMAGE_RULES.message)
     } finally {
@@ -143,7 +143,7 @@ export function ImagePicker({
       <input
         ref={inputRef}
         type="file"
-        accept={IMAGE_RULES.types.join(",")}
+        accept={IMAGE_RULES.accept}
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0]

@@ -1,6 +1,6 @@
 # Technical overview — Technical context
 
-> Bước 1.2 của framework (TechLead/SA). Cập nhật 21/11/2026 theo quyết định build-first ngày 20/11 (mục 10, `docs/_shared/open_questions.md` mục B). Mục 9 mô tả hiện trạng code, **chưa** sửa theo quyết định. Mục nào còn "Chưa chốt" thì Claude **không tự chọn**.
+> Bước 1.2 của framework (TechLead/SA). Cập nhật 12/12/2026 theo hiện trạng triển khai production (`TD-07`), PWA (`TD-02`), lưu ảnh (`TD-01`), Playwright (`TD-10`) và toàn bộ quyết định ở `docs/_shared/open_questions.md` mục B. Mục 9 giữ mốc lịch sử phiên dựng nền 21/11 để đối chiếu.
 > Người duyệt: Nguyễn Tùng Dương
 
 ## 1. Kiến trúc
@@ -12,16 +12,16 @@
 │ frontend (Next.js 16)│ ──────────────────► │ backend (NestJS 12) :4000    │ ──────► │ PostgreSQL 18│
 │ :3000, web responsive│  Bearer + cookie    │  ├─ Tài khoản                │         └──────────────┘
 │ chạy phía client,    │  httpOnly (refresh) │  ├─ Danh mục & nhãn mô hình  │ ──────► Redis 7: refresh token (TD-03)
-│ tương thích PWA và   │                     │  ├─ Chẩn đoán                │ ──────► Ảnh qua StorageService: đĩa local (dev), AWS S3 (deploy) (TD-01)
-│ Capacitor (TD-02)    │                     │  ├─ Cây trồng & nhắc việc    │ ──────► Google OAuth (TD-13)
+│ cài dạng PWA (TD-02),│                     │  ├─ Chẩn đoán                │ ──────► Ảnh qua StorageService: đĩa local (dev & prod); S3 hướng phát triển (TD-01)
+│ tương thích Capacitor│                     │  ├─ Cây trồng & nhắc việc    │ ──────► Google OAuth (TD-13)
 └──────────────────────┘                     │  │  + job nhắc (@nestjs/schedule)
                                              │  └─ Dashboard (chỉ đọc, TD-08)
                                              └──────────────┬───────────────┘
-                                                            │ HTTP multipart (mục 5); AI_MODE=mock khi chưa có
+                                                            │ HTTP multipart (mục 5); AI_MODE=mock khi test
                                                             ▼
                                              ┌──────────────────────────────┐
-                                             │ AI service (Python) :8000    │  POST /predict, GET /labels
-                                             │ nhóm AI, vị trí mã: hoãn     │
+                                             │ ai_service/ (FastAPI) :8000  │  POST /predict, GET /labels
+                                             │ 7 mô hình PlantXMamba (TD-36)│  + lớp lọc lá CLIP (OQ-86)
                                              └──────────────────────────────┘
 ```
 
@@ -35,7 +35,7 @@
 | Cây trồng & nhắc việc | Plant, PlantLog, Reminder, Notification | ← User, Crop; → Diagnosis |
 | Dashboard | Không có bảng riêng | Chỉ đọc bảng của các mô-đun trên bằng truy vấn tổng hợp |
 
-Mọi quan hệ hợp thành nằm gọn trong một mô-đun. Giữa các mô-đun chỉ có quan hệ kết hợp và kết tập. AI service không có bảng riêng. Mô-đun `dashboard` là ngoại lệ duy nhất được truy vấn trực tiếp bảng của mô-đun khác, và chỉ để đọc (`be-coding-rules.md` mục 2).
+Mọi quan hệ hợp thành nằm gọn trong một mô-đun. Giữa các mô-đun chỉ có quan hệ kết hợp và kết tập. AI service không có bảng riêng. Các ngoại lệ truy vấn chỉ đọc xuyên mô-đun qua `DataSource` được ghi rõ trong `be-coding-rules.md` mục 2: `dashboard` (TD-08), truy vấn "Đang phổ biến" của `catalog` (TD-24), và lịch sử chẩn đoán gắn cây của `plants` (TD-29).
 
 ## 2. Tech stack (theo `package.json` hiện tại)
 
@@ -72,7 +72,7 @@ Alias `@/*` trỏ về gốc `frontend/`. Thư mục hiện có: `app/`, `compon
 |---|---|---|
 | PostgreSQL | postgres:18-alpine, DB mặc định `da_2026` | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` |
 | Redis | redis:7-alpine | `REDIS_HOST`, `REDIS_PORT`. Dùng để lưu refresh token (TD-03) |
-| Lưu ảnh | Dev: đĩa local `backend/uploads/` (gitignore), phục vụ tĩnh ở `/uploads`. Deploy: AWS S3 | `STORAGE_DRIVER`, `STORAGE_LOCAL_DIR`, `STORAGE_PUBLIC_BASE_URL`, `STORAGE_MAX_BYTES`; khoá S3 thêm khi deploy (TD-01) |
+| Lưu ảnh | Dev và production (07/12): đĩa local (`backend/uploads/` ở dev, đĩa VPS ở production), phục vụ tĩnh ở `/uploads` cùng tên miền. AWS S3 (bucket riêng tư, presigned URL) ghi vào hướng phát triển (TD-01) | `STORAGE_DRIVER=local`, `STORAGE_LOCAL_DIR`, `STORAGE_PUBLIC_BASE_URL`, `STORAGE_MAX_BYTES` |
 
 **Dependency sẽ thêm** (đã duyệt về nguyên tắc ngày 20/11; tên gói và phiên bản hỏi lại khi cài): SDK S3 khi deploy (TD-01), client Redis (TD-03), `@nestjs/swagger` (TD-05), thư viện Google OAuth (TD-13), có thể thêm `cookie-parser` (TD-12).
 
@@ -80,7 +80,7 @@ Script SQL trong `../Phân tích Class và ERD/04_…sql` đã được chạy t
 
 ### AI service — `ai_service/` (từ 26/11, TD-36)
 
-Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình PlantXMamba (mỗi loại cây một mô hình) từ `MODEL_DIR` (`model/Path/`, có trong git; trọng số CLIP của lớp lọc ở `model/gate/` thì ngoài git); `model_version` = `pxm-<12 ký tự sha256>`. Kiến trúc do Claude dựng lại từ trọng số, chờ nhóm AI xác nhận bằng ảnh vàng (TD-39). Cách chạy: `ai_service/README.md`. Backend dùng AI service khi `AI_MODE=http`; dev và test tự động vẫn dùng được AI giả (`AI_MODE=mock`, trả đúng 32 mã lớp thật). Chưa có trong docker-compose (chờ TD-07).
+Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình PlantXMamba (mỗi loại cây một mô hình) từ `MODEL_DIR` (`model/Path/`, có trong git; trọng số CLIP của lớp lọc ở `model/gate/` thì ngoài git); `model_version` = `pxm-<12 ký tự sha256>`. Kiến trúc do Claude dựng lại từ trọng số, chờ nhóm AI xác nhận bằng ảnh vàng (TD-39). Cách chạy: `ai_service/README.md`. Backend dùng AI service khi `AI_MODE=http`; dev và test tự động vẫn dùng được AI giả (`AI_MODE=mock`, trả đúng 32 mã lớp thật). Production chạy bằng systemd (`datn-ai`), chưa có trong docker-compose (TD-07).
 
 ## 3. Cách thức giao tiếp
 
@@ -89,7 +89,7 @@ Python 3.11 + FastAPI + PyTorch CPU, cổng 8000 (TD-06). Nạp 7 mô hình Plan
 | Frontend ↔ Backend | REST/JSON, tiền tố `/api/v1`. JWT access token qua header Bearer, refresh token trong cookie httpOnly (FL AUTH-02). Thành công trả thẳng dữ liệu; lỗi `{statusCode, code, message, errors?}`; Swagger ở `/api/docs` khi dev. Mọi request gửi `Accept-Language` (`vi` hoặc `en`); `message` lỗi và nội dung danh mục trả theo ngôn ngữ đó | Đã chốt (TD-05, TD-12, TD-40) |
 | Backend ↔ AI service | HTTP: `POST /predict` (multipart), `GET /labels` (mục 5) | Đã chạy với `ai_service/` (26/11, TD-36); test tự động dùng AI giả |
 | Backend ↔ Google | OAuth đăng nhập, lấy họ tên, email, ảnh đại diện (UC01) | Làm ngay trong `auth` (TD-13) |
-| Backend ↔ lưu ảnh | Qua `StorageService`. Dev: `LocalDiskStorage`. Deploy: AWS S3, bucket riêng tư, presigned URL ngắn hạn | Đã chốt (TD-01, cập nhật 21/11) |
+| Backend ↔ lưu ảnh | Qua `StorageService`. Dev và production (07/12): `LocalDiskStorage` (`STORAGE_DRIVER=local`, ảnh ở `/uploads` cùng tên miền). AWS S3 (bucket riêng tư, presigned URL) chưa làm, chuyển sang hướng phát triển | Đã chốt (TD-01, cập nhật 07/12) |
 | Backend ↔ Redis | Lưu bản băm refresh token, xoay vòng, xoá khi đăng xuất | Đã chốt (TD-03) |
 | Bất đồng bộ | Job định kỳ `@nestjs/schedule` (mặc định mỗi 1 phút) quét lịch nhắc đến hạn, tạo thông báo (Class/ERD 4.8) | Chỉ thông báo trong ứng dụng, không email, không đẩy, không khung giờ (OQ-09, OQ-82; TD-28) |
 
@@ -122,7 +122,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 
 ## 6. Dữ liệu
 
-- Thiết kế CSDL dùng chung cho mọi feature: `docs/_shared/data_model.md`. Bản này chép từ Class/ERD mục 6 và đã áp quyết định DC-01 → DC-11 (20/11). Migration đầu tiên dựng theo `data_model.md`, không theo SQL 04 (SQL 04 chưa cập nhật, DC-12). Cột ảnh `*_url` lưu gì: chưa chốt (TD-14).
+- Thiết kế CSDL dùng chung cho mọi feature: `docs/_shared/data_model.md`. Bản này chép từ Class/ERD mục 6 và đã áp quyết định DC-01 → DC-11 (20/11). Migration đầu tiên dựng theo `data_model.md`, không theo SQL 04 (SQL 04 chưa cập nhật, DC-12). Cột ảnh `*_url` lưu khoá đối tượng (ảnh Google lưu URL `https://…`), đổi ra URL qua `StorageService.resolveUrl` (TD-14).
 - Quy tắc đặt tên, kiểu dữ liệu, migration, seed: `.claude/rules/backend/database-rules.md`.
 - Seed: 1 tài khoản ADMIN, email và mật khẩu đọc từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env`; 7 loại cây (OQ-66); nhãn mô hình do nhóm AI cung cấp; bệnh ở trạng thái `DRAFT`. *(Class/ERD 7.1, 7.2)* Dữ liệu thật của nhóm (26 bệnh, 32 nhãn) nạp bằng `seed:real` (TD-37, TD-38).
 
@@ -130,13 +130,13 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 
 | Mục | Hiện trạng |
 |---|---|
-| Môi trường | Chỉ có môi trường dev local: `docker compose up` cho PostgreSQL và Redis, `npm run dev` cho từng app. Cổng: frontend 3000, backend 4000, AI service 8000 (TD-06). Staging và production chưa định nghĩa (TD-07) |
-| Docker | Đề cương dự kiến triển khai bằng Docker. Hiện mới có compose cho DB và Redis |
-| CI/CD | Chưa có |
-| Git | Monorepo `code/` với nhánh `main` và remote `origin`. Xem lịch sử bằng `git log`. Bản sao `.git` cũ của hai repo riêng được lưu ở `../git-backup-20261108/` |
-| Commit | Conventional Commits. Phát triển trên nhánh `tduong-dev`, merge vào `main` sau bước 11; không bắt buộc nhánh riêng cho feature (Dương chốt 21/11) |
+| Môi trường | **Dev local:** `docker compose up` cho PostgreSQL 18 và Redis 7, `npm run dev` cho từng app (cổng: frontend 3000, backend 4000, AI service 8000, TD-06). **Production `https://mambatonic.site` (TD-07, 07/12):** VPS iNET (2 core, 4 GB RAM, Ubuntu 24.04), Caddy giữ HTTPS (Let's Encrypt) và gom một tên miền (`/api/*`, `/uploads/*` vào backend :4000, còn lại vào frontend :3000); PostgreSQL và Redis bằng Docker Compose; backend, frontend, AI service bằng systemd (`datn-backend`, `datn-frontend`, `datn-ai`). Không có staging |
+| Docker | PostgreSQL và Redis chạy bằng Docker Compose (`backend/docker-compose.yml`); 3 dịch vụ ứng dụng chạy bằng systemd trên production (đóng gói Docker trọn bộ ghi vào hướng phát triển) |
+| CI/CD | GitHub Actions (`.github/workflows/ci-cd.yml`): PR và push vào `main` chạy kiểm tra Backend (`lint`, `build`, `test`), Frontend (`lint`, `typecheck`, `check:i18n`, `build`), AI service (`pytest -q`); commit vào `main` tự deploy qua SSH (`deploy/deploy.sh`, bật/tắt bằng biến `DEPLOY_ENABLED`, xem `deploy/README.md`) |
+| Git | Monorepo `DATN_12_2026/` với nhánh `main` (production) và `tduong-dev` (phát triển) trên remote `origin`. Xem lịch sử bằng `git log` |
+| Commit | Conventional Commits tiếng Việt. Phát triển trên nhánh `tduong-dev`, tạo PR merge vào `main` khi Dương yêu cầu; không bắt buộc nhánh riêng cho feature (Dương chốt 21/11) |
 | Biến môi trường | `.env` bị ignore ở cả gốc lẫn `backend/`. Mẫu ở `backend/.env.example`. Backend kiểm tra biến khi khởi động (`src/config/env.validation.ts`): thiếu hoặc sai thì dừng và nêu tên khoá. Migration và seed chỉ cần `DB_*` (seed cần thêm `ADMIN_*`) |
-| Tài liệu thiết kế | Design system web `design_system/web/DESIGN_SYSTEM_WEB.md` (v2.1) và mô tả màn hình `design_system/screens/<feature>.md` nằm trong git (DS2-05, 26/11); bộ homai (mobile v1) chép vào `design_system/mobile/` ngày 30/11, chỉ dùng khi làm bản app (DS2-20, DS2-29); `design_system/ref/` không vào git. Nguồn SRS vẫn ở thư mục cha, ngoài git |
+| Tài liệu thiết kế | Design system web `design_system/web/DESIGN_SYSTEM_WEB.md` (**v4 "Leafy"**, chốt cuối 11/12) và mô tả màn hình `design_system/screens/<feature>.md` nằm trong git (DS2-05); bộ homai (`design_system/mobile/`) là hồ sơ mobile v1, không áp vào `frontend/` từ v3/v4 (DS3-10, DS4-10); `design_system/Design Mock/` không vào git. Nguồn SRS ở thư mục cha, ngoài git |
 
 ## 8. Bộ quy tắc bắt buộc (`.claude/rules/`)
 
@@ -145,7 +145,7 @@ Phía backend, mọi lời gọi AI service đi qua một interface client duy n
 | `backend/be-coding-rules.md` | `backend/**` | Cấu trúc mô-đun NestJS, ESM, config, auth, validation, transaction, gọi AI service, job |
 | `backend/database-rules.md` | entity, migration, seed, `docs/**/database_design_*.md` | Đặt tên, kiểu dữ liệu, khoá, xoá mềm, ON DELETE, migration |
 | `frontend/fe-coding-rules.md` | `frontend/**` | Next.js 16, cấu trúc thư mục, lớp gọi API, lớp dịch vụ thiết bị, xử lý ảnh |
-| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system web v2.1 `design_system/web/DESIGN_SYSTEM_WEB.md` và mô tả màn hình ở `design_system/screens/`; checklist theo DS mục 11, 12 |
+| `frontend/ui-design-rules.md` | `frontend/**/*.{tsx,css}` | Áp dụng design system web v4 "Leafy" (`design_system/web/DESIGN_SYSTEM_WEB.md`) và mô tả màn hình ở `design_system/screens/`; checklist theo DS mục 11, 12 |
 | `tester/testing-rules.md` | `docs/**/test_*.md`, file test | Mẫu test case, độ phủ, evidence, test report |
 
 Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. Vì vậy các skill `/feature-dev`, `/gen-docs`, `/run-tests` luôn yêu cầu đọc rule tương ứng ngay từ đầu.
@@ -195,17 +195,17 @@ Các rule chỉ tự nạp khi Claude **đọc** file khớp đường dẫn. V�
 
 | Mã | Quyết định | Trạng thái | Chặn feature |
 |---|---|---|---|
-| TD-01 | Ảnh đi qua interface `StorageService`. Dev: đĩa local (cập nhật 21/11). Deploy: **AWS S3**, bucket riêng tư, presigned URL ngắn hạn, thêm SDK S3 | Đã chốt | diagnosis, catalog, my_plants, auth |
-| TD-02 | Chưa chọn PWA hay Capacitor. Code tương thích cả hai: gọi API phía client qua `lib/api`, không dùng Server Actions, không dùng Server Components lấy dữ liệu động | Hoãn | — |
+| TD-01 | Ảnh đi qua interface `StorageService`. Dev và production (07/12): đĩa local (`STORAGE_DRIVER=local`, ảnh phục vụ ở `/uploads` cùng tên miền). AWS S3 (bucket riêng tư, presigned URL) ghi vào hướng phát triển | Đã chốt (cập nhật 07/12) | diagnosis, catalog, my_plants, auth |
+| TD-02 | **PWA** (`app/manifest.ts`, icon `public/icons/`, `appleWebApp`; không thêm thư viện, không service worker). Code vẫn giữ tương thích Capacitor (route tĩnh, gọi API phía client qua `lib/api`, không Server Actions) | Đã chốt (02/12, PWA) | — |
 | TD-03 | Redis lưu bản băm refresh token, xoay vòng khi refresh, xoá khi đăng xuất | Đã chốt | — |
 | TD-04 | AI mock trong backend (`AI_MODE=mock\|http`). Vị trí mã AI service: `ai_service/` (TD-36) | Đã chốt (26/11) | — |
 | TD-05 | Tiền tố `/api/v1`; trả thẳng dữ liệu; danh sách `{items, page, pageSize, total}`; lỗi `{statusCode, code, message, errors?}`; Swagger chỉ bật ở dev tại `/api/docs`; `message` lỗi theo ngôn ngữ của request (sửa 01/12, TD-40) | Đã chốt | — |
 | TD-06 | Frontend 3000, backend 4000, AI service 8000 | Đã chốt | — |
-| TD-07 | Môi trường demo/staging và cách triển khai | Chưa chốt | Bước 10–11 |
+| TD-07 | Production `https://mambatonic.site`: VPS iNET, Caddy HTTPS một tên miền, PostgreSQL/Redis Docker Compose, 3 app chạy systemd, CI/CD GitHub Actions tự deploy từ `main` (`deploy/README.md`). Không có staging | Đã chốt & đã triển khai (07/12) | — |
 | TD-08 | Mô-đun thứ 5 `dashboard`, truy vấn tổng hợp chỉ đọc qua `DataSource` | Đã chốt | — |
 | TD-24 | Ngoại lệ thứ hai của ranh giới mô-đun: truy vấn "Đang phổ biến" đặt trong `catalog`, chỉ đọc `diagnoses`, `diagnosis_predictions` qua `DataSource` | Đã chốt 22/11 | disease_library |
 | TD-09 | Bỏ `@nestjs/observe` | Đã áp dụng 21/11 | — |
-| TD-10 | Công cụ test UI end-to-end | Hoãn tới bước 10 | — |
+| TD-10 | **Playwright Test** (`@playwright/test`, chạy trên Google Chrome với 2 project `desktop` 1440 và `mobile` 390; test ở `frontend/e2e/`) | Đã chốt (04/12) | — |
 | TD-11 | Mô tả màn hình đặt ở `design_system/screens/` (trong git). Đổi 26/11 theo DS2-05; trước đó ở `../design/screens/` | Đã chốt | Bước 6 (`/gen-docs` và các skill cập nhật 26/11) |
 | TD-12 | Access token trong bộ nhớ; refresh token trong cookie httpOnly, SameSite=Lax, path `/api/v1/auth` | Đã chốt | — |
 | TD-13 | Google OAuth làm ngay trong `auth` | Đã chốt | — |

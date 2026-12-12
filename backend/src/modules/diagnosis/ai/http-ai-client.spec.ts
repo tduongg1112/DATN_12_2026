@@ -81,6 +81,36 @@ describe('HttpAiClient (hợp đồng technical_overview mục 5)', () => {
     expect(await kindOf(make(fetchFn).predict(input))).toBe(kind);
   });
 
+  it('OQ-96: chỉ 422 detail.code=NOT_A_LEAF là image_rejected; 422/400 khác là bad_request', async () => {
+    const notLeaf = (async () =>
+      json({ detail: { code: 'NOT_A_LEAF', message: 'Not a leaf' } }, 422)) as typeof fetch;
+    expect(await kindOf(make(notLeaf).predict(input))).toBe('image_rejected');
+
+    const corrupt = (async () =>
+      json({ detail: 'Ảnh hỏng hoặc sai định dạng' }, 422)) as typeof fetch;
+    expect(await kindOf(make(corrupt).predict(input))).toBe('bad_request');
+
+    const nonJson = (async () =>
+      new Response('bad gateway', { status: 422 })) as typeof fetch;
+    expect(await kindOf(make(nonJson).predict(input))).toBe('bad_request');
+
+    const status400 = (async () =>
+      json({ detail: { code: 'NOT_A_LEAF' } }, 400)) as typeof fetch;
+    expect(await kindOf(make(status400).predict(input))).toBe('bad_request');
+  });
+
+  it('quá thời gian chờ khi đang đọc body → timeout', async () => {
+    const fetchFn = (async () =>
+      ({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new DOMException('timed out', 'TimeoutError');
+        },
+      }) as unknown as Response) as typeof fetch;
+    expect(await kindOf(make(fetchFn).predict(input))).toBe('timeout');
+  });
+
   it('quá thời gian chờ → timeout', async () => {
     const fetchFn = ((_u: string, init?: RequestInit) =>
       new Promise((_resolve, reject) => {

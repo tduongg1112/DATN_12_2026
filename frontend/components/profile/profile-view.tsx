@@ -20,7 +20,7 @@ import {
   compact,
   type FieldErrors,
 } from "@/lib/auth/validation"
-import { device, validateImageFile } from "@/lib/device"
+import { checkImageFile, device, IMAGE_RULES } from "@/lib/device"
 import type { UserProfile } from "@/lib/types/account"
 import { UI_TEXT, useText } from "@/lib/i18n"
 
@@ -102,13 +102,15 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
     const file = event.target.files?.[0]
     event.target.value = ""
     if (!file) return
-    const invalid = validateImageFile(file)
-    if (invalid) {
-      setErrors((e) => ({ ...e, avatar: invalid }))
+    const check = await checkImageFile(file)
+    if (!check.ok) {
+      setErrors((e) => ({ ...e, avatar: check.message }))
       return
     }
     // Nén ở trình duyệt trước khi tải lên (design/06, TD-17).
-    const compressed = await device.images.compress(file).catch(() => file)
+    const compressed = await device.images
+      .compress(check.image)
+      .catch(() => check.image)
     setErrors((e) => ({ ...e, avatar: undefined }))
     setAvatar(compressed)
     setPreview(URL.createObjectURL(compressed))
@@ -191,7 +193,7 @@ function ProfileInfoCard({ profile }: { profile: UserProfile }) {
               id="profile-avatar"
               name="avatar"
               type="file"
-              accept="image/jpeg,image/png"
+              accept={IMAGE_RULES.accept}
               className="sr-only"
               tabIndex={-1}
               aria-hidden

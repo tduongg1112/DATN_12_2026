@@ -27,12 +27,17 @@ export interface AiPredictResult {
 /**
  * - `timeout`: quá AI_TIMEOUT_MS.
  * - `unavailable`: 503, lỗi mạng hoặc lỗi máy chủ AI.
- * - `bad_request`: 400/422, ảnh hỏng, sai định dạng, loại cây không hỗ trợ.
+ * - `image_rejected`: lớp lọc của AI chặn ảnh (422 `detail.code = NOT_A_LEAF`, BR-28, OQ-96).
+ * - `bad_request`: 400/422 khác (ảnh hỏng, loại cây không có mô hình, `top_k` sai).
  * - `invalid_response`: AI trả dữ liệu sai hợp đồng.
  * Mọi loại đều làm lượt chẩn đoán chuyển FAILED (ERD 7.4).
  */
 export type AiErrorKind =
-  'timeout' | 'unavailable' | 'bad_request' | 'invalid_response';
+  | 'timeout'
+  | 'unavailable'
+  | 'image_rejected'
+  | 'bad_request'
+  | 'invalid_response';
 
 export class AiServiceError extends Error {
   constructor(

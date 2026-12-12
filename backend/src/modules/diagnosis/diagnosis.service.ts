@@ -3,7 +3,7 @@ import {
   pickLocalized,
   type Locale,
 } from '../../common/i18n/locale.js';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -54,11 +54,12 @@ import { Diagnosis } from './entities/diagnosis.entity.js';
  * database_design_diagnosis.md mục 2, 3).
  */
 @Injectable()
-export class DiagnosisService {
+export class DiagnosisService implements OnApplicationBootstrap {
   private readonly logger = new Logger(DiagnosisService.name);
   private readonly maxImageBytes: number;
   private readonly threshold: number;
   private readonly topK: number;
+  private readonly aiTimeoutMs: number;
 
   constructor(
     @InjectRepository(Diagnosis)
@@ -76,6 +77,42 @@ export class DiagnosisService {
     this.maxImageBytes = config.get('STORAGE_MAX_BYTES', { infer: true });
     this.threshold = config.get('AI_CONFIDENCE_THRESHOLD', { infer: true });
     this.topK = config.get('AI_TOP_K', { infer: true });
+    this.aiTimeoutMs = config.get('AI_TIMEOUT_MS', { infer: true });
+  }
+
+  /**
+   * OQ-113: khi backend khởi động lại, dọn các lượt chẩn đoán bị kẹt ở `PROCESSING` quá
+   * `AI_TIMEOUT_MS + 1 phút` (do tiến trình tắt đột ngột hoặc `markFailed` lỗi).
+   */
+  async onApplicationBootstrap(): Promise<void> {
+    await this.cleanupStaleProcessing();
+  }
+
+  async cleanupStaleProcessing(now = new Date()): Promise<number> {
+    const cutoff = new Date(now.getTime() - (this.aiTimeoutMs + 60_000));
+    try {
+      const result = await this.diagnoses
+        .createQueryBuilder()
+        .update(Diagnosis)
+        .set({ status: 'FAILED', completedAt: () => 'now()' })
+        .where('status = :processing AND created_at < :cutoff', {
+          processing: 'PROCESSING',
+          cutoff,
+        })
+        .execute();
+      const count = result.affected ?? 0;
+      if (count > 0) {
+        this.logger.warn(
+          `Đã chuyển ${count} lượt chẩn đoán kẹt PROCESSING sang FAILED khi khởi động`,
+        );
+      }
+      return count;
+    } catch (error) {
+      this.logger.error(
+        `Không dọn được lượt chẩn đoán kẹt PROCESSING khi khởi động: ${String(error)}`,
+      );
+      return 0;
+    }
   }
 
   /**
@@ -141,8 +178,11 @@ export class DiagnosisService {
       throw aiErrorToException(error);
     }
 
-    // 5. Tra nhãn (BR-11). Nhãn lạ: dừng lượt, báo ADMIN.
-    const codes = result.predictions.map((p) => p.classCode);
+    // 5. Giữ tối đa `AI_TOP_K` (1–3) dự đoán cao nhất (OQ-100), rồi tra nhãn (BR-11).
+    const predictions = [...result.predictions]
+      .sort((a, b) => b.probability - a.probability)
+      .slice(0, this.topK);
+    const codes = predictions.map((p) => p.classCode);
     const byCode = new Map(
       (await this.labels.findActiveByCodes(codes)).map(
         (l) => [l.classCode, l] as const,
@@ -155,10 +195,10 @@ export class DiagnosisService {
       throw aiUnavailable();
     }
 
-    // 6. Dạng kết quả (BR-12) và một giao dịch ghi kết quả (BR-13); có cây thì áp kết
-    //    quả vào cây trong cùng giao dịch (BR-25, my_plants OQ-48).
+    // 6. Dạng kết quả (BR-12, OQ-98 so ngưỡng trên xác suất gốc) và một giao dịch ghi kết quả
+    //    (BR-13); có cây thì áp kết quả vào cây trong cùng giao dịch (BR-25, my_plants OQ-48).
     let plantLink: PlantLink | null = null;
-    const rows = result.predictions.map((p, i) => ({
+    const rows = predictions.map((p, i) => ({
       diagnosisId,
       labelId: (byCode.get(p.classCode) as LabelMatch).id,
       probability: roundProbability(p.probability),
@@ -166,7 +206,7 @@ export class DiagnosisService {
     }));
     const top = byCode.get(codes[0]) as LabelMatch;
     const resultType = classifyResult(
-      { probability: rows[0].probability, labelType: top.labelType },
+      { probability: predictions[0].probability, labelType: top.labelType },
       this.threshold,
     );
     try {

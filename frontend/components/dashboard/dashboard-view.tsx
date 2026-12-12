@@ -677,7 +677,8 @@ function TopDiseasesCard({
   const TOP = columns.byKey
   const rows = data.diagnoses.topDiseases
   const rank = (i: number) => String(i + 1).padStart(2, "0")
-  const href = (id: number) => dashboardDiagnosesHref(range, { diseaseId: id })
+  const href = (id: number) =>
+    dashboardDiagnosesHref(range, { diseaseId: id, resultType: "DISEASE" })
 
   return (
     <Card className={FLUSH_CARD}>
