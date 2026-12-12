@@ -34,6 +34,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { usePageBreadcrumb } from "@/components/layout/page-breadcrumb"
 import { useApiRequest } from "@/hooks/use-api-request"
 import { CLIENT_ERRORS, isApiError } from "@/lib/api"
+import { libraryApi } from "@/lib/api/library"
 import { plantsApi } from "@/lib/api/plants"
 import {
   DIAGNOSIS_TEXT,
@@ -236,6 +237,12 @@ function DetailContent({
   const disease = plant.currentDisease
   const treatment = textLines(disease?.treatment ?? null)
   const canChangeStatus = plant.allowedStatusChanges.length > 0
+  // OQ-112: loại cây đang tạm ẩn thì ẩn nút "Chẩn đoán lại" để không dẫn tới ngõ cụt.
+  const activeCrops = useApiRequest("crops", (signal) =>
+    libraryApi.crops(signal)
+  )
+  const canDiagnose =
+    !activeCrops.data || activeCrops.data.some((c) => c.id === plant.crop.id)
   const wide = useMediaQuery(MEDIA.wide)
   usePageBreadcrumb([
     { label: T.PAGE_TITLE, href: ROUTES.plants },
@@ -297,14 +304,16 @@ function DetailContent({
              * nên không lặp ở đây), hai nút viền xếp dọc, đường chia, rồi "Chỉnh sửa" (chữ Leaf) và
              * "Xoá cây" (chữ Clay) chia đôi. */}
             <div className="grid gap-3 px-2 pt-5 pb-2 md:px-3 md:pb-3">
-              <Button
-                className="w-full max-md:hidden"
-                nativeButton={false}
-                render={<Link href={diagnosePlantHref(plant.id)} />}
-              >
-                <Camera aria-hidden />
-                {T.DIAGNOSE_AGAIN}
-              </Button>
+              {canDiagnose && (
+                <Button
+                  className="w-full max-md:hidden"
+                  nativeButton={false}
+                  render={<Link href={diagnosePlantHref(plant.id)} />}
+                >
+                  <Camera aria-hidden />
+                  {T.DIAGNOSE_AGAIN}
+                </Button>
+              )}
               {canChangeStatus && (
                 <Button
                   variant="secondary-gray"
@@ -402,16 +411,18 @@ function DetailContent({
       </div>
 
       {/* Dưới 768: "Chẩn đoán lại" dính đáy trên dock kèm nền chuyển mờ tránh đè cắt nút/chữ. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pt-6 pb-[calc(94px+env(safe-area-inset-bottom,0px))] md:hidden">
-        <Button
-          className="pointer-events-auto w-full"
-          nativeButton={false}
-          render={<Link href={diagnosePlantHref(plant.id)} />}
-        >
-          <Camera aria-hidden />
-          {T.DIAGNOSE_AGAIN}
-        </Button>
-      </div>
+      {canDiagnose && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pt-6 pb-[calc(94px+env(safe-area-inset-bottom,0px))] md:hidden">
+          <Button
+            className="pointer-events-auto w-full"
+            nativeButton={false}
+            render={<Link href={diagnosePlantHref(plant.id)} />}
+          >
+            <Camera aria-hidden />
+            {T.DIAGNOSE_AGAIN}
+          </Button>
+        </div>
+      )}
 
       <StatusSheet
         plant={plant}

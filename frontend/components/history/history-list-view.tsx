@@ -309,6 +309,11 @@ export function HistoryListView() {
       })
     } catch (error) {
       setPending(null)
+      if (isApiError(error) && error.code === "DIAGNOSIS_NOT_FOUND") {
+        // OQ-111: lượt đã bị xoá ở tab khác → bỏ chọn và tải lại danh sách để không lặp lại 404.
+        stopSelecting()
+        setVersion((v) => v + 1)
+      }
       notify(errorMessage(error), { tone: "danger" })
     } finally {
       setDeleting(false)

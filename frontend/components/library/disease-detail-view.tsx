@@ -109,6 +109,8 @@ export function DiseaseDetailContent({
 }) {
   const T = useText(LIBRARY_TEXT)
   const S = useText(DETAIL_SECTIONS)
+  const [imageIndex, setImageIndex] = React.useState(0)
+  const currentImage = disease.images[imageIndex] ?? null
   // Mục có giá trị null thì ẩn (BR-06).
   const sections: { key: SectionKey; title: string; text: string | null }[] = [
     { key: "symptoms", title: S.SYMPTOMS, text: disease.symptoms },
@@ -131,7 +133,11 @@ export function DiseaseDetailContent({
         {/* Một khối cho cả hai bố cục: dưới 1280 là thẻ có ảnh trên, chữ dưới; từ 1280 ảnh phủ
          * kín thẻ (`absolute`, nằm sau chữ nhờ `isolate`) và khối chữ thành bảng kính tối ở đáy. */}
         <Card className="relative isolate min-w-0 gap-4 p-3 md:p-3 xl:min-h-120 xl:max-h-140 xl:justify-end xl:overflow-hidden xl:rounded-2xl xl:p-5">
-          <Gallery disease={disease} />
+          <Gallery
+            disease={disease}
+            index={imageIndex}
+            onSelect={setImageIndex}
+          />
           <div className="grid gap-4 px-2 pb-2 xl:gap-3 xl:rounded-xl xl:p-6 xl:glass-dark">
             <div className="grid gap-2">
               <SeverityPill
@@ -153,6 +159,11 @@ export function DiseaseDetailContent({
             {disease.summary && (
               <p className="m-0 type-body-lg text-fg xl:text-fg-inverse">
                 {disease.summary}
+              </p>
+            )}
+            {currentImage?.caption && (
+              <p className="m-0 hidden type-footnote text-fg-inverse-subtle [overflow-wrap:anywhere] xl:block">
+                {currentImage.caption}
               </p>
             )}
             <div className="grid gap-4 border-t border-line-subtlest pt-2 xl:hidden">
@@ -303,16 +314,23 @@ function DiagnoseButton({
  * dưới. Từ 1280 (Figma U8): ảnh phủ kín thẻ cha (thẻ cha `relative isolate`), tag mức nguy hại ở
  * góc trên trái, dải ảnh 52 trong tấm kính ở góc trên phải.
  */
-function Gallery({ disease }: { disease: DiseaseDetail }) {
+function Gallery({
+  disease,
+  index,
+  onSelect,
+}: {
+  disease: DiseaseDetail
+  index: number
+  onSelect: (index: number) => void
+}) {
   const T = useText(LIBRARY_TEXT)
-  const [index, setIndex] = React.useState(0)
   const current = disease.images[index] ?? null
 
   return (
-    <div className="grid gap-2 xl:contents">
+    <figure className="m-0 grid gap-2 xl:contents">
       <CoverImage
         src={current?.url ?? null}
-        alt={current?.caption ?? disease.name}
+        alt={disease.name}
         iconSize={56}
         className="aspect-video rounded-md md:aspect-[2/1] xl:absolute xl:inset-0 xl:-z-10 xl:aspect-auto xl:rounded-none"
       >
@@ -322,15 +340,20 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
           className="absolute top-5 left-5 max-xl:hidden"
         />
       </CoverImage>
+      {current?.caption && (
+        <figcaption className="m-0 px-1 type-footnote text-fg-subtlest [overflow-wrap:anywhere] xl:hidden">
+          {current.caption}
+        </figcaption>
+      )}
       {disease.images.length > 1 && (
         <div className="flex gap-2 overflow-x-auto p-0.5 xl:absolute xl:top-5 xl:right-5 xl:max-w-[calc(100%-12rem)] xl:gap-1.5 xl:rounded-lg xl:p-1.5 xl:glass">
           {disease.images.map((image, i) => (
             <button
-              key={image.url}
+              key={`${i}-${image.url}`}
               type="button"
               aria-pressed={i === index}
               aria-label={image.caption ?? T.IMAGE_LABEL(disease.name, i + 1)}
-              onClick={() => setIndex(i)}
+              onClick={() => onSelect(i)}
               className={cn(
                 // Bo ngoài = bo ảnh nhỏ (md 16) + viền 2, để viền chọn ôm sát ảnh.
                 "shrink-0 cursor-pointer rounded-[calc(var(--radius-md-v)+2px)] border-2 border-transparent outline-none",
@@ -348,7 +371,7 @@ function Gallery({ disease }: { disease: DiseaseDetail }) {
           ))}
         </div>
       )}
-    </div>
+    </figure>
   )
 }
 

@@ -74,6 +74,8 @@ const vi = {
   CROP_TITLE: "Loại cây",
   /** ✎ OQ-05 */
   CROP_REQUIRED: "Vui lòng chọn loại cây",
+  /** ✎ OQ-112: mở `/diagnose?plantId=` của cây có loại cây đang tạm ẩn. */
+  CROP_HIDDEN: "Loại cây này đang tạm ẩn, chưa chẩn đoán được.",
   /** C4 bước 8 */
   CONTINUE: "Tiếp tục",
   /** ✎ chỉ cho trình đọc màn hình */
@@ -170,6 +172,7 @@ const en: typeof vi = {
   CHANGE_PHOTO: "Change photo",
   CROP_TITLE: "Crop",
   CROP_REQUIRED: "Please select a crop",
+  CROP_HIDDEN: "This crop is currently hidden and cannot be diagnosed.",
   CONTINUE: "Continue",
   IMAGE_AREA: "Photo area. Drag or use the arrow keys to move the photo",
   EXPORT_UNSUPPORTED: "This browser doesn't support canvas",

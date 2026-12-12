@@ -465,8 +465,9 @@ describe('Diagnosis (e2e)', () => {
       [label.pub, 0.6001, 'DISEASE', 0.6001],
       [label.healthy, 0.5999, 'UNCERTAIN', 0.5999],
       [label.healthy, 0.6, 'HEALTHY', 0.6],
-      // Làm tròn 4 chữ số (DECIMAL(5,4)) trước khi so ngưỡng.
-      [label.pub, 0.59996, 'DISEASE', 0.6],
+      // OQ-98: so ngưỡng trên xác suất gốc, chỉ làm tròn 4 chữ số (DECIMAL(5,4)) khi lưu.
+      [label.pub, 0.59996, 'UNCERTAIN', 0.6],
+      [label.healthy, 0.59996, 'UNCERTAIN', 0.6],
     ])(
       'biên ngưỡng 0.6: %s xác suất %s → %s (lưu %s)',
       async (code, probability, resultType, stored) => {
@@ -479,6 +480,22 @@ describe('Diagnosis (e2e)', () => {
         expect((await diagnosisRow(res.body.id)).result_type).toBe(resultType);
       },
     );
+
+    it('OQ-100: AI trả quá AI_TOP_K (4 dự đoán) thì chỉ giữ 3 dự đoán cao nhất', async () => {
+      ai.returns([
+        [label.pub, 0.75],
+        [label.healthy, 0.15],
+        [label.hidden, 0.06],
+        [`${LP}_unknown_4th`, 0.04],
+      ]);
+      const res = await postDiagnosis().expect(201);
+      expect(res.body.predictions).toHaveLength(3);
+      expect(await predictionRows(res.body.id)).toEqual([
+        { class_code: label.pub, probability: 0.75, rank_no: 1 },
+        { class_code: label.healthy, probability: 0.15, rank_no: 2 },
+        { class_code: label.hidden, probability: 0.06, rank_no: 3 },
+      ]);
+    });
 
     it('ảnh đúng 10 MB được nhận (biên BR-04)', async () => {
       ai.returns([[label.healthy, 0.9]]);
@@ -493,7 +510,8 @@ describe('Diagnosis (e2e)', () => {
       ['timeout', 503, 'AI_UNAVAILABLE', MSG.BUSY],
       ['unavailable', 503, 'AI_UNAVAILABLE', MSG.BUSY],
       ['invalid_response', 503, 'AI_UNAVAILABLE', MSG.BUSY],
-      ['bad_request', 422, 'AI_IMAGE_REJECTED', MSG.REJECTED],
+      ['bad_request', 503, 'AI_UNAVAILABLE', MSG.BUSY],
+      ['image_rejected', 422, 'AI_IMAGE_REJECTED', MSG.REJECTED],
     ] as const)(
       'AI %s → %i %s; lượt chuyển FAILED, không có dự đoán, D2 không xem được',
       async (kind, status, code, message) => {

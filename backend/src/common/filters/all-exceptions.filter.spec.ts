@@ -1,4 +1,5 @@
 import { HttpStatus, NotFoundException } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
 import { VALIDATION_ERROR } from '../exceptions/default-errors.js';
 import { AppException } from '../exceptions/app.exception.js';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
@@ -37,6 +38,18 @@ describe('AllExceptionsFilter (TD-05)', () => {
       statusCode: 500,
       code: 'INTERNAL_ERROR',
       message: 'Đã có lỗi xảy ra, vui lòng thử lại sau',
+    });
+  });
+
+  it('QueryFailedError mã 22021 (byte NUL/UTF-8 hỏng): 400 VALIDATION_ERROR', () => {
+    const pgErr = Object.assign(new Error('invalid byte sequence'), {
+      code: '22021',
+    });
+    const body = filter.toBody(new QueryFailedError('SELECT $1', [], pgErr));
+    expect(body).toEqual({
+      statusCode: 400,
+      code: VALIDATION_ERROR.code,
+      message: VALIDATION_ERROR.message,
     });
   });
 

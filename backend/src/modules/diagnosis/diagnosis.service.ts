@@ -141,8 +141,11 @@ export class DiagnosisService {
       throw aiErrorToException(error);
     }
 
-    // 5. Tra nhãn (BR-11). Nhãn lạ: dừng lượt, báo ADMIN.
-    const codes = result.predictions.map((p) => p.classCode);
+    // 5. Giữ tối đa `AI_TOP_K` (1–3) dự đoán cao nhất (OQ-100), rồi tra nhãn (BR-11).
+    const predictions = [...result.predictions]
+      .sort((a, b) => b.probability - a.probability)
+      .slice(0, this.topK);
+    const codes = predictions.map((p) => p.classCode);
     const byCode = new Map(
       (await this.labels.findActiveByCodes(codes)).map(
         (l) => [l.classCode, l] as const,
@@ -155,10 +158,10 @@ export class DiagnosisService {
       throw aiUnavailable();
     }
 
-    // 6. Dạng kết quả (BR-12) và một giao dịch ghi kết quả (BR-13); có cây thì áp kết
-    //    quả vào cây trong cùng giao dịch (BR-25, my_plants OQ-48).
+    // 6. Dạng kết quả (BR-12, OQ-98 so ngưỡng trên xác suất gốc) và một giao dịch ghi kết quả
+    //    (BR-13); có cây thì áp kết quả vào cây trong cùng giao dịch (BR-25, my_plants OQ-48).
     let plantLink: PlantLink | null = null;
-    const rows = result.predictions.map((p, i) => ({
+    const rows = predictions.map((p, i) => ({
       diagnosisId,
       labelId: (byCode.get(p.classCode) as LabelMatch).id,
       probability: roundProbability(p.probability),
@@ -166,7 +169,7 @@ export class DiagnosisService {
     }));
     const top = byCode.get(codes[0]) as LabelMatch;
     const resultType = classifyResult(
-      { probability: rows[0].probability, labelType: top.labelType },
+      { probability: predictions[0].probability, labelType: top.labelType },
       this.threshold,
     );
     try {

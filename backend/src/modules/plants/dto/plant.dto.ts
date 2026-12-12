@@ -18,6 +18,7 @@ import {
   type ValidatorConstraintInterface,
 } from 'class-validator';
 import { VALIDATION_ERROR } from '../../../common/exceptions/default-errors.js';
+import { todayInAppTz } from '../../../common/time/app-date.js';
 import type { Severity } from '../../catalog/entities/disease.entity.js';
 import type { LogType } from '../entities/plant-log.entity.js';
 import type { HealthStatus } from '../entities/plant.entity.js';
@@ -57,8 +58,7 @@ const emptyToNull = ({ value }: { value: unknown }): unknown => {
 };
 
 /**
- * Ngày `yyyy-MM-dd` có thật và không sau hôm nay. Cho lệch một ngày so với ngày UTC của máy
- * chủ, vì người dùng ở UTC+7 (giao diện chặn chính xác bằng `max` = hôm nay theo giờ máy).
+ * Ngày `yyyy-MM-dd` có thật và không sau hôm nay theo giờ Việt Nam (OQ-103).
  */
 @ValidatorConstraint({ name: 'notFutureDate' })
 export class NotFutureDate implements ValidatorConstraintInterface {
@@ -66,10 +66,7 @@ export class NotFutureDate implements ValidatorConstraintInterface {
     if (typeof value !== 'string' || !DATE_ONLY.test(value)) return true;
     const date = new Date(`${value}T00:00:00Z`);
     if (Number.isNaN(date.getTime())) return true;
-    const limit = new Date();
-    limit.setUTCHours(0, 0, 0, 0);
-    limit.setUTCDate(limit.getUTCDate() + 1);
-    return date <= limit;
+    return value <= todayInAppTz();
   }
 }
 

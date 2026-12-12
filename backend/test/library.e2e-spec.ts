@@ -396,11 +396,16 @@ describe('Disease library (e2e)', () => {
       ]);
     });
 
-    it('tìm theo tên không phân biệt hoa thường; % là ký tự thường, không phải ký tự đại diện', async () => {
+    it('tìm theo tên không phân biệt hoa thường, chuẩn hoá NFD, % là ký tự thường; q chứa NUL trả 400', async () => {
       const upper = await get(
         `/diseases?cropId=${crop.a}&q=${encodeURIComponent('BỆNH 100% MỚI')}`,
       ).expect(200);
       expect((upper.body.items as Card[]).map((c) => c.id)).toEqual([d.newest]);
+      const nfd = await get(
+        `/diseases?cropId=${crop.a}&q=${encodeURIComponent('bệnh 100% mới'.normalize('NFD'))}`,
+      ).expect(200);
+      expect((nfd.body.items as Card[]).map((c) => c.id)).toEqual([d.newest]);
+      await get('/diseases?q=%00').expect(400);
       const percent = await get(
         `/diseases?cropId=${crop.a}&q=${encodeURIComponent('%')}`,
       ).expect(200);

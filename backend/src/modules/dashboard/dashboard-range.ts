@@ -1,6 +1,10 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { registerMessages } from '../../common/i18n/messages.js';
+import {
+  APP_TIME_ZONE,
+  startOfTomorrow,
+} from '../../common/time/app-date.js';
 
 /*
  * Khoảng thời gian của dashboard (docs/dashboard/api_dashboard.md "Quy ước chung", OQ-61).
@@ -11,7 +15,7 @@ import { registerMessages } from '../../common/i18n/messages.js';
 /** Khoảng tối đa (OQ-61, OQ-65). */
 export const DASHBOARD_MAX_DAYS = 366;
 /** Múi giờ mặc định khi giao diện không gửi `tz` (OQ-65). */
-export const DASHBOARD_DEFAULT_TZ = 'Asia/Ho_Chi_Minh';
+export const DASHBOARD_DEFAULT_TZ = APP_TIME_ZONE;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -47,8 +51,8 @@ export interface DashboardRange {
 }
 
 /**
- * Kiểm tra khoảng `[from, to)`: `from < to`, `from` không sau hiện tại, dài tối đa 366 ngày.
- * Sai thì 400 `DASHBOARD_RANGE_INVALID`. Định dạng ISO đã được DTO kiểm tra.
+ * Kiểm tra khoảng `[from, to)`: `from < to`, `from` không sau hiện tại, `to` không sau 00:00
+ * ngày mai theo `tz` (OQ-106), dài tối đa 366 ngày. Sai thì 400 `DASHBOARD_RANGE_INVALID`.
  */
 export function resolveRange(
   fromIso: string,
@@ -59,7 +63,12 @@ export function resolveRange(
   const from = new Date(fromIso);
   const to = new Date(toIso);
   const length = to.getTime() - from.getTime();
-  if (length <= 0 || from.getTime() > now.getTime() || length > MAX_RANGE_MS) {
+  if (
+    length <= 0 ||
+    from.getTime() > now.getTime() ||
+    to.getTime() > startOfTomorrow(now, tz).getTime() ||
+    length > MAX_RANGE_MS
+  ) {
     throw dashboardRangeInvalid();
   }
   return { from, to, previousFrom: new Date(from.getTime() - length), tz };

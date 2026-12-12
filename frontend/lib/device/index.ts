@@ -8,10 +8,13 @@ export {
   type CameraSession,
 } from "./camera"
 export {
+  checkImageFile,
   DEFAULT_COMPRESS,
+  detectImageFormat,
   IMAGE_RULES,
-  validateImageFile,
   type CompressOptions,
+  type ImageCheck,
+  type ImageFormat,
   type ImageProcessor,
 } from "./image"
 export { DEVICE_TEXT } from "./text"

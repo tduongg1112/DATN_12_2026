@@ -13,10 +13,10 @@ import { diagnosesApi } from "@/lib/api/diagnoses"
 import { libraryApi } from "@/lib/api/library"
 import { plantsApi } from "@/lib/api/plants"
 import {
+  checkImageFile,
   device,
   DEVICE_TEXT,
   IMAGE_RULES,
-  validateImageFile,
 } from "@/lib/device"
 import {
   exportEdited,
@@ -138,8 +138,14 @@ export function DiagnoseFlow() {
   const uploadRef = React.useRef<CreateDiagnosisInput | null>(null)
 
   // Loại cây chọn sẵn từ URL chỉ dùng khi còn trong danh sách đang hiện.
+  const plantCropHidden =
+    plant !== null &&
+    crops.data !== undefined &&
+    !crops.data.some((c) => c.id === plant.crop.id)
   const selectedCropId = plant
-    ? plant.crop.id
+    ? plantCropHidden
+      ? null
+      : plant.crop.id
     : cropId !== null && crops.data?.some((c) => c.id === cropId)
       ? cropId
       : null
@@ -201,13 +207,16 @@ export function DiagnoseFlow() {
       ?.focus({ preventScroll: true })
   }, [cropAlert])
 
-  function handleFile(file: File) {
-    const invalid = validateImageFile(file)
-    if (invalid) {
-      setPickError(invalid)
+  async function handleFile(file: File) {
+    setPreparing(true)
+    setPickError(null)
+    const check = await checkImageFile(file)
+    if (!check.ok) {
+      setPreparing(false)
+      setPickError(check.message)
       return
     }
-    void loadPhoto(file, "upload")
+    await loadPhoto(check.image, "upload")
   }
 
   function retake() {
@@ -244,7 +253,11 @@ export function DiagnoseFlow() {
         setSubmission({
           status: "error",
           message: isApiError(error) ? error.message : E.INTERNAL_ERROR,
-          retryable: !(isApiError(error) && IMAGE_ERROR_CODES.has(error.code)),
+          retryable:
+            !isApiError(error) ||
+            error.status === 0 ||
+            error.status >= 500 ||
+            (!IMAGE_ERROR_CODES.has(error.code) && error.status >= 500),
         })
       }
     )
@@ -252,6 +265,10 @@ export function DiagnoseFlow() {
 
   async function submit() {
     if (!photo || exporting) return
+    if (plantCropHidden) {
+      showCropError(T.CROP_HIDDEN)
+      return
+    }
     if (selectedCropId === null) {
       showCropError(T.CROP_REQUIRED)
       return
@@ -291,11 +308,11 @@ export function DiagnoseFlow() {
       <input
         ref={fileInputRef}
         type="file"
-        accept={IMAGE_RULES.types.join(",")}
+        accept={IMAGE_RULES.accept}
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0]
-          if (file) handleFile(file)
+          if (file) void handleFile(file)
         }}
       />
 
@@ -332,7 +349,7 @@ export function DiagnoseFlow() {
             setCropId(id)
             setCropError(null)
           }}
-          error={cropError}
+          error={plantCropHidden ? T.CROP_HIDDEN : cropError}
           disabled={!idle}
         />
 
@@ -340,7 +357,7 @@ export function DiagnoseFlow() {
           <PhotoSource
             className="lg:col-start-1 lg:row-start-2 lg:self-stretch"
             onBrowse={openFilePicker}
-            onDropFile={handleFile}
+            onDropFile={(file) => void handleFile(file)}
             onOpenCamera={() => setCameraOpen(true)}
             error={pickError}
             busy={preparing}

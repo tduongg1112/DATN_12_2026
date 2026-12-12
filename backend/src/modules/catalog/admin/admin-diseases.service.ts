@@ -311,7 +311,8 @@ export class AdminDiseasesService {
   }
 
   /**
-   * B5 (C4 3c; BR-06, 08): `PUBLISHED` ↔ `HIDDEN`. Sang `PUBLISHED` phải đủ nội dung. Đã ở
+   * B5 (C4 3c; BR-06, 08; OQ-109): `PUBLISHED` ↔ `HIDDEN`, và `DRAFT` → `HIDDEN` (cho bệnh
+   * nháp đã có dữ liệu chẩn đoán không xoá được). Sang `PUBLISHED` phải đủ nội dung. Đã ở
    * trạng thái đích thì không đổi gì.
    */
   async changeStatus(
@@ -327,14 +328,19 @@ export class AdminDiseasesService {
         .getOne();
       if (!disease) throw diseaseNotFound();
       if (disease.status === status) return;
-      const from = status === 'HIDDEN' ? 'PUBLISHED' : 'HIDDEN';
-      if (disease.status !== from) throw statusNotAllowed();
+      const allowed =
+        status === 'HIDDEN'
+          ? disease.status === 'PUBLISHED' || disease.status === 'DRAFT'
+          : disease.status === 'HIDDEN';
+      if (!allowed) throw statusNotAllowed();
       if (status === 'PUBLISHED' && missingPublishFields(disease).length > 0) {
         throw contentRequired();
       }
       await manager.update(Disease, id, {
         status,
-        publishedAt: disease.publishedAt ?? new Date(),
+        ...(status === 'PUBLISHED'
+          ? { publishedAt: disease.publishedAt ?? new Date() }
+          : {}),
         updatedAt: new Date(),
       });
     });

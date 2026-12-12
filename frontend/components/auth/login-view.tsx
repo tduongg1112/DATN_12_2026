@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { CLIENT_ERRORS, fieldErrors, isApiError } from "@/lib/api"
 import { accountsApi } from "@/lib/api/accounts"
 import { useAuth } from "@/lib/auth"
+import { useReloadOnBfcacheRestore } from "@/lib/auth/use-reload-on-bfcache"
 import { AUTH_TEXT } from "@/lib/auth/messages"
 import {
   checkEmail,
@@ -35,6 +36,7 @@ export function LoginView() {
   const T = useText(AUTH_TEXT)
   const ui = useText(UI_TEXT)
   useDocumentTitle(T.LOGIN)
+  useReloadOnBfcacheRestore()
   const { ready, next } = useAuthRedirect()
   const searchParams = useSearchParams()
   const googleFailed = searchParams.get("error") === "google"

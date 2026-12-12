@@ -201,7 +201,8 @@ export function DiseaseListView() {
   }
 
   async function toggle(item: AdminDiseaseItem) {
-    const next = item.status === "PUBLISHED" ? "HIDDEN" : "PUBLISHED"
+    // OQ-109: cả Công khai lẫn Nháp đều ẩn được; chỉ Đang ẩn mới chuyển sang Công khai.
+    const next = item.status === "HIDDEN" ? "PUBLISHED" : "HIDDEN"
     setBusyId(item.id)
     try {
       await catalogApi.setDiseaseStatus(item.id, next)
@@ -423,25 +424,23 @@ function RowActions({
   const variant = inCard ? "secondary-gray" : undefined
   return (
     <div className="relative z-10 flex justify-end gap-2">
-      {item.status !== "DRAFT" && (
-        <IconButton
-          variant={variant}
-          label={
-            item.status === "PUBLISHED"
-              ? T.HIDE_NAMED(item.name)
-              : T.SHOW_NAMED(item.name)
-          }
-          loading={busy}
-          onClick={onToggle}
-        >
-          {/* Đang gửi: spinner của nút thay icon. */}
-          {busy ? null : item.status === "PUBLISHED" ? (
-            <EyeOff aria-hidden />
-          ) : (
-            <Eye aria-hidden />
-          )}
-        </IconButton>
-      )}
+      <IconButton
+        variant={variant}
+        label={
+          item.status === "HIDDEN"
+            ? T.SHOW_NAMED(item.name)
+            : T.HIDE_NAMED(item.name)
+        }
+        loading={busy}
+        onClick={onToggle}
+      >
+        {/* Đang gửi: spinner của nút thay icon. */}
+        {busy ? null : item.status === "HIDDEN" ? (
+          <Eye aria-hidden />
+        ) : (
+          <EyeOff aria-hidden />
+        )}
+      </IconButton>
       <IconButton
         variant={variant}
         label={T.EDIT_NAMED(item.name)}

@@ -10,9 +10,9 @@ import {
 const NOW = new Date('2026-11-30T05:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 
-function rangeError(from: string, to: string): unknown {
+function rangeError(from: string, to: string, tz?: string): unknown {
   try {
-    resolveRange(from, to, NOW);
+    resolveRange(from, to, NOW, tz);
   } catch (error) {
     return error;
   }
@@ -45,10 +45,29 @@ describe('resolveRange (OQ-61)', () => {
     expect(r.tz).toBe('UTC');
   });
 
+  it('OQ-106: to đúng 00:00 ngày mai theo tz thì hợp lệ; vượt 1 ms thì 400', () => {
+    // NOW = 2026-11-30T05:00Z → 00:00 ngày mai giờ VN là 2026-11-30T17:00Z (2026-12-01T00:00+07:00)
+    expect(
+      resolveRange('2026-11-24T00:00:00+07:00', '2026-12-01T00:00:00+07:00', NOW)
+        .tz,
+    ).toBe(DASHBOARD_DEFAULT_TZ);
+    expect(
+      rangeError('2026-11-24T00:00:00+07:00', '2026-12-01T00:00:00.001+07:00'),
+    ).toBeInstanceOf(AppException);
+    // Cùng to = 2026-12-01T00:00:00Z: hợp lệ ở UTC, bị chặn ở giờ Việt Nam
+    expect(
+      resolveRange('2026-11-24T00:00:00Z', '2026-12-01T00:00:00Z', NOW, 'UTC')
+        .tz,
+    ).toBe('UTC');
+    expect(
+      rangeError('2026-11-24T00:00:00Z', '2026-12-01T00:00:00Z'),
+    ).toBeInstanceOf(AppException);
+  });
+
   it.each([
     ['from bằng to', '2026-11-20T00:00:00Z', '2026-11-20T00:00:00Z'],
     ['from sau to', '2026-11-21T00:00:00Z', '2026-11-20T00:00:00Z'],
-    ['from sau hiện tại', '2026-11-30T05:00:01Z', '2026-12-01T00:00:00Z'],
+    ['from sau hiện tại', '2026-11-30T05:00:01Z', '2026-11-30T16:00:00Z'],
     ['dài 367 ngày', '2025-11-29T00:00:00Z', '2026-12-01T00:00:00Z'],
   ])('%s → 400 DASHBOARD_RANGE_INVALID', (_name, from, to) => {
     const error = rangeError(from, to);

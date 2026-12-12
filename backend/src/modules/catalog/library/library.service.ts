@@ -107,8 +107,10 @@ export class LibraryService {
     const [total, rows] = await Promise.all([
       filtered.clone().getCount(),
       this.selectCards(filtered.clone(), trending, locale)
+        // BR-08: trong nhóm nổi bật sắp theo published_at giảm dần, không đẩy bệnh "Đang phổ biến" lên trước.
+        .addSelect('(NOT d.isFeatured AND d.id = ANY(:trending))', 'trendingRank')
         .orderBy('d.isFeatured', 'DESC')
-        .addOrderBy('trending', 'DESC')
+        .addOrderBy('trendingRank', 'DESC')
         .addOrderBy('d.publishedAt', 'DESC', 'NULLS LAST')
         .addOrderBy('d.id', 'DESC')
         .offset((query.page - 1) * query.pageSize)

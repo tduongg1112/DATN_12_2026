@@ -6,6 +6,9 @@ import {
   type AiPredictResult,
 } from './ai-client.js';
 
+/** Mã máy từ lớp lọc của AI service khi ảnh không phải lá (BR-28, OQ-96). */
+export const AI_NOT_A_LEAF = 'NOT_A_LEAF';
+
 export interface HttpAiClientOptions {
   baseUrl: string;
   timeoutMs: number;
@@ -70,13 +73,29 @@ export class HttpAiClient extends AiClient {
       );
     }
     if (res.status === 400 || res.status === 422) {
+      const body = await res.json().catch(() => null);
+      const detail = (body as { detail?: unknown } | null)?.detail;
+      if (
+        res.status === 422 &&
+        typeof detail === 'object' &&
+        detail !== null &&
+        (detail as { code?: unknown }).code === AI_NOT_A_LEAF
+      ) {
+        throw new AiServiceError(
+          'image_rejected',
+          'Lớp lọc của AI chặn ảnh',
+          422,
+        );
+      }
+      const extra = typeof detail === 'string' && detail ? `: ${detail}` : '';
       throw new AiServiceError(
         'bad_request',
-        `AI service từ chối yêu cầu (${res.status})`,
+        `AI service từ chối yêu cầu (${res.status})${extra}`,
         res.status,
       );
     }
     if (!res.ok) {
+      await res.body?.cancel().catch(() => undefined);
       throw new AiServiceError(
         'unavailable',
         `AI service lỗi (${res.status})`,
@@ -85,7 +104,14 @@ export class HttpAiClient extends AiClient {
     }
     try {
       return await res.json();
-    } catch {
+    } catch (err) {
+      const name = err instanceof Error ? err.name : '';
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        throw new AiServiceError(
+          'timeout',
+          `AI service quá ${this.options.timeoutMs} ms`,
+        );
+      }
       throw new AiServiceError(
         'invalid_response',
         'AI service trả về không phải JSON',

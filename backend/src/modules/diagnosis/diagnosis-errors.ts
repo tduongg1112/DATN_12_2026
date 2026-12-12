@@ -84,11 +84,12 @@ export function diagnosisNotFound(): AppException {
 }
 
 /**
- * Lỗi khi gọi AI → lỗi API: AI từ chối ảnh (`bad_request`) thành 422
- * AI_IMAGE_REJECTED; mọi lỗi khác (quá giờ, AI lỗi, sai hợp đồng, lỗi lạ) thành 503.
+ * Lỗi khi gọi AI → lỗi API (OQ-96): chỉ lớp lọc chặn ảnh (`image_rejected`, 422 `NOT_A_LEAF`)
+ * thành 422 `AI_IMAGE_REJECTED`; mọi lỗi khác (400/422 khác, quá giờ, AI lỗi, sai hợp đồng,
+ * lỗi lạ) thành 503 `AI_UNAVAILABLE` (BR-10).
  */
 export function aiErrorToException(error: unknown): AppException {
-  if (error instanceof AiServiceError && error.kind === 'bad_request') {
+  if (error instanceof AiServiceError && error.kind === 'image_rejected') {
     return new AppException(
       HttpStatus.UNPROCESSABLE_ENTITY,
       'AI_IMAGE_REJECTED',

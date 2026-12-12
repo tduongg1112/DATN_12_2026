@@ -36,13 +36,6 @@ async function errorsOf(
   return Object.fromEntries(body.errors.map((x) => [x.field, x.message]));
 }
 
-/** Ngày `yyyy-MM-dd` cách hôm nay (UTC) `days` ngày. */
-const dayFromToday = (days: number) => {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
-
 describe('ListPlantsQuery (P1, OQ-45)', () => {
   it('mặc định trang 1, 10 cây; tối đa 50', async () => {
     await expect(run(ListPlantsQuery, {}, 'query')).resolves.toEqual({
@@ -87,21 +80,45 @@ describe('CreatePlantDto (P2, BR-02)', () => {
     });
   });
 
-  it('ngày trồng: nhận hôm nay; sau hôm nay quá một ngày thì báo; ngày không có thật thì 400', async () => {
-    await expect(
-      run(CreatePlantDto, {
-        name: 'A',
-        cropId: '1',
-        plantedDate: dayFromToday(0),
-      }),
-    ).resolves.toMatchObject({ plantedDate: dayFromToday(0) });
-    expect(
-      await errorsOf(CreatePlantDto, {
-        name: 'A',
-        cropId: '1',
-        plantedDate: dayFromToday(3),
-      }),
-    ).toEqual({ plantedDate: 'Ngày trồng không được sau hôm nay' });
+  it('ngày trồng (OQ-103): nhận hôm nay theo giờ Việt Nam; ngày mai thì báo; ngày không có thật thì 400', async () => {
+    vi.useFakeTimers();
+    try {
+      // 23:59 giờ Việt Nam ngày 05/12
+      vi.setSystemTime(new Date('2026-12-05T16:59:00Z'));
+      await expect(
+        run(CreatePlantDto, {
+          name: 'A',
+          cropId: '1',
+          plantedDate: '2026-12-05',
+        }),
+      ).resolves.toMatchObject({ plantedDate: '2026-12-05' });
+      expect(
+        await errorsOf(CreatePlantDto, {
+          name: 'A',
+          cropId: '1',
+          plantedDate: '2026-12-06',
+        }),
+      ).toEqual({ plantedDate: 'Ngày trồng không được sau hôm nay' });
+
+      // 00:30 giờ Việt Nam ngày 06/12
+      vi.setSystemTime(new Date('2026-12-05T17:30:00Z'));
+      await expect(
+        run(CreatePlantDto, {
+          name: 'A',
+          cropId: '1',
+          plantedDate: '2026-12-06',
+        }),
+      ).resolves.toMatchObject({ plantedDate: '2026-12-06' });
+      expect(
+        await errorsOf(CreatePlantDto, {
+          name: 'A',
+          cropId: '1',
+          plantedDate: '2026-12-07',
+        }),
+      ).toEqual({ plantedDate: 'Ngày trồng không được sau hôm nay' });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(
       await errorsOf(CreatePlantDto, {
         name: 'A',
@@ -139,19 +156,29 @@ describe('UpdatePlantStatusDto (P6)', () => {
 });
 
 describe('CreatePlantLogDto (P7, BR-09)', () => {
-  it('thiếu nội dung, nội dung quá 1000 ký tự, ngày sau hôm nay: câu riêng', async () => {
+  it('thiếu nội dung, nội dung quá 1000 ký tự, ngày sau hôm nay giờ Việt Nam (OQ-103): câu riêng', async () => {
     expect(await errorsOf(CreatePlantLogDto, { content: '  ' })).toEqual({
       content: 'Vui lòng nhập nội dung ghi chú',
     });
-    expect(
-      await errorsOf(CreatePlantLogDto, {
-        content: 'x'.repeat(1001),
-        actionDate: dayFromToday(5),
-      }),
-    ).toEqual({
-      content: 'Nội dung tối đa 1000 ký tự',
-      actionDate: 'Ngày thực hiện không được sau hôm nay',
-    });
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-05T16:59:00Z'));
+      expect(
+        await errorsOf(CreatePlantLogDto, {
+          content: 'x'.repeat(1001),
+          actionDate: '2026-12-06',
+        }),
+      ).toEqual({
+        content: 'Nội dung tối đa 1000 ký tự',
+        actionDate: 'Ngày thực hiện không được sau hôm nay',
+      });
+      vi.setSystemTime(new Date('2026-12-05T17:30:00Z'));
+      await expect(
+        run(CreatePlantLogDto, { content: 'Tưới cây', actionDate: '2026-12-06' }),
+      ).resolves.toMatchObject({ actionDate: '2026-12-06' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -3,11 +3,16 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
 } from 'class-validator';
 import { VALIDATION_ERROR } from '../../../../common/exceptions/default-errors.js';
+import {
+  NO_NUL_REGEX,
+  toSearchText,
+} from '../../../../common/sql/search-text.js';
 import type { PathogenGroup, Severity } from '../../entities/disease.entity.js';
 
 /*
@@ -22,9 +27,6 @@ export const LIBRARY_PAGE_SIZE_DEFAULT = 20;
 export const LIBRARY_PAGE_SIZE_MAX = 50;
 export const LIBRARY_QUERY_MAX_LENGTH = 100;
 
-const trimString = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim() : value;
-
 /** L2. GET /diseases (BR-05; phân trang TD-05). */
 export class ListDiseasesQuery {
   @IsOptional()
@@ -36,9 +38,10 @@ export class ListDiseasesQuery {
 
   /** Tìm trong tên bệnh. Rỗng sau khi trim thì coi như không tìm. */
   @IsOptional()
+  @Matches(NO_NUL_REGEX, INVALID)
   @MaxLength(LIBRARY_QUERY_MAX_LENGTH, INVALID)
   @IsString(INVALID)
-  @Transform(trimString)
+  @Transform(toSearchText)
   q?: string;
 
   @IsOptional()

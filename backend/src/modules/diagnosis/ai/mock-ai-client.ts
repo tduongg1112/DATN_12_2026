@@ -63,7 +63,7 @@ export interface MockAiClientOptions {
  * đang dùng của loại cây đã chọn (OQ-05); cùng một ảnh luôn ra cùng kết quả. Kịch bản lỗi chọn bằng AI_MOCK_SCENARIO
  * hoặc tham số `scenario` (dùng trong test):
  * - `error`: như AI trả 503 · `timeout`: chờ hết AI_TIMEOUT_MS rồi báo quá thời gian
- * - `invalid_image`: như AI trả 422 · `unknown_label`: hạng 1 là class_code không có trong danh mục (OQ-26)
+ * - `invalid_image`: như lớp lọc chặn ảnh 422 NOT_A_LEAF (OQ-96) · `unknown_label`: hạng 1 là class_code không có trong danh mục (OQ-26)
  */
 export class MockAiClient extends AiClient {
   constructor(
@@ -92,8 +92,8 @@ export class MockAiClient extends AiClient {
         );
       case 'invalid_image':
         throw new AiServiceError(
-          'bad_request',
-          'Mock: ảnh hỏng hoặc sai định dạng (422)',
+          'image_rejected',
+          'Mock: lớp lọc chặn ảnh (422 NOT_A_LEAF)',
           422,
         );
     }

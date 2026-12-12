@@ -34,7 +34,12 @@ import { useApiRequest } from "@/hooks/use-api-request"
 import { catalogApi } from "@/lib/api/catalog"
 import { dashboardApi } from "@/lib/api/dashboard"
 import { HISTORY_TEXT } from "@/lib/history/text"
-import { formatDay, rangeBounds, readRange } from "@/lib/dashboard/range"
+import {
+  formatDay,
+  localTimeZone,
+  rangeBounds,
+  readRange,
+} from "@/lib/dashboard/range"
 import {
   DASHBOARD_PAGE_SIZE,
   DASHBOARD_TEXT,
@@ -146,6 +151,7 @@ export function DashboardDiagnosesView() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [now] = React.useState(() => new Date())
+  const [tz] = React.useState(localTimeZone)
   const range = readRange(searchParams, now)
   const bounds = rangeBounds(range, now)
   const filter = readFilter(searchParams)
@@ -157,12 +163,13 @@ export function DashboardDiagnosesView() {
   )
 
   const list = useApiRequest(
-    `dashboard-diagnoses|${bounds.from}|${bounds.to}|${JSON.stringify(filter)}|${page}`,
+    `dashboard-diagnoses|${bounds.from}|${bounds.to}|${tz}|${JSON.stringify(filter)}|${page}`,
     (signal) =>
       dashboardApi.diagnoses(
         { from: bounds.from, to: bounds.to },
         filter,
         { page, pageSize: DASHBOARD_PAGE_SIZE },
+        tz,
         signal
       )
   )

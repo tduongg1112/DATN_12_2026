@@ -36,7 +36,7 @@ describe('ListHistoryQuery (H1, BR-03)', () => {
       run(
         ListHistoryQuery,
         {
-          q: '  mốc sương ',
+          q: `  ${'mốc sương'.normalize('NFD')} `,
           cropId: '3',
           resultType: 'DISEASE',
           from: '2026-11-01T00:00:00+07:00',
@@ -68,6 +68,7 @@ describe('ListHistoryQuery (H1, BR-03)', () => {
     [{ page: '0' }, 'page'],
     [{ pageSize: '51' }, 'pageSize'],
     [{ q: 'a'.repeat(101) }, 'q'],
+    [{ q: 'a\u0000b' }, 'q'],
     // Thiếu múi giờ, chỉ có ngày, hoặc ngày không có thật.
     [{ from: '2026-11-23T00:00:00' }, 'from'],
     [{ from: '2026-11-23' }, 'from'],

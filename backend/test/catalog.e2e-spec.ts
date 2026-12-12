@@ -710,6 +710,24 @@ describe('Catalog (e2e)', () => {
           status: 'PUBLISHED',
         }).expect(400);
         expect(res.body.code).toBe('DISEASE_STATUS_NOT_ALLOWED');
+
+        // OQ-109: bệnh nháp chuyển được sang Ẩn (giữ publishedAt = null)
+        const hiddenDraft = await postJson(
+          `/admin/diseases/${draft.id}/status`,
+          { status: 'HIDDEN' },
+        ).expect(200);
+        expect(hiddenDraft.body.status).toBe('HIDDEN');
+        expect(hiddenDraft.body.publishedAt).toBeNull();
+      });
+
+      it('OQ-91: B3 không gửi status thì mặc định tạo bản Nháp', async () => {
+        const { status: _omit, ...fields } = diseaseFields('Mặc định nháp');
+        const res = await form('post', '/admin/diseases', fields).expect(201);
+        expect(res.body).toMatchObject({
+          status: 'DRAFT',
+          isFeatured: false,
+          publishedAt: null,
+        });
       });
 
       it('B5 hiện bệnh thiếu nội dung: 400 DISEASE_CONTENT_REQUIRED', async () => {
@@ -733,6 +751,9 @@ describe('Catalog (e2e)', () => {
       const res = await get(
         `/admin/diseases?q=${encodeURIComponent(`${P} Đốm`)}&cropId=${crop.a}&status=DRAFT`,
       ).expect(200);
+      expect(res.body.items.length).toBeGreaterThanOrEqual(1);
+      // Chặn ký tự NUL (không 500)
+      await get('/admin/diseases?q=%00').expect(400);
       expect(res.body.total).toBe(1);
       expect(res.body.items[0]).toMatchObject({
         name: `${P} Đốm lá`,

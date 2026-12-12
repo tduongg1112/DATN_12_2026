@@ -88,15 +88,22 @@ describe('CreateDiseaseDto (B3; C4 6.1, BR-06, OQ-53)', () => {
     });
   });
 
-  it('thiếu trường bắt buộc: mỗi trường một câu C4 6.1', async () => {
+  it('thiếu trường bắt buộc: mỗi trường một câu C4 6.1 (status tuỳ chọn, OQ-91)', async () => {
     const errors = await errorsOf(CreateDiseaseDto, { name: ' ' });
     expect(errors).toEqual({
       cropId: REQUIRED,
       name: REQUIRED,
       pathogenGroup: REQUIRED,
       severity: REQUIRED,
-      status: REQUIRED,
     });
+  });
+
+  it('OQ-91: không gửi status hoặc status rỗng thì mặc định DRAFT', async () => {
+    const { status: _omit, ...withoutStatus } = disease();
+    expect((await run(CreateDiseaseDto, withoutStatus)).status).toBe('DRAFT');
+    expect((await run(CreateDiseaseDto, disease({ status: '' }))).status).toBe(
+      'DRAFT',
+    );
   });
 
   it('chọn "Công khai" thì bắt buộc mô tả ngắn, triệu chứng, biện pháp xử lý (BR-06)', async () => {
