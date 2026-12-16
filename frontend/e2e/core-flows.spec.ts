@@ -114,7 +114,7 @@ test.describe("2. Thư viện bệnh & Song ngữ (i18n)", () => {
     await expectNoHorizontalOverflow(page)
   })
 
-  test("TC-LIB-050 (OQ-95): chi tiết bệnh hiện chú thích ghi công ảnh CC và alt đúng tên bệnh", async ({
+  test("TC-LIB-050 (OQ-121): chi tiết bệnh hiện chú thích ảnh, không hiện nguồn ảnh, alt đúng tên bệnh", async ({
     page,
   }, testInfo) => {
     await setupAuthenticatedApi(page, "USER")
@@ -126,8 +126,11 @@ test.describe("2. Thư viện bệnh & Song ngữ (i18n)", () => {
       page.locator(`img[alt="${SAMPLE_DISEASE_DETAIL.name}"]`).first()
     ).toBeVisible()
     await expect(
-      page.getByText(/Donald Groth et al\., CC BY 3\.0/).filter({ visible: true })
+      page
+        .getByText(SAMPLE_DISEASE_DETAIL.images[0].caption)
+        .filter({ visible: true })
     ).toBeVisible()
+    await expect(page.getByText(/Ảnh: |CC BY/)).toHaveCount(0)
     await captureEvidence(page, testInfo, "disease_library", "disease-detail")
     await expectNoHorizontalOverflow(page)
   })

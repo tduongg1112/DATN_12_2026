@@ -1,8 +1,6 @@
 import ExcelJS from 'exceljs';
 import { describe, expect, it } from 'vitest';
 import {
-  cleanAuthor,
-  imageCredit,
   mergeEnglish,
   parseRealData,
   RealDataError,
@@ -83,7 +81,6 @@ describe('parseRealData', () => {
         careGuide: 'Giữ ẩm.\nBón cân đối.',
         wateringIntervalDays: 3,
         fertilizingIntervalDays: 21,
-        imageCredit: 'Ảnh: Forest and Kim Starr, CC BY 3.0 us',
       }),
     ]);
     expect(d.diseases).toEqual([
@@ -106,7 +103,7 @@ describe('parseRealData', () => {
       {
         diseaseLabelCode: 'Maize_0',
         imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Puccinia.jpg',
-        caption: 'Ổ bào tử trên lá ngô. · Ảnh: Donald Groth, CC BY 3.0',
+        caption: 'Ổ bào tử trên lá ngô.',
         sortOrder: 0,
         fileStem: 'Maize_0',
         // Chỉ có khi đọc kèm bản tiếng Anh (TD-41).
@@ -152,9 +149,9 @@ describe('parseRealData', () => {
     expect(issuesOf(f)).toContainEqual(expect.objectContaining({ sheet: 'Crop', column: 'code' }));
   });
 
-  it('chú thích sau khi nối nguồn ảnh vượt 255 ký tự là lỗi', () => {
+  it('chú thích vượt 255 ký tự là lỗi', () => {
     const f = fixture();
-    f.image[0][2] = 'x'.repeat(240);
+    f.image[0][2] = 'x'.repeat(256);
     expect(issuesOf(f)).toEqual([expect.objectContaining({ sheet: 'DiseaseImage', row: 5 })]);
   });
 
@@ -162,22 +159,6 @@ describe('parseRealData', () => {
     const wb = workbook(fixture());
     wb.removeWorksheet(wb.getWorksheet('DiseaseImage')!.id);
     expect(() => parseRealData(wb)).toThrow(RealDataError);
-  });
-});
-
-describe('ghi công ảnh', () => {
-  it('cleanAuthor bỏ "See more at", link và phần sau |', () => {
-    expect(
-      cleanAuthor(
-        'Donald Groth, Louisiana State University AgCenter, Bugwood.org - See more at: http://www.forestryimages.org/x#y | Wikimedia Commons',
-      ),
-    ).toBe('Donald Groth, Louisiana State University AgCenter, Bugwood.org');
-    expect(cleanAuthor('  ')).toBeNull();
-  });
-
-  it('imageCredit ghép tác giả và tên giấy phép', () => {
-    expect(imageCredit('IRRI Images', 'CC BY 2.0 | https://creativecommons.org')).toBe('Ảnh: IRRI Images, CC BY 2.0');
-    expect(imageCredit(null, null)).toBeNull();
   });
 });
 
@@ -242,7 +223,7 @@ function mergeIssues(en: Fixture): RealDataIssue[] {
 }
 
 describe('Bản tiếng Anh (TD-41)', () => {
-  it('đọc data_eng.xlsx bằng tên cột tiếng Anh; ghi công ảnh "Photo:"', () => {
+  it('đọc data_eng.xlsx bằng tên cột tiếng Anh', () => {
     const d = parseRealData(workbookEn(fixtureEn()), 'en');
     expect(d.crops[0]).toMatchObject({
       key: 'Maize',
@@ -250,16 +231,13 @@ describe('Bản tiếng Anh (TD-41)', () => {
       name: 'Maize',
       wateringIntervalDays: 3,
       fertilizingIntervalDays: 21,
-      imageCredit: 'Photo: Forest and Kim Starr, CC BY 3.0 us',
     });
     expect(d.diseases[0]).toMatchObject({
       labelCode: 'Maize_0',
       name: 'Common rust of maize',
       summary: 'A common fungal disease of maize.',
     });
-    expect(d.images[0].caption).toBe(
-      'Spore pustules on a maize leaf. · Photo: Donald Groth et al., CC BY 3.0',
-    );
+    expect(d.images[0].caption).toBe('Spore pustules on a maize leaf.');
   });
 
   it('mergeEnglish gắn bản tiếng Anh vào bản tiếng Việt, giữ nguyên phần tiếng Việt', () => {
@@ -271,7 +249,6 @@ describe('Bản tiếng Anh (TD-41)', () => {
         name: 'Maize',
         description: 'An annual grass.',
         careGuide: 'Keep moist.',
-        imageCredit: 'Photo: Forest and Kim Starr, CC BY 3.0 us',
       },
     });
     expect(merged.diseases[0]).toMatchObject({
@@ -284,10 +261,8 @@ describe('Bản tiếng Anh (TD-41)', () => {
         treatment: 'Monitor leaves.',
       },
     });
-    expect(merged.images[0].caption).toContain('Ổ bào tử trên lá ngô.');
-    expect(merged.images[0].captionEn).toBe(
-      'Spore pustules on a maize leaf. · Photo: Donald Groth et al., CC BY 3.0',
-    );
+    expect(merged.images[0].caption).toBe('Ổ bào tử trên lá ngô.');
+    expect(merged.images[0].captionEn).toBe('Spore pustules on a maize leaf.');
     expect(merged.labels).toEqual(vi.labels);
   });
 

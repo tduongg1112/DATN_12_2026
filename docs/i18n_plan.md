@@ -30,7 +30,7 @@ Claude đã đối chiếu từng dòng với `data_vie.xlsx`:
 - Số dòng khớp nhau (7 / 26 / 26 / 32 / 44). Các cột mã cây, mã nhãn, `class_code`, `label_type`, `disease_data_row`, `image_url`, `severity`, `recheckDays`, `is_featured`, `status` giống hệt nhau.
 - Các cột đã dịch: `name`, `description`, `care_guide`, `symptoms`, `causes`, `prevention`, `treatment`, `summary`, `caption`. Có hai điểm cần lưu ý:
   - Cột `pathogen` cũng được dịch ở 11/26 bệnh, ở phần chú thích (vd "đồng danh" → "synonym"). Vì vậy `pathogen` cũng cần bản tiếng Anh.
-  - `author_credit` và `image_license` khác nhau ở 38 ô ("và cộng sự" → "et al."). Hai cột này dùng để ghép dòng ghi công ảnh bằng tiếng Anh.
+  - `author_credit` và `image_license` khác nhau ở 38 ô ("và cộng sự" → "et al."). Hai cột này chỉ còn để tra cứu, ứng dụng không hiện nguồn ảnh (OQ-121, 16/12).
 - Không có ô tiếng Anh nào trống ở chỗ ô tiếng Việt có dữ liệu. Độ dài lớn nhất đều nằm trong giới hạn cột (care_guide 371 ký tự, pathogen 94/150, caption 64/255).
 - Tên cây tiếng Anh: Rice, Maize, Bell pepper, Tomato, Apple, Grape, Potato.
 
@@ -117,7 +117,7 @@ Không dùng `next-intl` hay thư viện tương tự, vì các thư viện này
 - Đọc `data_vie.xlsx` (bắt buộc) và `data_eng.xlsx` (tuỳ chọn; thiếu file thì bỏ qua phần tiếng Anh).
 - Dùng chung parser hiện có, thêm bảng tên cột thay thế cho 4 cột khác tên.
 - Đối chiếu hai file trước khi ghi: cùng mã cây, cùng mã nhãn, cùng thứ tự dòng Disease, các cột không dịch phải giống nhau. Sai ở đâu thì báo theo sheet / dòng / cột và không ghi gì, giống cách làm hiện tại.
-- Ghi vào các cột `_en`. Mô tả cây bằng tiếng Anh nối thêm dòng "Photo: <author>, <license>", lấy từ `author_credit` và `image_license` của file tiếng Anh.
+- Ghi vào các cột `_en`. Không nối dòng nguồn ảnh (OQ-121, 16/12).
 - Thêm test vào `real-data.spec.ts`; cập nhật `data/README.md`.
 
 ### 4.4 Nút đổi ngôn ngữ (cần thêm vào design system)

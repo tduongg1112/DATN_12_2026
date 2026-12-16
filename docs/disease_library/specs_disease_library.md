@@ -27,7 +27,7 @@
 | BR-03 | Thứ tự trên trang chủ: ưu tiên bệnh được quản trị viên đánh dấu nổi bật, và bệnh được phát hiện nhiều trên hệ thống trong 30 ngày gần nhất (nhãn "Đang phổ biến"). Thứ tự: bệnh nổi bật trước, rồi bệnh "Đang phổ biến" (BR-04), còn lại theo `published_at` giảm dần. Mục "Dành cho cây của bạn" (C4 2a) hoãn | C4 bước 2; OQ-10 |
 | BR-04 | "Đang phổ biến": top N bệnh theo số lượt `DISEASE` có độ tin cậy ≥ ngưỡng trong 30 ngày gần nhất, chỉ xét bệnh có ít nhất 1 lượt. N và số ngày để trong cấu hình (giá trị N chọn khi làm feature này). Chỉ hiển thị số liệu tổng hợp, không lộ thông tin người dùng | FL LIB-03 (Could); OQ-28 |
 | BR-05 | "Xem tất cả": thanh lọc loại cây gồm Tất cả và các loại cây đang hiển thị (seed 7 cây: Lúa, Ngô, Cà chua, Ớt chuông, Khoai tây, Táo, Nho), và ô tìm theo tên bệnh. *Đổi 26/11 (OQ-66, OQ-67): C4 liệt kê 5 cây* | C4 bước 3; OQ-66, OQ-67 |
-| BR-06 | Trang chi tiết bệnh: tên bệnh và tác nhân gây bệnh, loại cây, ảnh minh hoạ, mức độ nguy hại, triệu chứng nhận biết, nguyên nhân và điều kiện phát sinh, biện pháp phòng ngừa, biện pháp xử lý, các bệnh liên quan. **Không hiển thị** nguồn tham khảo (bỏ `source_refs`, DC-04). **Kèm lưu ý nội dung chỉ mang tính tham khảo** | C4 bước 6; FL DIAG-05; DC-04 |
+| BR-06 | Trang chi tiết bệnh: tên bệnh và tác nhân gây bệnh, loại cây, ảnh minh hoạ kèm chú thích (không kèm nguồn ảnh, OQ-121), mức độ nguy hại, triệu chứng nhận biết, nguyên nhân và điều kiện phát sinh, biện pháp phòng ngừa, biện pháp xử lý, các bệnh liên quan. **Không hiển thị** nguồn tham khảo (bỏ `source_refs`, DC-04). **Kèm lưu ý nội dung chỉ mang tính tham khảo** | C4 bước 6; FL DIAG-05; DC-04 |
 | BR-07 | "Các bệnh liên quan" là bệnh cùng loại cây hoặc cùng nhóm tác nhân | ERD 3.2 |
 | BR-08 | Ảnh bìa là ảnh có `sort_order` nhỏ nhất. Trong cùng nhóm thứ tự của BR-03, thẻ tin sắp theo `published_at` | ERD 4.3, 4.4 |
 | BR-09 | "Chẩn đoán cây của bạn": mở luồng chẩn đoán (UC02) | C4 7b |
@@ -78,3 +78,4 @@ Ngoài phạm vi specs này: LIB-04 bài viết chia sẻ (Could, chưa có tron
 | 30/11/2026 | 0.4 | Đợt giao diện v2.1 (DS2-21, P6): trang chủ tổng hợp. Thêm US-05, BR-12 → BR-15 (bổ sung ngoài C4), mục 4 và 5. Không đổi API | Claude theo quyết định của Dương |
 | 01/12/2026 | 0.5 | R2c: bỏ khối chọn loại cây ở trang chủ; sửa US-05, BR-12 | Claude theo quyết định của Dương |
 | 01/12/2026 | 0.6 | R2c: đổi trang chủ sang hướng A (khối giới thiệu + "Cách hoạt động" + 4 thẻ); sửa mục 1, US-05, BR-12, BR-13; bỏ BR-14; mục 4 chỉ còn L1, L2 | Claude theo quyết định của Dương |
+| 16/12/2026 | 0.7 | BR-06: ảnh minh hoạ kèm chú thích, không kèm nguồn ảnh (OQ-95, OQ-121) | Claude theo quyết định của Dương |

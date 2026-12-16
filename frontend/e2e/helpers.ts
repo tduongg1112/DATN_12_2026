@@ -125,12 +125,11 @@ export const SAMPLE_DISEASE_DETAIL = {
   images: [
     {
       url: "/empty-states/search-empty.png",
-      caption:
-        "Vết mốc sương mặt dưới lá cà chua · Ảnh: Donald Groth et al., CC BY 3.0",
+      caption: "Vết mốc sương mặt dưới lá cà chua.",
     },
     {
       url: "/empty-states/upload.png",
-      caption: "Giai đoạn bệnh lan rộng trên tán lá · Ảnh: Leafy Archive, CC BY 4.0",
+      caption: "Giai đoạn bệnh lan rộng trên tán lá.",
     },
   ],
   related: [

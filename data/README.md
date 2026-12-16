@@ -1,6 +1,6 @@
 # Dữ liệu thật
 
-> Thư mục này có trong git từ 07/12, trừ `backup/` (bản sao CSDL dev có email và mật khẩu băm của người thật) và `test_images/`. Cập nhật 26/11/2026; 01/12 điền cột `recheckDays` (sheet Disease, cả hai file) theo đề xuất của Claude; **10/12 thay bằng dãy Dương giao, theo mức độ nguy hại** (OQ-116, `docs/_shared/real_data_needed.md` B4), thêm ảnh `Rice_1`, thay ảnh `Apple_3` bằng ảnh lá (OQ-119). Ghi chép đầy đủ: `docs/ai_real_data_plan.md`; theo dõi từng mục: `docs/_shared/real_data_needed.md`.
+> Thư mục này có trong git từ 07/12, trừ `backup/` (bản sao CSDL dev có email và mật khẩu băm của người thật) và `test_images/`. Cập nhật 26/11/2026; 01/12 điền cột `recheckDays` (sheet Disease, cả hai file) theo đề xuất của Claude; **10/12 thay bằng dãy Dương giao, theo mức độ nguy hại** (OQ-116, `docs/_shared/real_data_needed.md` B4), thêm ảnh `Rice_1`, thay ảnh `Apple_3` bằng ảnh lá (OQ-119); 16/12 chú thích ảnh bỏ phần nguồn (OQ-121). Ghi chép đầy đủ: `docs/ai_real_data_plan.md`; theo dõi từng mục: `docs/_shared/real_data_needed.md`.
 
 ## Nội dung
 
@@ -16,7 +16,8 @@ data/
 └── backup/
     ├── 20261126-before-real-data/      ← bản sao CSDL dev (datn_2026.sql) và ảnh upload trước khi dựng lại
     ├── 20261201-before-recheck-days/   ← hai file xlsx trước khi Claude điền cột recheckDays của 26 bệnh (OQ-84)
-    └── 20261210-before-recheck-v2/     ← hai file xlsx và ảnh Apple_3 cũ trước CR 10/12 (OQ-116, OQ-119)
+    ├── 20261210-before-recheck-v2/     ← hai file xlsx và ảnh Apple_3 cũ trước CR 10/12 (OQ-116, OQ-119)
+    └── 20261216-before-remove-credit/  ← hai file xlsx trước khi bỏ nguồn trong chú thích ảnh (OQ-121)
 ```
 
 ## Bổ sung hoặc sửa dữ liệu
@@ -35,7 +36,7 @@ data/
 
 | # | Thiếu | Ở đâu trong file |
 |---|---|---|
-| 1 | ~~Ảnh bệnh `Rice_1` (Cháy lá dạng vằn)~~ Dương giao ảnh 10/12 (`images/diseases/Rice_1.jpg`), cùng ảnh lá mới cho `Apple_3` (Ghẻ táo). Còn thiếu **tác giả, nguồn, giấy phép** của hai ảnh này (OQ-119) | `References` dòng `Rice_1`, `Apple_3` (cột tác giả, giấy phép đang để trống, chú thích nguồn ghi tạm) |
+| 1 | ~~Ảnh bệnh `Rice_1` (Cháy lá dạng vằn)~~ Đủ ảnh từ 10/12 (`images/diseases/Rice_1.jpg`, ảnh lá mới cho `Apple_3`). Ứng dụng không hiện nguồn ảnh (OQ-121) | |
 | 2 | ~~Số ngày nên kiểm tra lại sau khi phát hiện bệnh cho 26 bệnh~~ Đã điền 01/12 theo đề xuất của Claude; 10/12 thay bằng dãy Dương giao, theo mức độ nguy hại: cao 1–3, trung bình 2–4, thấp 5–7 ngày (OQ-116; quy tắc ghi ở sheet "Từ điển trường") | `Disease` cột `recheckDays` (cả hai file, phải trùng nhau) |
 | 3 | Bệnh nổi bật trên trang chủ / thư viện | `Disease` cột `is_featured` (1 = nổi bật) |
 | 4 | Chu kỳ tưới, bón cho lúa, ngô, nho; chu kỳ bón cho ớt chuông, cà chua, táo | `References` cột "Chu kỳ tưới/bón phân tham khảo (ngày)" |

@@ -51,16 +51,6 @@ export function canPublish(
   return !!(d.summary && d.symptoms && d.treatment);
 }
 
-/** Mô tả kèm dòng ghi công ảnh ở cuối (OQ-73), không nối hai lần. */
-function withCredit(
-  description: string | null,
-  credit: string | null,
-): string | null {
-  return credit && !(description ?? '').includes(credit)
-    ? [description, credit].filter(Boolean).join('\n')
-    : description;
-}
-
 /** Ghi đè trường khi file có giá trị; ô trống giữ giá trị trong CSDL. */
 function pickDefined<T extends object>(values: Partial<T>): Partial<T> {
   return Object.fromEntries(
@@ -123,12 +113,10 @@ export async function runRealSeed(
   for (const c of data.crops) {
     const fields = pickDefined<Crop>({
       name: c.name,
-      description: withCredit(c.description, c.imageCredit),
+      description: c.description,
       careGuide: c.careGuide,
       nameEn: c.en?.name,
-      descriptionEn: c.en
-        ? withCredit(c.en.description, c.imageUrl ? c.en.imageCredit : null)
-        : null,
+      descriptionEn: c.en?.description,
       careGuideEn: c.en?.careGuide,
       wateringIntervalDays: c.wateringIntervalDays,
       fertilizingIntervalDays: c.fertilizingIntervalDays,

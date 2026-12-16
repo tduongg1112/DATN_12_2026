@@ -61,9 +61,6 @@ const HEADERS: Record<
   },
 };
 
-/** Tiền tố dòng ghi công ảnh (OQ-73; bản tiếng Anh: docs/i18n/template_i18n.md mục 4). */
-const CREDIT_PREFIX: Record<RealLocale, string> = { vi: 'Ảnh', en: 'Photo' };
-
 /** Độ dài tối đa của chú thích ảnh (`disease_images.caption`). */
 export const CAPTION_MAX = 255;
 
@@ -79,8 +76,6 @@ export interface RealCrop {
   wateringIntervalDays: number | null;
   fertilizingIntervalDays: number | null;
   imageUrl: string | null;
-  /** "Ảnh: <tác giả>, <giấy phép>" từ References; null nếu không có ảnh hoặc không ghi nguồn. */
-  imageCredit: string | null;
   /** Bản tiếng Anh (TD-41); null khi không có file tiếng Anh. */
   en: RealCropEn | null;
 }
@@ -89,8 +84,6 @@ export interface RealCropEn {
   name: string;
   description: string | null;
   careGuide: string | null;
-  /** "Photo: <author>, <license>". */
-  imageCredit: string | null;
 }
 
 export interface RealDiseaseEn {
@@ -134,12 +127,11 @@ export interface RealLabel {
 export interface RealDiseaseImage {
   diseaseLabelCode: string;
   imageUrl: string;
-  /** Chú thích đã nối nguồn ảnh. */
   caption: string | null;
   sortOrder: number;
   /** Tên file (không đuôi) trong `data/images/diseases/`, vd `Rice_0` hoặc `Rice_0-2`. */
   fileStem: string;
-  /** Chú thích tiếng Anh đã nối nguồn ảnh (TD-41); null khi không có file tiếng Anh. */
+  /** Chú thích tiếng Anh (TD-41); null khi không có file tiếng Anh. */
   captionEn: string | null;
 }
 
@@ -309,44 +301,6 @@ class Checker {
   }
 }
 
-/** "CC BY 2.0 | https://..." → "CC BY 2.0". */
-function licenseName(raw: string | null): string | null {
-  if (!raw) return null;
-  const name = raw.split('|')[0].trim();
-  return name || null;
-}
-
-/**
- * Tên tác giả gọn để ghi công: bỏ phần sau "|", đoạn "See more at: …" và đường link dán kèm,
- * vd "Donald Groth, …, Bugwood.org - See more at: http://… | Wikimedia Commons" → "Donald Groth, …, Bugwood.org".
- */
-export function cleanAuthor(raw: string | null): string | null {
-  if (!raw) return null;
-  const name = raw
-    .split('|')[0]
-    .replace(/\s*-?\s*See more at:.*$/i, '')
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/\s{2,}/g, ' ')
-    .replace(/[\s,;:-]+$/, '')
-    .trim();
-  return name || null;
-}
-
-/**
- * "Ảnh: <tác giả>, <giấy phép>" (giấy phép CC yêu cầu ghi công, Dương chốt 26/11); bản tiếng Anh
- * "Photo: …" (TD-41).
- */
-export function imageCredit(
-  author: string | null,
-  license: string | null,
-  locale: RealLocale = 'vi',
-): string | null {
-  const parts = [cleanAuthor(author), licenseName(license)].filter(
-    (p): p is string => !!p,
-  );
-  return parts.length ? `${CREDIT_PREFIX[locale]}: ${parts.join(', ')}` : null;
-}
-
 // ------------------------------- đọc file -------------------------------
 
 interface ReferenceRow {
@@ -355,7 +309,6 @@ interface ReferenceRow {
   entity: string;
   sourceCode: string | null;
   summary: string | null;
-  credit: string | null;
   watering: string | null;
   fertilizing: string | null;
 }
@@ -368,7 +321,7 @@ export function parseRealData(
   const issues: RealDataIssue[] = [];
   const H = HEADERS[locale];
 
-  // References: mã hệ thống của cây, mô tả ngắn của bệnh, nguồn ảnh, chu kỳ tưới/bón.
+  // References: mã hệ thống của cây, mô tả ngắn của bệnh, chu kỳ tưới/bón.
   const refs = new Map<string, ReferenceRow>();
   for (const r of readSheet(wb, 'References', 'entity', issues)) {
     const code = r.get('reference_code');
@@ -379,11 +332,6 @@ export function parseRealData(
       entity,
       sourceCode: r.get('source_code'),
       summary: r.get('summary'),
-      credit: imageCredit(
-        r.get('author_credit'),
-        r.get('image_license'),
-        locale,
-      ),
       watering: r.get(H.watering),
       fertilizing: r.get(H.fertilizing),
     });
@@ -428,7 +376,6 @@ export function parseRealData(
         ref?.row ?? 0,
       ).days(ref?.fertilizing ?? null, H.fertilizing),
       imageUrl,
-      imageCredit: imageUrl ? (ref?.credit ?? null) : null,
       en: null,
     });
   }
@@ -597,10 +544,7 @@ export function parseRealData(
         `sort_order "${r.get('sort_order') ?? ''}" phải là số nguyên ≥ 0`,
         'sort_order',
       );
-    const credit = refs.get(`Disease:${code}`)?.credit ?? null;
-    const caption =
-      [r.get('caption'), credit].filter(Boolean).join(' · ') || null;
-    c.max(caption, 'caption (đã nối nguồn ảnh)', CAPTION_MAX);
+    const caption = c.max(r.get('caption'), 'caption', CAPTION_MAX);
     const n = (perDisease.get(code) ?? 0) + 1;
     perDisease.set(code, n);
     images.push({
@@ -740,7 +684,6 @@ export function mergeEnglish(
           name: e.name,
           description: e.description,
           careGuide: e.careGuide,
-          imageCredit: e.imageCredit,
         },
       };
     }),

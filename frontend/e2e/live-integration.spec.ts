@@ -15,7 +15,7 @@ test.describe("Live Integration (Frontend + Backend + PostgreSQL + Redis)", () =
     "Đặt E2E_LIVE_API=1 khi backend local đang chạy ở cổng 4000"
   )
 
-  test("luồng thật: đăng ký → thư viện (26 bệnh & chú thích CC) → chẩn đoán → lịch sử → cây của tôi → đăng xuất", async ({
+  test("luồng thật: đăng ký → thư viện (26 bệnh) → chẩn đoán → lịch sử → cây của tôi → đăng xuất", async ({
     page,
   }, testInfo) => {
     // Chỉ chạy ở project desktop để tránh đăng ký trùng / lặp 2 lần cùng luồng ghi DB
@@ -40,7 +40,7 @@ test.describe("Live Integration (Frontend + Backend + PostgreSQL + Redis)", () =
       if (msg.type() === "error") consoleErrors.push(msg.text())
     })
 
-    // 2. Thư viện bệnh thật (dữ liệu seed) + chi tiết bệnh có ghi công ảnh CC (OQ-95)
+    // 2. Thư viện bệnh thật (dữ liệu seed) + chi tiết bệnh
     await page.goto("/library")
     const firstDisease = page.locator('a[href^="/library/detail?id="]').first()
     await expect(firstDisease).toBeVisible()

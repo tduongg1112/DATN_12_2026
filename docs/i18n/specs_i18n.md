@@ -32,7 +32,7 @@
 | BR-02 | Trình duyệt chưa từng chọn ngôn ngữ và chưa đăng nhập thì hiện tiếng Việt, không theo ngôn ngữ của trình duyệt | OQ-81 |
 | BR-03 | Đổi ngôn ngữ bằng một nút bật/tắt (DS 7.20). Bấm là đổi ngay, không tải lại trang | D; DS2-30 |
 | BR-04 | **Nhớ lựa chọn** (OQ-76): (a) lựa chọn luôn lưu trên trình duyệt, kể cả khi chưa đăng nhập; (b) đã đăng nhập thì mỗi lần đổi cũng ghi vào tài khoản (`users.locale`); (c) khi có phiên (vừa đăng nhập, đăng ký, hoặc mở lại app): trình duyệt đã có lựa chọn mà khác tài khoản thì ghi lựa chọn của trình duyệt vào tài khoản; trình duyệt chưa có lựa chọn thì dùng ngôn ngữ của tài khoản; (d) tài khoản mới tạo (email hoặc Google) mặc định `vi`, rồi áp (c) | OQ-76; `docs/i18n_plan.md` 4.4 |
-| BR-05 | **Phạm vi dịch:** mọi chữ giao diện (nhãn, nút, tiêu đề trang và tab trình duyệt, câu trạng thái rỗng, lỗi, mất mạng, toast, tooltip, `aria-label`); câu lỗi do backend trả về; thông báo và tiêu đề lịch nhắc do hệ thống sinh; nội dung danh mục: tên, mô tả, hướng dẫn chăm sóc của loại cây; tên, tác nhân gây bệnh, mô tả ngắn, triệu chứng, nguyên nhân, phòng ngừa, cách xử lý của bệnh; chú thích ảnh minh hoạ bệnh; dòng ghi công ảnh | D; OQ-75, OQ-77, OQ-78 |
+| BR-05 | **Phạm vi dịch:** mọi chữ giao diện (nhãn, nút, tiêu đề trang và tab trình duyệt, câu trạng thái rỗng, lỗi, mất mạng, toast, tooltip, `aria-label`); câu lỗi do backend trả về; thông báo và tiêu đề lịch nhắc do hệ thống sinh; nội dung danh mục: tên, mô tả, hướng dẫn chăm sóc của loại cây; tên, tác nhân gây bệnh, mô tả ngắn, triệu chứng, nguyên nhân, phòng ngừa, cách xử lý của bệnh; chú thích ảnh minh hoạ bệnh | D; OQ-75, OQ-77, OQ-78 |
 | BR-06 | **Không dịch:** dữ liệu người dùng nhập (họ tên, tên cây, ghi chú, nhật ký), email, mã máy (mã loại cây, mã lớp mô hình, `code` của lỗi), phiên bản mô hình, giá trị enum lưu trong CSDL | D; TD-05 |
 | BR-07 | Một trường nội dung danh mục chưa có bản tiếng Anh thì hiện bản tiếng Việt của trường đó; không để trống, không báo lỗi | OQ-75 |
 | BR-08 | Câu tiếng Việt giữ nguyên như specs của từng feature. Câu tiếng Anh là bản dịch cùng nghĩa, cùng tham số, theo DS 9.1 (bản tiếng Anh). Claude soạn, đánh dấu ✎, Dương duyệt theo đợt; chữ ở màn kết quả chẩn đoán gửi thêm nhóm AI xem | OQ-80; DS 9.1 |
@@ -53,11 +53,11 @@
 | `data_eng.xlsx` (sheet · cột) | Cột CSDL |
 |---|---|
 | Crop · `name` | `crops.name_en` |
-| Crop · `description`, nối dòng "Photo: <author>, <license>" lấy từ References · `author_credit`, `image_license` (entity = Crop) | `crops.description_en` |
+| Crop · `description` | `crops.description_en` |
 | Crop · `care_guide` | `crops.care_guide_en` |
 | Disease · `name`, `pathogen`, `symptoms`, `causes`, `prevention`, `treatment` | `diseases.name_en`, `pathogen_en`, `symptoms_en`, `causes_en`, `prevention_en`, `treatment_en` |
 | References · `summary` (entity = Disease) | `diseases.summary_en` |
-| DiseaseImage · `caption`, nối " · Photo: <author>, <license>" (References, entity = Disease) | `disease_images.caption_en` |
+| DiseaseImage · `caption` | `disease_images.caption_en` |
 
   Ghép dòng theo mã (mã cây, mã nhãn), không theo số dòng. Cột không dịch (mã, `class_code`, `label_type`, `disease_data_row`, `image_url`, `severity`, `recheckDays`, `is_featured`, `status`) phải trùng với `data_vie.xlsx`; lệch thì báo lỗi và không ghi.
 - Không có cột ⚠ (DC-xx) nào liên quan.
@@ -102,3 +102,4 @@ Theo TD-40, TD-41. Chi tiết: `api_i18n.md`, `database_design_i18n.md`.
 | Ngày | Phiên bản | Nội dung | Người |
 |---|---|---|---|
 | 01/12/2026 | 0.1 | Soạn mới từ `docs/i18n_plan.md` và quyết định OQ-75 → OQ-81, TD-40, TD-41, DS2-30. Chuyển VERIFIED (build-first) | Claude theo quyết định của Dương |
+| 16/12/2026 | 0.2 | Bỏ dòng ghi công ảnh (OQ-121) | Claude theo quyết định của Dương |

@@ -31,7 +31,7 @@ Tổng **32 lớp: 26 bệnh, 6 khoẻ**. Model card: ảnh RGB, `Resize((224,22
 | OQ-70 | Không hiện cảnh báo theo lớp trên web |
 | OQ-71 | Thêm nhóm tác nhân `OOMYCETE` (nấm noãn), `NEMATODE` (tuyến trùng) |
 | OQ-72 | Công khai cả 26 bệnh |
-| OQ-73 | Ảnh tải về, lưu qua StorageService, ghi credit |
+| OQ-73 | Ảnh tải về, lưu qua StorageService (từ 16/12 không ghi nguồn, OQ-121) |
 | TD-36 | AI service ở `code/ai_service/`, FastAPI + PyTorch CPU |
 | TD-37 | Thêm `exceljs` 4.4.0; seed đọc thẳng `data/data_vie.xlsx` |
 | TD-38 | Sao lưu rồi dựng lại CSDL dev, nạp dữ liệu thật |
@@ -62,10 +62,10 @@ npm run seed:real -- --publish     # nạp cây, bệnh, nhãn, ảnh; công kha
 
 | Sheet | Bảng | Ghi chú |
 |---|---|---|
-| Crop + References (entity Crop) | `crops` | Mã trong file (`Rice`, `OtChuong`…) đổi sang mã hệ thống bằng `References.source_code`. Chu kỳ tưới/bón lấy từ References. Credit ảnh ghi ở dòng cuối `description` |
+| Crop + References (entity Crop) | `crops` | Mã trong file (`Rice`, `OtChuong`…) đổi sang mã hệ thống bằng `References.source_code`. Chu kỳ tưới/bón lấy từ References. |
 | Disease + References (entity Disease) | `diseases` | Dòng dữ liệu thứ *i* nối với `ModelMapping.disease_data_row = i`; tên phải khớp "Tên hiển thị". `summary` lấy từ References |
 | ModelMapping | `model_labels` | 32 nhãn. `class_index`, `checkpoint_path` không lưu (AI service đọc thứ tự lớp từ model card) |
-| DiseaseImage + References | `disease_images` | Chú thích + " · Ảnh: <tác giả>, <giấy phép>" (≤ 255 ký tự) |
+| DiseaseImage + References | `disease_images` | Chú thích của file (≤ 255 ký tự), không kèm nguồn ảnh (OQ-121) |
 | Models, Kết quả model | — | Chỉ để đối chiếu, không nạp |
 | ExtraDiseases | — | 5 bệnh nho ngoài mô hình, không nạp (theo hướng dẫn trong file) |
 
@@ -123,3 +123,4 @@ V0 có log-loss thấp nhất, nên được dùng. Các biến thể khác cho 
 |---|---|---|
 | 26/11/2026 | Tạo mới (kế hoạch) sau khi nhóm AI giao 7 mô hình | Claude |
 | 26/11/2026 | Dương chốt OQ-66 → OQ-73, TD-36 → TD-38; triển khai AI service, seed dữ liệu thật, dựng lại CSDL dev; viết lại tài liệu theo hiện trạng | Claude |
+| 16/12/2026 | OQ-121: bỏ nguồn ảnh khỏi dữ liệu nạp và CSDL | Claude theo yêu cầu của Dương |

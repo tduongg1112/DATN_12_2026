@@ -36,14 +36,9 @@ Nhắc có ghi chú (OQ-83): nối sau nội dung " Ghi chú: {note}" / " Note: 
 
 Kiểm tra trùng theo cả hai bản nội dung của cùng `{code}` (BR-11, `database_design_i18n.md` Q5).
 
-## 4. Dòng ghi công ảnh (seed, OQ-73, TD-41)
+## 4. Dòng ghi công ảnh
 
-| Chỗ | Tiếng Việt | Tiếng Anh ✎ |
-|---|---|---|
-| Cuối `crops.description` / `description_en` | Ảnh: {author}, {license} | Photo: {author}, {license} |
-| Cuối `disease_images.caption` / `caption_en` | · Ảnh: {author}, {license} | · Photo: {author}, {license} |
-
-`{author}`, `{license}` lấy từ sheet References của file cùng ngôn ngữ (`data_vie.xlsx` hoặc `data_eng.xlsx`), vì tên tác giả cũng được dịch (vd "và cộng sự" → "et al.").
+Đã bỏ từ 16/12 (OQ-121): chú thích ảnh và mô tả loại cây không kèm nguồn ảnh.
 
 ## Lịch sử thay đổi
 
@@ -51,3 +46,4 @@ Kiểm tra trùng theo cả hai bản nội dung của cùng `{code}` (BR-11, `d
 |---|---|---|---|
 | 01/12/2026 | 0.1 | Soạn mới | Claude |
 | 01/12/2026 | 0.2 | CR `my_plants`: loại `TREATMENT`, tiêu đề và nội dung `OTHER` mới, ghi chú nối vào nội dung (OQ-83) | Claude |
+| 16/12/2026 | 0.3 | Bỏ dòng ghi công ảnh (OQ-121) | Claude |

@@ -50,7 +50,7 @@ Chạy trên cả 2 dự án `desktop` (`1440×900`) và `mobile` (`390×844`), 
 | `TC-AUTH-090` | `auth` | Tài khoản `USER` truy cập `/admin` hiện màn từ chối quyền | PASS | PASS | — |
 | `TC-LIB-001` & `TC-I18N-001` | `disease_library` · `i18n` | Trang chủ nổi bật/phổ biến & chuyển ngôn ngữ `VI ↔ EN` | PASS | PASS | `disease_library/evidence/ui-v4/home-{1440,390}.png`, `home-en-{1440,390}.png` |
 | `TC-LIB-012` | `disease_library` | Danh sách thư viện & trạng thái tìm kiếm rỗng với hình minh hoạ | PASS | PASS | `disease_library/evidence/ui-v4/library-{1440,390}.png`, `library-empty-{1440,390}.png` |
-| `TC-LIB-050` | `disease_library` | Chi tiết bệnh hiện chú thích ghi công ảnh CC (OQ-95) và `alt` theo tên bệnh | PASS | PASS | `disease_library/evidence/ui-v4/disease-detail-{1440,390}.png` |
+| `TC-LIB-050` | `disease_library` | Chi tiết bệnh hiện chú thích ảnh, không hiện nguồn ảnh (OQ-95, OQ-121; chạy lại 16/12) và `alt` theo tên bệnh | PASS | PASS | `disease_library/evidence/ui-v4/disease-detail-{1440,390}.png` |
 | `TC-DIAG-046` | `diagnosis` | Dropzone hình minh hoạ, chặn GIF giả đuôi `.jpg` (OQ-99), nhận PNG có `mimeType` rỗng | PASS | PASS | `diagnosis/evidence/ui-v4/diagnose-step1-{1440,390}.png`, `diagnose-editor-{1440,390}.png` |
 | `TC-DIAG-001/002/003` | `diagnosis` | Đủ 3 màn kết quả: `DISEASE`, `HEALTHY` ("Cây khoẻ mạnh"), `UNCERTAIN` | PASS | PASS | `diagnosis/evidence/ui-v4/result-{disease,healthy,uncertain}-{1440,390}.png` |
 | `TC-DIAG-070` | `diagnosis` | Chẩn đoán cây có loại cây đang tạm ẩn hiện câu báo rõ ràng (OQ-112) | PASS | PASS | — |
