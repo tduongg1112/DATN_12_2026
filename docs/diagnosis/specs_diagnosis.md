@@ -86,7 +86,7 @@
 - Ngưỡng tin cậy, thời gian chờ, `top_k` đều để trong cấu hình.
 - Ảnh gốc và ảnh đã chỉnh lưu qua `StorageService` (TD-01; dev và production hiện dùng đĩa local `STORAGE_DRIVER=local`, AWS S3 + presigned URL là hướng phát triển).
 - Chưa có AI service thật thì dùng mock trong backend, `AI_MODE=mock|http`. Mock trả top-3 từ `model_labels` đã seed, ép được lỗi và timeout (TD-04). **Từ 26/11 có AI service thật** ở `ai_service/` (TD-36): mỗi loại cây một mô hình PlantXMamba, `top_k` mặc định 3, cây có ít hơn 3 lớp (ớt chuông 2 lớp) thì trả hết số lớp (OQ-69).
-- Phi chức năng gợi ý (chưa chốt): từ lúc gửi ảnh tới khi có kết quả không quá 3 giây trên 4G; suy luận không quá 1 giây/ảnh trên CPU. *(FL NFR)*
+- Phi chức năng: từ lúc gửi ảnh tới khi có kết quả không quá 3 giây khi có tối đa 5 người gửi cùng lúc (Dương chốt 16/12; đo bằng k6 trên production: p95 2,12 giây). Gợi ý chưa chốt: suy luận không quá 1 giây/ảnh trên CPU. *(FL NFR)*
 
 ## 7. Điểm chưa chốt và quyết định (build-first 20/11)
 | Mã | Quyết định / trạng thái | Ảnh hưởng |
@@ -124,3 +124,4 @@ Ngoài phạm vi specs này (Could): DIAG-08 heatmap (phụ thuộc phần diễ
 | 02/12/2026 | 0.6 | Thêm BR-28 lớp lọc ảnh (OQ-86 → OQ-88, TD-43); mục 1 ghi số đo ngưỡng | Claude theo quyết định của Dương |
 | 10/12/2026 | 0.7 | CR 10/12: BR-12 ngưỡng 0.9 → 0.7 (OQ-68); BR-26 số ngày mặc định theo mức độ nguy hại (OQ-116). Số đo 63% ở mục 1 là ở ngưỡng 0.9 | Claude theo yêu cầu của Dương |
 | 12/12/2026 | 0.8 | CR 12/12 (OQ-120): BR-26 trả lịch kiểm tra lại vừa đặt để hiện chỉ xem; BR-27 cây bệnh giữ chu kỳ tưới, bón của loại cây, hộp gợi ý thêm lưu ý khi cây bệnh | Claude theo yêu cầu của Dương |
+| 16/12/2026 | 0.9 | Mục 6: chốt 3 giây khi có tối đa 5 người gửi cùng lúc | Claude theo quyết định của Dương |
