@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, type EntityManager } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import {
   DEFAULT_ERRORS,
@@ -101,9 +101,16 @@ export class UsersService {
     return admins.map((u) => ({ id: u.id, locale: u.locale }));
   }
 
-  /** Ngôn ngữ của tài khoản, để viết câu do hệ thống sinh (specs_i18n BR-10). Không có thì `vi`. */
-  async getLocale(userId: number): Promise<Locale> {
-    const user = await this.users.findOne({
+  /**
+   * Ngôn ngữ của tài khoản, để viết câu do hệ thống sinh (specs_i18n BR-10). Không có thì `vi`.
+   * Gọi bên trong giao dịch thì phải truyền `manager` của giao dịch đó: mượn thêm một kết nối
+   * trong khi đang giữ kết nối khác làm cạn bể kết nối khi nhiều yêu cầu tới cùng lúc.
+   */
+  async getLocale(
+    userId: number,
+    manager: EntityManager = this.users.manager,
+  ): Promise<Locale> {
+    const user = await manager.getRepository(User).findOne({
       select: { id: true, locale: true },
       where: { id: userId },
     });
