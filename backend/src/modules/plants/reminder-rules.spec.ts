@@ -166,4 +166,18 @@ describe('Bản tiếng Anh (docs/i18n/template_i18n.md, specs_i18n BR-10)', () 
       'Time to treat A',
     );
   });
+
+  it('loại "Công việc khác" có câu thông báo chung', () => {
+    expect(reminderNotice('OTHER', 'A', null, 'en')).toEqual({
+      title: 'Reminder for A',
+      content: 'You have a reminder for A.',
+    });
+  });
+
+  it('nextRepeatAfter khi chưa tới hạn: dời đúng một chu kỳ', () => {
+    const start = new Date('2026-11-10T08:00:00Z');
+    expect(nextRepeatAfter(start, 2, new Date('2026-11-09T08:00:00Z'))).toEqual(
+      new Date(start.getTime() + 2 * DAY),
+    );
+  });
 });

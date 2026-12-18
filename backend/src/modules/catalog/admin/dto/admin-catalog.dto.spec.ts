@@ -224,4 +224,36 @@ describe('CropFormDto (C3, C4; OQ-53)', () => {
       fertilizingIntervalDays: 'Số ngày từ 1 đến 365',
     });
   });
+
+  it('gửi JSON thay vì form: số, null và boolean được hiểu đúng', async () => {
+    const dto = await run(CropFormDto, {
+      ...crop(),
+      description: null,
+      wateringIntervalDays: 7,
+      fertilizingIntervalDays: null,
+      removeImage: true,
+    });
+    expect(dto).toMatchObject({
+      description: null,
+      wateringIntervalDays: 7,
+      fertilizingIntervalDays: null,
+      removeImage: true,
+    });
+  });
+
+  it('removeImage: để trống hoặc "false" là không bỏ ảnh; giá trị lạ bị từ chối', async () => {
+    for (const removeImage of ['', 'false']) {
+      expect((await run(CropFormDto, crop({ removeImage }))).removeImage).toBe(
+        false,
+      );
+    }
+    expect(
+      Object.keys(await errorsOf(CropFormDto, crop({ removeImage: 'co' }))),
+    ).toEqual(['removeImage']);
+  });
+
+  it('mã, tên không phải chuỗi: báo thiếu', async () => {
+    const errors = await errorsOf(CropFormDto, { code: 1, name: 2 });
+    expect(Object.keys(errors).sort()).toEqual(['code', 'name']);
+  });
 });

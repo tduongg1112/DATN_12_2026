@@ -83,7 +83,10 @@ describe('HttpAiClient (hợp đồng technical_overview mục 5)', () => {
 
   it('OQ-96: chỉ 422 detail.code=NOT_A_LEAF là image_rejected; 422/400 khác là bad_request', async () => {
     const notLeaf = (async () =>
-      json({ detail: { code: 'NOT_A_LEAF', message: 'Not a leaf' } }, 422)) as typeof fetch;
+      json(
+        { detail: { code: 'NOT_A_LEAF', message: 'Not a leaf' } },
+        422,
+      )) as typeof fetch;
     expect(await kindOf(make(notLeaf).predict(input))).toBe('image_rejected');
 
     const corrupt = (async () =>
@@ -163,5 +166,72 @@ describe('HttpAiClient (hợp đồng technical_overview mục 5)', () => {
     expect(await kindOf(make(duplicated).predict(input))).toBe(
       'invalid_response',
     );
+  });
+});
+
+describe('HttpAiClient: phản hồi sai hợp đồng', () => {
+  const ok = {
+    model_version: 'v1',
+    inference_ms: 10,
+    predictions: [{ class_code: 'a', probability: 0.9 }],
+  };
+
+  it('GET /labels: trả mảng mã lớp; dạng khác thì invalid_response', async () => {
+    const labels = (body: unknown) =>
+      make((async () => json(body)) as typeof fetch).getLabels();
+    await expect(labels(['a', 'b'])).resolves.toEqual(['a', 'b']);
+    expect(await kindOf(labels({ labels: ['a'] }))).toBe('invalid_response');
+    expect(await kindOf(labels(['a', 1]))).toBe('invalid_response');
+  });
+
+  it.each([
+    ['null', null],
+    ['chuỗi', 'ok'],
+    ['inference_ms âm', { ...ok, inference_ms: -1 }],
+    ['inference_ms là chuỗi', { ...ok, inference_ms: '10' }],
+    ['predictions rỗng', { ...ok, predictions: [] }],
+    ['không có predictions', { ...ok, predictions: undefined }],
+    ['phần tử null', { ...ok, predictions: [null] }],
+    [
+      'xác suất lớn hơn 1',
+      { ...ok, predictions: [{ class_code: 'a', probability: 1.2 }] },
+    ],
+  ])('POST /predict trả %s: invalid_response', async (_name, body) => {
+    const client = make((async () => json(body)) as typeof fetch);
+    expect(await kindOf(client.predict(input))).toBe('invalid_response');
+  });
+
+  it('ảnh JPEG gửi với đuôi .jpg; có heatmap_url thì trả kèm', async () => {
+    const fetchFn = vi.fn(
+      async (_u: string | URL | Request, _i?: RequestInit) =>
+        json({ ...ok, heatmap_url: 'http://ai.local/h.png' }),
+    );
+    const r = await make(fetchFn as typeof fetch).predict({
+      ...input,
+      contentType: 'image/jpeg',
+    });
+    const form = fetchFn.mock.calls[0][1]!.body as FormData;
+    expect((form.get('image') as File).name).toBe('image.jpg');
+    expect(r.heatmapUrl).toBe('http://ai.local/h.png');
+  });
+
+  it('kết nối đứt khi đang đọc phản hồi: quá giờ là timeout, còn lại là invalid_response', async () => {
+    const broken = (error: unknown) =>
+      make((async () => ({
+        ok: true,
+        status: 200,
+        json: () => Promise.reject(error),
+      })) as unknown as typeof fetch).predict(input);
+    const timeout = Object.assign(new Error('x'), { name: 'TimeoutError' });
+    expect(await kindOf(broken(timeout))).toBe('timeout');
+    expect(await kindOf(broken(new SyntaxError('JSON')))).toBe(
+      'invalid_response',
+    );
+    expect(await kindOf(broken('đứt'))).toBe('invalid_response');
+  });
+
+  it('fetch ném giá trị không phải Error: unavailable', async () => {
+    const client = make((() => Promise.reject('đứt')) as typeof fetch);
+    expect(await kindOf(client.predict(input))).toBe('unavailable');
   });
 });

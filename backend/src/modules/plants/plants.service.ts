@@ -310,7 +310,11 @@ export class PlantsService {
         );
       }
       if (status === 'DISEASED') {
-        const rows = await this.reads.diagnosesOf(plant.id);
+        const rows = await this.reads.diagnosesOf(
+          plant.id,
+          DEFAULT_LOCALE,
+          manager,
+        );
         const latestDisease = rows.find(
           (r) => r.result_type === 'DISEASE' && r.disease_id !== null,
         );
@@ -526,7 +530,7 @@ export class PlantsService {
       manager,
       plant.id,
       recheckDaysFor(await this.reads.recheckOf(manager, diagnosisId)),
-      await this.users.getLocale(plant.userId),
+      await this.users.getLocale(plant.userId, manager),
     );
   }
 
@@ -540,7 +544,7 @@ export class PlantsService {
     manager: EntityManager,
     plant: { id: number; cropId: number },
   ): Promise<ReminderSuggestion[]> {
-    const care = await this.crops.careIntervals(plant.cropId);
+    const care = await this.crops.careIntervals(plant.cropId, manager);
     return buildSuggestions(
       {
         wateringDays: care.wateringDays,

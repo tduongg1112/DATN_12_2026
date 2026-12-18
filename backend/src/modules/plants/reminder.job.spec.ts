@@ -90,4 +90,21 @@ describe('ReminderJob (J1: một nhắc lỗi không chặn các nhắc khác)',
     await expect(job.run(NOW)).resolves.toBe(0);
     expect(manager.query).toHaveBeenCalledTimes(2);
   });
+
+  it('lần chạy trước chưa xong: lần chạy sau bỏ qua, không gửi trùng', async () => {
+    const { job, sentIds } = setup([row(1)], -1);
+
+    const [first, second] = await Promise.all([job.run(NOW), job.run(NOW)]);
+
+    expect([first, second]).toEqual([1, 0]);
+    expect([...sentIds]).toEqual([1]);
+  });
+
+  it('mất kết nối trước khi chọn được nhắc: dừng lần chạy, lần sau chạy lại được', async () => {
+    const { job, manager } = setup([row(1)], -1);
+    manager.query.mockRejectedValueOnce(new Error('mất kết nối'));
+
+    await expect(job.run(NOW)).resolves.toBe(0);
+    await expect(job.run(NOW)).resolves.toBe(1);
+  });
 });

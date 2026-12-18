@@ -7,6 +7,7 @@ import {
   CreateReminderDto,
   ListPlantsQuery,
   UpdatePlantDto,
+  UpdatePlantLogDto,
   UpdatePlantStatusDto,
 } from './plant.dto.js';
 
@@ -174,7 +175,10 @@ describe('CreatePlantLogDto (P7, BR-09)', () => {
       });
       vi.setSystemTime(new Date('2026-12-05T17:30:00Z'));
       await expect(
-        run(CreatePlantLogDto, { content: 'Tưới cây', actionDate: '2026-12-06' }),
+        run(CreatePlantLogDto, {
+          content: 'Tưới cây',
+          actionDate: '2026-12-06',
+        }),
       ).resolves.toMatchObject({ actionDate: '2026-12-06' });
     } finally {
       vi.useRealTimers();
@@ -258,5 +262,67 @@ describe('CreateReminderDto (R1, BR-14, OQ-83)', () => {
         note: 'a'.repeat(501),
       }),
     ).toEqual({ note: 'Ghi chú tối đa 500 ký tự' });
+  });
+});
+
+describe('Giá trị không phải chuỗi và ngày không có thật', () => {
+  it('ô tên, nội dung nhận số thay vì chuỗi: báo lỗi, không ném lỗi máy chủ', async () => {
+    expect(
+      (await errorsOf(CreatePlantDto, { name: 5, cropId: '3' })).name,
+    ).toBeDefined();
+    expect(
+      (await errorsOf(CreatePlantLogDto, { content: 5 })).content,
+    ).toBeDefined();
+  });
+
+  it.each(['2026-13-45', '2026-02-30', 'hôm nay', 20261201])(
+    'ngày thực hiện %s: lỗi dữ liệu',
+    async (actionDate) => {
+      expect(
+        Object.keys(
+          await errorsOf(CreatePlantLogDto, { content: 'Tưới', actionDate }),
+        ),
+      ).toEqual(['actionDate']);
+    },
+  );
+
+  it('sửa cây: null là xoá giá trị, giống ô để trống', async () => {
+    const dto = await run(UpdatePlantDto, { note: null, plantedDate: '' });
+    expect(dto).toMatchObject({ note: null, plantedDate: null });
+  });
+
+  it.each([
+    ['true', true],
+    ['false', false],
+    [true, true],
+  ])(
+    'sửa ghi chú: removeImage %j hiểu là %s',
+    async (removeImage, expected) => {
+      const dto = await run(UpdatePlantLogDto, {
+        content: 'Tưới',
+        removeImage,
+      });
+      expect(dto.removeImage).toBe(expected);
+    },
+  );
+
+  it('sửa ghi chú: removeImage lạ thì lỗi dữ liệu', async () => {
+    expect(
+      Object.keys(
+        await errorsOf(UpdatePlantLogDto, {
+          content: 'Tưới',
+          removeImage: 'co',
+        }),
+      ),
+    ).toEqual(['removeImage']);
+  });
+
+  it('thời điểm nhắc đúng dạng nhưng không có thật: câu chọn ngày giờ', async () => {
+    expect(
+      await errorsOf(CreateReminderDto, {
+        type: 'WATERING',
+        remindAt: '2026-13-45T07:00:00Z',
+      }),
+    ).toEqual({ remindAt: 'Vui lòng chọn ngày và giờ nhắc' });
   });
 });

@@ -90,8 +90,9 @@ export class PlantReadsQuery {
   async diagnosesOf(
     plantId: number,
     locale: Locale = DEFAULT_LOCALE,
+    manager: EntityManager = this.dataSource.manager,
   ): Promise<PlantDiagnosisRow[]> {
-    const rows = await this.dataSource.query<PlantDiagnosisRow[]>(
+    const rows = await manager.query<PlantDiagnosisRow[]>(
       `SELECT d.id, d.created_at, d.result_type, d.processed_image_url,
               p.probability::float8 AS probability,
               ds.id AS disease_id, ${localizedColumn('ds', 'name', locale)} AS disease_name,

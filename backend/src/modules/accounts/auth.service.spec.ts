@@ -326,4 +326,69 @@ describe('AuthService', () => {
       expect(session.issue).toHaveBeenCalledWith(created);
     });
   });
+
+  describe('lỗi ngoài dự kiến và tài khoản bị xoá giữa chừng', () => {
+    const profile = {
+      sub: 'g-9',
+      email: 'an@example.com',
+      emailVerified: true,
+    };
+
+    it('đăng ký: lỗi CSDL không phải trùng email thì ném nguyên lỗi', async () => {
+      repo.insert.mockRejectedValueOnce(new Error('mất kết nối'));
+      await expect(
+        service.register({
+          fullName: 'An',
+          email: 'an@example.com',
+          password: 'matkhau1',
+          confirmPassword: 'matkhau1',
+        }),
+      ).rejects.toThrow('mất kết nối');
+      expect(session.issue).not.toHaveBeenCalled();
+    });
+
+    it('đăng nhập Google: lỗi CSDL khác thì không thử lại', async () => {
+      repo.findOneBy.mockResolvedValue(null);
+      repo.insert.mockRejectedValueOnce(new Error('mất kết nối'));
+      await expect(service.loginWithGoogle(profile)).rejects.toThrow(
+        'mất kết nối',
+      );
+      expect(repo.insert).toHaveBeenCalledTimes(1);
+    });
+
+    it('đăng nhập Google: lần đọc lại vẫn trùng thì dừng, không lặp mãi', async () => {
+      repo.findOneBy.mockResolvedValue(null);
+      repo.insert.mockRejectedValue(uniqueViolation());
+      await expect(service.loginWithGoogle(profile)).rejects.toBeInstanceOf(
+        QueryFailedError,
+      );
+      expect(repo.insert).toHaveBeenCalledTimes(2);
+    });
+
+    it('làm mới phiên khi tài khoản đã bị xoá: huỷ phiên, 401', async () => {
+      const revoke = vi.fn();
+      Object.assign(session, {
+        verifyRefresh: vi.fn().mockResolvedValue({ userId: 7, sid: 's1' }),
+        revoke,
+      });
+      repo.findOneBy.mockResolvedValue(null);
+      await expectAppError(
+        service.refresh('token'),
+        401,
+        'AUTH_REFRESH_INVALID',
+      );
+      expect(revoke).toHaveBeenCalledWith('token');
+    });
+
+    it('sai mật khẩu đúng lúc tài khoản bị xoá: 401, không báo khoá', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser({ passwordHash }));
+      repo.query.mockResolvedValue([[], 0]);
+      repo.findOne.mockResolvedValue(null);
+      await expectAppError(
+        service.login({ email: 'an@example.com', password: 'sai12345' }, NOW),
+        401,
+        'AUTH_INVALID_CREDENTIALS',
+      );
+    });
+  });
 });
