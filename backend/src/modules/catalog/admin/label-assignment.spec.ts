@@ -4,6 +4,7 @@ import { Disease } from '../entities/disease.entity.js';
 import { ModelLabel } from '../entities/model-label.entity.js';
 import { CATALOG_MESSAGES as M } from './catalog-messages.js';
 import {
+  assignLabel,
   LABEL_CLASS_CODE_CONSTRAINT,
   labelRaceConflict,
 } from './label-assignment.js';
@@ -81,5 +82,54 @@ describe('labelRaceConflict (hai yêu cầu cùng gán một mã lớp mới, BR
     await expect(
       labelRaceConflict(manager({}), err, code, 'classCode'),
     ).resolves.toBeNull();
+  });
+
+  it('yêu cầu kia đã huỷ, không còn nhãn: trả null', async () => {
+    await expect(
+      labelRaceConflict(manager({}), raceError, 'X___a', 'classCode'),
+    ).resolves.toBeNull();
+  });
+
+  it('bệnh vừa bị xoá: báo theo loại cây; loại cây cũng không còn thì trả null', async () => {
+    const label = { labelType: 'DISEASE' as const, diseaseId: 9, cropId: 3 };
+    const withCrop = await labelRaceConflict(
+      manager({ label, crop: { id: 3, name: 'Cà chua' } }),
+      raceError,
+      'X___a',
+      'classCode',
+    );
+    expect(withCrop?.getResponse()).toMatchObject({
+      code: 'LABEL_ASSIGNED',
+      message: M.LABEL_ASSIGNED_TO_CROP('Cà chua'),
+    });
+    await expect(
+      labelRaceConflict(manager({ label }), raceError, 'X___a', 'classCode'),
+    ).resolves.toBeNull();
+  });
+});
+
+describe('assignLabel: bỏ gán mã lớp (BR-19)', () => {
+  it('tắt nhãn đang gán, giữ dòng cũ cho lịch sử, không thêm nhãn mới', async () => {
+    const query = {
+      setLock: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      andWhere: vi.fn().mockReturnThis(),
+      getOne: vi.fn().mockResolvedValue({ id: 5, classCode: 'X___a' }),
+    };
+    const labels = {
+      createQueryBuilder: () => query,
+      update: vi.fn(),
+      insert: vi.fn(),
+    };
+    await assignLabel(
+      { getRepository: () => labels } as unknown as EntityManager,
+      { kind: 'DISEASE', diseaseId: 9, cropId: 3 },
+      null,
+      'classCode',
+    );
+    expect(labels.update).toHaveBeenCalledExactlyOnceWith(5, {
+      isActive: false,
+    });
+    expect(labels.insert).not.toHaveBeenCalled();
   });
 });

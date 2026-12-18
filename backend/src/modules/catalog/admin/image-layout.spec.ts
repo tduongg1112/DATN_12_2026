@@ -96,4 +96,13 @@ describe('parseImageLayout (B3, B4; TD-32)', () => {
       ),
     ).toEqual({ 'imageLayout.1.caption': 'Chú thích tối đa 255 ký tự' });
   });
+
+  it.each([[null], ['anh'], [3], [[1]]])(
+    'phần tử %j không phải object: lỗi dữ liệu',
+    (item) => {
+      expect(() => parseImageLayout(json([item]), 1, null)).toThrow(
+        AppException,
+      );
+    },
+  );
 });

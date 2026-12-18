@@ -122,4 +122,21 @@ describe('SessionService (TD-03, TD-23)', () => {
     redis.store.clear();
     await expectRefreshInvalid(sessions.verifyRefresh(refreshToken));
   });
+
+  it('đăng xuất khi không có token: không đụng tới phiên nào', async () => {
+    await sessions.issue(user);
+    await sessions.revoke(undefined);
+    await sessions.revoke('rac');
+    expect(redis.store.size).toBe(1);
+    expect(redis.del).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['sub không phải số', { sub: 'abc', sid: 's1' }],
+    ['sub bằng 0', { sub: 0, sid: 's1' }],
+    ['thiếu sid', { sub: 12 }],
+  ])('token đúng chữ ký nhưng %s: từ chối', async (_name, payload) => {
+    const token = await jwt.signAsync(payload, { secret: REFRESH_SECRET });
+    await expectRefreshInvalid(sessions.verifyRefresh(token));
+  });
 });
