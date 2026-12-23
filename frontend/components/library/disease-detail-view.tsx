@@ -93,12 +93,15 @@ const SECTION_ICON: Record<SectionKey, LucideIcon> = {
  * (mobile 20):
  * - Từ 1280: hàng đầu là thẻ ảnh lớn bo 28 (ảnh phủ kín, tag mức nguy hại góc trên trái, dải ảnh
  *   nhỏ trong tấm kính góc trên phải, bảng kính tối ở đáy có tên `type-h2`, tác nhân, mô tả) và
- *   cột phải 352 (thẻ thông tin có nút chính, thẻ "Các bệnh liên quan"), hai cột bằng đáy. Dưới
- *   là các mục BR-06, mỗi mục một thẻ có icon trong ô tròn, lưới hai cột; mục "Biện pháp xử lý"
- *   là thẻ nền Moss (khối hướng dẫn, DS4-05). Cuối là lưu ý "chỉ mang tính tham khảo".
+ *   cột phải 352 chỉ có thẻ thông tin, kéo dài bằng đáy thẻ ảnh, nút chính sát đáy thẻ. Dưới là
+ *   các mục BR-06, mỗi mục một thẻ có icon trong ô tròn, lưới hai cột; mục "Biện pháp xử lý" là
+ *   thẻ nền Moss (khối hướng dẫn, DS4-05). Cuối là lưu ý "chỉ mang tính tham khảo".
  * - Dưới 1280: ảnh, tag mức nguy hại, tên, tác nhân, mô tả và hàng thông tin gộp **một thẻ**;
- *   các mục nội dung chung một thẻ, ngăn bằng đường liền; lưu ý; "Các bệnh liên quan" là tiêu đề
- *   trên nền trang và mỗi bệnh một thẻ. Dưới 768 nút chính dính đáy ngay trên dock (DS3-07).
+ *   các mục nội dung chung một thẻ, ngăn bằng đường liền; lưu ý. Dưới 768 nút chính dính đáy ngay
+ *   trên dock (DS3-07).
+ * - Mọi bề rộng: "Các bệnh liên quan" nằm cuối trang, tiêu đề trên nền trang, mỗi bệnh một thẻ
+ *   (từ 768 hai cột). Lệch V36: Figma U8 đặt thẻ này ở cột phải, nhưng 4 bệnh liên quan làm cột
+ *   phải cao gấp ba thẻ ảnh và đẩy các mục BR-06 xuống dưới nếp gấp.
  */
 export function DiseaseDetailContent({
   disease,
@@ -129,7 +132,9 @@ export function DiseaseDetailContent({
         !preview && "pb-16 md:pb-0"
       )}
     >
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:items-start">
+      {/* Hai cột bằng đáy: cột phải chỉ còn thẻ thông tin (thấp hơn thẻ ảnh) nên kéo giãn cột
+       * không làm thẻ ảnh cao thêm (V35, V36). */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         {/* Một khối cho cả hai bố cục: dưới 1280 là thẻ có ảnh trên, chữ dưới; từ 1280 ảnh phủ
          * kín thẻ (`absolute`, nằm sau chữ nhờ `isolate`) và khối chữ thành bảng kính tối ở đáy. */}
         <Card className="relative isolate min-w-0 gap-4 p-3 md:p-3 xl:min-h-120 xl:max-h-140 xl:justify-end xl:overflow-hidden xl:rounded-2xl xl:p-5">
@@ -176,12 +181,15 @@ export function DiseaseDetailContent({
             </div>
           </div>
         </Card>
-        <aside className="hidden min-w-0 xl:grid xl:content-start xl:gap-6">
-          <Card className="gap-5">
+        <aside className="hidden min-w-0 xl:flex xl:flex-col">
+          <Card className="flex-1 gap-5">
             <DiseaseInfo disease={disease} spread />
-            <DiagnoseButton disease={disease} preview={preview} />
+            <DiagnoseButton
+              disease={disease}
+              preview={preview}
+              className="mt-auto"
+            />
           </Card>
-          {hasRelated && <RelatedCard items={disease.related} inert={preview} />}
         </aside>
       </div>
 
@@ -215,13 +223,7 @@ export function DiseaseDetailContent({
         <Info aria-hidden className="mt-px size-4 shrink-0 text-icon-subtle" />
         {T.DISCLAIMER}
       </p>
-      {hasRelated && (
-        <RelatedList
-          items={disease.related}
-          inert={preview}
-          className="xl:hidden"
-        />
-      )}
+      {hasRelated && <RelatedList items={disease.related} inert={preview} />}
 
       {/* BR-09. Dưới 768: dính đáy ngay trên dock (dock cao 62, cách đáy 22), có nền chuyển mờ tránh đè cắt chữ. */}
       {!preview && (
@@ -408,39 +410,8 @@ function DiseaseInfo({
 }
 
 /**
- * "Các bệnh liên quan" từ 1280 (BR-07; Figma U8): thẻ cột phải, tiêu đề dạng nhãn viết hoa, các
- * mục `row` cách nhau bằng đường liền.
- */
-function RelatedCard({
-  items,
-  inert,
-  className,
-}: {
-  items: DiseaseCardData[]
-  inert?: boolean
-  className?: string
-}) {
-  const S = useText(DETAIL_SECTIONS)
-  return (
-    <Card className={className} inert={inert}>
-      <h3 className="m-0 type-label text-fg-subtle">{S.RELATED}</h3>
-      <ul className="m-0 grid list-none p-0">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className="border-t border-line-subtlest py-3 first:border-t-0 first:pt-0 last:pb-0"
-          >
-            <DiseaseCard disease={item} variant="row" />
-          </li>
-        ))}
-      </ul>
-    </Card>
-  )
-}
-
-/**
- * "Các bệnh liên quan" dưới 1280 (Figma M8): tiêu đề L2 trên nền trang, mỗi bệnh một thẻ có mục
- * `row` bên trong (từ 768 hai cột).
+ * "Các bệnh liên quan" (BR-07) ở cuối trang, mọi bề rộng (Figma M8; V36): tiêu đề L2 trên nền
+ * trang, mỗi bệnh một thẻ có mục `row` bên trong (từ 768 hai cột).
  */
 function RelatedList({
   items,
@@ -455,7 +426,8 @@ function RelatedList({
   return (
     <section inert={inert} className={cn("grid gap-3", className)}>
       <h3 className="m-0 type-section text-fg-strong">{S.RELATED}</h3>
-      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2">
+      {/* Từ 1280 cột cách 24 để thẳng với lưới các mục BR-06 phía trên. */}
+      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 xl:gap-x-6">
         {items.map((item) => (
           <li key={item.id} className="min-w-0">
             <Card className="h-full p-1 md:p-1">
